@@ -60,7 +60,7 @@ public class HoverTile : MonoBehaviour
 
         if (Physics.Raycast(ray, out hit, maxDistance, layerMask)) {
             GameObject hitObject = hit.collider.gameObject;
-            print(hitObject);
+            //print(hitObject);
 
             if (hitObject != lastHitObject)
             {

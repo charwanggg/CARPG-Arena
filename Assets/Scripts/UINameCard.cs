@@ -1,0 +1,31 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class UINameCard : MonoBehaviour
+{
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public Slider HPRedSlider;
+    public Slider HPWhiteSlider;
+    public Slider STMSlider;
+    public Slider poiseSlider;
+    public TextMeshProUGUI nameText;
+    public Transform ActionCountContainer;
+    void Start()
+    {
+
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+
+    }
+    public void ResetSliders()
+    {
+        HPRedSlider.value = 1f;
+        HPWhiteSlider.value = 1f;
+        STMSlider.value = 1f;
+        poiseSlider.value = 1f;
+    }
+}

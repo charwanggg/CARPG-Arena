@@ -1,0 +1,175 @@
+using System.Collections;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using UnityEditor.Timeline.Actions;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PlayerCanvas : MonoBehaviour
+{
+    private DuelManager dm;
+    [SerializeField] private Hero owner;
+    [SerializeField] private UINameCard ownerNameCard;
+    [SerializeField] private GameObject EnemyUIPrefab;
+    [SerializeField] private GameObject EnemyUIContainer;
+    [SerializeField] private GameObject ActionCounterObject;
+    [SerializeField] private Transform ActionDeclaration;
+    [SerializeField] private Transform ReactionDeclaration;
+    private Hero[] players;
+    private UINameCard[] nameCards;
+    private float[] whiteDelay;
+    private Coroutine[] whiteBarCoroutine;
+    private int ownerID;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        dm = DuelManager.Instance;
+        players = dm.PlayerArray();
+        ownerID = (int)owner.DuelID;
+        nameCards = new UINameCard[players.Length];
+        whiteDelay = new float[players.Length];
+        whiteBarCoroutine = new Coroutine[players.Length];
+
+        for (int i = 0; i < players.Length; i++)
+        {
+            whiteDelay[i] = Mathf.Infinity;
+            if (i != ownerID)
+            {
+                GameObject g = Instantiate(EnemyUIPrefab, EnemyUIContainer.transform);
+                nameCards[i] = g.GetComponent<UINameCard>();
+            }
+            else
+            {
+                nameCards[i] = ownerNameCard;
+            }
+            int d = i;
+            players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
+            nameCards[i].nameText.text = players[i].name;
+            players[i].OnActionCountChanged += (a) => UpdateActionCounters(d);
+            players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
+            players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
+            players[i].OnTurnEnd += UpdateTurnDeclaration;
+            UpdateActionCounters(d);
+            nameCards[i].ResetSliders();
+        }
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+    }
+
+    public void UpdateTurnDeclaration() {
+
+    }
+
+    public void UpdateActionCounters(int playerID)
+    {
+        //print(playerID + "ID: " + nameCards[playerID].ActionCountContainer.childCount);
+        int currDisplaying = nameCards[playerID].ActionCountContainer.childCount;
+        if (players[playerID].actionCount > currDisplaying)
+        {
+            int diff = players[playerID].actionCount - currDisplaying;
+            for (int i = 0; i < diff; i++)
+            {
+                Instantiate(ActionCounterObject, nameCards[playerID].ActionCountContainer);
+            }
+        }
+        else if (players[playerID].actionCount < currDisplaying)
+        {
+            int diff = currDisplaying - players[playerID].actionCount;
+            for (int i = 0; i < diff; i++)
+            {
+                Destroy(nameCards[playerID].ActionCountContainer.GetChild(i).gameObject);
+            }
+        }
+    }
+    public void UpdateSTMSlider(int playerID)
+    {
+        StartCoroutine(LerpSTMSlider(nameCards[playerID].STMSlider, players[playerID], 0.4f));
+    }
+
+    public void UpdatePoiseSlider(int playerID)
+    {
+        StartCoroutine(LerpPoiseSlider(nameCards[playerID].poiseSlider, players[playerID], 0.1f));
+    }
+
+    public void UpdateHPSlider(int playerID)
+    {
+        whiteDelay[playerID] = 0.5f;
+        if (whiteBarCoroutine[playerID] != null)
+        {
+            StopCoroutine(whiteBarCoroutine[playerID]);
+        }
+
+        whiteBarCoroutine[playerID] = StartCoroutine(LerpWhiteSlider(playerID, players[playerID]));
+        StartCoroutine(LerpPrimarySlider(nameCards[playerID].HPRedSlider, playerID, 0.15f));
+    }
+
+     private IEnumerator LerpPoiseSlider(Slider s, Hero p, float duration)
+    {
+        float a = s.value;
+        float b = (float)p.Poise / (float)p.MaxPoise;
+        while (s.value > b)
+        {
+            b = (float)p.Poise / (float)p.MaxPoise;
+            s.value -= 1f * Time.deltaTime;
+            yield return null;
+        }
+        s.value = b;
+    }
+
+    private IEnumerator LerpSTMSlider(Slider s, Hero p, float duration)
+    {
+        float a = s.value;
+        float b = (float)p.STM / (float)p.MaxSTM;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            s.value = Mathf.Lerp(a, b, elapsed / duration);
+            yield return null;
+        }
+        s.value = b;
+    }
+    private IEnumerator LerpPrimarySlider(Slider s1, int playerID, float duration)
+    {
+        Hero p = players[playerID];
+        float a = s1.value;
+        float b = (float)p.Health / (float)p.MaxHealth;
+        float elapsed = 0f;
+        s1.value = a;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            s1.value = Mathf.Lerp(a, b, elapsed / duration);
+            yield return null;
+        }
+        s1.value = b; // Ensure it ends exactly at b
+        //UpdatePoiseSlider(playerID);
+    }
+    private IEnumerator LerpWhiteSlider(int playerID, Hero p)
+    {
+        while (whiteDelay[playerID] > 0)
+        {
+            whiteDelay[playerID] -= Time.deltaTime;
+            yield return null;
+        }
+        
+        Slider s2 = nameCards[playerID].HPWhiteSlider;
+        float a = s2.value;
+        float b = (float)p.Health / (float)p.MaxHealth;
+        s2.value = a;
+        //yield return new WaitForSeconds(0.6f);
+        while (s2.value > b)
+        {
+            s2.value -= 0.4f * Time.deltaTime;
+            yield return null;
+        }
+
+        s2.value = b;
+        whiteDelay[playerID] = Mathf.Infinity;
+        whiteBarCoroutine[playerID] = null;    
+    }
+}

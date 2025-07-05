@@ -4,9 +4,13 @@ using UnityEngine;
 
 public interface IAction
 {
+    string name { get; }
+    string description { get; }
     int ActionCost { get; }
     int STMCost { get; }
     bool isAttack { get; }
-    Vector3 WorldPosition { get; set; }
-    void Execute(ICharacter performer, IInteractable target);
+    GameObject token { get;  }
+    List<IActionBit> bits { get; }
+    IAction Copy();
+    // void Execute(ICharacter performer, IInteractable target);
 }
