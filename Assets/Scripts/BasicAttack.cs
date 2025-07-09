@@ -38,7 +38,6 @@ public class BasicAttack : IAction
     }
     private void CreateBits()
     {
-        Debug.Log("Creating new bits");
         _bits = new List<IActionBit>();
         HitBit hb = new HitBit(actor, AD);
         hb.SetVFX(hitVFX);
@@ -47,7 +46,7 @@ public class BasicAttack : IAction
         {
             foreach (IActionBit a in _bits)
             {
-                ((HitBit) a).SetTarget(target);
+                ((HitBit) a).target = this.target;
             }
         }
     }

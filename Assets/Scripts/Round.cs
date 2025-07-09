@@ -52,6 +52,18 @@ public class Round {
         size++;
     }
 
+    public void EndRound(ICharacter player)
+    {
+        ICharacter curr = head.GetPlayer();
+        while (curr != null)
+        {
+            if (curr == player)
+            {
+                
+            }
+        }
+    }
+
     public void Advance(ICharacter player)
     {
 

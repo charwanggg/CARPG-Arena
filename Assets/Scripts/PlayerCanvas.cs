@@ -23,18 +23,25 @@ public class PlayerCanvas : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        
+    }
+
+    public void InitializeCanvas()
+    {
         dm = DuelManager.Instance;
         players = dm.PlayerArray();
-        ownerID = (int)owner.DuelID;
+        ownerID = (int) owner.DuelID;
         nameCards = new UINameCard[players.Length];
         whiteDelay = new float[players.Length];
         whiteBarCoroutine = new Coroutine[players.Length];
-
+        Debug.Log(ownerID + "GOT TO START");
+        Debug.Log(players.Length + " Num Players");
         for (int i = 0; i < players.Length; i++)
         {
             whiteDelay[i] = Mathf.Infinity;
             if (i != ownerID)
             {
+                Debug.Log("DID DONE");
                 GameObject g = Instantiate(EnemyUIPrefab, EnemyUIContainer.transform);
                 nameCards[i] = g.GetComponent<UINameCard>();
             }
@@ -48,7 +55,7 @@ public class PlayerCanvas : MonoBehaviour
             players[i].OnActionCountChanged += (a) => UpdateActionCounters(d);
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
-            players[i].OnTurnEnd += UpdateTurnDeclaration;
+            //players[i].OnTurnEnd += UpdateTurnDeclaration;
             UpdateActionCounters(d);
             nameCards[i].ResetSliders();
         }
@@ -59,8 +66,11 @@ public class PlayerCanvas : MonoBehaviour
     {
     }
 
-    public void UpdateTurnDeclaration() {
-
+    public void UpdateTurnDeclaration(List<IAction> actions) {
+        foreach (IAction a in actions)
+        {
+            Instantiate(a.token, ActionDeclaration);
+        }
     }
 
     public void UpdateActionCounters(int playerID)

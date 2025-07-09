@@ -1,15 +1,16 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Hero : MonoBehaviour, ICharacter
+public class Hero : MonoBehaviour, ICharacter, IUnit
 {
     /*
-    STATS
+    Stats and Stat Set Up
     */
     [SerializeField] private string _name;
     [SerializeField] private PlayerStats stats;
@@ -33,8 +34,6 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private GameObject[] gameObjectInventory;
 
     [Header("UI References")]
-    [SerializeField] private TMP_InputField inputField;
-    [SerializeField] private PlayerCanvas pc;
     private IWeapon[] inventory;
     public int VIT => stats.Get(Stat.VIT);
     public int STR => stats.Get(Stat.STR);
@@ -88,24 +87,56 @@ public class Hero : MonoBehaviour, ICharacter
             OnPoiseChanged?.Invoke(newVal - currPoise);
         }
     }
-
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
     public Vector3 WorldPosition { get; set; }
-    public void Start()
+    
+    public int DodgeFocus { get; private set; }
+    public int BlockFocus { get; private set; }
+    public int ParryFocus { get; private set; }
+    public void Awake()
     {
         maxHP = 100 + 5 * VIT;
         currHP = maxHP;
+
         maxSTM = 75 + 5 * END;
         currSTM = maxSTM;
 
         maxPoise = 35 + 3 * RES;
         currPoise = maxPoise;
 
+        DodgeFocus = (int)(SPD / 5);
+        BlockFocus = (int)(DFS / 5);
+        ParryFocus = (int)(RES / 5);
+
         DMGnegation = DFS * 0.01f;
-        OnRoundStart +=(a) => ResetActionCount();
+        OnRoundStart += (a) => ResetActionCount();
+
+        CurrState = PCState.Waiting;
 
         UpdateInventory();
+    }
+
+    /*BOARD*/
+    public Vector2Int BoardPosition { get; private set; }
+
+    public void Spawn(Vector2Int boardLoc)
+    {
+        if (BoardPosition != null)
+        {
+            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        }
+        BoardPosition = boardLoc;
+        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+        this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+    }
+
+    public void MoveTo(Vector2Int boardLoc)
+    {
+        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        BoardPosition = boardLoc;
+        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+        this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
     }
 
     /*EVENTS*/
@@ -126,16 +157,20 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public void EndTurn()
     {
+        prevDeclared = null;
         OnTurnEnd?.Invoke();
     }
-    public void DeclareTurnHandler(List<IAction> l)
+    public void EndDeclaration(List<IAction> l)
     {
         OnDeclareTurn?.Invoke(l);
+        CurrState = PCState.Waiting;
+        prevDeclared = null;
     }
 
-    public void DeclareReaction(List<IReaction> r)
+    public void EndReactionDeclaration()
     {
-        OnDeclareReaction?.Invoke(r);
+        OnDeclareReaction?.Invoke(null);
+        CurrState = PCState.Waiting;
     }
     public void StartRound(int roundNum)
     {
@@ -145,22 +180,33 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnRoundEnd?.Invoke(roundNum);
     }
-
-    /*ACTIONS*/
-    public bool Move(int movement)
-    {
-        return true;
-    }
-    public void ResetActionCount()
-    {
-        _ac = Mathf.Clamp(0, _ac + 6, 9);
-    }
     public void TakeDamage(int damage)
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
         Health -= (int)postMit;
         Poise -= (int)postMit;
+    }
+
+    /*ACTIONS*/
+    public PCState CurrState { get; private set; }
+    private IAction prevDeclared;
+    public bool isReacting { get; private set; }
+    private List<IActionBit> toReact;
+    private int currReacting;
+    public bool Move(int movement)
+    {
+        return true;
+    }
+    public void PromptTurn()
+    {
+        StartTurn();
+        CurrState = PCState.Acting;
+        Debug.Log(name + " is Acting");
+    }
+    public void ResetActionCount()
+    {
+        _ac = Mathf.Clamp(0, _ac + 6, 9);
     }
     public IEnumerable<IAction> GetAvailableActions()
     {
@@ -182,16 +228,49 @@ public class Hero : MonoBehaviour, ICharacter
         IAction ret = inventory[weapon].GetTargetedAction(skillID, c);
         print("Action Cost" + ret.ActionCost);
         actionCount -= ret.ActionCost;
+        prevDeclared = ret;
         return ret;
     }
-
-    public void DeclareReaction(HitBit h)
+    public void RefundAction()
     {
-        
+        if (prevDeclared == null)
+        {
+            Debug.Log("No Actions to remove");
+            return;
+        }  
+        actionCount += prevDeclared.ActionCost;
     }
-    public String GetCurrInput()
+
+    public void PromptReaction(List<IActionBit> toR)
     {
-        return inputField.text;
+        Debug.Log(name + " is Reacting to " + toR.Count + " Bits.");
+        toReact = toR;
+        isReacting = true;
+        currReacting = 0;
+        CurrState = PCState.Reacting;
+    }
+
+    public void ChangeCurrReacting(int delta)
+    {
+        currReacting += delta;
+    }
+
+    public void DeclareReaction(int ID)
+    {
+        if (ID == 0)
+        {
+            if (currReacting < toReact.Count)
+            {
+                PlayerBlockBit b = new PlayerBlockBit(this);
+                actionCount -= b.ActionCost;
+                ((HitBit)toReact.ElementAt(currReacting)).SetReaction(b);
+                currReacting++;
+                while (currReacting < toReact.Count && !(toReact.ElementAt(currReacting) is HitBit))
+                {
+                    currReacting++;
+                }
+            }
+        }
     }
     
     private void UpdateInventory()
@@ -211,9 +290,16 @@ public class Hero : MonoBehaviour, ICharacter
             inventory[i] = w;
         }
         
-    } 
+    }
     public void AssignDuelID(int id)
     {
         DuelID = id;
     }
+}
+
+public enum PCState
+{
+    Waiting,
+    Acting,
+    Reacting
 }

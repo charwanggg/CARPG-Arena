@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 public class HitBit : IActionBit
 {
     private ICharacter actor;
-    private ICharacter target;
+    public ICharacter target;
     private float damage;
     private IReaction reaction;
     private float _dur;
@@ -41,22 +41,13 @@ public class HitBit : IActionBit
         _dur = d;
     }
 
-    public void SetTarget(ICharacter t)
-    {
-        target = t;
-    }
-    public ICharacter GetTarget()
-    {
-        return target;
-    }
-
     public void SetReaction(IReaction r)
     {
         reaction = r;
     }
     public void Resolve(out string info)
     {
-        if (reaction != null && reaction.isSuccessful)
+        if (reaction != null)
         {
             damage *= reaction.DMGmult;
             info = reaction.resolutionInfo;

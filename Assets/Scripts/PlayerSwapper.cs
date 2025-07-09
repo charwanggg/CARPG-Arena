@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class PlayerSwapper : MonoBehaviour
@@ -9,11 +10,20 @@ public class PlayerSwapper : MonoBehaviour
     void Start()
     {
         dm = DuelManager.Instance;
-        foreach(PlayerController pc in playerControllers) {
-            pc.enabled = false;
+        foreach (PlayerController pc in playerControllers)
+        {
+            pc.SetEnabled(false);
+        }
+        StartCoroutine(initialize());
+    }
+    private IEnumerator initialize()
+    {
+        yield return new WaitForEndOfFrame();
+        foreach (PlayerController p in playerControllers)
+        {
+            p.InitializeController();
         }
     }
-
     // Update is called once per frame
     void Update()
     {
@@ -24,9 +34,9 @@ public class PlayerSwapper : MonoBehaviour
                 for (int j = 0; j < dm.PlayerArray().Length; j++) 
                 {
                     if (i != j) {
-                        playerControllers[j].enabled = false;
+                        playerControllers[j].SetEnabled(false);
                     } else {
-                        playerControllers[j].enabled = true;
+                        playerControllers[j].SetEnabled(true);
                     }
                 }
                 Debug.Log("Switching to Character " + i);
