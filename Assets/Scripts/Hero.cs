@@ -89,11 +89,11 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
     }
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
-    public Vector3 WorldPosition { get; set; }
-    
+    public Transform ObjectTransform { get => this.transform; }
     public int DodgeFocus { get; private set; }
     public int BlockFocus { get; private set; }
     public int ParryFocus { get; private set; }
+    public bool canReact => true;
     public void Awake()
     {
         maxHP = 100 + 5 * VIT;
@@ -133,10 +133,44 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
 
     public void MoveTo(Vector2Int boardLoc)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
-        BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        if (BattleField.Instance.isLegalSpace(boardLoc))
+        {
+            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            BoardPosition = boardLoc;
+            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+            //this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        }
+    }
+    public enum Direction {
+        Left,
+        Right,
+        Forward,
+        Back
+    }
+
+    public Vector2Int GetDirection(Direction d)
+    {
+        if ((this.transform.eulerAngles.y + 360) % 360 == 180)
+        {
+            switch (d)
+            {
+                case (Direction.Forward): return new Vector2Int(0, -1);
+                case (Direction.Back): return new Vector2Int(0, 1);
+                case (Direction.Left): return new Vector2Int(-1, 0);
+                case (Direction.Right): return new Vector2Int(1, 0);
+            }
+        }
+        if ((this.transform.eulerAngles.y + 360) % 360 == 0)
+        {
+            switch (d)
+            {
+                case (Direction.Forward): return new Vector2Int(0, 1);
+                case (Direction.Back): return new Vector2Int(0, -1);
+                case (Direction.Left): return new Vector2Int(1, 0);
+                case (Direction.Right): return new Vector2Int(-1, 0);
+            }
+        }
+        return new Vector2Int(0, 0);
     }
 
     /*EVENTS*/
@@ -157,16 +191,13 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
     }
     public void EndTurn()
     {
-        prevDeclared = null;
         OnTurnEnd?.Invoke();
     }
     public void EndDeclaration(List<IAction> l)
     {
         OnDeclareTurn?.Invoke(l);
         CurrState = PCState.Waiting;
-        prevDeclared = null;
     }
-
     public void EndReactionDeclaration()
     {
         OnDeclareReaction?.Invoke(null);
@@ -190,37 +221,31 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
 
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
-    private IAction prevDeclared;
     public bool isReacting { get; private set; }
     private List<IActionBit> toReact;
+    private List<IAction> declaredTurn;
     private int currReacting;
-    public bool Move(int movement)
-    {
-        return true;
-    }
+    private IAction hoveredAction;
     public void PromptTurn()
     {
         StartTurn();
         CurrState = PCState.Acting;
+        declaredTurn = new List<IAction>();
         Debug.Log(name + " is Acting");
     }
-    public void ResetActionCount()
+    public IAction HoverAction(int ID)
     {
-        _ac = Mathf.Clamp(0, _ac + 6, 9);
+        hoveredAction = GetActionByID(ID);
+        return hoveredAction;
     }
-    public IEnumerable<IAction> GetAvailableActions()
+    public void LockInHoveredAction()
     {
-        List<IAction> actions = new List<IAction>();
-        return actions;
+        declaredTurn.Add(hoveredAction);
+        print("Action Cost" + hoveredAction.ActionCost);
+        actionCount -= hoveredAction.ActionCost;
+        TurnDeclarationCanvas.Instance.AddDeclaration(hoveredAction);
+        hoveredAction = null;
     }
-
-    public IAction GetActionByID(int ID)
-    {
-        int skillID = ID % 10;
-        int weapon = ID / 10;
-        return inventory[weapon].GetRawAction(skillID);
-    }
-
     public IAction DeclareAction(int ID, ICharacter c)
     {
         int skillID = ID % 10;
@@ -228,19 +253,69 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
         IAction ret = inventory[weapon].GetTargetedAction(skillID, c);
         print("Action Cost" + ret.ActionCost);
         actionCount -= ret.ActionCost;
-        prevDeclared = ret;
+        declaredTurn.Add(ret);
+        Debug.Log("Added Attack to Turn");
+        TurnDeclarationCanvas.Instance.AddDeclaration(ret);
         return ret;
     }
-    public void RefundAction()
+    public IAction GetActionByID(int ID)
     {
-        if (prevDeclared == null)
+        int skillID = ID % 10;
+        int weapon = ID / 10 - 1;
+        if (weapon == -1)
         {
-            Debug.Log("No Actions to remove");
-            return;
-        }  
-        actionCount += prevDeclared.ActionCost;
+            return GetBasicAction(skillID);
+        } 
+        return inventory[weapon].GetRawAction(skillID);
+    }
+    public IAction GetBasicAction(int ID)
+    {
+        IAction ret;
+        switch (ID)
+        {
+            case 0: ret = new MoveAction(this, SPD); break;
+            default: ret = new MoveAction(this, SPD); break;
+        }
+        return ret;
+    }
+    public void RefundAction(int i)
+    {
+        if (i < declaredTurn.Count && i >= 0)
+        {
+            IAction action = declaredTurn.ElementAt(i);
+            declaredTurn.RemoveAt(i);
+            actionCount += action.ActionCost;
+            Debug.Log("Refunded " + action.name);
+        }
+        else
+        {
+            Debug.Log("Action out of bounds.");
+        }
+    }
+    public int GetActionsTakenInTurn() { return declaredTurn.Count; }
+    public IAction GetLastActionDeclared()
+    {
+        return declaredTurn.ElementAt(declaredTurn.Count - 1);
+    }
+    public IEnumerable<IAction> GetAvailableActions()
+    {
+        List<IAction> actions = new List<IAction>();
+        return actions;
+    }
+    public void SendTurnToDM()
+    {
+        List<IAction> sentTurn = new List<IAction>();
+        foreach (IAction a in declaredTurn)
+        {
+            sentTurn.Add(a);
+        }
+
+        declaredTurn = new List<IAction>();
+        DuelManager.Instance.LockInTurn(sentTurn, (int)DuelID);
+        EndDeclaration(sentTurn);
     }
 
+    //REACTIONS
     public void PromptReaction(List<IActionBit> toR)
     {
         Debug.Log(name + " is Reacting to " + toR.Count + " Bits.");
@@ -249,12 +324,10 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
         currReacting = 0;
         CurrState = PCState.Reacting;
     }
-
     public void ChangeCurrReacting(int delta)
     {
         currReacting += delta;
     }
-
     public void DeclareReaction(int ID)
     {
         if (ID == 0)
@@ -272,7 +345,6 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
             }
         }
     }
-    
     private void UpdateInventory()
     {
         int maxInventorySpace = 2 + END / 5;
@@ -291,6 +363,11 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
         }
         
     }
+    public void ResetActionCount()
+    {
+        _ac = Mathf.Clamp(0, _ac + 6, 9);
+    }
+    
     public void AssignDuelID(int id)
     {
         DuelID = id;

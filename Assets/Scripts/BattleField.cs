@@ -52,5 +52,28 @@ public class BattleField : MonoBehaviour
     {
         return BattleField.Instance.Board[boardSpace.x, boardSpace.y].transform.position;
     }
+
+    public static Vector3 BoardToWorldDelta(Vector2Int changeInPos)
+    {
+        return new Vector3(changeInPos.y, 0, 2 * changeInPos.x);
+    }
+
+    public static Vector2Int WorldToBoardSpace(Vector3 worldPosition)
+    {
+        return new Vector2Int((int)worldPosition.z / 2, (int)worldPosition.x);
+    }
+
+    public bool isLegalSpace(Vector2Int boardSpace)
+    {
+        if (boardSpace.x < 0 || boardSpace.x >= w || boardSpace.y < 0 || boardSpace.y >= size)
+        {
+            return false;
+        }
+        if (board[boardSpace.x, boardSpace.y].onThisSpace != null)
+        {
+            return false;
+        }
+        return true;
+    }
 }
 

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -5,6 +6,6 @@ using UnityEngine.VFX;
 public interface IActionBit
 {
     float dur { get; }
-    VisualEffect GetVFX();
+    IEnumerator AnimationCoroutine { get; }
     void Resolve(out string info);
 }

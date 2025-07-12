@@ -85,13 +85,13 @@ public class DuelManager : MonoBehaviour
 
         }
 
-        if (Input.GetKeyDown(KeyCode.W))
+        if (Input.GetKeyDown(KeyCode.O))
         {
             active = (Hero)round.Pop();
             active.PromptTurn();
             print("ACTIVE: " + active.name);
         }
-        if (Input.GetKeyUp(KeyCode.R))
+        if (Input.GetKeyUp(KeyCode.P))
         {
             round.Push(active);
             print("RALLY: " + round.Peek());
@@ -121,22 +121,36 @@ public class DuelManager : MonoBehaviour
                         }
                         else
                         {
-                            heroesToReact.Add(hbit.target, new List<IActionBit> { bit });   
+                            heroesToReact.Add(hbit.target, new List<IActionBit> { bit });
                         }
                     }
                 }
             }
-            Debug.Log("");
-            ((Hero)((HitBit)declaredBits.ElementAt(0)).target).PromptReaction(declaredBits);
-            currState = State.Reaction;
+            foreach (KeyValuePair<ICharacter, List<IActionBit>> kv in heroesToReact)
+            {
+                if (kv.Key is Hero && kv.Key.canReact)
+                {
+                    Debug.Log(kv.Key + " is reacting");
+                    ((Hero)kv.Key).PromptReaction(kv.Value);
+                    currState = State.Reaction;
+                }
+            }
+            if (heroesToReact.Count == 0)
+            {
+                currState = State.Resolve;
+                StartCoroutine(ResolveActions(declaredActions));
+            }
+            //((Hero)((HitBit)declaredBits.ElementAt(0)).target).PromptReaction(declaredBits);
         }
     }
 
-    public void NextTurn() {
+    public void NextTurn()
+    {
         active = (Hero)round.Pop();
         print("ACTIVE: " + active.name);
         active.PromptTurn();
         currState = State.Turn;
+        TurnDeclarationCanvas.Instance.Clear();
     }
 
     public void LockInReaction(ICharacter c)
@@ -147,8 +161,9 @@ public class DuelManager : MonoBehaviour
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
+            StartCoroutine(ResolveActions(declaredActions));
         }
-        StartCoroutine(ResolveActions(declaredActions));
+        
     }
 
 
@@ -157,8 +172,7 @@ public class DuelManager : MonoBehaviour
         foreach (IAction action in actions)
         {
             print(action.description);
-            StartCoroutine(ResolveActionBits(action.bits));
-            yield return new WaitForSeconds(0.5f);
+            yield return StartCoroutine(ResolveActionBits(action.bits));
         }
         NextTurn();
     }
@@ -166,13 +180,10 @@ public class DuelManager : MonoBehaviour
     {
         foreach (IActionBit bit in bits)
         {
-            bit.GetVFX().enabled = true;
-            bit.GetVFX().Play();
             string resolutionInfo;
             bit.Resolve(out resolutionInfo);
-            print(resolutionInfo);
-            yield return new WaitForSeconds(bit.dur);
-            bit.GetVFX().enabled = false;
+            Debug.Log(resolutionInfo);
+            if (bit.AnimationCoroutine != null) yield return StartCoroutine(bit.AnimationCoroutine);
         }
     }
     void PromptAction()
@@ -190,4 +201,6 @@ public class DuelManager : MonoBehaviour
     {
         return players;
     }
+    
+    
 } 

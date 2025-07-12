@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class Blade :  MonoBehaviour, IWeapon
 {
     [SerializeField] private string _name;
-    [SerializeField] private Hero player;
+    private Hero player;
     [SerializeField] private WeaponData weaponData;
     [SerializeField] private VisualEffect AttackVFX;
     private List<IAction> actionList;
@@ -48,7 +48,7 @@ public class Blade :  MonoBehaviour, IWeapon
     private void ResetActionList() {
         actionList = new List<IAction>
         {
-            new BasicAttack(player, AD, weaponData, AttackVFX)
+            new BasicAttack(player, AD, weaponData, AttackVFX, weaponData.basicAttackToken)
         };
     }
 

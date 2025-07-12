@@ -13,9 +13,9 @@ public interface ICharacter
     int MaxPoise { get; }
     int Position { get; set; }
     string name { get; set; }
-    Vector3 WorldPosition { get; set; }
+    Transform ObjectTransform { get; }
+    bool canReact { get; }
     IEnumerable<IAction> GetAvailableActions();
-    bool Move(int movement);
     //IAction DeclareAction(IAction action);
     void TakeDamage(int damage);
     void ResetActionCount();

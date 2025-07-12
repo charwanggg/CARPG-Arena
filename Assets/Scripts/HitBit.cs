@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.VFX;
@@ -9,7 +10,7 @@ public class HitBit : IActionBit
     public ICharacter target;
     private float damage;
     private IReaction reaction;
-    private float _dur;
+    public float dur { get; private set; }
     private VisualEffect vfx;
     public HitBit(ICharacter a, ICharacter t, int d, IReaction r)
     {
@@ -17,28 +18,25 @@ public class HitBit : IActionBit
         target = t;
         damage = d;
         reaction = r;
+        dur = 0.5f;
     }
     public HitBit(ICharacter a, int d)
     {
         actor = a;
         damage = d;
+        dur = 0.5f;
     }
 
-    public float dur
+    public IEnumerator AnimationCoroutine
     {
         get
         {
-            if (_dur < 0.1f)
-            {
-                return 0.25f;
-            }
-            else return _dur;
+            vfx.enabled = true;
+            vfx.transform.position = target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+            vfx.Play();
+            yield return new WaitForSeconds(dur);
+            vfx.enabled = false;
         }
-    }
-
-    public void SetDur(float d)
-    {
-        _dur = d;
     }
 
     public void SetReaction(IReaction r)
@@ -62,9 +60,5 @@ public class HitBit : IActionBit
     public void SetVFX(VisualEffect v)
     {
         vfx = v;
-    }
-    public VisualEffect GetVFX()
-    {
-        return vfx;
     }
 }

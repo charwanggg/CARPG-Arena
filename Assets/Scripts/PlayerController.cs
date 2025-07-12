@@ -2,19 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Hero AssignedCharacter;
-    private List<IAction> declaredTurn;
     private ICharacter currTarget;
     [SerializeField] private PlayerCanvas pc;
     [SerializeField] private Camera camera;
     [SerializeField] private bool isEnabled;
     private int token;
     private InputState currInputState;
-
+    private IAction currAction;
+    [SerializeField] private GameObject ghostPrefab;
+    private GameObject ghost;
     public enum InputState
     {
         Default,
@@ -22,7 +24,6 @@ public class PlayerController : MonoBehaviour
     }
     void Start()
     {
-        declaredTurn = new List<IAction>();
     }
 
     public void InitializeController()
@@ -34,23 +35,29 @@ public class PlayerController : MonoBehaviour
     {
         if (isEnabled)
         {
-            if (currInputState == InputState.Default)
+
+            if (AssignedCharacter.CurrState == PCState.Acting)
             {
-                if (AssignedCharacter.CurrState == PCState.Acting)
+                if (ghost == null)
+                {
+                    ghost = Instantiate(ghostPrefab, AssignedCharacter.transform.GetChild(0).position, AssignedCharacter.transform.rotation);
+                }
+                if (currInputState == InputState.Default)
                 {
                     HandleTurnInput();
                 }
-                else if (AssignedCharacter.CurrState == PCState.Reacting)
+                else if (currInputState == InputState.Movement)
                 {
-                    HandleReactionInput();
-                }
+                    HandleMovementInput();
+                }                
             }
-            else if (currInputState == InputState.Movement)
+            else if (AssignedCharacter.CurrState == PCState.Reacting)
             {
-                HandleMovementInput();
+                HandleReactionInput();
             }
         }
     }
+
 
     void HandleTurnInput()
     {
@@ -58,9 +65,7 @@ public class PlayerController : MonoBehaviour
         {
             if (currTarget != null)
             {
-                IAction a = AssignedCharacter.DeclareAction(0, currTarget);
-                declaredTurn.Add(a);
-                Debug.Log("Added Attack to Turn");
+                AssignedCharacter.DeclareAction(0, currTarget);
             }
             else
             {
@@ -69,22 +74,18 @@ public class PlayerController : MonoBehaviour
         }
         if (Input.GetKeyUp(KeyCode.S))
         {
-            //TODO
+            camera.transform.SetParent(ghost.transform);
+            currAction = AssignedCharacter.HoverAction(0);
+            Debug.Log("Movement Hovered");
+            currInputState = InputState.Movement;
+            ghost.GetComponent<Ghost>().SetMoveAction((MoveAction)currAction);
         }
         if (Input.GetKeyUp(KeyCode.Backspace))
         {
-            if (declaredTurn.Count > 0)
-            {
-                int i = declaredTurn.Count - 1;
-                IAction a = declaredTurn.ElementAt(i);
-                declaredTurn.RemoveAt(i);
-                AssignedCharacter.RefundAction();
-                Debug.Log("Refunded " + a.name);
-            }
+            AssignedCharacter.RefundAction(AssignedCharacter.GetActionsTakenInTurn() - 1);
         }
         if (Input.GetMouseButtonDown(0))
         {
-
             Ray ray = camera.ScreenPointToRay(Input.mousePosition);
             print(ray);
             RaycastHit hit;
@@ -99,21 +100,12 @@ public class PlayerController : MonoBehaviour
                 }
             }
         }
-
-
         if (Input.GetKeyUp(KeyCode.Return))
         {
-            List<IAction> sentTurn = new List<IAction>();
-            foreach (IAction a in declaredTurn)
-            {
-                sentTurn.Add(a);
-            }
-            DuelManager.Instance.LockInTurn(sentTurn, (int)AssignedCharacter.DuelID);
-
-            declaredTurn = new List<IAction>();
-
-            //Check that DuelManager received turn
-            AssignedCharacter.EndDeclaration(sentTurn);
+            camera.transform.SetParent(AssignedCharacter.transform, worldPositionStays: false);
+            AssignedCharacter.SendTurnToDM();
+            Destroy(ghost.gameObject);
+            ghost = null;
         }
     }
     void HandleReactionInput()
@@ -135,9 +127,45 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    //MOVEMENT
     void HandleMovementInput()
     {
-        //TODO
+        //Do facing direciton;
+        Vector2Int? dir = null;
+        if (Input.GetKeyUp(KeyCode.W))
+        {
+            dir = new Vector2Int(0, 1);
+        } else if (Input.GetKeyUp(KeyCode.A))
+        {
+            dir = new Vector2Int(1, 0);
+        }
+        if (Input.GetKeyUp(KeyCode.S))
+        {
+            dir = new Vector2Int(0, -1);
+        }
+        if (Input.GetKeyUp(KeyCode.D))
+        {
+           dir = new Vector2Int(-1, 0);
+        }
+        if (dir != null)
+        {
+            Vector2Int newBoardPos = BattleField.WorldToBoardSpace(ghost.transform.position) + (Vector2Int) dir;
+            if (BattleField.Instance.isLegalSpace(newBoardPos) && ((MoveAction) currAction).metersLeft > 0)
+            {
+                Debug.Log(currAction + " " + AssignedCharacter);
+                ((MoveAction)currAction).Add(new MoveBit(AssignedCharacter, newBoardPos, AssignedCharacter.SPD));
+                Debug.Log(newBoardPos);
+                ghost.transform.position = BattleField.BoardToWorldDelta(newBoardPos);
+            }
+            dir = null;
+        }
+
+        if (Input.GetKeyUp(KeyCode.Return))
+        {
+            Debug.Log(currAction.bits.Count);
+            AssignedCharacter.LockInHoveredAction();
+            currInputState = InputState.Default;
+        }
     }
 
     public void SetEnabled(bool b)

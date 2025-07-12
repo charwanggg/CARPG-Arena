@@ -30,7 +30,8 @@ public class BasicAttack : IAction
     {
         get
         {
-            if (_bits == null) {
+            if (_bits == null)
+            {
                 CreateBits();
             }
             return _bits;
@@ -46,7 +47,7 @@ public class BasicAttack : IAction
         {
             foreach (IActionBit a in _bits)
             {
-                ((HitBit) a).target = this.target;
+                ((HitBit)a).target = this.target;
             }
         }
     }
@@ -58,12 +59,20 @@ public class BasicAttack : IAction
         AD = ad;
         hitVFX = v;
     }
+    public BasicAttack(Hero a, int ad, WeaponData weapon, VisualEffect v, GameObject t)
+    {
+        actor = a;
+        weaponData = weapon;
+        AD = ad;
+        hitVFX = v;
+        token = t;
+    }
     public void SetTarget(ICharacter t)
     {
         target = t;
     }
     public IAction Copy()
     {
-        return new BasicAttack(actor, AD, weaponData, hitVFX);
+        return new BasicAttack(actor, AD, weaponData, hitVFX, token);
     }
 }
