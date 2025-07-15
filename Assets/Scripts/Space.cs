@@ -15,9 +15,9 @@ public class Space : MonoBehaviour
 
     public void InitializeTile(Vector2Int bp)
     {
-        this.transform.position = new Vector3(bp.x, 0, bp.y * BattleField.Instance.w);
+        this.transform.position = new Vector3(bp.x * BattleField.Instance.meter, 0, bp.y * BattleField.Instance.distBetweenLanes);
         boardPosition = bp;
-        if (boardPosition.x % 2 == 0)
+        if ((boardPosition.x / 5) % 2 == 0)
         {
             this.GetComponent<MeshRenderer>().materials = new Material[] { mat1 };
         }

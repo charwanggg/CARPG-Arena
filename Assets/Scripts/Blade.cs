@@ -24,8 +24,8 @@ public class Blade :  MonoBehaviour, IWeapon
         player = p;
         ResetActionList();
     }
-    public float scalingFactor => weaponData.scalingFactor;
-    public Stat scalingStat => weaponData.scalingStat;
+    public float ScalingFactor => weaponData.scalingFactor;
+    public Stat ScalingStat => weaponData.scalingStat;
     public int BD => weaponData.BD;
     public int AD
     {
@@ -37,13 +37,13 @@ public class Blade :  MonoBehaviour, IWeapon
             }
             else
             {
-                return (int) (BD + scalingFactor * (float) player.GetStat(scalingStat));
+                return (int) (BD + ScalingFactor * (float) player.GetStat(ScalingStat));
             }
         }
     }
 
-    public string name => _name;
-    public int range => 5;
+    public string Name => _name;
+    public int Range => 5;
 
     private void ResetActionList() {
         actionList = new List<IAction>

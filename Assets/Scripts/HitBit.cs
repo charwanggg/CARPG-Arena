@@ -6,25 +6,22 @@ using UnityEngine.VFX;
 
 public class HitBit : IActionBit
 {
-    private ICharacter actor;
-    public ICharacter target;
-    private float damage;
+    public ICharacter Actor { get; set; }
+    public ICharacter Target { get; set; }
+    public float Damage { get; set; }
+    public float ResolveDuration { get; set; }
+    public Vector2Int Range { get; set; }
     private IReaction reaction;
-    public float dur { get; private set; }
     private VisualEffect vfx;
-    public HitBit(ICharacter a, ICharacter t, int d, IReaction r)
+    public HitBit()
     {
-        actor = a;
-        target = t;
-        damage = d;
-        reaction = r;
-        dur = 0.5f;
+        
     }
     public HitBit(ICharacter a, int d)
     {
-        actor = a;
-        damage = d;
-        dur = 0.5f;
+        Actor = a;
+        Damage = d;
+        ResolveDuration = 0.5f;
     }
 
     public IEnumerator AnimationCoroutine
@@ -32,9 +29,9 @@ public class HitBit : IActionBit
         get
         {
             vfx.enabled = true;
-            vfx.transform.position = target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+            vfx.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
             vfx.Play();
-            yield return new WaitForSeconds(dur);
+            yield return new WaitForSeconds(ResolveDuration);
             vfx.enabled = false;
         }
     }
@@ -45,16 +42,26 @@ public class HitBit : IActionBit
     }
     public void Resolve(out string info)
     {
-        if (reaction != null)
+        if (BattleField.Instance.DistanceBetween(Actor, Target).x > Range.x
+        || BattleField.Instance.DistanceBetween(Actor, Target).y > Range.y)
         {
-            damage *= reaction.DMGmult;
-            info = reaction.resolutionInfo;
+            info = "Miss!";
+            PopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
         else
         {
-            info = "Hit!";
+            if (reaction != null)
+            {
+                Damage *= reaction.DMGmult;
+                info = reaction.ResolutionInfo;
+            }
+            else
+            {
+                info = "Hit!";
+            }
+            int postMit = Target.TakeDamage((int)Damage);
+            PopUpManager.Instance.DisplayPopUp("-" + postMit, 1f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
-        target.TakeDamage((int)damage);
     }
 
     public void SetVFX(VisualEffect v)

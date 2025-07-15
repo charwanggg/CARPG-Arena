@@ -7,7 +7,6 @@ public class BasicAttack : IAction
 {
     public string name => "Basic Attack";
     public GameObject token { get; private set; }
-
     public WeaponData weaponData { get; private set; }
     public string description
     {
@@ -40,14 +39,17 @@ public class BasicAttack : IAction
     private void CreateBits()
     {
         _bits = new List<IActionBit>();
-        HitBit hb = new HitBit(actor, AD);
+        HitBit hb = new HitBit(actor, AD)
+        {
+            Range = weaponData.range,
+        };
         hb.SetVFX(hitVFX);
         _bits.Add(hb);
         if (target != null)
         {
             foreach (IActionBit a in _bits)
             {
-                ((HitBit)a).target = this.target;
+                ((HitBit)a).Target = this.target;
             }
         }
     }

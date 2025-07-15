@@ -2,7 +2,7 @@ using UnityEngine;
 
 public interface IReaction
 {
-    string resolutionInfo { get; }
+    string ResolutionInfo { get; }
     float DMGmult { get; }
     int ActionCost { get; }
 }

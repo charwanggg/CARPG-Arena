@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class MoveAction : IAction
@@ -13,11 +14,13 @@ public class MoveAction : IAction
     public bool isAttack => false;
     public int metersLeft { get; private set; }
     public ICharacter actor { get; private set; }
+    private Vector2Int lastBoardPos;
     public MoveAction(ICharacter a, int meters)
     {
         actor = a;
         moves = new List<MoveBit>();
         metersLeft = meters;
+        lastBoardPos = ((IUnit) a).BoardPosition;
     }
     public List<IActionBit> bits
     {
@@ -35,13 +38,34 @@ public class MoveAction : IAction
     [SerializeField] public GameObject moveToken;
     private List<MoveBit> moves;
 
-    public void Add(MoveBit m)
+    public bool Add(MoveBit m)
     {
-        if (metersLeft > 0)
+        if (isCrossLane(m))
+        {
+            if (metersLeft >= 5)
+            {
+                metersLeft -= 5;
+                moves.Add(m);
+                lastBoardPos = m.destination;
+                return true;
+            }
+        }
+        else if (metersLeft > 0)
         {
             metersLeft--;
             moves.Add(m);
-        }   
+            lastBoardPos = m.destination;
+            return true;
+        }
+        return false;
+    }
+
+    private bool isCrossLane(MoveBit m) {
+        if ((lastBoardPos - m.destination).x != 0)
+        {
+            return true;
+        }
+        return false;
     }
 
     public IAction Copy()

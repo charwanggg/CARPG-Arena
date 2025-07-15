@@ -10,7 +10,7 @@ public class MoveBit : IActionBit
     private IUnit unit;
     private float _dur;
     private VisualEffect vfx;
-    private Vector2Int destination;
+    public Vector2Int destination { get; private set; }
     private int movespeed;
     public MoveBit(ICharacter a, Vector2Int d, int ms)
     {
@@ -28,7 +28,7 @@ public class MoveBit : IActionBit
         }
     }
 
-    public float dur
+    public float ResolveDuration
     {
         get
         {
@@ -61,9 +61,9 @@ public class MoveBit : IActionBit
             Vector3 start = actor.ObjectTransform.position;
             Vector3 end = BattleField.BoardToWorldSpace(destination);
             float elapsed = 0f;
-            while (elapsed < dur)
+            while (elapsed < ResolveDuration)
             {
-                float t = elapsed / dur;
+                float t = elapsed / ResolveDuration;
                 actor.ObjectTransform.position = Vector3.Lerp(start, end, t);
                 elapsed += Time.deltaTime;
                 yield return null;

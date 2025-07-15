@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface ICharacter
+public interface ICharacter: IUnit
 {
     int? DuelID { get; }
     int Health { get; }
@@ -17,13 +17,15 @@ public interface ICharacter
     bool canReact { get; }
     IEnumerable<IAction> GetAvailableActions();
     //IAction DeclareAction(IAction action);
-    void TakeDamage(int damage);
+    int TakeDamage(int damage);
     void ResetActionCount();
     void StartTurn();
     void EndTurn();
     void StartRound(int roundNum);
     void EndRound(int roundNum);
     void AssignDuelID(int id);
+    void PromptTurn();
+    void PromptReaction(List<IActionBit> toR);
     event System.Action<int, int, int> OnHealthChanged; // (current, prev, max)
     event System.Action<int> OnSTMChanged;
     event System.Action<int> OnPoiseChanged;

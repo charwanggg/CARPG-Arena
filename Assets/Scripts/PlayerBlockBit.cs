@@ -10,7 +10,7 @@ public class PlayerBlockBit : IReaction
     private float _neg;
     public float DMGmult => 1 - _neg;
     public int ActionCost => 1;
-    public string resolutionInfo => "Blocked!";
+    public string ResolutionInfo => "Blocked!";
     public PlayerBlockBit(Hero p)
     {
         reactor = p;

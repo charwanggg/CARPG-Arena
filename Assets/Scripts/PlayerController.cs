@@ -135,7 +135,8 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyUp(KeyCode.W))
         {
             dir = new Vector2Int(0, 1);
-        } else if (Input.GetKeyUp(KeyCode.A))
+        }
+        if (Input.GetKeyUp(KeyCode.A))
         {
             dir = new Vector2Int(1, 0);
         }
@@ -150,12 +151,12 @@ public class PlayerController : MonoBehaviour
         if (dir != null)
         {
             Vector2Int newBoardPos = BattleField.WorldToBoardSpace(ghost.transform.position) + (Vector2Int) dir;
-            if (BattleField.Instance.isLegalSpace(newBoardPos) && ((MoveAction) currAction).metersLeft > 0)
+            if (BattleField.Instance.isLegalSpace(newBoardPos))
             {
-                Debug.Log(currAction + " " + AssignedCharacter);
-                ((MoveAction)currAction).Add(new MoveBit(AssignedCharacter, newBoardPos, AssignedCharacter.SPD));
-                Debug.Log(newBoardPos);
-                ghost.transform.position = BattleField.BoardToWorldDelta(newBoardPos);
+                if (((MoveAction)currAction).Add(new MoveBit(AssignedCharacter, newBoardPos, AssignedCharacter.SPD)))
+                {
+                    ghost.transform.position = BattleField.BoardToWorldDelta(newBoardPos);
+                }
             }
             dir = null;
         }

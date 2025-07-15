@@ -7,7 +7,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Hero : MonoBehaviour, ICharacter, IUnit
+public class Hero : MonoBehaviour, ICharacter
 {
     /*
     Stats and Stat Set Up
@@ -94,6 +94,7 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
     public int BlockFocus { get; private set; }
     public int ParryFocus { get; private set; }
     public bool canReact => true;
+    private DuelManager dm;
     public void Awake()
     {
         maxHP = 100 + 5 * VIT;
@@ -113,6 +114,8 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
         OnRoundStart += (a) => ResetActionCount();
 
         CurrState = PCState.Waiting;
+
+        dm = DuelManager.Instance;
 
         UpdateInventory();
     }
@@ -197,11 +200,19 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
     {
         OnDeclareTurn?.Invoke(l);
         CurrState = PCState.Waiting;
+        if (actionCount == 0)
+        {
+            dm.PlayerEndsRound(this);
+        }
     }
     public void EndReactionDeclaration()
     {
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
+        if (actionCount == 0)
+        {
+            dm.PlayerEndsRound(this);
+        }
     }
     public void StartRound(int roundNum)
     {
@@ -211,12 +222,13 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
     {
         OnRoundEnd?.Invoke(roundNum);
     }
-    public void TakeDamage(int damage)
+    public int TakeDamage(int damage)
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
         Health -= (int)postMit;
         Poise -= (int)postMit;
+        return (int)postMit;
     }
 
     /*ACTIONS*/
@@ -311,7 +323,7 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
         }
 
         declaredTurn = new List<IAction>();
-        DuelManager.Instance.LockInTurn(sentTurn, (int)DuelID);
+        dm.LockInTurn(sentTurn, (int)DuelID);
         EndDeclaration(sentTurn);
     }
 
@@ -365,7 +377,7 @@ public class Hero : MonoBehaviour, ICharacter, IUnit
     }
     public void ResetActionCount()
     {
-        _ac = Mathf.Clamp(0, _ac + 6, 9);
+        actionCount = Mathf.Clamp(0, _ac + 6, 9);
     }
     
     public void AssignDuelID(int id)

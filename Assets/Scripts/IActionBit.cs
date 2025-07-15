@@ -5,7 +5,7 @@ using UnityEngine.VFX;
 
 public interface IActionBit
 {
-    float dur { get; }
+    float ResolveDuration { get; }
     IEnumerator AnimationCoroutine { get; }
     void Resolve(out string info);
 }
