@@ -43,7 +43,6 @@ public class MoveBit : IActionBit
     public void Resolve(out string info)
     {
         info = "";
-        unit.MoveTo(destination);
     }
     public void SetVFX(VisualEffect v)
     {
@@ -54,10 +53,11 @@ public class MoveBit : IActionBit
         return null;
     }
 
-    public IEnumerator AnimationCoroutine
+    public IEnumerator ResolveCoroutine
     {
         get
         {
+            unit.MoveTo(destination);
             Vector3 start = actor.ObjectTransform.position;
             Vector3 end = BattleField.BoardToWorldSpace(destination);
             float elapsed = 0f;

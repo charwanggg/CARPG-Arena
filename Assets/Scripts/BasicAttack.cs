@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 public class BasicAttack : IAction
 {
     public string name => "Basic Attack";
-    public GameObject token { get; private set; }
+    public GameObject token { get; set; }
     public WeaponData weaponData { get; private set; }
     public string description
     {
@@ -24,7 +24,9 @@ public class BasicAttack : IAction
     private ICharacter target;
     private int AD;
     private VisualEffect hitVFX;
+    private AnimationClip AttackAnimation;
     private List<IActionBit> _bits;
+    private IWeapon weaponObj;
     public List<IActionBit> bits
     {
         get
@@ -39,11 +41,15 @@ public class BasicAttack : IAction
     private void CreateBits()
     {
         _bits = new List<IActionBit>();
-        HitBit hb = new HitBit(actor, AD)
+        HitBit hb = new HitBit()
         {
+            Actor = actor,
+            Damage = AD,
             Range = weaponData.range,
+            ResolveDuration = 1f,
+            Animation = AttackAnimation,
+            HitVFX = hitVFX,
         };
-        hb.SetVFX(hitVFX);
         _bits.Add(hb);
         if (target != null)
         {
@@ -53,20 +59,14 @@ public class BasicAttack : IAction
             }
         }
     }
-
-    public BasicAttack(Hero a, int ad, WeaponData weapon, VisualEffect v)
+    public BasicAttack(Hero a, IWeapon weapon, GameObject t)
     {
         actor = a;
-        weaponData = weapon;
-        AD = ad;
-        hitVFX = v;
-    }
-    public BasicAttack(Hero a, int ad, WeaponData weapon, VisualEffect v, GameObject t)
-    {
-        actor = a;
-        weaponData = weapon;
-        AD = ad;
-        hitVFX = v;
+        weaponObj = weapon;
+        weaponData = weapon.WeaponInfo;
+        AD = weapon.AD;
+        hitVFX = weapon.HitVFX;
+        AttackAnimation = weapon.BasicAttackAnimation;
         token = t;
     }
     public void SetTarget(ICharacter t)
@@ -75,6 +75,6 @@ public class BasicAttack : IAction
     }
     public IAction Copy()
     {
-        return new BasicAttack(actor, AD, weaponData, hitVFX, token);
+        return new BasicAttack(actor, weaponObj, token);
     }
 }

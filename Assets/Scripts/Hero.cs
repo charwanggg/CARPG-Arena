@@ -87,6 +87,8 @@ public class Hero : MonoBehaviour, ICharacter
             OnPoiseChanged?.Invoke(newVal - currPoise);
         }
     }
+    [SerializeField] private CharacterAnimator animator;
+    public CharacterAnimator Animator => animator;
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
     public Transform ObjectTransform { get => this.transform; }

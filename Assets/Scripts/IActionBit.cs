@@ -6,6 +6,6 @@ using UnityEngine.VFX;
 public interface IActionBit
 {
     float ResolveDuration { get; }
-    IEnumerator AnimationCoroutine { get; }
+    IEnumerator ResolveCoroutine { get; }
     void Resolve(out string info);
 }

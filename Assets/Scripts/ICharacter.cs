@@ -15,6 +15,7 @@ public interface ICharacter: IUnit
     string name { get; set; }
     Transform ObjectTransform { get; }
     bool canReact { get; }
+    CharacterAnimator Animator { get; }
     IEnumerable<IAction> GetAvailableActions();
     //IAction DeclareAction(IAction action);
     int TakeDamage(int damage);

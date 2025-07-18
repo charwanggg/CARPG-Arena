@@ -11,12 +11,18 @@ public class Blade :  MonoBehaviour, IWeapon
     [SerializeField] private string _name;
     private Hero player;
     [SerializeField] private WeaponData weaponData;
-    [SerializeField] private VisualEffect AttackVFX;
+    public WeaponData WeaponInfo => weaponData;
+    public float ScalingFactor => weaponData.scalingFactor;
+    public Stat ScalingStat => weaponData.scalingStat;
+    [SerializeField] private VisualEffect hitVFX;
+    public VisualEffect HitVFX => hitVFX;
+    [SerializeField] private AnimationClip basicAttackAnim;
+    public AnimationClip BasicAttackAnimation => basicAttackAnim;
     private List<IAction> actionList;
     
     void Start()
     {
-        AttackVFX.enabled = false;
+        hitVFX.enabled = false;
         ResetActionList();
     }
     public void AssignPlayer(Hero p)
@@ -24,8 +30,8 @@ public class Blade :  MonoBehaviour, IWeapon
         player = p;
         ResetActionList();
     }
-    public float ScalingFactor => weaponData.scalingFactor;
-    public Stat ScalingStat => weaponData.scalingStat;
+
+    
     public int BD => weaponData.BD;
     public int AD
     {
@@ -43,12 +49,11 @@ public class Blade :  MonoBehaviour, IWeapon
     }
 
     public string Name => _name;
-    public int Range => 5;
 
     private void ResetActionList() {
         actionList = new List<IAction>
         {
-            new BasicAttack(player, AD, weaponData, AttackVFX, weaponData.basicAttackToken)
+            new BasicAttack(player, this, weaponData.basicAttackToken)
         };
     }
 

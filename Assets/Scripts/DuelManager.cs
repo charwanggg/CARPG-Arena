@@ -210,10 +210,7 @@ public class DuelManager : MonoBehaviour
     {
         foreach (IActionBit bit in bits)
         {
-            string resolutionInfo;
-            bit.Resolve(out resolutionInfo);
-            Debug.Log(resolutionInfo);
-            if (bit.AnimationCoroutine != null) yield return StartCoroutine(bit.AnimationCoroutine);
+            yield return StartCoroutine(bit.ResolveCoroutine);
         }
     }
     void PromptAction()
