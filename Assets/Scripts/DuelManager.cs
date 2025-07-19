@@ -202,21 +202,9 @@ public class DuelManager : MonoBehaviour
     {
         foreach (IAction action in actions)
         {
-            yield return StartCoroutine(ResolveActionBits(action.bits));
+            yield return StartCoroutine(action.ResolveCoroutine);
         }
         NextTurn();
-    }
-    IEnumerator ResolveActionBits(List<IActionBit> bits)
-    {
-        foreach (IActionBit bit in bits)
-        {
-            yield return StartCoroutine(bit.ResolveCoroutine);
-        }
-    }
-    void PromptAction()
-    {
-        //Create a TextInput Object
-        //Wait for it to be entered
     }
 
     public bool canAct()

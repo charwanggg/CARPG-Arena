@@ -1,7 +1,10 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using UnityEngine;
-
+using UnityEngine.VFX;
 public class MoveAction : IAction
 {
     public string name => "Move";
@@ -15,12 +18,17 @@ public class MoveAction : IAction
     public int metersLeft { get; private set; }
     public ICharacter actor { get; private set; }
     private Vector2Int lastBoardPos;
+    private float MoveSpeed;
     public MoveAction(ICharacter a, int meters)
     {
+        if (a is Hero)
+        {
+            MoveSpeed = ((Hero)a).SPD;
+        }
         actor = a;
         moves = new List<MoveBit>();
         metersLeft = meters;
-        lastBoardPos = ((IUnit) a).BoardPosition;
+        lastBoardPos = ((IUnit)a).BoardPosition;
     }
     public List<IActionBit> bits
     {
@@ -60,7 +68,8 @@ public class MoveAction : IAction
         return false;
     }
 
-    private bool isCrossLane(MoveBit m) {
+    private bool isCrossLane(MoveBit m)
+    {
         if ((lastBoardPos - m.destination).x != 0)
         {
             return true;
@@ -75,12 +84,34 @@ public class MoveAction : IAction
 
     public void RemoveLast()
     {
-        
-    }
 
-    public static void BeginMovingCoroutine(List<Vector2Int> stoppingPoints)
+    }
+    public IEnumerator ResolveCoroutine
     {
-
+        get
+        {
+            foreach (IActionBit bit in bits)
+            {
+                string info;
+                MoveBit mBit = (MoveBit)bit;
+                bit.Resolve(out info);
+                float ResolveDuration = 0.2f;
+                if (MoveSpeed != 0)
+                {
+                    ResolveDuration = 1 / MoveSpeed;
+                }
+                Vector3 start = actor.ObjectTransform.position;
+                Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                float elapsed = 0f;
+                while (elapsed < ResolveDuration)
+                {
+                    float t = elapsed / ResolveDuration;
+                    actor.ObjectTransform.position = Vector3.Lerp(start, end, t);
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+                actor.ObjectTransform.position = end;
+            }
+        }
     }
-    
 }

@@ -1,4 +1,7 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -38,27 +41,6 @@ public class BasicAttack : IAction
             return _bits;
         }
     }
-    private void CreateBits()
-    {
-        _bits = new List<IActionBit>();
-        HitBit hb = new HitBit()
-        {
-            Actor = actor,
-            Damage = AD,
-            Range = weaponData.range,
-            ResolveDuration = 1f,
-            Animation = AttackAnimation,
-            HitVFX = hitVFX,
-        };
-        _bits.Add(hb);
-        if (target != null)
-        {
-            foreach (IActionBit a in _bits)
-            {
-                ((HitBit)a).Target = this.target;
-            }
-        }
-    }
     public BasicAttack(Hero a, IWeapon weapon, GameObject t)
     {
         actor = a;
@@ -69,10 +51,49 @@ public class BasicAttack : IAction
         AttackAnimation = weapon.BasicAttackAnimation;
         token = t;
     }
+    private void CreateBits()
+    {
+        _bits = new List<IActionBit>();
+        HitBit hb = new HitBit()
+        {
+            Actor = actor,
+            Damage = AD,
+            Range = weaponData.range,
+        };
+        _bits.Add(hb);
+        if (target != null)
+        {
+            foreach (IActionBit a in _bits)
+            {
+                ((HitBit)a).Target = this.target;
+            }
+        }
+    }
+
+    public IEnumerator ResolveCoroutine
+    {
+        get
+        {
+            actor.Animator.PlayAnim(AttackAnimation);
+            yield return new WaitForSeconds(0.5f);
+            string info = "";
+            bits.ElementAt(0).Resolve(out info);
+            if (info == "hit")
+            {
+                hitVFX.enabled = true;
+                hitVFX.transform.position = target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                hitVFX.Play();
+            }
+            yield return new WaitForSeconds(1f);
+            hitVFX.Stop();
+        }
+    }
+
     public void SetTarget(ICharacter t)
     {
         target = t;
     }
+
     public IAction Copy()
     {
         return new BasicAttack(actor, weaponObj, token);
