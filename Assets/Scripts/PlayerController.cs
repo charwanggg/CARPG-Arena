@@ -20,7 +20,8 @@ public class PlayerController : MonoBehaviour
     public enum InputState
     {
         Default,
-        Movement
+        Movement,
+        CardinalAiming,
     }
     void Start()
     {
@@ -35,21 +36,18 @@ public class PlayerController : MonoBehaviour
     {
         if (isEnabled)
         {
-
             if (AssignedCharacter.CurrState == PCState.Acting)
             {
                 if (ghost == null)
                 {
                     ghost = Instantiate(ghostPrefab, AssignedCharacter.transform.GetChild(0).position, AssignedCharacter.transform.rotation);
                 }
-                if (currInputState == InputState.Default)
+                switch (currInputState)
                 {
-                    HandleTurnInput();
-                }
-                else if (currInputState == InputState.Movement)
-                {
-                    HandleMovementInput();
-                }                
+                    case InputState.Movement: HandleMovementInput(); break;
+                    case InputState.CardinalAiming: HandleCardinalDirectionAim(); break;
+                    default: HandleTurnInput(); break;
+                }      
             }
             else if (AssignedCharacter.CurrState == PCState.Reacting)
             {
@@ -79,6 +77,13 @@ public class PlayerController : MonoBehaviour
             Debug.Log("Movement Hovered");
             currInputState = InputState.Movement;
             ghost.GetComponent<Ghost>().SetMoveAction((MoveAction)currAction);
+        }
+        if (Input.GetKeyUp(KeyCode.Q))
+        {
+            currAction = AssignedCharacter.HoverAction(11);
+            Debug.Log(currAction);
+            Debug.Log("Skill Hovered");
+            currInputState = InputState.CardinalAiming;
         }
         if (Input.GetKeyUp(KeyCode.Backspace))
         {
@@ -151,6 +156,7 @@ public class PlayerController : MonoBehaviour
         if (dir != null)
         {
             Vector2Int newBoardPos = BattleField.WorldToBoardSpace(ghost.transform.position) + (Vector2Int) dir;
+            Debug.Log(newBoardPos + " " + BattleField.Instance.isLegalSpace(newBoardPos) + " " + BattleField.Instance.Board[newBoardPos.x, newBoardPos.y].onThisSpace);
             if (BattleField.Instance.isLegalSpace(newBoardPos))
             {
                 if (((MoveAction)currAction).Add(new MoveBit(AssignedCharacter, newBoardPos, AssignedCharacter.SPD)))
@@ -166,6 +172,46 @@ public class PlayerController : MonoBehaviour
             Debug.Log(currAction.bits.Count);
             AssignedCharacter.LockInHoveredAction();
             currInputState = InputState.Default;
+        }
+    }
+
+    void HandleCardinalDirectionAim()
+    {
+        //TODO: Hover Indicator Display
+        if (Input.GetMouseButtonUp(0))
+        {
+            Ray ray = camera.ScreenPointToRay(Input.mousePosition);
+            Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
+            float distance;
+
+            if (plane.Raycast(ray, out distance))
+            {
+                Vector3 worldDirection = ray.GetPoint(distance) - AssignedCharacter.ObjectTransform.position;
+                Vector2Int direction = ToCardinalDirection(new Vector2(worldDirection.x, worldDirection.z));
+                Debug.Log(worldDirection + " " + direction);
+
+                ((CardinalAiming)currAction).TargetDirection(direction);
+                AssignedCharacter.LockInHoveredAction();
+
+                ((Originate)currAction).SetOrigin(BattleField.WorldToBoardSpace(ghost.transform.position));
+                
+                currInputState = InputState.Default;
+            }
+            
+        }
+    }
+
+    public enum CardinalDirection { North, South, East, West }
+
+    public static Vector2Int ToCardinalDirection(Vector2 input)
+    {
+        if (Mathf.Abs(input.x) > Mathf.Abs(input.y))
+        {
+            return input.x > 0 ? new Vector2Int(0, 1) : new Vector2Int(0, -1);
+        }
+        else
+        {
+            return input.y > 0 ? new Vector2Int(1, 0) : new Vector2Int(-1, 0);
         }
     }
 

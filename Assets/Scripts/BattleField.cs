@@ -65,6 +65,15 @@ public class BattleField : MonoBehaviour
         return new Vector2Int((int)worldPosition.z / (int)BattleField.Instance.distBetweenLanes, (int)(worldPosition.x / BattleField.Instance.meter));
     }
 
+    public bool withinBounds(Vector2Int boardSpace)
+    {
+        if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)
+        {
+            return false;
+        }
+        return true;
+    }
+
     public bool isLegalSpace(Vector2Int boardSpace)
     {
         if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)

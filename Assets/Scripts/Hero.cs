@@ -134,6 +134,7 @@ public class Hero : MonoBehaviour, ICharacter
         BoardPosition = boardLoc;
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
         this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
     }
 
     public void MoveTo(Vector2Int boardLoc)
@@ -264,7 +265,11 @@ public class Hero : MonoBehaviour, ICharacter
     {
         int skillID = ID % 10;
         int weapon = ID / 10;
-        IAction ret = inventory[weapon].GetTargetedAction(skillID, c);
+        IAction ret = inventory[weapon].GetRawAction(skillID);
+        if (ret is SingleTarget)
+        {
+            ((SingleTarget)ret).TargetCharacter(c);
+        }
         print("Action Cost" + ret.ActionCost);
         actionCount -= ret.ActionCost;
         declaredTurn.Add(ret);
@@ -279,7 +284,7 @@ public class Hero : MonoBehaviour, ICharacter
         if (weapon == -1)
         {
             return GetBasicAction(skillID);
-        } 
+        }
         return inventory[weapon].GetRawAction(skillID);
     }
     public IAction GetBasicAction(int ID)

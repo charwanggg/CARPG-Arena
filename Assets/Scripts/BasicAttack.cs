@@ -6,10 +6,10 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class BasicAttack : IAction
+public class BasicAttack : IAction, SingleTarget
 {
     public string name => "Basic Attack";
-    public GameObject token { get; set; }
+    public GameObject Token { get; set; }
     public WeaponData weaponData { get; private set; }
     public string description
     {
@@ -22,7 +22,7 @@ public class BasicAttack : IAction
     }
     public int ActionCost => weaponData.baActionCount;
     public int STMCost => 0;
-    public bool isAttack => true;
+    public bool IsAttack => true;
     private Hero actor;
     private ICharacter target;
     private int AD;
@@ -49,7 +49,7 @@ public class BasicAttack : IAction
         AD = weapon.AD;
         hitVFX = weapon.HitVFX;
         AttackAnimation = weapon.BasicAttackAnimation;
-        token = t;
+        Token = t;
     }
     private void CreateBits()
     {
@@ -89,13 +89,13 @@ public class BasicAttack : IAction
         }
     }
 
-    public void SetTarget(ICharacter t)
+    public void TargetCharacter(ICharacter t)
     {
         target = t;
     }
 
     public IAction Copy()
     {
-        return new BasicAttack(actor, weaponObj, token);
+        return new BasicAttack(actor, weaponObj, Token);
     }
 }

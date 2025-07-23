@@ -14,7 +14,7 @@ public class MoveAction : IAction
         get { return 1; }
     }
     public int STMCost => 0;
-    public bool isAttack => false;
+    public bool IsAttack => false;
     public int metersLeft { get; private set; }
     public ICharacter actor { get; private set; }
     private Vector2Int lastBoardPos;
@@ -42,7 +42,7 @@ public class MoveAction : IAction
             return ret;
         }
     }
-    public GameObject token { get; }
+    public GameObject Token { get; }
     [SerializeField] public GameObject moveToken;
     private List<MoveBit> moves;
 

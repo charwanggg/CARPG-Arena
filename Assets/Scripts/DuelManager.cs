@@ -107,7 +107,7 @@ public class DuelManager : MonoBehaviour
             heroesToReact = new Dictionary<ICharacter, List<IActionBit>>();
             foreach (IAction a in declaredActions)
             {
-                declaredBits.AddRange(a.bits);
+                declaredBits.AddRange(a.bits);  
                 foreach (IActionBit bit in a.bits)
                 {
                     if (bit is HitBit)
@@ -188,11 +188,16 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Reactions locked in for " + c.name);
         heroesToReact.Remove(c);
-        Debug.Log("No longer waiting for response from " + c.name);
+        Debug.Log("No longer waiting for response from " + c.name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
             StartCoroutine(ResolveActions(declaredActions));
+        }
+
+        foreach (KeyValuePair<ICharacter, List<IActionBit>> react in heroesToReact)
+        {
+            Debug.Log(react.Key.name);
         }
 
     }

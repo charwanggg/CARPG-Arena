@@ -39,7 +39,7 @@ public class PlayerCanvas : MonoBehaviour
             whiteDelay[i] = Mathf.Infinity;
             if (i != ownerID)
             {
-                Debug.Log("DID DONE");
+
                 GameObject g = Instantiate(EnemyUIPrefab, EnemyUIContainer.transform);
                 nameCards[i] = g.GetComponent<UINameCard>();
             }
@@ -67,7 +67,7 @@ public class PlayerCanvas : MonoBehaviour
     public void UpdateTurnDeclaration(List<IAction> actions) {
         foreach (IAction a in actions)
         {
-            Instantiate(a.token, ActionDeclaration);
+            Instantiate(a.Token, ActionDeclaration);
         }
     }
 

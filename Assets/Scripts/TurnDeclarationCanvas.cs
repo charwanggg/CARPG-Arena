@@ -26,13 +26,13 @@ public class TurnDeclarationCanvas : MonoBehaviour
     }
     public void AddDeclaration(IAction a)
     {
-        if (a.token == null)
+        if (a.Token == null)
         {
             Instantiate(genericToken, content);
         }
         else
         {
-            Instantiate(a.token, content);
+            Instantiate(a.Token, content);
         }
     }
 
