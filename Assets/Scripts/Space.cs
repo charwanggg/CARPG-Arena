@@ -17,7 +17,9 @@ public class Space : MonoBehaviour
     {
         this.transform.position = new Vector3(bp.x * BattleField.Instance.meter, 0, bp.y * BattleField.Instance.distBetweenLanes);
         boardPosition = bp;
-        if ((boardPosition.x / 5) % 2 == 0)
+        // if ((boardPosition.x / 5) % 2 == 0)
+        if ((boardPosition.y % 2 == 0 && boardPosition.x % 2 == 0) ||
+        (boardPosition.y % 2 == 1 && boardPosition.x % 2 == 1))
         {
             this.GetComponent<MeshRenderer>().materials = new Material[] { mat1 };
         }

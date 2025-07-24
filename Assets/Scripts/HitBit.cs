@@ -46,7 +46,7 @@ public class HitBit : IActionBit
                 info = "hit";
             }
             int postMit = Target.TakeDamage((int)Damage);
-            PopUpManager.Instance.DisplayPopUp("-" + postMit, 1f, Target.ObjectTransform.position + Vector3.up * 3f);
+            PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
     }
 }

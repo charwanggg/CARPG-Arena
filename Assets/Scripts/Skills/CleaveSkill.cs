@@ -142,8 +142,8 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                //actor.Animator.PlayAnim(cleaveSkill.animClip);
-                yield return new WaitForSeconds(0.4f);
+                actor.Animator.PlayAnim(cleaveSkill.animClip);
+                yield return new WaitForSeconds(0.83f);
                 cleaveSkill.SlashVFX.enabled = true;
                 cleaveSkill.SlashVFX.Play();
                 cleaveSkill.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
@@ -159,7 +159,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     rot = 180f;
                 cleaveSkill.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
 
-                yield return new WaitForSeconds(0.23f);
+                yield return new WaitForSeconds(0.15f);
                 foreach (IActionBit bit in bits)
                 {
                     string info;
