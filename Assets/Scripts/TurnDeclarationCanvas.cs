@@ -1,40 +1,53 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TurnDeclarationCanvas : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private GameObject declaration;
-    [SerializeField] private GameObject reactionDeclaration;
-
-
-    //Replace With easier
-    public GameObject AttackToken;
-    public GameObject BlockToken;
-    public GameObject emptyReaction;
-
-    void Start()
+    private static TurnDeclarationCanvas instance;
+    
+    public static TurnDeclarationCanvas Instance
     {
-
+        get => instance;
+    }
+    [SerializeField] private Transform content;
+    [SerializeField] private GameObject genericToken;
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+    public void AddDeclaration(IAction a)
+    {
+        if (a.Token == null)
+        {
+            Instantiate(genericToken, content);
+        }
+        else
+        {
+            Instantiate(a.Token, content);
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    public void Clear()
     {
+        List<GameObject> children = new List<GameObject>();
 
-    }
+        foreach (Transform child in content)
+        {
+            children.Add(child.gameObject);
+        }
 
-    public void AddDeclaration(Action a) 
-    {
-        
-    }
-    public void InitiatializeReaction()
-    {
-
-    }
-
-    public void UpdateReaction()
-    {
-        
+        foreach (GameObject child in children)
+        {
+            Destroy(child);
+        }
     }
 }

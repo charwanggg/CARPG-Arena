@@ -1,128 +1,139 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 
-public class Round {
+public class Round
+{
     private readonly int _StackMaxSize = 16;
     private ICharacter[] initialOrder;
-    private TurnNode head;
-    private TurnNode tail;
-    private int size;
-    private int endedOn;
     private int l;
-
+    private List<ICharacter> nextRoundOrder;
+    private LinkedList<TurnEvent> turnOrder;
     public Round(ICharacter[] io)
     {
         initialOrder = io;
         l = initialOrder.Length;
-        head = null;
-        tail = null;
-        size = 0;
-        foreach (ICharacter c in io) {
-            Queue(c);
+        turnOrder = new LinkedList<TurnEvent>();
+        nextRoundOrder = new List<ICharacter>();
+        foreach (ICharacter c in io)
+        {
+            turnOrder.AddLast(new CharacterTurn(c));
         }
     }
 
-    public ICharacter Pop() {
-        if (size > 0) {
-            size--;
-            TurnNode h = head;
-            head = h.next;
-            if (h.GetPlayer() is Hero && ((Hero) h.GetPlayer()).actionCount > 0)
-            {
-                Queue(h.GetPlayer());
-            }
-            return h.GetPlayer();
+    public TurnEvent Pop()
+    {
+        if (turnOrder.Count > 0)
+        {
+            TurnEvent h = turnOrder.First.Value;
+            turnOrder.RemoveFirst();
+            turnOrder.AddLast(h);
+            return h;
         }
         return null;
     }
 
+    public bool isOver()
+    {
+        return turnOrder.Count == 0;
+    }
+
     public void Push(ICharacter player)
     {
-        if (size == 0)
-        {
-            TurnNode first = new TurnNode(player);
-            head = first;
-            tail = first;
-            size++;
-            return;
-        }
-        TurnNode oldHead = head;
-        head = new TurnNode(player, oldHead);
-        size++;
-    }
-
-    public void EndRound(ICharacter player)
-    {
-        ICharacter curr = head.GetPlayer();
-        while (curr != null)
-        {
-            if (curr == player)
-            {
-                
-            }
-        }
-    }
-
-    public void Advance(ICharacter player)
-    {
-
-    }
-
-    public ICharacter Peek()
-    {
-        return head.GetPlayer();
+        turnOrder.AddFirst(new CharacterTurn(player));
     }
 
     public void Queue(ICharacter player)
     {
-        if (size == 0)
-        {
-            Debug.Log("First Queued");
-            TurnNode first = new TurnNode(player);
-            head = first;
-            tail = first;
-            size++;
-            return;
-        }
-        TurnNode oldTail = tail;
-        tail = new TurnNode(player);
-        oldTail.next = tail;
-        size++;
+        turnOrder.AddLast(new CharacterTurn(player));
     }
 
-    public List<ICharacter> asList() {
-        List<ICharacter> ret = new List<ICharacter>();
-        TurnNode curr = head;
-        while (curr != null) {
-            ret.Add(curr.GetPlayer());
-            curr = curr.next;
-        }
-        return ret;
-    }
-
-    internal class TurnNode
+    public TurnEvent Peek()
     {
-        internal TurnNode next;
-        private ICharacter player;
-        public TurnNode(ICharacter p)
+        return turnOrder.First.Value;
+    }
+
+    public void EndRound(ICharacter player)
+    {
+        LinkedListNode<TurnEvent> current = turnOrder.First;
+        if (!nextRoundOrder.Contains(player))
         {
-            player = p;
-            next = null;
+            while (current != null)
+            {
+                if (current.Value is CharacterTurn && ((CharacterTurn)current.Value).character == player)
+                {
+                    turnOrder.Remove(current);
+                    Debug.Log(player.name + " has ended their Round");
+                    nextRoundOrder.Add(player);
+                    return;
+                }
+                current = current.Next;
+            }
+            Debug.Log(player.name + " has ended their Round");
+            nextRoundOrder.Add(player);
         }
-        public TurnNode(ICharacter p, TurnNode n)
+    }
+
+    public ICharacter[] NextRoundInitalOrder()
+    {
+        return nextRoundOrder.ToArray();
+    }
+
+    public void Advance(ICharacter player, int positions)
+    {
+        if (turnOrder == null || positions <= 0) return;
+
+        LinkedListNode<TurnEvent> node = turnOrder.First;
+
+        while (node != null)
         {
-            player = p;
-            next = n;
+            if (node.Value is CharacterTurn && ((CharacterTurn)node.Value).character == player)
+            {
+                LinkedListNode<TurnEvent> current = node;
+
+                // Move 'positions' steps up (toward the head)
+                for (int i = 0; i < positions && current.Previous != null; i++)
+                {
+                    current = current.Previous;
+                }
+
+                if (current != node)
+                {
+                    turnOrder.Remove(node);
+                    turnOrder.AddBefore(current, node);
+                }
+                return; // Only move the first matching node
+            }
+            node = node.Next;
         }
-        public TurnNode GetNext() => next;
-        public TurnNode copy()
-        {
-            return new TurnNode(player);
-        }
-        public ICharacter GetPlayer()
-        {
-            return player;
-        }
+    }
+    public List<TurnEvent> asList()
+    {
+        return new List<TurnEvent>(turnOrder);
+    }
+
+    public ICharacter[] GetCharacters()
+    {
+        return initialOrder;
+    }
+}
+
+public abstract class TurnEvent
+{
+    public abstract void Execute();
+}
+
+public class CharacterTurn : TurnEvent
+{
+    public ICharacter character { get; private set; }
+    public CharacterTurn(ICharacter c)
+    {
+        character = c;
+    }
+
+    public override void Execute()
+    {
+        character.PromptTurn();
     }
 }

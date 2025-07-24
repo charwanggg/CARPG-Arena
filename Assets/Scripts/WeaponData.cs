@@ -7,9 +7,17 @@ public class WeaponData : ScriptableObject
     public string name;
     public int id;
     public int BD;
+    public WeaponType weaponType;
     public Stat scalingStat;
     public int scalingFactor;
-    public int range;
+    public Vector2Int range;
     public int baActionCount; //basic attack Action Count;
     public GameObject basicAttackToken;
+}
+
+public enum WeaponType
+{
+    Melee,
+    Ranged,
+    Magic, 
 }

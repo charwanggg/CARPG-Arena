@@ -7,8 +7,10 @@ public class BattleField : MonoBehaviour
     {
         get => instance;
     }
-    public int size;
-    public float w;
+    public int length;
+    public float distBetweenLanes;
+    public float meter;
+    public int laneCount;
     [SerializeField] private GameObject tile;
     private Space[,] board;
     public Space[,] Board => board;
@@ -25,15 +27,15 @@ public class BattleField : MonoBehaviour
     }
     public void InitializeBattleField()
     {
-        board = new Space[3, size];
+        board = new Space[laneCount, length];
         for (int i = this.transform.childCount - 1; i >= 0; i--)
         {
             Destroy(this.transform.GetChild(i).gameObject);
         }
 
-        for (int i = 0; i < size; i++)
+        for (int i = 0; i < length; i++)
         {
-            for (int j = 0; j < 3; j++)
+            for (int j = 0; j < laneCount; j++)
             {
                 GameObject g = Instantiate(tile, this.transform);
                 g.GetComponent<Space>().InitializeTile(new Vector2Int(i, j));
@@ -51,6 +53,44 @@ public class BattleField : MonoBehaviour
     public static Vector3 BoardToWorldSpace(Vector2Int boardSpace)
     {
         return BattleField.Instance.Board[boardSpace.x, boardSpace.y].transform.position;
+    }
+
+    public static Vector3 BoardToWorldDelta(Vector2Int changeInPos)
+    {
+        return new Vector3(BattleField.Instance.meter * changeInPos.y, 0, BattleField.Instance.distBetweenLanes * changeInPos.x);
+    }
+
+    public static Vector2Int WorldToBoardSpace(Vector3 worldPosition)
+    {
+        return new Vector2Int((int)worldPosition.z / (int)BattleField.Instance.distBetweenLanes, (int)(worldPosition.x / BattleField.Instance.meter));
+    }
+
+    public bool withinBounds(Vector2Int boardSpace)
+    {
+        if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    public bool isLegalSpace(Vector2Int boardSpace)
+    {
+        if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)
+        {
+            return false;
+        }
+        if (board[boardSpace.x, boardSpace.y].onThisSpace != null)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    public Vector2Int DistanceBetween(IUnit a, IUnit b)
+    {
+        return new Vector2Int(Mathf.Abs(a.BoardPosition.x - b.BoardPosition.x),
+        Mathf.Abs(a.BoardPosition.y - b.BoardPosition.y));
     }
 }
 

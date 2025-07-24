@@ -15,8 +15,9 @@ MonoBehaviour:
   name: Blade
   id: 0
   BD: 7
+  weaponType: 0
   scalingStat: 2
   scalingFactor: 1
-  range: 5
+  range: {x: 1, y: 5}
   baActionCount: 2
-  basicAttackToken: {fileID: 0}
+  basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}

@@ -1,13 +1,15 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class BasicAttack : IAction
+public class BasicAttack : IAction, SingleTarget
 {
     public string name => "Basic Attack";
-    public GameObject token { get; private set; }
-
+    public GameObject Token { get; set; }
     public WeaponData weaponData { get; private set; }
     public string description
     {
@@ -20,50 +22,80 @@ public class BasicAttack : IAction
     }
     public int ActionCost => weaponData.baActionCount;
     public int STMCost => 0;
-    public bool isAttack => true;
+    public bool IsAttack => true;
     private Hero actor;
     private ICharacter target;
     private int AD;
     private VisualEffect hitVFX;
+    private AnimationClip AttackAnimation;
     private List<IActionBit> _bits;
+    private IWeapon weaponObj;
     public List<IActionBit> bits
     {
         get
         {
-            if (_bits == null) {
+            if (_bits == null)
+            {
                 CreateBits();
             }
             return _bits;
         }
     }
+    public BasicAttack(Hero a, IWeapon weapon, GameObject t)
+    {
+        actor = a;
+        weaponObj = weapon;
+        weaponData = weapon.WeaponInfo;
+        AD = weapon.AD;
+        hitVFX = weapon.HitVFX;
+        AttackAnimation = weapon.BasicAttackAnimation;
+        Token = t;
+    }
     private void CreateBits()
     {
         _bits = new List<IActionBit>();
-        HitBit hb = new HitBit(actor, AD);
-        hb.SetVFX(hitVFX);
+        HitBit hb = new HitBit()
+        {
+            Actor = actor,
+            Damage = AD,
+            Range = weaponData.range,
+        };
         _bits.Add(hb);
         if (target != null)
         {
             foreach (IActionBit a in _bits)
             {
-                ((HitBit) a).target = this.target;
+                ((HitBit)a).Target = this.target;
             }
         }
     }
 
-    public BasicAttack(Hero a, int ad, WeaponData weapon, VisualEffect v)
+    public IEnumerator ResolveCoroutine
     {
-        actor = a;
-        weaponData = weapon;
-        AD = ad;
-        hitVFX = v;
+        get
+        {
+            actor.Animator.PlayAnim(AttackAnimation);
+            yield return new WaitForSeconds(0.5f);
+            string info = "";
+            bits.ElementAt(0).Resolve(out info);
+            if (info == "hit")
+            {
+                hitVFX.enabled = true;
+                hitVFX.transform.position = target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                hitVFX.Play();
+            }
+            yield return new WaitForSeconds(1f);
+            hitVFX.Stop();
+        }
     }
-    public void SetTarget(ICharacter t)
+
+    public void TargetCharacter(ICharacter t)
     {
         target = t;
     }
+
     public IAction Copy()
     {
-        return new BasicAttack(actor, AD, weaponData, hitVFX);
+        return new BasicAttack(actor, weaponObj, Token);
     }
 }

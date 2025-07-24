@@ -34,14 +34,12 @@ public class PlayerCanvas : MonoBehaviour
         nameCards = new UINameCard[players.Length];
         whiteDelay = new float[players.Length];
         whiteBarCoroutine = new Coroutine[players.Length];
-        Debug.Log(ownerID + "GOT TO START");
-        Debug.Log(players.Length + " Num Players");
         for (int i = 0; i < players.Length; i++)
         {
             whiteDelay[i] = Mathf.Infinity;
             if (i != ownerID)
             {
-                Debug.Log("DID DONE");
+
                 GameObject g = Instantiate(EnemyUIPrefab, EnemyUIContainer.transform);
                 nameCards[i] = g.GetComponent<UINameCard>();
             }
@@ -69,7 +67,7 @@ public class PlayerCanvas : MonoBehaviour
     public void UpdateTurnDeclaration(List<IAction> actions) {
         foreach (IAction a in actions)
         {
-            Instantiate(a.token, ActionDeclaration);
+            Instantiate(a.Token, ActionDeclaration);
         }
     }
 

@@ -38,7 +38,7 @@ public class DuelManager : MonoBehaviour
     }
     [SerializeField] private Hero[] players;
     public LayerMask Units;
-    private Hero active;
+    private ICharacter active;
     private Round round;
     private int currID;
     private Dictionary<ICharacter, List<IActionBit>> heroesToReact;
@@ -53,6 +53,7 @@ public class DuelManager : MonoBehaviour
     private State currState;
     private List<IAction> declaredActions;
     private List<IActionBit> declaredBits;
+    public int RoundNumber { get; private set; }
     void Start()
     {
         int currID = 0;
@@ -66,8 +67,9 @@ public class DuelManager : MonoBehaviour
         round = new Round(initialOrder);
         NextTurn();
         BattleField.Instance.InitializeBattleField();
-        players[0].Spawn(new Vector2Int(1, BattleField.Instance.size / 2 - 5));
-        players[1].Spawn(new Vector2Int(1, BattleField.Instance.size / 2 + 5));
+        players[0].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 - 5));
+        players[1].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 + 5));
+        RoundNumber = 1;
     }
 
     void Update()
@@ -85,16 +87,13 @@ public class DuelManager : MonoBehaviour
 
         }
 
-        if (Input.GetKeyDown(KeyCode.W))
+        if (Input.GetKeyDown(KeyCode.O))
         {
-            active = (Hero)round.Pop();
-            active.PromptTurn();
-            print("ACTIVE: " + active.name);
-        }
-        if (Input.GetKeyUp(KeyCode.R))
-        {
-            round.Push(active);
-            print("RALLY: " + round.Peek());
+            TurnEvent t = round.Pop();
+            if (t is CharacterTurn) {
+                active = ((CharacterTurn)t).character;
+            }
+            t.Execute();
         }
     }
 
@@ -108,47 +107,99 @@ public class DuelManager : MonoBehaviour
             heroesToReact = new Dictionary<ICharacter, List<IActionBit>>();
             foreach (IAction a in declaredActions)
             {
-                declaredBits.AddRange(a.bits);
+                declaredBits.AddRange(a.bits);  
                 foreach (IActionBit bit in a.bits)
                 {
                     if (bit is HitBit)
                     {
                         HitBit hbit = (HitBit)bit;
                         List<IActionBit> toReact;
-                        if (heroesToReact.TryGetValue(hbit.target, out toReact))
+                        if (heroesToReact.TryGetValue(hbit.Target, out toReact))
                         {
                             toReact.Add(bit);
                         }
                         else
                         {
-                            heroesToReact.Add(hbit.target, new List<IActionBit> { bit });   
+                            heroesToReact.Add(hbit.Target, new List<IActionBit> { bit });
                         }
                     }
                 }
             }
-            Debug.Log("");
-            ((Hero)((HitBit)declaredBits.ElementAt(0)).target).PromptReaction(declaredBits);
-            currState = State.Reaction;
+            foreach (KeyValuePair<ICharacter, List<IActionBit>> kv in heroesToReact)
+            {
+                if (kv.Key is Hero && kv.Key.canReact)
+                {
+                    Debug.Log(kv.Key + " is reacting");
+                    ((Hero)kv.Key).PromptReaction(kv.Value);
+                    currState = State.Reaction;
+                }
+            }
+            if (heroesToReact.Count == 0)
+            {
+                currState = State.Resolve;
+                StartCoroutine(ResolveActions(declaredActions));
+            }
+            //((Hero)((HitBit)declaredBits.ElementAt(0)).target).PromptReaction(declaredBits);
         }
     }
 
-    public void NextTurn() {
-        active = (Hero)round.Pop();
-        print("ACTIVE: " + active.name);
-        active.PromptTurn();
+    public void NextTurn()
+    {
+        TurnDeclarationCanvas.Instance.Clear();
+        Debug.Log(round.isOver());
+        if (round.isOver())
+        {
+            Debug.Log("Round " + RoundNumber + " is over");
+            NewRound();
+            return;
+        }
+        TurnEvent t = round.Pop();
+        if (t is CharacterTurn) {
+            active = ((CharacterTurn)t).character;
+        } else { active = null; }
+        t.Execute();
+
         currState = State.Turn;
     }
+
+    private void NewRound()
+    {
+        RoundNumber++;
+        Debug.Log("Round " + RoundNumber + " begins");
+        round = new Round(round.NextRoundInitalOrder());
+        foreach (ICharacter c in round.GetCharacters())
+        {
+            c.StartRound(RoundNumber);
+        }
+        NextTurn();
+    }
+
+    public void PlayerEndsRound(ICharacter c)
+    {
+        round.EndRound(c);
+    }
+
+    // public void PlayerContinuesActing(ICharacter c)
+    // {
+    //     round.Queue(c);
+    // }
 
     public void LockInReaction(ICharacter c)
     {
         Debug.Log("Reactions locked in for " + c.name);
         heroesToReact.Remove(c);
-        Debug.Log("No longer waiting for response from " + c.name);
+        Debug.Log("No longer waiting for response from " + c.name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
+            StartCoroutine(ResolveActions(declaredActions));
         }
-        StartCoroutine(ResolveActions(declaredActions));
+
+        foreach (KeyValuePair<ICharacter, List<IActionBit>> react in heroesToReact)
+        {
+            Debug.Log(react.Key.name);
+        }
+
     }
 
 
@@ -156,29 +207,9 @@ public class DuelManager : MonoBehaviour
     {
         foreach (IAction action in actions)
         {
-            print(action.description);
-            StartCoroutine(ResolveActionBits(action.bits));
-            yield return new WaitForSeconds(0.5f);
+            yield return StartCoroutine(action.ResolveCoroutine);
         }
         NextTurn();
-    }
-    IEnumerator ResolveActionBits(List<IActionBit> bits)
-    {
-        foreach (IActionBit bit in bits)
-        {
-            bit.GetVFX().enabled = true;
-            bit.GetVFX().Play();
-            string resolutionInfo;
-            bit.Resolve(out resolutionInfo);
-            print(resolutionInfo);
-            yield return new WaitForSeconds(bit.dur);
-            bit.GetVFX().enabled = false;
-        }
-    }
-    void PromptAction()
-    {
-        //Create a TextInput Object
-        //Wait for it to be entered
     }
 
     public bool canAct()
@@ -190,4 +221,6 @@ public class DuelManager : MonoBehaviour
     {
         return players;
     }
+    
+    
 } 

@@ -2,17 +2,20 @@ using System;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public interface IWeapon
 {
-    string name { get; }
+    string Name { get; }
     int BD { get; }
-    float scalingFactor { get; }
-    Stat scalingStat { get; }
+    Hero Owner { get; }
+    WeaponData WeaponInfo { get; }
+    float ScalingFactor { get; }
+    Stat ScalingStat { get; }
     int AD { get; }
-    int range { get; }
+    VisualEffect HitVFX { get; }
+    AnimationClip BasicAttackAnimation { get; }
     void AssignPlayer(Hero p);
     List<IAction> GetActionList();
-    IAction GetTargetedAction(int i, ICharacter t); 
     IAction GetRawAction(int i); 
 }
