@@ -145,7 +145,6 @@ public class DuelManager : MonoBehaviour
 
     public void NextTurn()
     {
-        TurnDeclarationCanvas.Instance.Clear();
         Debug.Log(round.isOver());
         if (round.isOver())
         {

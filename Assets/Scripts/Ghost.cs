@@ -28,8 +28,17 @@ public class Ghost : MonoBehaviour
 
     public void SetMoveAction(MoveAction ma)
     {
-        currMove = ma;
-        canvas.SetActive(true);
+        if (ma != null)
+        {
+            currMove = ma;
+            canvas.SetActive(true);
+        }
+        else
+        {
+            currMove = null;
+            canvas.SetActive(false);
+        }
+            
     }
     public void ClearMoveAction()
     {

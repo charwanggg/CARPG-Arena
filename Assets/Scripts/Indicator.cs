@@ -38,4 +38,9 @@ public class Indicator : MonoBehaviour
     {
         indObj.transform.position = worldPosition + new Vector3(0, 1, 0);
     }
+
+    public void Reset()
+    {
+        
+    }
 }

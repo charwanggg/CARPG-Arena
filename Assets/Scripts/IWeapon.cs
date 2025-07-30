@@ -13,9 +13,11 @@ public interface IWeapon
     float ScalingFactor { get; }
     Stat ScalingStat { get; }
     int AD { get; }
+    int ATK { get; }
     VisualEffect HitVFX { get; }
     AnimationClip BasicAttackAnimation { get; }
     void AssignPlayer(Hero p);
     List<IAction> GetActionList();
+    List<ISkillObj> GetSkillObjects();
     IAction GetRawAction(int i); 
 }

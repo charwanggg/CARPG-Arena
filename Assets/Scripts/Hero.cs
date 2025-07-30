@@ -34,7 +34,7 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private GameObject[] gameObjectInventory;
 
     [Header("UI References")]
-    private IWeapon[] inventory;
+    public IWeapon[] inventory { get; private set;}
     public int VIT => stats.Get(Stat.VIT);
     public int STR => stats.Get(Stat.STR);
     public int DEX => stats.Get(Stat.DEX);
@@ -191,6 +191,9 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action<List<IAction>> OnDeclareTurn;
     public event System.Action<List<IReaction>> OnDeclareReaction;
 
+    public event System.Action<IAction> OnAddAction;
+    public event System.Action OnRemoveAction;
+
     public void StartTurn()
     {
         OnTurnStart?.Invoke();
@@ -239,6 +242,7 @@ public class Hero : MonoBehaviour, ICharacter
     public bool isReacting { get; private set; }
     private List<IActionBit> toReact;
     private List<IAction> declaredTurn;
+    public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
     private int currReacting;
     private IAction hoveredAction;
     public void PromptTurn()
@@ -256,26 +260,28 @@ public class Hero : MonoBehaviour, ICharacter
     public void LockInHoveredAction()
     {
         declaredTurn.Add(hoveredAction);
-        print("Action Cost" + hoveredAction.ActionCost);
+        OnAddAction?.Invoke(hoveredAction);
+
         actionCount -= hoveredAction.ActionCost;
-        TurnDeclarationCanvas.Instance.AddDeclaration(hoveredAction);
+        //TurnDeclarationCanvas.Instance.AddDeclaration(hoveredAction);
         hoveredAction = null;
     }
-    public IAction DeclareAction(int ID, ICharacter c)
+    public void RefundAction(int i)
     {
-        int skillID = ID % 10;
-        int weapon = ID / 10;
-        IAction ret = inventory[weapon].GetRawAction(skillID);
-        if (ret is SingleTarget)
+        if (i < declaredTurn.Count && i >= 0)
         {
-            ((SingleTarget)ret).TargetCharacter(c);
+            IAction action = declaredTurn.ElementAt(i);
+            declaredTurn.RemoveAt(i);
+
+            
+            actionCount += action.ActionCost;
+            OnRemoveAction.Invoke();
+            Debug.Log("Refunded " + action.name);
         }
-        print("Action Cost" + ret.ActionCost);
-        actionCount -= ret.ActionCost;
-        declaredTurn.Add(ret);
-        Debug.Log("Added Attack to Turn");
-        TurnDeclarationCanvas.Instance.AddDeclaration(ret);
-        return ret;
+        else
+        {
+            Debug.Log("Action out of bounds.");
+        }
     }
     public IAction GetActionByID(int ID)
     {
@@ -297,25 +303,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
         return ret;
     }
-    public void RefundAction(int i)
-    {
-        if (i < declaredTurn.Count && i >= 0)
-        {
-            IAction action = declaredTurn.ElementAt(i);
-            declaredTurn.RemoveAt(i);
-            actionCount += action.ActionCost;
-            Debug.Log("Refunded " + action.name);
-        }
-        else
-        {
-            Debug.Log("Action out of bounds.");
-        }
-    }
-    public int GetActionsTakenInTurn() { return declaredTurn.Count; }
-    public IAction GetLastActionDeclared()
-    {
-        return declaredTurn.ElementAt(declaredTurn.Count - 1);
-    }
+    
     public IEnumerable<IAction> GetAvailableActions()
     {
         List<IAction> actions = new List<IAction>();

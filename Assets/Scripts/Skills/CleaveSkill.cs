@@ -62,22 +62,21 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             if (targetDirection.y != 0)
             {
-                Debug.Log("Targeting Forward or Back");
+                //Debug.Log("Targeting Forward or Back");
                 for (int i = -1; i <= 1; i++)
                 {
                     int x = origin.x + i;
                     for (int j = 0; j < WeaponData.range.y; j++)
                     {
                         int y = origin.y + j * (int)Mathf.Sign(targetDirection.y);
-                        Debug.Log(new Vector2Int(x, y));
+                        // Debug.Log(new Vector2Int(x, y));
                         if (BattleField.Instance.withinBounds(new Vector2Int(x, y)))
                         {
 
                             IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
-                            Debug.Log("UNIT" + unit);
                             if (unit != null && unit is ICharacter && unit != actor)
                             {
-                                Debug.Log("FOUND UNIT");
+
                                 HitBit hb = new HitBit()
                                 {
                                     Actor = actor,

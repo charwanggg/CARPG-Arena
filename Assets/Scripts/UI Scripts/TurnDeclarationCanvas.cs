@@ -36,6 +36,11 @@ public class TurnDeclarationCanvas : MonoBehaviour
         }
     }
 
+    public void UpdateDeclaration()
+    {
+        Clear();
+    }
+
     public void Clear()
     {
         List<GameObject> children = new List<GameObject>();

@@ -8,13 +8,26 @@ using UnityEngine.UI;
 public class PlayerCanvas : MonoBehaviour
 {
     private DuelManager dm;
-    [SerializeField] private Hero owner;
+
+    [Header("References")]
+    [SerializeField] private PlayerController pc;
     [SerializeField] private UINameCard ownerNameCard;
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private GameObject ActionCounterObject;
     [SerializeField] private Transform ActionDeclaration;
-    [SerializeField] private Transform ReactionDeclaration;
+
+    [Header("Weapon Canvas")]
+    [SerializeField] private GameObject weaponCard;
+    [SerializeField] private Transform weaponCanvas;
+
+    [Header("Turn Declaration")]
+    [SerializeField] private Transform turnDeclaration;
+    [SerializeField] private GameObject genericToken;
+    [SerializeField] private GameObject moveToken;
+
+
+    private Hero AssignedCharacter;
     private Hero[] players;
     private UINameCard[] nameCards;
     private float[] whiteDelay;
@@ -23,14 +36,15 @@ public class PlayerCanvas : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+
     }
 
     public void InitializeCanvas()
     {
+        AssignedCharacter = pc.AssignedCharacter;
         dm = DuelManager.Instance;
         players = dm.PlayerArray();
-        ownerID = (int) owner.DuelID;
+        ownerID = (int)AssignedCharacter.DuelID;
         nameCards = new UINameCard[players.Length];
         whiteDelay = new float[players.Length];
         whiteBarCoroutine = new Coroutine[players.Length];
@@ -57,18 +71,27 @@ public class PlayerCanvas : MonoBehaviour
             UpdateActionCounters(d);
             nameCards[i].ResetSliders();
         }
+        int ind = 1;
+        foreach (IWeapon weapon in AssignedCharacter.inventory)
+        {
+            if (weapon != null)
+            {
+                GameObject g = Instantiate(weaponCard, weaponCanvas);
+                g.GetComponent<WeaponCard>().InitializeWeaponCard(pc, weapon, ind);
+                ind++;
+            }
+        }
+
+        AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
+        AssignedCharacter.OnRemoveAction += () => UpdateTurnDeclaration();
+        AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
+
+        weaponCanvas.gameObject.SetActive(false);
     }
 
     // Update is called once per frame
     void Update()
     {
-    }
-
-    public void UpdateTurnDeclaration(List<IAction> actions) {
-        foreach (IAction a in actions)
-        {
-            Instantiate(a.Token, ActionDeclaration);
-        }
     }
 
     public void UpdateActionCounters(int playerID)
@@ -114,7 +137,7 @@ public class PlayerCanvas : MonoBehaviour
         StartCoroutine(LerpPrimarySlider(nameCards[playerID].HPRedSlider, playerID, 0.15f));
     }
 
-     private IEnumerator LerpPoiseSlider(Slider s, Hero p, float duration)
+    private IEnumerator LerpPoiseSlider(Slider s, Hero p, float duration)
     {
         float a = s.value;
         float b = (float)p.Poise / (float)p.MaxPoise;
@@ -164,7 +187,7 @@ public class PlayerCanvas : MonoBehaviour
             whiteDelay[playerID] -= Time.deltaTime;
             yield return null;
         }
-        
+
         Slider s2 = nameCards[playerID].HPWhiteSlider;
         float a = s2.value;
         float b = (float)p.Health / (float)p.MaxHealth;
@@ -178,6 +201,48 @@ public class PlayerCanvas : MonoBehaviour
 
         s2.value = b;
         whiteDelay[playerID] = Mathf.Infinity;
-        whiteBarCoroutine[playerID] = null;    
+        whiteBarCoroutine[playerID] = null;
+    }
+
+    private GameObject TryFindToken(IAction a)
+    {
+        if (a is MoveAction) return moveToken;
+        else return genericToken;
+    }
+
+    public void AddTurnDeclaration(IAction a)
+    {
+        if (a.Token == null)
+        {
+            Instantiate(TryFindToken(a), turnDeclaration);
+        }
+        else
+        {
+            Instantiate(a.Token, turnDeclaration);
+        }
+    }
+
+    public void UpdateTurnDeclaration()
+    {
+        ClearTurnDeclaration();
+        foreach (IAction a in AssignedCharacter.DeclaredTurn)
+        {
+            AddTurnDeclaration(a);
+        }
+    }
+    
+    public void ClearTurnDeclaration()
+    {
+        List<GameObject> children = new List<GameObject>();
+
+        foreach (Transform child in turnDeclaration)
+        {
+            children.Add(child.gameObject);
+        }
+
+        foreach (GameObject child in children)
+        {
+            Destroy(child);
+        }
     }
 }
