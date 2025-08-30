@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Shader Graphs_Transparent
-  m_Shader: {fileID: -6465566751694194690, guid: 7663bca09a08e6a498901627289e2c00, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: 9d1c6a5750f66314ab63c8727bf343f9, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -54,6 +54,9 @@ Material:
     - _FadeStart: 0.54
     - _QueueControl: 0
     - _QueueOffset: 0
+    - _VoronoiPower: 6
+    - _VoronoiScale: 6
+    - _VoronoiSpeed: 1
     m_Colors:
     - _Color: {r: 0, g: 0.7490197, b: 0.43777633, a: 0}
     - _Emission: {r: 8, g: 8, b: 8, a: 1}

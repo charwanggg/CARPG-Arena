@@ -11,8 +11,9 @@ public class HitBit : IActionBit
     public ICharacter Target { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
-    private IReaction reaction;
-    
+    public IReaction Reaction { get; private set; }
+    public event System.Action<IReaction> OnReactToHit;
+
     public HitBit()
     {
 
@@ -24,7 +25,8 @@ public class HitBit : IActionBit
     }
     public void SetReaction(IReaction r)
     {
-        reaction = r;
+        OnReactToHit?.Invoke(r);
+        Reaction = r;
     }
     public void Resolve(out string info)
     {
@@ -36,10 +38,10 @@ public class HitBit : IActionBit
         }
         else
         {
-            if (reaction != null)
+            if (Reaction != null)
             {
-                Damage *= reaction.DMGmult;
-                info = reaction.ResolutionInfo;
+                Damage *= Reaction.DMGmult;
+                info = Reaction.ResolutionInfo;
             }
             else
             {

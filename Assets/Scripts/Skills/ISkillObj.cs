@@ -6,5 +6,5 @@ using UnityEngine;
 public interface ISkillObj
 {
     string Name { get; }
-    IAction GetSkillAction(IWeapon w);
+    IAction GetSkillAction(IWeapon weapon);
 }

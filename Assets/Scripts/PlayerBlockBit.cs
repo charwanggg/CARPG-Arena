@@ -11,6 +11,7 @@ public class PlayerBlockBit : IReaction
     public float DMGmult => 1 - _neg;
     public int ActionCost => 1;
     public string ResolutionInfo => "Blocked!";
+    public GameObject Token => TokenManager.Instance.BlockToken;
     public PlayerBlockBit(Hero p)
     {
         reactor = p;

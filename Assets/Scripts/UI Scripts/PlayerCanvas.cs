@@ -14,17 +14,15 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private UINameCard ownerNameCard;
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
-    [SerializeField] private GameObject ActionCounterObject;
-    [SerializeField] private Transform ActionDeclaration;
-
+    [SerializeField] private PlayerAlerts playerAlerts;
+    
     [Header("Weapon Canvas")]
     [SerializeField] private GameObject weaponCard;
     [SerializeField] private Transform weaponCanvas;
 
     [Header("Turn Declaration")]
     [SerializeField] private Transform turnDeclaration;
-    [SerializeField] private GameObject genericToken;
-    [SerializeField] private GameObject moveToken;
+    [SerializeField] private ReactionCanvas reactionCanvas;
 
 
     private Hero AssignedCharacter;
@@ -48,6 +46,7 @@ public class PlayerCanvas : MonoBehaviour
         nameCards = new UINameCard[players.Length];
         whiteDelay = new float[players.Length];
         whiteBarCoroutine = new Coroutine[players.Length];
+
         for (int i = 0; i < players.Length; i++)
         {
             whiteDelay[i] = Mathf.Infinity;
@@ -86,6 +85,18 @@ public class PlayerCanvas : MonoBehaviour
         AssignedCharacter.OnRemoveAction += () => UpdateTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
 
+        AssignedCharacter.OnTurnPrompt += () => playerAlerts.WriteAlert("Your Turn", 10f);
+        AssignedCharacter.OnReactionPrompt += (a) =>
+        {
+            playerAlerts.WriteAlert("React to enemy attacks!");
+            reactionCanvas.gameObject.SetActive(true);
+            reactionCanvas.InitiailzeReactionCanvas(a);
+        };
+        AssignedCharacter.OnDeclareReaction += (a) =>
+        {
+            reactionCanvas.gameObject.SetActive(false);
+        };
+        
         weaponCanvas.gameObject.SetActive(false);
     }
 
@@ -103,7 +114,7 @@ public class PlayerCanvas : MonoBehaviour
             int diff = players[playerID].actionCount - currDisplaying;
             for (int i = 0; i < diff; i++)
             {
-                Instantiate(ActionCounterObject, nameCards[playerID].ActionCountContainer);
+                Instantiate(TokenManager.Instance.ActionCounter, nameCards[playerID].ActionCountContainer);
             }
         }
         else if (players[playerID].actionCount < currDisplaying)
@@ -204,17 +215,11 @@ public class PlayerCanvas : MonoBehaviour
         whiteBarCoroutine[playerID] = null;
     }
 
-    private GameObject TryFindToken(IAction a)
-    {
-        if (a is MoveAction) return moveToken;
-        else return genericToken;
-    }
-
     public void AddTurnDeclaration(IAction a)
     {
         if (a.Token == null)
         {
-            Instantiate(TryFindToken(a), turnDeclaration);
+            Instantiate(TokenManager.Instance.GenericToken, turnDeclaration);
         }
         else
         {

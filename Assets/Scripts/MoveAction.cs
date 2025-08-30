@@ -27,7 +27,7 @@ public class MoveAction : IAction
         }
         actor = a;
         moves = new List<MoveBit>();
-        metersLeft = meters;
+        metersLeft = (int) MoveSpeed / 5;
         lastBoardPos = ((IUnit)a).BoardPosition;
     }
     public List<IActionBit> bits
@@ -42,17 +42,15 @@ public class MoveAction : IAction
             return ret;
         }
     }
-    public GameObject Token { get; }
-    [SerializeField] public GameObject moveToken;
+    public GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-
     public bool Add(MoveBit m)
     {
         if (isCrossLane(m))
         {
-            if (metersLeft >= 5)
+            if (metersLeft >= 1)
             {
-                metersLeft -= 5;
+                metersLeft -= 1;
                 moves.Add(m);
                 lastBoardPos = m.destination;
                 return true;

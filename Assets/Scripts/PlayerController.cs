@@ -10,14 +10,17 @@ public class PlayerController : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Hero AssignedCharacter;
     private ICharacter currTarget;
-    private PlayerCanvas playerCanvas;
-    private Camera camera;
+    [SerializeField] private PlayerCanvas playerCanvas;
     [SerializeField] private bool isEnabled;
     private int token;
     private InputState currInputState;
     private IAction currAction;
     [SerializeField] private GameObject ghostPrefab;
-    [SerializeField] private GameObject genericToken;
+    [SerializeField] private PlayerAlerts alertManager;
+    [SerializeField] private Camera playerCamera;
+    [SerializeField] private Camera UIcamera;
+    [SerializeField] private GameObject AbilityConfirmCanvas;
+    [SerializeField] private GameObject RightHandUI;
     private GameObject ghost;
     public enum InputState
     {
@@ -31,11 +34,6 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    void Awake()
-    {
-        playerCanvas = AssignedCharacter.GetComponentInChildren<PlayerCanvas>();
-        camera = AssignedCharacter.GetComponentInChildren<Camera>();
-    }
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
@@ -69,20 +67,13 @@ public class PlayerController : MonoBehaviour
 
     void HandleTurnInput()
     {
-        if (Input.GetKeyUp(KeyCode.S))
-        {
-            currAction = AssignedCharacter.HoverAction(0);
-            ghost.GetComponent<Ghost>().SetMoveAction((MoveAction)currAction);
-            camera.transform.SetParent(ghost.transform);
-            SetAiming(currAction);
-        }
         if (Input.GetKeyUp(KeyCode.Backspace))
         {
             AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
         }
         if (Input.GetMouseButtonDown(0))
         {
-            Ray ray = camera.ScreenPointToRay(Input.mousePosition);
+            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
             print(ray);
             RaycastHit hit;
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
@@ -147,7 +138,7 @@ public class PlayerController : MonoBehaviour
         if (dir != null)
         {
             Vector2Int newBoardPos = BattleField.WorldToBoardSpace(ghost.transform.position) + (Vector2Int)dir;
-            Debug.Log(newBoardPos + " " + BattleField.Instance.isLegalSpace(newBoardPos) + " " + BattleField.Instance.Board[newBoardPos.x, newBoardPos.y].onThisSpace);
+            //Debug.Log(newBoardPos + " " + BattleField.Instance.isLegalSpace(newBoardPos) + " " + BattleField.Instance.Board[newBoardPos.x, newBoardPos.y].onThisSpace);
             if (BattleField.Instance.isLegalSpace(newBoardPos))
             {
                 if (((MoveAction)currAction).Add(new MoveBit(AssignedCharacter, newBoardPos, AssignedCharacter.SPD)))
@@ -157,13 +148,6 @@ public class PlayerController : MonoBehaviour
             }
             dir = null;
         }
-
-        if (Input.GetKeyUp(KeyCode.Return))
-        {
-            Debug.Log(currAction.bits.Count);
-            AssignedCharacter.LockInHoveredAction();
-            currInputState = InputState.Default;
-        }
     }
 
     void HandleCardinalDirectionAim()
@@ -171,7 +155,7 @@ public class PlayerController : MonoBehaviour
         //TODO: Hover Indicator Display
         if (Input.GetMouseButtonUp(0))
         {
-            Ray ray = camera.ScreenPointToRay(Input.mousePosition);
+            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
             Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
             float distance;
 
@@ -182,13 +166,8 @@ public class PlayerController : MonoBehaviour
                 Debug.Log(worldDirection + " " + direction);
 
                 ((CardinalAiming)currAction).TargetDirection(direction);
-                AssignedCharacter.LockInHoveredAction();
-
                 ((Originate)currAction).SetOrigin(BattleField.WorldToBoardSpace(ghost.transform.position));
-
-                currInputState = InputState.Default;
             }
-
         }
     }
 
@@ -196,7 +175,7 @@ public class PlayerController : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(0))
         {
-            Ray ray = camera.ScreenPointToRay(Input.mousePosition);
+            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
             RaycastHit hit;
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
             {
@@ -206,10 +185,7 @@ public class PlayerController : MonoBehaviour
                 {
                     currTarget = c;
                     ((SingleTarget)currAction).TargetCharacter(currTarget);
-                    AssignedCharacter.LockInHoveredAction();
                     Debug.Log("Targetting " + currTarget.name);
-
-                    currInputState = InputState.Default;
                 }
             }
         }
@@ -233,7 +209,8 @@ public class PlayerController : MonoBehaviour
     {
         isEnabled = b;
         playerCanvas.GetComponent<Canvas>().enabled = b;
-        camera.gameObject.SetActive(b);
+        playerCamera.gameObject.SetActive(b);
+        UIcamera.gameObject.SetActive(b);
     }
 
     private void SetAiming(IAction action)
@@ -243,8 +220,7 @@ public class PlayerController : MonoBehaviour
             if (currTarget != null)
             {
                 ((SingleTarget)currAction).TargetCharacter(currTarget);
-                AssignedCharacter.LockInHoveredAction();
-                currInputState = InputState.Default;
+                PlayerLocksInHovered();
             }
             else
             {
@@ -259,6 +235,10 @@ public class PlayerController : MonoBehaviour
         {
             currInputState = InputState.Movement;
         }
+        if (action == null)
+        {
+            currInputState = InputState.Default;
+        }
     }
 
     public void OnAbilityPressed(int id)
@@ -267,11 +247,19 @@ public class PlayerController : MonoBehaviour
         StartCoroutine(SwitchModesAfterFrame(currAction));
     }
 
+    public void OnMovePressed()
+    {
+        currAction = AssignedCharacter.HoverAction(0); //0 is MoveAction
+        ghost.GetComponent<Ghost>().SetMoveAction((MoveAction)currAction);
+        playerCamera.transform.SetParent(ghost.transform);
+        StartCoroutine(SwitchModesAfterFrame(currAction));
+    }
+
     public void OnLockIn()
     {
         if (AssignedCharacter.DeclaredTurn.Count > 0)
         {
-            camera.transform.SetParent(AssignedCharacter.transform, worldPositionStays: false);
+            playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
             Destroy(ghost.gameObject);
             ghost = null;
@@ -281,7 +269,18 @@ public class PlayerController : MonoBehaviour
     public IEnumerator SwitchModesAfterFrame(IAction currAction)
     {
         yield return null;
+        RightHandUI.SetActive(false);
+        AbilityConfirmCanvas.SetActive(true);
         SetAiming(currAction);
+        
+    }
+
+    public void PlayerLocksInHovered()
+    {
+        AssignedCharacter.LockInHoveredAction();
+        currInputState = InputState.Default;
+        RightHandUI.SetActive(true);
+        AbilityConfirmCanvas.SetActive(false);
     }
 
     

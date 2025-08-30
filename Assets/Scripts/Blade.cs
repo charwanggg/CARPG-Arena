@@ -6,7 +6,7 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.VFX;
 
-public class Blade :  MonoBehaviour, IWeapon
+public class Blade : MonoBehaviour, IWeapon
 {
     [SerializeField] private string _name;
     public Hero Owner { get; private set; }
