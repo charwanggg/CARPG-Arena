@@ -6,7 +6,7 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.VFX;
 
-public class Blade :  MonoBehaviour, IWeapon
+public class Blade : MonoBehaviour, IWeapon
 {
     [SerializeField] private string _name;
     public Hero Owner { get; private set; }
@@ -47,6 +47,21 @@ public class Blade :  MonoBehaviour, IWeapon
         }
     }
 
+    public int ATK
+    {
+        get
+        {
+            if (Owner == null)
+            {
+                return BD;
+            }
+            else
+            {
+                return (int) (BD + Owner.GetStat(ScalingStat));
+            }
+        }
+    }
+
     public string Name => _name;
 
     private void ResetActionList()
@@ -57,9 +72,19 @@ public class Blade :  MonoBehaviour, IWeapon
         };
         foreach (GameObject g in skillObjects)
         {
-            ISkillObj skillObj = g.GetComponent<ISkillObj>();
-            actionList.Add(skillObj.GetSkillAction(this));
+            actionList.Add(g.GetComponent<ISkillObj>().GetSkillAction(this));
         }
+        
+    }
+
+    public List<ISkillObj> GetSkillObjects()
+    {
+        List<ISkillObj> skillObjList = new List<ISkillObj>();
+        foreach (GameObject g in skillObjects)
+        {
+            skillObjList.Add(g.GetComponent<ISkillObj>());
+        }
+        return skillObjList;
     }
 
     public List<IAction> GetActionList()

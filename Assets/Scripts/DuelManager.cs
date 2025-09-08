@@ -67,8 +67,8 @@ public class DuelManager : MonoBehaviour
         round = new Round(initialOrder);
         NextTurn();
         BattleField.Instance.InitializeBattleField();
-        players[0].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 - 5));
-        players[1].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 + 5));
+        players[0].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 - 1));
+        players[1].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 + 2));
         RoundNumber = 1;
     }
 
@@ -130,7 +130,7 @@ public class DuelManager : MonoBehaviour
                 if (kv.Key is Hero && kv.Key.canReact)
                 {
                     Debug.Log(kv.Key + " is reacting");
-                    ((Hero)kv.Key).PromptReaction(kv.Value);
+                    ((Hero)kv.Key).PromptReaction(kv.Value, declaredActions);
                     currState = State.Reaction;
                 }
             }
@@ -145,14 +145,13 @@ public class DuelManager : MonoBehaviour
 
     public void NextTurn()
     {
-        TurnDeclarationCanvas.Instance.Clear();
-        Debug.Log(round.isOver());
         if (round.isOver())
         {
             Debug.Log("Round " + RoundNumber + " is over");
             NewRound();
             return;
         }
+            
         TurnEvent t = round.Pop();
         if (t is CharacterTurn) {
             active = ((CharacterTurn)t).character;
@@ -209,6 +208,7 @@ public class DuelManager : MonoBehaviour
         {
             yield return StartCoroutine(action.ResolveCoroutine);
         }
+        active.EndTurn();
         NextTurn();
     }
 

@@ -752,7 +752,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a8386c95aa6b0d44b6db14cc515299a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: 7400000, guid: 788662e6b555a6543bc278bd5182dd6c, type: 2}
+  animClip: {fileID: 7400000, guid: ca2565e5dc62c164d88bcec9930cec26, type: 2}
   SlashVFX: {fileID: 891645037}
   HitVFX: {fileID: 1127805909}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
@@ -1898,7 +1898,7 @@ VFXRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 891645034}
   m_Enabled: 1
-  m_CastShadows: 0
+  m_CastShadows: 1
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0

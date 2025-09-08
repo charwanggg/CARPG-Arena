@@ -34,7 +34,7 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private GameObject[] gameObjectInventory;
 
     [Header("UI References")]
-    private IWeapon[] inventory;
+    public IWeapon[] inventory { get; private set;}
     public int VIT => stats.Get(Stat.VIT);
     public int STR => stats.Get(Stat.STR);
     public int DEX => stats.Get(Stat.DEX);
@@ -66,9 +66,10 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
     public int MaxHealth => maxHP;
+    public int potentialSTM { get; private set; }
     public int STM
     {
-        get { return STM; }
+        get { return currSTM; }
         private set
         {
             int newVal = Mathf.Clamp(0, value, maxSTM);
@@ -102,6 +103,7 @@ public class Hero : MonoBehaviour, ICharacter
         maxHP = 100 + 5 * VIT;
         currHP = maxHP;
 
+        potentialSTM = STM;
         maxSTM = 75 + 5 * END;
         currSTM = maxSTM;
 
@@ -114,6 +116,7 @@ public class Hero : MonoBehaviour, ICharacter
 
         DMGnegation = DFS * 0.01f;
         OnRoundStart += (a) => ResetActionCount();
+        OnTurnEnd += () => { potentialSTM = currSTM; };
 
         CurrState = PCState.Waiting;
 
@@ -180,6 +183,8 @@ public class Hero : MonoBehaviour, ICharacter
     }
 
     /*EVENTS*/
+
+        //Gameplay
     public event System.Action<int, int, int> OnHealthChanged; // (current, max)
     public event System.Action<int> OnActionCountChanged;
     public event System.Action<int> OnSTMChanged;
@@ -188,8 +193,14 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action OnTurnEnd;
     public event System.Action OnTurnStart;
     public event System.Action<int> OnPoiseChanged;
+
+        //Player Input
     public event System.Action<List<IAction>> OnDeclareTurn;
     public event System.Action<List<IReaction>> OnDeclareReaction;
+    public event System.Action<IAction> OnAddAction;
+    public event System.Action OnTurnPrompt;
+    public event System.Action<List<IAction>> OnReactionPrompt;
+    public event System.Action OnRemoveAction;
 
     public void StartTurn()
     {
@@ -197,6 +208,7 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public void EndTurn()
     {
+        potentialSTM = currSTM;
         OnTurnEnd?.Invoke();
     }
     public void EndDeclaration(List<IAction> l)
@@ -234,48 +246,72 @@ public class Hero : MonoBehaviour, ICharacter
         return (int)postMit;
     }
 
+    public int ConsumeSTM(int amount)
+    {
+        STM -= amount;
+        return STM;
+    }
+
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
     public bool isReacting { get; private set; }
     private List<IActionBit> toReact;
     private List<IAction> declaredTurn;
+    public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
     private int currReacting;
     private IAction hoveredAction;
     public void PromptTurn()
     {
         StartTurn();
+        OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
         declaredTurn = new List<IAction>();
         Debug.Log(name + " is Acting");
     }
     public IAction HoverAction(int ID)
     {
-        hoveredAction = GetActionByID(ID);
-        return hoveredAction;
+        IAction a = GetActionByID(ID);
+        if (a.ActionCost > actionCount)
+        {
+            return null;
+        }
+        else
+        {
+            hoveredAction = a;
+            return hoveredAction;
+        }
     }
     public void LockInHoveredAction()
     {
-        declaredTurn.Add(hoveredAction);
-        print("Action Cost" + hoveredAction.ActionCost);
-        actionCount -= hoveredAction.ActionCost;
-        TurnDeclarationCanvas.Instance.AddDeclaration(hoveredAction);
-        hoveredAction = null;
-    }
-    public IAction DeclareAction(int ID, ICharacter c)
-    {
-        int skillID = ID % 10;
-        int weapon = ID / 10;
-        IAction ret = inventory[weapon].GetRawAction(skillID);
-        if (ret is SingleTarget)
-        {
-            ((SingleTarget)ret).TargetCharacter(c);
+        if (CurrState == PCState.Acting) {
+            if (hoveredAction.ActionCost <= actionCount && potentialSTM <= hoveredAction.STMCost)
+            {
+                potentialSTM -= hoveredAction.STMCost;
+                declaredTurn.Add(hoveredAction);
+                OnAddAction?.Invoke(hoveredAction);
+
+                actionCount -= hoveredAction.ActionCost;
+                hoveredAction = null;
+            }
+        } else {
+            Debug.Log("Not your turn");
         }
-        print("Action Cost" + ret.ActionCost);
-        actionCount -= ret.ActionCost;
-        declaredTurn.Add(ret);
-        Debug.Log("Added Attack to Turn");
-        TurnDeclarationCanvas.Instance.AddDeclaration(ret);
-        return ret;
+    }
+    public void RefundAction(int i)
+    {
+        if (i < declaredTurn.Count && i >= 0)
+        {
+            IAction action = declaredTurn.ElementAt(i);
+            declaredTurn.RemoveAt(i);
+            
+            actionCount += action.ActionCost;
+            OnRemoveAction.Invoke();
+            Debug.Log("Refunded " + action.name);
+        }
+        else
+        {
+            Debug.Log("Action out of bounds.");
+        }
     }
     public IAction GetActionByID(int ID)
     {
@@ -297,25 +333,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
         return ret;
     }
-    public void RefundAction(int i)
-    {
-        if (i < declaredTurn.Count && i >= 0)
-        {
-            IAction action = declaredTurn.ElementAt(i);
-            declaredTurn.RemoveAt(i);
-            actionCount += action.ActionCost;
-            Debug.Log("Refunded " + action.name);
-        }
-        else
-        {
-            Debug.Log("Action out of bounds.");
-        }
-    }
-    public int GetActionsTakenInTurn() { return declaredTurn.Count; }
-    public IAction GetLastActionDeclared()
-    {
-        return declaredTurn.ElementAt(declaredTurn.Count - 1);
-    }
+    
     public IEnumerable<IAction> GetAvailableActions()
     {
         List<IAction> actions = new List<IAction>();
@@ -335,8 +353,9 @@ public class Hero : MonoBehaviour, ICharacter
     }
 
     //REACTIONS
-    public void PromptReaction(List<IActionBit> toR)
+    public void PromptReaction(List<IActionBit> toR, List<IAction> turn)
     {
+        OnReactionPrompt?.Invoke(turn);
         Debug.Log(name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         isReacting = true;

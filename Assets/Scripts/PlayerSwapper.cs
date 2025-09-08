@@ -10,11 +10,16 @@ public class PlayerSwapper : MonoBehaviour
     void Start()
     {
         dm = DuelManager.Instance;
+        foreach (PlayerController p in playerControllers)
+        {
+            p.InitializeController();
+        }
         foreach (PlayerController pc in playerControllers)
         {
             pc.SetEnabled(false);
         }
-        StartCoroutine(initialize());
+        // StartCoroutine(initialize());
+        
     }
     private IEnumerator initialize()
     {
