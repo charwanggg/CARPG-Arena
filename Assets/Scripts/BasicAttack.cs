@@ -98,4 +98,9 @@ public class BasicAttack : IAction, SingleTarget
     {
         return new BasicAttack(actor, weaponObj, Token);
     }
+
+    public void HandleInput(PlayerController pc)
+    {
+        pc.HandleSingleTarget(this);
+    }
 }

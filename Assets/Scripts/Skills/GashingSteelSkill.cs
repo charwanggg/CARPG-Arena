@@ -36,17 +36,15 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(actor.name + " " + name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine("");
                 return desc.ToString();
             }
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
-        private float damage => weaponObj.ATK * 0.5f;
+        public int ActionCost => 3;
+        private float damage => weaponObj.ATK * 1.5f;
         private ICharacter actor;
-        private Vector2Int targetDirection;
-        private Vector2Int origin;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
         public List<IActionBit> bits
@@ -66,7 +64,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             HitBit hb = new HitBit()
             {
                 Actor = actor,
-                Damage = damage * (1f + 0.5f * skillObj.stacks),
+                Damage = damage,
                 Range = WeaponData.range,
                 Target = enemyTarget
             };
@@ -91,16 +89,18 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
+                
                 string info = "";
                 IActionBit bit = bits.ElementAt(0);
-
-                ((HitBit)bit).Damage = damage * (1f + 0.25f * skillObj.stacks);
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    Bleed b = new Bleed(0.05f, 2);
+                    b.Apply(enemyTarget);
+                    actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -114,12 +114,70 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             enemyTarget = character;
             CreateBits();
         }
-        
+
         public IAction Copy()
         {
             GashingSteel ret = new GashingSteel(weaponObj, Token, skillObj);
             ret.TargetCharacter(enemyTarget);
             return ret;
         }
+
+        public void HandleInput(PlayerController pc)
+        {
+            pc.HandleSingleTarget(this);
+        }
+    }
+    private class Bleed : IBuff, ITriggeredEvent
+    {
+        public GameObject Icon { get; }
+        public bool IsBuff => false;
+        private int roundsRemaining;
+        private float maxHPdamage = 0.03f;
+        private int duration = 2; //Rounds
+        private ICharacter afflictedCharacter;
+        public Bleed(float d, int dur)
+        {
+            maxHPdamage = d;
+            duration = dur;
+        }
+        public void Apply(ICharacter c)
+        {
+            afflictedCharacter = c;
+            c.OnTurnStart += Trigger;
+            DuelManager.Instance.OnRoundEnd += DurationTickDown;
+            Debug.Log("Bleed Applied");
+        }
+        public void Remove()
+        {
+            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
+            afflictedCharacter.OnTurnStart -= Trigger;
+        }
+
+        private void Trigger()
+        {
+            DuelManager.Instance.QueueTurnEvent(EventCoroutine);
+        }
+        private void DurationTickDown()
+        {
+            roundsRemaining--;
+            Debug.Log("Bleed Round Ticks Down");
+            if (roundsRemaining <= 0)
+            {
+                Remove();
+                Debug.Log("Bleed Removed");
+            }
+        }
+        
+        public IEnumerator EventCoroutine
+        {
+            get
+            {
+                yield return new WaitForSeconds(0.5f);
+                Debug.Log("EVENT: Bleed Damage!");
+                afflictedCharacter.TakeDamage((int)(0.03f * afflictedCharacter.MaxHealth));
+                yield return new WaitForSeconds(0.5f);
+            }
+        }
+
     }
 }

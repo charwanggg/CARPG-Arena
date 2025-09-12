@@ -19,6 +19,7 @@ public class PlayerCanvas : MonoBehaviour
     [Header("Weapon Canvas")]
     [SerializeField] private GameObject weaponCard;
     [SerializeField] private Transform weaponCanvas;
+    [SerializeField] private Transform weaponCanvasLayout;
 
     [Header("Turn Declaration")]
     [SerializeField] private Transform turnDeclaration;
@@ -75,7 +76,7 @@ public class PlayerCanvas : MonoBehaviour
         {
             if (weapon != null)
             {
-                GameObject g = Instantiate(weaponCard, weaponCanvas);
+                GameObject g = Instantiate(weaponCard, weaponCanvasLayout);
                 g.GetComponent<WeaponCard>().InitializeWeaponCard(pc, weapon, ind);
                 ind++;
             }
@@ -85,7 +86,7 @@ public class PlayerCanvas : MonoBehaviour
         AssignedCharacter.OnRemoveAction += () => UpdateTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
 
-        AssignedCharacter.OnTurnPrompt += () => playerAlerts.WriteAlert("Your Turn", 10f);
+        AssignedCharacter.OnTurnPrompt += () => playerAlerts.WriteAlert("Your Turn");
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
             playerAlerts.WriteAlert("React to enemy attacks!");
@@ -107,7 +108,6 @@ public class PlayerCanvas : MonoBehaviour
 
     public void UpdateActionCounters(int playerID)
     {
-        //print(playerID + "ID: " + nameCards[playerID].ActionCountContainer.childCount);
         int currDisplaying = nameCards[playerID].ActionCountContainer.childCount;
         if (players[playerID].actionCount > currDisplaying)
         {
@@ -244,7 +244,6 @@ public class PlayerCanvas : MonoBehaviour
         {
             children.Add(child.gameObject);
         }
-
         foreach (GameObject child in children)
         {
             Destroy(child);

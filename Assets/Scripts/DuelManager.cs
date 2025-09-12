@@ -25,8 +25,10 @@ public class DuelManager : MonoBehaviour
             return instance;
         }
     }
+    private Queue<IEnumerator> events;
     private void Awake()
     {
+        events = new Queue<IEnumerator>();
         if (instance == null)
         {
             instance = this;
@@ -38,17 +40,20 @@ public class DuelManager : MonoBehaviour
     }
     [SerializeField] private Hero[] players;
     public LayerMask Units;
+    public LayerMask Ground;
     private ICharacter active;
     private Round round;
     private int currID;
     private Dictionary<ICharacter, List<IActionBit>> heroesToReact;
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
+    public event System.Action OnRoundEnd;
     public enum State
     {
         Turn,
         Reaction,
         Resolve,
+        Event,
     }
     private State currState;
     private List<IAction> declaredActions;
@@ -90,7 +95,8 @@ public class DuelManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.O))
         {
             TurnEvent t = round.Pop();
-            if (t is CharacterTurn) {
+            if (t is CharacterTurn)
+            {
                 active = ((CharacterTurn)t).character;
             }
             t.Execute();
@@ -107,7 +113,7 @@ public class DuelManager : MonoBehaviour
             heroesToReact = new Dictionary<ICharacter, List<IActionBit>>();
             foreach (IAction a in declaredActions)
             {
-                declaredBits.AddRange(a.bits);  
+                declaredBits.AddRange(a.bits);
                 foreach (IActionBit bit in a.bits)
                 {
                     if (bit is HitBit)
@@ -151,14 +157,25 @@ public class DuelManager : MonoBehaviour
             NewRound();
             return;
         }
-            
+
         TurnEvent t = round.Pop();
-        if (t is CharacterTurn) {
+        if (t is CharacterTurn)
+        {
             active = ((CharacterTurn)t).character;
-        } else { active = null; }
+        }
+        else { active = null; }
         t.Execute();
 
         currState = State.Turn;
+    }
+
+    private IEnumerator WaitForNextTurn()
+    {
+        while (currState == State.Event)
+        {
+            yield return null;
+        }
+        NextTurn();
     }
 
     private void NewRound()
@@ -198,9 +215,7 @@ public class DuelManager : MonoBehaviour
         {
             Debug.Log(react.Key.name);
         }
-
     }
-
 
     IEnumerator ResolveActions(List<IAction> actions)
     {
@@ -222,5 +237,23 @@ public class DuelManager : MonoBehaviour
         return players;
     }
     
-    
+    public void QueueTurnEvent(IEnumerator coroutine)
+    {
+        events.Enqueue(coroutine);
+        StartCoroutine(RunEvents());
+        Debug.Log("Started Running Coroutine");
+    }
+
+    private IEnumerator RunEvents()
+    {
+        // State oldstate = currState;
+        // currState = State.Event;
+        Debug.Log(events.Count + "COUNT ");
+        while (events.Count > 0)
+        {
+            Debug.Log("Started Dequeuing");
+            yield return StartCoroutine(events.Dequeue());
+        }
+        yield return null;
+    }
 } 

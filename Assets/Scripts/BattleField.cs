@@ -33,13 +33,13 @@ public class BattleField : MonoBehaviour
             Destroy(this.transform.GetChild(i).gameObject);
         }
 
-        for (int i = 0; i < length; i++)
+        for (int i = 0; i < laneCount; i++)
         {
-            for (int j = 0; j < laneCount; j++)
-            {
+            for (int j = 0; j < length; j++)
+            {    
                 GameObject g = Instantiate(tile, this.transform);
                 g.GetComponent<Space>().InitializeTile(new Vector2Int(i, j));
-                board[j, i] = g.GetComponent<Space>();
+                board[i, j] = g.GetComponent<Space>();
             }
         }
     }
@@ -91,6 +91,16 @@ public class BattleField : MonoBehaviour
     {
         return new Vector2Int(Mathf.Abs(a.BoardPosition.x - b.BoardPosition.x),
         Mathf.Abs(a.BoardPosition.y - b.BoardPosition.y));
+    }
+
+    public static bool InStepRange(int step, Vector2Int posA, Vector2Int posB)
+    {
+        return (Mathf.Abs(posA.x - posB.x) + Mathf.Abs(posA.y - posB.y)) <= step;
+    }
+
+    public static bool InRange(int range, Vector2Int posA, Vector2Int posB)
+    {
+        return (Mathf.Abs(posA.x - posB.x) <= range) && (Mathf.Abs(posA.y - posB.y) <= range);
     }
 }
 

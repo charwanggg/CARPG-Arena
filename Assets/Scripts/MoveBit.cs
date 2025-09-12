@@ -8,10 +8,8 @@ public class MoveBit : IActionBit
 {
     private ICharacter actor;
     private IUnit unit;
-    private VisualEffect vfx;
     public Vector2Int destination { get; private set; }
-    private int movespeed;
-    public MoveBit(ICharacter a, Vector2Int d, int ms)
+    public MoveBit(ICharacter a, Vector2Int d)
     {
         actor = a;
         unit = (IUnit)a;

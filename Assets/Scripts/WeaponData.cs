@@ -9,7 +9,7 @@ public class WeaponData : ScriptableObject
     public int BD;
     public WeaponType weaponType;
     public Stat scalingStat;
-    public int scalingFactor;
+    public float scalingFactor;
     public Vector2Int range;
     public int baActionCount; //basic attack Action Count;
     public GameObject basicAttackToken;

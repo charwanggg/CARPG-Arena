@@ -13,7 +13,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Gashing Steel";
+    public string Name => "Spinning Slash";
     public bool isUsedThisRound;
     private bool isUsedLastRound;
     private bool subscribed;
@@ -61,7 +61,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(actor.name + " " + name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine("");
                 return desc.ToString();
             }
         }
@@ -70,8 +70,6 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 1;
         private float damage => weaponObj.ATK * 0.5f;
         private ICharacter actor;
-        private Vector2Int targetDirection;
-        private Vector2Int origin;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
         public List<IActionBit> bits
@@ -149,6 +147,11 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             SpinningSlash ret = new SpinningSlash(weaponObj, Token, skillObj);
             ret.TargetCharacter(enemyTarget);
             return ret;
+        }
+
+        public void HandleInput(PlayerController pc)
+        {
+            pc.HandleSingleTarget(this);
         }
     }
 }

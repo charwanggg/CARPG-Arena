@@ -34,7 +34,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(actor.name + " " + name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine("");
                 return desc.ToString();
             }
         }
@@ -194,6 +194,12 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             Cleave ret = new Cleave(weaponObj, Token, skillObj);
             ret.TargetDirection(targetDirection);
             return ret;
+        }
+
+        public void HandleInput(PlayerController pc)
+        {
+            pc.HandleCardinalDirectionAim(this);
+            pc.HanldeOriginate(this);
         }
     }
 }

@@ -84,6 +84,12 @@ public class MoveAction : IAction
     {
 
     }
+
+    public void HandleInput(PlayerController pc)
+    {
+        pc.HandleMovementInput(this);
+    }
+
     public IEnumerator ResolveCoroutine
     {
         get

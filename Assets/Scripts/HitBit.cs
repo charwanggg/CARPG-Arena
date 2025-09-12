@@ -30,6 +30,7 @@ public class HitBit : IActionBit
     }
     public void Resolve(out string info)
     {
+        info = "";
         if (BattleField.Instance.DistanceBetween(Actor, Target).x > Range.x
         || BattleField.Instance.DistanceBetween(Actor, Target).y > Range.y)
         {
@@ -40,15 +41,25 @@ public class HitBit : IActionBit
         {
             if (Reaction != null)
             {
-                Damage *= Reaction.DMGmult;
-                info = Reaction.ResolutionInfo;
+                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+                if (Reaction is BlockReaction)
+                {
+                    Damage *= Reaction.DMGmult;
+                    info = Reaction.ResolutionInfo;
+                }
+                else if (Reaction is DodgeReaction)
+                {
+                    Damage = 0;
+                    info = Reaction.ResolutionInfo;
+                }
             }
             else
             {
                 info = "hit";
             }
             int postMit = Target.TakeDamage((int)Damage);
-            PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
+            Target.TakePoiseDamage(postMit);
+            //PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
     }
 }

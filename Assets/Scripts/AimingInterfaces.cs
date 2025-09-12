@@ -14,3 +14,8 @@ public interface Originate
 {
     void SetOrigin(Vector2Int og);
 }
+
+public interface SpaceTarget
+{
+    void TargetSpace(Vector2Int coords);
+}

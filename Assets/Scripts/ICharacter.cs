@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface ICharacter: IUnit
+public interface ICharacter : IUnit
 {
     int? DuelID { get; }
     int Health { get; }
@@ -19,6 +19,7 @@ public interface ICharacter: IUnit
     IEnumerable<IAction> GetAvailableActions();
     //IAction DeclareAction(IAction action);
     int TakeDamage(int damage);
+    int TakePoiseDamage(int poiseDamage);
     int ConsumeSTM(int amount);
     void ResetActionCount();
     void StartTurn();
@@ -35,6 +36,8 @@ public interface ICharacter: IUnit
     event System.Action<int> OnRoundEnd;
     event System.Action OnTurnEnd;
     event System.Action OnTurnStart;
-    event System.Action<List<IAction>>  OnDeclareTurn;
+    event System.Action<List<IAction>> OnDeclareTurn;
     event System.Action<List<IReaction>> OnDeclareReaction;
+    event System.Action OnHit;
+    void HandleOnHit();
 }

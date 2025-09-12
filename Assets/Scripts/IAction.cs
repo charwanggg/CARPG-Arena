@@ -13,6 +13,7 @@ public interface IAction
     GameObject Token { get; }
     List<IActionBit> bits { get; }
     IEnumerator ResolveCoroutine { get; }
+    void HandleInput(PlayerController pc);
     IAction Copy();
     // void Execute(ICharacter performer, IInteractable target);
 }

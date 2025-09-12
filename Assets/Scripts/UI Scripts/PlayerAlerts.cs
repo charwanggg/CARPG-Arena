@@ -37,7 +37,7 @@ public class PlayerAlerts : MonoBehaviour
         }
         currAlertActive = true;
         text.text = s;
-        current = StartCoroutine(FadeOut());
+        //current = StartCoroutine(FadeOut());
     }
 
     public void WriteAlertPermanent(string s)
