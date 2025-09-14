@@ -14,7 +14,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerCanvas playerCanvas;
     [SerializeField] private bool isEnabled;
     private int token;
-    private InputState currInputState;
     private IAction currAction;
     [SerializeField] private GameObject ghostPrefab;
     [SerializeField] private PlayerAlerts alertManager;
@@ -24,13 +23,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject rightHandUI;
     [SerializeField] private Indicator ind;
     private GameObject ghost;
-    public enum InputState
-    {
-        Default,
-        Movement,
-        CardinalAiming,
-        SingleTarget,
-    }
+
     void Start()
     {
 
@@ -115,9 +108,13 @@ public class PlayerController : MonoBehaviour
             AssignedCharacter.EndReactionDeclaration();
         }
     }
-
+    private bool pickedUp;
     public void HandleMovementInput(IAction act)
     {
+        if (Input.GetMouseButtonDown(0))
+        {
+            
+        }
         //Do facing direciton;
         Vector2Int? dir = null;
         if (Input.GetKeyUp(KeyCode.W))
@@ -272,7 +269,6 @@ public class PlayerController : MonoBehaviour
     public void PlayerLocksInHovered()
     {
         AssignedCharacter.LockInHoveredAction();
-        currInputState = InputState.Default;
         rightHandUI.SetActive(true);
         abilityConfirmCanvas.SetActive(false);
     }

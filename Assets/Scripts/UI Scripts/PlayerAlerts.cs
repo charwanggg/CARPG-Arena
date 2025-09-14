@@ -22,9 +22,9 @@ public class PlayerAlerts : MonoBehaviour
             StopCoroutine(current);
             canvasGroup.alpha = 1f;
         }
-        currAlertActive = true;
         text.text = s;
-        current = StartCoroutine(FadeOut());
+        // currAlertActive = true;
+        // current = StartCoroutine(FadeOut());
     }
     public void WriteAlert(string s)
     {
@@ -35,8 +35,8 @@ public class PlayerAlerts : MonoBehaviour
             StopCoroutine(current);
             canvasGroup.alpha = 1f;
         }
-        currAlertActive = true;
         text.text = s;
+        // currAlertActive = true;
         //current = StartCoroutine(FadeOut());
     }
 

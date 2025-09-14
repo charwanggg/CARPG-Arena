@@ -7,6 +7,11 @@ public class Ghost : MonoBehaviour
     private MoveAction currMove;
     [SerializeField] GameObject canvas;
     [SerializeField] TextMeshProUGUI stepText;
+
+    private Vector2Int currBoardPosition;
+    private float HP;
+    private int ActionCount;
+    private int STM;
     
     void Start()
     {
@@ -26,6 +31,11 @@ public class Ghost : MonoBehaviour
         }
     }
 
+    void UpdateGhost(ICharacter c)
+    {
+        
+    }
+
     public void SetMoveAction(MoveAction ma)
     {
         if (ma != null)
@@ -38,7 +48,7 @@ public class Ghost : MonoBehaviour
             currMove = null;
             canvas.SetActive(false);
         }
-            
+
     }
     public void ClearMoveAction()
     {

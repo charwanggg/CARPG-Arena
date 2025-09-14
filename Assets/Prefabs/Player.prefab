@@ -7059,14 +7059,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8338362024361897167}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.16773124, y: 0.25488707, z: -0.044943456, w: 0.95125127}
-  m_LocalPosition: {x: -3, y: 7, z: -9}
+  m_LocalRotation: {x: 0.3819072, y: 0.058815476, z: -0.024362167, w: 0.92200553}
+  m_LocalPosition: {x: 3, y: 14.31, z: -9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 408661960123378380}
   m_Father: {fileID: 7386041826282853006}
-  m_LocalEulerAnglesHint: {x: 20, y: 30, z: 0}
+  m_LocalEulerAnglesHint: {x: 35, y: 0, z: 0}
 --- !u!20 &2677853569026011420
 Camera:
   m_ObjectHideFlags: 0
