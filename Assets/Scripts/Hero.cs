@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
+using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +16,6 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private string _name;
     [SerializeField] private PlayerStats stats;
     private int _ac;
-    [SerializeField]
     public int actionCount
     {
         get => _ac;
@@ -55,7 +55,7 @@ public class Hero : MonoBehaviour, ICharacter
         get { return _name; }
         set { _name = value; }
     }
-    public int Health
+    public int HP
     {
         get { return currHP; }
         private set
@@ -99,6 +99,7 @@ public class Hero : MonoBehaviour, ICharacter
     public int ParryFocus { get; private set; }
     public bool canReact => true;
     private DuelManager dm;
+    public Ghost ghost { get; private set; }
     public void Awake()
     {
         maxHP = 100 + 5 * VIT;
@@ -138,7 +139,9 @@ public class Hero : MonoBehaviour, ICharacter
         BoardPosition = boardLoc;
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
         this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
-        Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
+        // Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
+
+        ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
     }
 
     public void MoveTo(Vector2Int boardLoc)
@@ -243,8 +246,8 @@ public class Hero : MonoBehaviour, ICharacter
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
-        Health -= (int)postMit;
-        PopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        HP -= (int)postMit;
+        DamagePopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
         return (int)postMit;
     }
     public int TakePoiseDamage(int postMit)
@@ -273,6 +276,8 @@ public class Hero : MonoBehaviour, ICharacter
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
         declaredTurn = new List<IAction>();
+        ghost.SetGhostActive(true);
+        ghost.UpdateGhost(this);
         Debug.Log(name + " is Acting");
     }
     public IAction HoverAction(int ID)
@@ -325,7 +330,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
         else
         {
-            Debug.Log("Action out of bounds.");
+            // Debug.Log("Action out of bounds.");
         }
     }
     public IAction GetActionByID(int ID)
@@ -364,6 +369,8 @@ public class Hero : MonoBehaviour, ICharacter
         declaredTurn = new List<IAction>();
         dm.LockInTurn(sentTurn, (int)DuelID);
         EndDeclaration(sentTurn);
+
+        ghost.SetGhostActive(false);
     }
 
     //REACTIONS

@@ -35,7 +35,7 @@ public class HitBit : IActionBit
         || BattleField.Instance.DistanceBetween(Actor, Target).y > Range.y)
         {
             info = "miss";
-            PopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
+            DamagePopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
         else
         {

@@ -15,24 +15,26 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool isEnabled;
     private int token;
     private IAction currAction;
-    [SerializeField] private GameObject ghostPrefab;
     [SerializeField] private PlayerAlerts alertManager;
     [SerializeField] private Camera playerCamera;
     [SerializeField] private Camera UIcamera;
     [SerializeField] private GameObject abilityConfirmCanvas;
     [SerializeField] private GameObject rightHandUI;
     [SerializeField] private Indicator ind;
-    private GameObject ghost;
+    private Ghost ghost;
 
     void Start()
     {
-
+        
     }
 
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
         ind.Hide();
+
+        ghost = AssignedCharacter.ghost;
+        Debug.Log(AssignedCharacter + " " + ghost);
     }
     // Update is called once per frame
     void Update()
@@ -41,10 +43,6 @@ public class PlayerController : MonoBehaviour
         {
             if (AssignedCharacter.CurrState == PCState.Acting)
             {
-                if (ghost == null)
-                {
-                    ghost = Instantiate(ghostPrefab, AssignedCharacter.transform.GetChild(0).position, AssignedCharacter.transform.rotation);
-                }
                 if (currAction != null)
                 {
                     currAction.HandleInput(this);
@@ -109,42 +107,22 @@ public class PlayerController : MonoBehaviour
         }
     }
     private bool pickedUp;
+    private float startHoldTime;
     public void HandleMovementInput(IAction act)
     {
-        if (Input.GetMouseButtonDown(0))
+        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        RaycastHit hit;
+        Space s;
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
         {
-            
-        }
-        //Do facing direciton;
-        Vector2Int? dir = null;
-        if (Input.GetKeyUp(KeyCode.W))
-        {
-            dir = new Vector2Int(0, 1);
-        }
-        if (Input.GetKeyUp(KeyCode.A))
-        {
-            dir = new Vector2Int(1, 0);
-        }
-        if (Input.GetKeyUp(KeyCode.S))
-        {
-            dir = new Vector2Int(0, -1);
-        }
-        if (Input.GetKeyUp(KeyCode.D))
-        {
-            dir = new Vector2Int(-1, 0);
-        }
-        if (dir != null)
-        {
-            Vector2Int newBoardPos = BattleField.WorldToBoardSpace(ghost.transform.position) + (Vector2Int)dir;
-            //Debug.Log(newBoardPos + " " + BattleField.Instance.isLegalSpace(newBoardPos) + " " + BattleField.Instance.Board[newBoardPos.x, newBoardPos.y].onThisSpace);
-            if (BattleField.Instance.isLegalSpace(newBoardPos))
+            s = hit.collider.GetComponent<Space>();
+            GameObject hitObject = hit.collider.gameObject;
+            ind.MoveIndicator(hitObject.transform.position);
+            if (LeftClicked())
             {
-                if (((MoveAction)act).Add(new MoveBit(AssignedCharacter, newBoardPos)))
-                {
-                    ghost.transform.position = BattleField.BoardToWorldDelta(newBoardPos);
-                }
+                ((MoveAction)currAction).PathTo(s.boardPosition);
+                ghost.MoveTo(((MoveAction)currAction).Destination);
             }
-            dir = null;
         }
     }
 
@@ -243,7 +221,8 @@ public class PlayerController : MonoBehaviour
     public void OnMovePressed()
     {
         currAction = AssignedCharacter.HoverAction(0); //0 is MoveAction
-        ghost.GetComponent<Ghost>().SetMoveAction((MoveAction)currAction);
+        Debug.Log(AssignedCharacter.ghost);
+        ghost.SetMoveAction((MoveAction)currAction);
         playerCamera.transform.SetParent(ghost.transform);
 
         rightHandUI.SetActive(false);
@@ -256,9 +235,7 @@ public class PlayerController : MonoBehaviour
         {
             playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
-            Destroy(ghost.gameObject);
             ind.Hide();
-            ghost = null;
         }
         else
         {

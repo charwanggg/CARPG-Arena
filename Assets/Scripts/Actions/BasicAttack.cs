@@ -24,7 +24,7 @@ public class BasicAttack : IAction, SingleTarget
     public int STMCost => 0;
     public bool IsAttack => true;
     private Hero actor;
-    private ICharacter target;
+    private ICharacter enemyTarget;
     private int AD;
     private VisualEffect hitVFX;
     private AnimationClip AttackAnimation;
@@ -61,11 +61,11 @@ public class BasicAttack : IAction, SingleTarget
             Range = weaponData.range,
         };
         _bits.Add(hb);
-        if (target != null)
+        if (enemyTarget != null)
         {
             foreach (IActionBit a in _bits)
             {
-                ((HitBit)a).Target = this.target;
+                ((HitBit)a).Target = this.enemyTarget;
             }
         }
     }
@@ -81,7 +81,7 @@ public class BasicAttack : IAction, SingleTarget
             if (info == "hit")
             {
                 hitVFX.enabled = true;
-                hitVFX.transform.position = target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                hitVFX.transform.position = enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 hitVFX.Play();
             }
             yield return new WaitForSeconds(1f);
@@ -91,7 +91,7 @@ public class BasicAttack : IAction, SingleTarget
 
     public void TargetCharacter(ICharacter t)
     {
-        target = t;
+        enemyTarget = t;
     }
 
     public IAction Copy()
@@ -99,6 +99,7 @@ public class BasicAttack : IAction, SingleTarget
         return new BasicAttack(actor, weaponObj, Token);
     }
 
+    public bool isInputComplete => (enemyTarget != null);
     public void HandleInput(PlayerController pc)
     {
         pc.HandleSingleTarget(this);

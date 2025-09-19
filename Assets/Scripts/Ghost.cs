@@ -7,12 +7,14 @@ public class Ghost : MonoBehaviour
     private MoveAction currMove;
     [SerializeField] GameObject canvas;
     [SerializeField] TextMeshProUGUI stepText;
+    [SerializeField] GameObject ghostObj;
 
     private Vector2Int currBoardPosition;
-    private float HP;
-    private int ActionCount;
-    private int STM;
-    
+    public float HP { get; private set; }
+    public int ActionCount { get; private set; }
+    public int STM { get; private set; }
+    public Vector2Int boardPosition { get; private set; }
+
     void Start()
     {
         canvas.SetActive(false);
@@ -23,7 +25,7 @@ public class Ghost : MonoBehaviour
     {
         if (currMove != null)
         {
-            stepText.text = "" + currMove.metersLeft;
+            stepText.text = "" + currMove.spacesLeft;
         }
         else
         {
@@ -31,9 +33,18 @@ public class Ghost : MonoBehaviour
         }
     }
 
-    void UpdateGhost(ICharacter c)
+    public void SetGhostActive(bool b)
     {
-        
+        ghostObj.SetActive(b);
+    }
+
+    public void UpdateGhost(ICharacter c)
+    {
+        HP = c.HP;
+        STM = c.STM;
+        boardPosition = c.BoardPosition;
+        ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
+        //ActionCount = c.Action
     }
 
     public void SetMoveAction(MoveAction ma)
@@ -54,5 +65,21 @@ public class Ghost : MonoBehaviour
     {
         currMove = null;
         canvas.SetActive(false);
+    }
+
+    public void Move(Vector2Int v)
+    {
+        boardPosition += v;
+        ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
+    }
+    public void MoveTo(Vector2Int v)
+    {
+        boardPosition = v;
+        ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
+    }
+
+    public void HoverOn(Vector2Int v)
+    {
+        ghostObj.transform.position = BattleField.BoardToWorldSpace(v);
     }
 }

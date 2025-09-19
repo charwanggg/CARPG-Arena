@@ -70,10 +70,12 @@ public class DuelManager : MonoBehaviour
         }
         ICharacter[] initialOrder = new ICharacter[] { players[0], players[1] };
         round = new Round(initialOrder);
-        NextTurn();
+        
         BattleField.Instance.InitializeBattleField();
         players[0].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 - 2));
         players[1].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 + 1));
+
+        NextTurn();
         RoundNumber = 1;
     }
 

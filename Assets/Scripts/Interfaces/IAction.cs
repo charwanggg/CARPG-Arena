@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface IAction
+public interface IAction : IHandlesInput
 {
     string name { get; }
     string description { get; }
@@ -13,7 +13,6 @@ public interface IAction
     GameObject Token { get; }
     List<IActionBit> bits { get; }
     IEnumerator ResolveCoroutine { get; }
-    void HandleInput(PlayerController pc);
     IAction Copy();
     // void Execute(ICharacter performer, IInteractable target);
 }

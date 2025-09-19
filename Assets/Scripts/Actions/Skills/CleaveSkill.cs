@@ -195,7 +195,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             ret.TargetDirection(targetDirection);
             return ret;
         }
-
+        public bool isInputComplete => (targetDirection != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleCardinalDirectionAim(this);

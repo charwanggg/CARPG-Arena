@@ -5,7 +5,7 @@ using UnityEngine;
 public interface ICharacter : IUnit
 {
     int? DuelID { get; }
-    int Health { get; }
+    int HP { get; }
     int MaxHealth { get; }
     int STM { get; }
     int MaxSTM { get; }
@@ -40,4 +40,5 @@ public interface ICharacter : IUnit
     event System.Action<List<IReaction>> OnDeclareReaction;
     event System.Action OnHit;
     void HandleOnHit();
+    Ghost ghost { get; }
 }

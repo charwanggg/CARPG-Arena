@@ -148,6 +148,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             ret.TargetCharacter(enemyTarget);
             return ret;
         }
+        public bool isInputComplete => (enemyTarget != null);
 
         public void HandleInput(PlayerController pc)
         {

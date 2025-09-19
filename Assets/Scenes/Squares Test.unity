@@ -1660,7 +1660,7 @@ GameObject:
   - component: {fileID: 708647189}
   - component: {fileID: 708647190}
   m_Layer: 0
-  m_Name: Arena
+  m_Name: BattleField
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3371,6 +3371,7 @@ MonoBehaviour:
   parryToken: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
   genericToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
   actionCounterObject: {fileID: 3663847952218894835, guid: 47d0dd1d809d61244b5f24b372efbc6e, type: 3}
+  ghost: {fileID: 5337562567531182871, guid: 816868bb9e900ff49a3e1a7b6f3853c8, type: 3}
 --- !u!1 &1722592042
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,10 +1,10 @@
 using UnityEngine;
 
-public class PopUpManager : MonoBehaviour
+public class DamagePopUpManager : MonoBehaviour
 {
-    private static PopUpManager instance;
+    private static DamagePopUpManager instance;
 
-    public static PopUpManager Instance => instance;
+    public static DamagePopUpManager Instance => instance;
 
     void Awake()
     {

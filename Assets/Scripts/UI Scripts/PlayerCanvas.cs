@@ -178,7 +178,7 @@ public class PlayerCanvas : MonoBehaviour
     {
         Hero p = players[playerID];
         float a = s1.value;
-        float b = (float)p.Health / (float)p.MaxHealth;
+        float b = (float)p.HP / (float)p.MaxHealth;
         float elapsed = 0f;
         s1.value = a;
 
@@ -201,7 +201,7 @@ public class PlayerCanvas : MonoBehaviour
 
         Slider s2 = nameCards[playerID].HPWhiteSlider;
         float a = s2.value;
-        float b = (float)p.Health / (float)p.MaxHealth;
+        float b = (float)p.HP / (float)p.MaxHealth;
         s2.value = a;
         //yield return new WaitForSeconds(0.6f);
         while (s2.value > b)

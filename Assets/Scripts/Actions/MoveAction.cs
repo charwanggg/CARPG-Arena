@@ -9,26 +9,24 @@ public class MoveAction : IAction
 {
     public string name => "Move";
     public string description { get; private set; }
-    public int ActionCost
-    {
-        get { return 1; }
-    }
+    public int ActionCost => 1;
     public int STMCost => 0;
     public bool IsAttack => false;
-    public int metersLeft { get; private set; }
+    public int spacesLeft { get; private set; }
     public ICharacter actor { get; private set; }
-    private Vector2Int lastBoardPos;
+    public Vector2Int Destination { get; private set; }
     private float MoveSpeed;
     public MoveAction(ICharacter a, int meters)
     {
         if (a is Hero)
         {
-            MoveSpeed = ((Hero)a).SPD;
+            MoveSpeed = ((float) ((Hero)a).SPD) / 3f;
         }
         actor = a;
         moves = new List<MoveBit>();
-        metersLeft = (int) MoveSpeed / 5;
-        lastBoardPos = ((IUnit)a).BoardPosition;
+        spacesLeft = (int) ((Hero)a).SPD / 5;
+        Debug.Log(((IUnit)a).BoardPosition + " " + a.ghost.boardPosition);
+        Destination = a.ghost.boardPosition;
     }
     public List<IActionBit> bits
     {
@@ -48,19 +46,19 @@ public class MoveAction : IAction
     {
         if (isCrossLane(m))
         {
-            if (metersLeft >= 1)
+            if (spacesLeft >= 1)
             {
-                metersLeft -= 1;
+                spacesLeft -= 1;
                 moves.Add(m);
-                lastBoardPos = m.destination;
+                Destination = m.destination;
                 return true;
             }
         }
-        else if (metersLeft > 0)
+        else if (spacesLeft > 0)
         {
-            metersLeft--;
+            spacesLeft--;
             moves.Add(m);
-            lastBoardPos = m.destination;
+            Destination = m.destination;
             return true;
         }
         return false;
@@ -68,7 +66,7 @@ public class MoveAction : IAction
 
     private bool isCrossLane(MoveBit m)
     {
-        if ((lastBoardPos - m.destination).x != 0)
+        if ((Destination - m.destination).x != 0)
         {
             return true;
         }
@@ -80,14 +78,43 @@ public class MoveAction : IAction
         return null;
     }
 
-    public void RemoveLast()
-    {
-
-    }
-
+    public bool isInputComplete => true;
     public void HandleInput(PlayerController pc)
     {
         pc.HandleMovementInput(this);
+    }
+
+    public void PathTo(Vector2Int v)
+    {
+        int startY = Destination.y;
+        if (startY <= v.y) {
+            for (int i = startY; i < v.y; i++)
+            {
+                Add(new MoveBit(actor, new Vector2Int(Destination.x, i + 1)));
+            }
+        }
+        else
+        {
+            for (int i = startY; i > v.y; i--)
+            {
+                Add(new MoveBit(actor, new Vector2Int(Destination.x, i - 1)));
+            }
+        }
+
+        int startX = Destination.x;
+        if (startX <= v.x) {
+            for (int i = startX; i < v.x; i++)
+            {
+                Add(new MoveBit(actor, new Vector2Int(i + 1, Destination.y)));
+            }
+        }
+        else
+        {
+            for (int i = startX; i > v.x; i--)
+            {
+                Add(new MoveBit(actor, new Vector2Int(i - 1, Destination.y)));
+            }
+        }
     }
 
     public IEnumerator ResolveCoroutine

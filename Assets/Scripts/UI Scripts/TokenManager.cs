@@ -28,6 +28,10 @@ public class TokenManager : MonoBehaviour
     [SerializeField] private GameObject actionCounterObject;
     public GameObject ActionCounter => actionCounterObject;
 
+    [SerializeField] private GameObject ghost;
+
+    public GameObject Ghost => ghost;
+
     void Awake()
     {
         if (instance == null)

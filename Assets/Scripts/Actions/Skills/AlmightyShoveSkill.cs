@@ -123,9 +123,17 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int boardSpace)
         {
-            targetLocation = boardSpace;
-            inputState = 2;
-            CreateBits();
+            if (BattleField.InRange(2, actor.ghost.boardPosition, boardSpace))
+            {
+                targetLocation = boardSpace;
+                inputState = 2;
+                CreateBits();
+            }
+            else
+            {
+                Debug.Log("out of range");
+            }
+            
         }
         
         public IAction Copy()
@@ -135,7 +143,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             // ret.TargetSpace(targetLocation);
             return ret;
         }
-
+        public bool isInputComplete => (inputState == 2);
         public void HandleInput(PlayerController pc)
         {
             if (Input.GetKeyUp(KeyCode.Backspace))
@@ -151,8 +159,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             {
                 pc.HandleSpaceSelection(this);
             }
-            
-            
+
+
         }
     }
 }
