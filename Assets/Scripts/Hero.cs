@@ -94,9 +94,37 @@ public class Hero : MonoBehaviour, ICharacter
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
     public Transform ObjectTransform { get => this.transform; }
-    public int DodgeFocus { get; private set; }
-    public int BlockFocus { get; private set; }
-    public int ParryFocus { get; private set; }
+    
+    private int _df;    
+    public int DodgeFocus
+    {
+        get => _df;
+        private set
+        {
+            _df = value;
+            OnDodgeFocusChanged?.Invoke(_df);
+        }
+    }
+    private int _bf;    
+    public int BlockFocus
+    {
+        get => _bf;
+        private set
+        {
+            _bf = value;
+            OnBlockFocusChanged?.Invoke(_bf);
+        }
+    }
+    private int _pf;    
+    public int ParryFocus
+    {
+        get => _pf;
+        private set
+        {
+            _pf = value;
+            OnBlockFocusChanged?.Invoke(_pf);
+        }
+    }
     public bool canReact => true;
     private DuelManager dm;
     public Ghost ghost { get; private set; }
@@ -199,6 +227,12 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action OnTurnStart;
     public event System.Action<int> OnPoiseChanged;
     public event System.Action OnHit;
+    public event System.Action OnBlock; 
+    public event System.Action OnDodge;
+    public event System.Action OnParry;
+    public event System.Action<int> OnBlockFocusChanged; //returns focus post
+    public event System.Action<int> OnDodgeFocusChanged;
+    public event System.Action<int> OnParryFocusChanged;
 
     //Player Input
     public event System.Action<List<IAction>> OnDeclareTurn;
@@ -327,6 +361,7 @@ public class Hero : MonoBehaviour, ICharacter
             actionCount += action.ActionCost;
             OnRemoveAction.Invoke();
             Debug.Log("Refunded " + action.name);
+            ghost.RestoreToLast();
         }
         else
         {
@@ -348,8 +383,8 @@ public class Hero : MonoBehaviour, ICharacter
         IAction ret;
         switch (ID)
         {
-            case 0: ret = new MoveAction(this, SPD); break;
-            default: ret = new MoveAction(this, SPD); break;
+            case 0: ret = new MoveAction(this); break;
+            default: ret = new MoveAction(this); break;
         }
         return ret;
     }
@@ -387,31 +422,44 @@ public class Hero : MonoBehaviour, ICharacter
     {
         currReacting += delta;
     }
-    public void DeclareReaction(int ID)
+    public IReaction DeclareReaction(int ID)
     {
-        if (ID == 0)
+        int skillID = ID % 10;
+        int weapon = ID / 10;
+        IReaction ret = null;
+        if (weapon == 0)
         {
-            if (currReacting < toReact.Count)
+            if (ID == 0)
             {
-                BlockReaction b = new BlockReaction(this);
-                actionCount -= b.ActionCost;
-                ((HitBit)toReact.ElementAt(currReacting)).SetReaction(b);
-                currReacting++;
-                while (currReacting < toReact.Count && !(toReact.ElementAt(currReacting) is HitBit))
+                if (currReacting < toReact.Count)
                 {
+                    BlockReaction b = new BlockReaction(this);
+                    actionCount -= b.ActionCost;
+                    ((HitBit)toReact.ElementAt(currReacting)).SetReaction(b);
                     currReacting++;
+                    ret = b;
+                    while (currReacting < toReact.Count && !(toReact.ElementAt(currReacting) is HitBit))
+                    {
+                        currReacting++;
+                    }
                 }
             }
-        }
-        if (ID == 1)
-        {
-            DodgeReaction d = new DodgeReaction(this);
-            actionCount -= d.ActionCost;
-            foreach (IActionBit a in toReact)
+            if (ID == 1)
             {
-                ((HitBit)a).SetReaction(d);
+                DodgeReaction d = new DodgeReaction(this);
+                actionCount -= d.ActionCost;
+                ret = d;
+                foreach (IActionBit a in toReact)
+                {
+                    ((HitBit)a).SetReaction(d);
+                }
+            }
+            if (ID == 2)
+            {
+
             }
         }
+        return ret;
     }
     private void UpdateInventory()
     {
@@ -444,6 +492,19 @@ public class Hero : MonoBehaviour, ICharacter
     public void HandleOnHit()
     {
         OnHit?.Invoke();
+    }
+
+    public void HandleOnBlock()
+    {
+        OnBlock?.Invoke();
+    }
+    public void HandleOnDodge()
+    {
+        OnBlock?.Invoke();
+    }
+    public void HandleOnParry()
+    {
+        OnBlock?.Invoke();
     }
 }
 

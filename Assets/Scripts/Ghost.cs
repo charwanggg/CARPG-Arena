@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ public class Ghost : MonoBehaviour
     public int ActionCount { get; private set; }
     public int STM { get; private set; }
     public Vector2Int boardPosition { get; private set; }
+    private Stack<Vector2Int> positionStack;
 
     void Start()
     {
@@ -44,6 +46,8 @@ public class Ghost : MonoBehaviour
         STM = c.STM;
         boardPosition = c.BoardPosition;
         ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
+        positionStack = new Stack<Vector2Int>();
+        positionStack.Push(boardPosition);
         //ActionCount = c.Action
     }
 
@@ -61,10 +65,16 @@ public class Ghost : MonoBehaviour
         }
 
     }
-    public void ClearMoveAction()
+    public void EndAction()
     {
         currMove = null;
         canvas.SetActive(false);
+        positionStack.Push(boardPosition);
+    }
+    public void RestoreToLast()
+    {
+        positionStack.Pop();
+        MoveTo(positionStack.Peek());
     }
 
     public void Move(Vector2Int v)

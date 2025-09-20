@@ -36,7 +36,17 @@ public class WeaponCard : MonoBehaviour
             counter++;
             skillInfoGameObject.GetComponent<SkillCard>().InitializeCard(pc, id);
         }
-    }   
+    }
+
+    public void InitializeWeaponCardForReactions(PlayerController pc, IWeapon weapon, int weaponID)
+    {
+        GameObject winfoGameObject = Instantiate(weaponInfoPrefab, container);
+        winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
+        foreach (ISkillObj skillObj in weapon.GetSkillObjects())
+        {
+            
+        }
+    }
     
 
 }

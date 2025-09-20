@@ -74,6 +74,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         {
 
                             IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
+                            Debug.Log("UNIT" + unit);
                             if (unit != null && unit is ICharacter && unit != actor)
                             {
 
@@ -82,7 +83,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                                     Actor = actor,
                                     Damage = damage,
                                     Range = WeaponData.range,
-                                    Target = (ICharacter) unit
+                                    Target = (ICharacter)unit
                                 };
                                 _bits.Add(hb);
                             }
@@ -198,8 +199,8 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => (targetDirection != null);
         public void HandleInput(PlayerController pc)
         {
-            pc.HandleCardinalDirectionAim(this);
             pc.HanldeOriginate(this);
+            pc.HandleCardinalDirectionAim(this);
         }
     }
 }

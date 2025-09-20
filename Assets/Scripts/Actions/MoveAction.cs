@@ -13,20 +13,31 @@ public class MoveAction : IAction
     public int STMCost => 0;
     public bool IsAttack => false;
     public int spacesLeft { get; private set; }
+    private int maxSpaces;
+    private Vector2Int starting;
     public ICharacter actor { get; private set; }
     public Vector2Int Destination { get; private set; }
     private float MoveSpeed;
-    public MoveAction(ICharacter a, int meters)
+    public MoveAction(Hero a)
     {
-        if (a is Hero)
-        {
-            MoveSpeed = ((float) ((Hero)a).SPD) / 3f;
-        }
+        MoveSpeed = ((float)a.SPD) / 3f;
         actor = a;
         moves = new List<MoveBit>();
-        spacesLeft = (int) ((Hero)a).SPD / 5;
-        Debug.Log(((IUnit)a).BoardPosition + " " + a.ghost.boardPosition);
+        spacesLeft = (int)((Hero)a).SPD / 5;
+        maxSpaces = spacesLeft;
         Destination = a.ghost.boardPosition;
+        starting = a.ghost.boardPosition;
+    }
+
+    public MoveAction(ICharacter a, int spaces, float ms)
+    {
+        MoveSpeed = ms;
+        actor = a;
+        moves = new List<MoveBit>();
+        spacesLeft = spaces;
+        maxSpaces = spaces;
+        Destination = a.ghost.boardPosition;
+        starting = a.ghost.boardPosition;
     }
     public List<IActionBit> bits
     {
@@ -87,34 +98,73 @@ public class MoveAction : IAction
     public void PathTo(Vector2Int v)
     {
         int startY = Destination.y;
-        if (startY <= v.y) {
-            for (int i = startY; i < v.y; i++)
-            {
-                Add(new MoveBit(actor, new Vector2Int(Destination.x, i + 1)));
-            }
-        }
-        else
+        bool broken = false;
+        if (BattleField.Instance.isLegalSpace(v))
         {
-            for (int i = startY; i > v.y; i--)
+            if (startY <= v.y)
             {
-                Add(new MoveBit(actor, new Vector2Int(Destination.x, i - 1)));
+                for (int i = startY; i < v.y; i++)
+                {
+                    Vector2Int d = new Vector2Int(Destination.x, i + 1);
+                    if (!BattleField.Instance.isLegalSpace(d))
+                    {
+                        broken = true;
+                        break;
+                    }
+                    Add(new MoveBit(actor, d));
+                }
             }
-        }
+            else
+            {
+                for (int i = startY; i > v.y; i--)
+                {
+                    Vector2Int d = new Vector2Int(Destination.x, i - 1);
+                    if (!BattleField.Instance.isLegalSpace(d))
+                    {
+                        broken = true;
+                        break;
+                    }
+                    Add(new MoveBit(actor, d));
+                }
+            }
 
-        int startX = Destination.x;
-        if (startX <= v.x) {
-            for (int i = startX; i < v.x; i++)
+            int startX = Destination.x;
+            if (!broken)
             {
-                Add(new MoveBit(actor, new Vector2Int(i + 1, Destination.y)));
+                if (startX <= v.x)
+                {
+                    for (int i = startX; i < v.x; i++)
+                    {
+                        Vector2Int d = new Vector2Int(i + 1, Destination.y);
+                        if (!BattleField.Instance.isLegalSpace(d))
+                        {
+                            break;
+                        }
+                        Add(new MoveBit(actor, d));
+                    }
+                }
+                else
+                {
+                    for (int i = startX; i > v.x; i--)
+                    {
+                        Vector2Int d = new Vector2Int(i - 1, Destination.y);
+                        if (!BattleField.Instance.isLegalSpace(d))
+                        {
+                            break;
+                        }
+                        Add(new MoveBit(actor, new Vector2Int(i - 1, Destination.y)));
+                    }
+                }
             }
         }
-        else
-        {
-            for (int i = startX; i > v.x; i--)
-            {
-                Add(new MoveBit(actor, new Vector2Int(i - 1, Destination.y)));
-            }
-        }
+    }
+
+    public Vector2Int Clear()
+    {
+        Destination = actor.BoardPosition;
+        moves = new List<MoveBit>();
+        spacesLeft = maxSpaces;
+        return starting;
     }
 
     public IEnumerator ResolveCoroutine

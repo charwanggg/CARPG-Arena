@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEditor.Timeline.Actions;
 using UnityEngine;
@@ -15,29 +16,29 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private PlayerAlerts playerAlerts;
-    
+
+    [Header("Right Hand Menu")]
+    [SerializeField] private GameObject buttons;
+    [SerializeField] private GameObject[] screens;
+
     [Header("Weapon Canvas")]
     [SerializeField] private GameObject weaponCard;
     [SerializeField] private Transform weaponCanvas;
     [SerializeField] private Transform weaponCanvasLayout;
+    [SerializeField] private GameObject reactionWeapons;
+    [SerializeField] private TextMeshProUGUI blockFocusText;
+    [SerializeField] private TextMeshProUGUI dodgeFocusText;
+    [SerializeField] private TextMeshProUGUI parryFocusText;
 
     [Header("Turn Declaration")]
     [SerializeField] private Transform turnDeclaration;
     [SerializeField] private ReactionCanvas reactionCanvas;
-
-
     private Hero AssignedCharacter;
     private Hero[] players;
     private UINameCard[] nameCards;
     private float[] whiteDelay;
     private Coroutine[] whiteBarCoroutine;
     private int ownerID;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-
-    }
-
     public void InitializeCanvas()
     {
         AssignedCharacter = pc.AssignedCharacter;
@@ -53,7 +54,6 @@ public class PlayerCanvas : MonoBehaviour
             whiteDelay[i] = Mathf.Infinity;
             if (i != ownerID)
             {
-
                 GameObject g = Instantiate(EnemyUIPrefab, EnemyUIContainer.transform);
                 nameCards[i] = g.GetComponent<UINameCard>();
             }
@@ -67,7 +67,13 @@ public class PlayerCanvas : MonoBehaviour
             players[i].OnActionCountChanged += (a) => UpdateActionCounters(d);
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
-            //players[i].OnTurnEnd += UpdateTurnDeclaration;
+            
+            blockFocusText.text = AssignedCharacter.BlockFocus + "";
+            dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
+            parryFocusText.text = AssignedCharacter.ParryFocus + "";
+            players[i].OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
+            players[i].OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
+            players[i].OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
             UpdateActionCounters(d);
             nameCards[i].ResetSliders();
         }
@@ -86,19 +92,23 @@ public class PlayerCanvas : MonoBehaviour
         AssignedCharacter.OnRemoveAction += () => UpdateTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
 
-        AssignedCharacter.OnTurnPrompt += () => playerAlerts.WriteAlert("Your Turn");
+        AssignedCharacter.OnTurnPrompt += () =>
+        {
+            playerAlerts.WriteAlert("Your Turn");
+            ToggleRightHandToScreen(-1);
+        };
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
             playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
+            ToggleRightHandToScreen(2);
         };
         AssignedCharacter.OnDeclareReaction += (a) =>
         {
             reactionCanvas.gameObject.SetActive(false);
         };
-        
-        weaponCanvas.gameObject.SetActive(false);
+        ToggleRightHandToScreen(-1);
     }
 
     // Update is called once per frame
@@ -235,7 +245,7 @@ public class PlayerCanvas : MonoBehaviour
             AddTurnDeclaration(a);
         }
     }
-    
+
     public void ClearTurnDeclaration()
     {
         List<GameObject> children = new List<GameObject>();
@@ -247,6 +257,34 @@ public class PlayerCanvas : MonoBehaviour
         foreach (GameObject child in children)
         {
             Destroy(child);
+        }
+    }
+
+    public void ToggleRightHandToScreen(int ind)
+    {
+        if (ind == -1)
+        {
+            buttons.SetActive(true);
+            foreach (GameObject g in screens)
+            {
+                g.SetActive(false);
+            }
+        }
+        else
+        {
+            buttons.SetActive(false);
+            for (int i = 0; i < screens.Length; i++)
+            {
+                if (i == ind)
+                {
+                    screens[i].SetActive(true);
+                }
+                else
+                {
+                    screens[i].SetActive(false);
+                }
+                
+            }
         }
     }
 }

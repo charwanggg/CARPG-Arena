@@ -94,10 +94,6 @@ public class Blade : MonoBehaviour, IWeapon
     
     public IAction GetRawAction(int i)
     {
-        foreach (IAction action in actionList)
-        {
-            Debug.Log(action.name);
-        }
         if (i > actionList.Count)
         {
             return actionList.ElementAt(0).Copy();
