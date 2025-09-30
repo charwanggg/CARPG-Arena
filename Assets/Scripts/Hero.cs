@@ -267,6 +267,7 @@ public class Hero : MonoBehaviour, ICharacter
         {
             dm.PlayerEndsRound(this);
         }
+        ghost.SetGhostActive(false);
     }
     public void StartRound(int roundNum)
     {
@@ -332,11 +333,13 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (CurrState == PCState.Acting)
         {
+            
             if (hoveredAction.ActionCost <= actionCount && hoveredAction.STMCost <= potentialSTM)
             {
                 potentialSTM -= hoveredAction.STMCost;
-                declaredTurn.Add(hoveredAction);
                 OnAddAction?.Invoke(hoveredAction);
+                declaredTurn.Add(hoveredAction);
+                
 
                 actionCount -= hoveredAction.ActionCost;
                 hoveredAction = null;
@@ -415,6 +418,8 @@ public class Hero : MonoBehaviour, ICharacter
         Debug.Log(name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         isReacting = true;
+        ghost.SetGhostActive(true);
+        ghost.UpdateGhost(this);
         currReacting = 0;
         CurrState = PCState.Reacting;
     }
@@ -425,40 +430,41 @@ public class Hero : MonoBehaviour, ICharacter
     public IReaction DeclareReaction(int ID)
     {
         int skillID = ID % 10;
-        int weapon = ID / 10;
-        IReaction ret = null;
-        if (weapon == 0)
-        {
-            if (ID == 0)
-            {
-                if (currReacting < toReact.Count)
-                {
-                    BlockReaction b = new BlockReaction(this);
-                    actionCount -= b.ActionCost;
-                    ((HitBit)toReact.ElementAt(currReacting)).SetReaction(b);
-                    currReacting++;
-                    ret = b;
-                    while (currReacting < toReact.Count && !(toReact.ElementAt(currReacting) is HitBit))
-                    {
-                        currReacting++;
-                    }
-                }
-            }
-            if (ID == 1)
-            {
-                DodgeReaction d = new DodgeReaction(this);
-                actionCount -= d.ActionCost;
-                ret = d;
-                foreach (IActionBit a in toReact)
-                {
-                    ((HitBit)a).SetReaction(d);
-                }
-            }
-            if (ID == 2)
-            {
+        int wID = ID / 10;
 
+        IWeapon weapon = inventory[wID];
+        
+        IReaction ret = null;
+        if (skillID == 0)
+        {
+            if (currReacting < toReact.Count)
+            {
+                BlockReaction b = new BlockReaction(this, weapon);
+                actionCount -= b.ActionCost;
+                ((HitBit)toReact.ElementAt(currReacting)).SetReaction(b);
+                currReacting++;
+                ret = b;
+                while (currReacting < toReact.Count && !(toReact.ElementAt(currReacting) is HitBit))
+                {
+                    currReacting++;
+                }
             }
         }
+        if (skillID == 1)
+        {
+            DodgeReaction d = new DodgeReaction(this);
+            actionCount -= d.ActionCost;
+            ret = d;
+            foreach (IActionBit a in toReact)
+            {
+                ((HitBit)a).SetReaction(d);
+            }
+        }
+        if (skillID == 2)
+        {
+
+        }
+
         return ret;
     }
     private void UpdateInventory()

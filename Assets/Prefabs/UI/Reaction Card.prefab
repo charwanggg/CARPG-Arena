@@ -284,6 +284,7 @@ GameObject:
   - component: {fileID: 8396657055444674708}
   - component: {fileID: 3714628505909306600}
   - component: {fileID: 3070575382219767383}
+  - component: {fileID: 7362917439250672680}
   m_Layer: 0
   m_Name: Reaction Card
   m_TagString: Untagged
@@ -395,6 +396,23 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7362917439250672680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8313367477650466621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2855f343bf2b89940864a2d574ee2e16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  name: 
+  ReactionType: {fileID: 1429036931745169713}
+  negation: {fileID: 5472881948112705652}
+  ActionCount: {fileID: 2354164193655209065}
+  button: {fileID: 3070575382219767383}
 --- !u!1 &8964788186297932663
 GameObject:
   m_ObjectHideFlags: 0

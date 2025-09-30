@@ -18,6 +18,8 @@ MonoBehaviour:
   weaponType: 1
   scalingStat: 3
   scalingFactor: 1
+  blockNeg: 20
+  parryNeg: 10
   range: {x: 10000, y: 10000}
   baActionCount: 2
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}

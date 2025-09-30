@@ -19,6 +19,12 @@ public class BlockReaction : IReaction
         _neg = 0.7f + reactor.DMGnegation;
         // rollReaction();
     }
+
+    public BlockReaction(Hero p, IWeapon w)
+    {
+        reactor = p;
+        _neg = w.BlockNegation + reactor.DMGnegation;
+    }
     
     public IEnumerator ReactionResolveCoroutine
     {

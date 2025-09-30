@@ -79,6 +79,7 @@ MonoBehaviour:
   weaponInfoPrefab: {fileID: 5830354306245851116, guid: 33b79552a36495949a62a989ea5dc636, type: 3}
   basicAttackPrefab: {fileID: 450769162562365159, guid: 8e6a454db06bdc8408d3be5771d7f481, type: 3}
   skillCardPrefab: {fileID: 2437617308255940950, guid: 05486b8883186ea47be446cc2b86bfb8, type: 3}
+  reactionCardPrefab: {fileID: 8313367477650466621, guid: ece46ad03076686469b9cd1acc9c80a5, type: 3}
   container: {fileID: 2142842371862648628}
 --- !u!1 &3922286428130271017
 GameObject:

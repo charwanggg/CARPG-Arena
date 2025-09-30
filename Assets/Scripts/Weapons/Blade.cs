@@ -18,9 +18,11 @@ public class Blade : MonoBehaviour, IWeapon
     public VisualEffect HitVFX => hitVFX;
     [SerializeField] private AnimationClip basicAttackAnim;
     [SerializeField] private List<GameObject> skillObjects;
+    [SerializeField] private List<GameObject> reactionSkillObjects;
     public AnimationClip BasicAttackAnimation => basicAttackAnim;
     private List<IAction> actionList;
-    
+    public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
+    public float ParryNegation => weaponData.parryNeg; 
     void Start()
     {
         hitVFX.enabled = false;
@@ -74,7 +76,10 @@ public class Blade : MonoBehaviour, IWeapon
         {
             actionList.Add(g.GetComponent<ISkillObj>().GetSkillAction(this));
         }
-        
+        foreach (GameObject g in reactionSkillObjects)
+        {
+            
+        }
     }
 
     public List<ISkillObj> GetSkillObjects()
@@ -85,6 +90,16 @@ public class Blade : MonoBehaviour, IWeapon
             skillObjList.Add(g.GetComponent<ISkillObj>());
         }
         return skillObjList;
+    }
+
+    public List<IReactionSkillObj> GetReactionSkillObjects()
+    {
+        List<IReactionSkillObj> reactionSkillObjList = new List<IReactionSkillObj>();
+        foreach (GameObject g in skillObjects)
+        {
+            reactionSkillObjList.Add(g.GetComponent<IReactionSkillObj>());
+        }
+        return reactionSkillObjList;
     }
 
     public List<IAction> GetActionList()

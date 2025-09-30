@@ -16,15 +16,14 @@ public class DodgeReaction : IReaction, IHandlesInput
     public DodgeReaction(Hero p)
     {
         reactor = p;
-        //dodgeMove = new MoveAction(something something);
+        dodgeMove = new MoveAction(p);
     }
 
     public IEnumerator ReactionResolveCoroutine
     {
         get
         {
-            //PLAY VFX
-            yield return null;
+            return dodgeMove.ResolveCoroutine;
         }
     }
     public bool isInputComplete => true;
@@ -32,6 +31,5 @@ public class DodgeReaction : IReaction, IHandlesInput
     {
         pc.HandleMovementInput(dodgeMove);
     }
-
 
 }

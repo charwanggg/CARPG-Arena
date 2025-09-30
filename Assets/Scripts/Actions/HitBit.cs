@@ -51,7 +51,7 @@ public class HitBit : IActionBit
                 {
                     Damage = 0;
                     info = Reaction.ResolutionInfo;
-                }
+                } 
             }
             else
             {

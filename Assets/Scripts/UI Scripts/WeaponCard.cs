@@ -6,6 +6,7 @@ public class WeaponCard : MonoBehaviour
     [SerializeField] private GameObject weaponInfoPrefab;
     [SerializeField] private GameObject basicAttackPrefab;
     [SerializeField] private GameObject skillCardPrefab;
+    [SerializeField] private GameObject reactionCardPrefab;
     [SerializeField] private Transform container;
 
 
@@ -42,9 +43,21 @@ public class WeaponCard : MonoBehaviour
     {
         GameObject winfoGameObject = Instantiate(weaponInfoPrefab, container);
         winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
-        foreach (ISkillObj skillObj in weapon.GetSkillObjects())
+
+        GameObject blockInfo = Instantiate(reactionCardPrefab, container);
+        string bN = ((int)(weapon.BlockNegation * 100)) + "%";
+        blockInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Block", 10 * weaponID, bN, 1);
+
+        GameObject dodgeInfo = Instantiate(reactionCardPrefab, container);
+        dodgeInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Dodge", 10 * weaponID + 1, "" , 3);
+        
+        GameObject parryInfo = Instantiate(reactionCardPrefab, container);
+        string pN = ((int)(weapon.BlockNegation * 100)) + "%";
+        parryInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Parry", 10 * weaponID + 2, pN, 0);
+
+        foreach (IReactionSkillObj skillObj in weapon.GetReactionSkillObjects())
         {
-            
+
         }
     }
     

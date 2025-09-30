@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : IAction
+public class MoveAction : IAction, MovementAim
 {
     public string name => "Move";
     public string description { get; private set; }
@@ -95,7 +95,7 @@ public class MoveAction : IAction
         pc.HandleMovementInput(this);
     }
 
-    public void PathTo(Vector2Int v)
+    public Vector2Int PathTo(Vector2Int v)
     {
         int startY = Destination.y;
         bool broken = false;
@@ -157,6 +157,7 @@ public class MoveAction : IAction
                 }
             }
         }
+        return this.Destination;
     }
 
     public Vector2Int Clear()

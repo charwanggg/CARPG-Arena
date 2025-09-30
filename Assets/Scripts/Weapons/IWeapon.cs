@@ -14,10 +14,13 @@ public interface IWeapon
     Stat ScalingStat { get; }
     int AD { get; }
     int ATK { get; }
+    float BlockNegation { get; }
+    float ParryNegation { get; }
     VisualEffect HitVFX { get; }
     AnimationClip BasicAttackAnimation { get; }
     void AssignPlayer(Hero p);
     List<IAction> GetActionList();
     List<ISkillObj> GetSkillObjects();
+    List<IReactionSkillObj> GetReactionSkillObjects();
     IAction GetRawAction(int i); 
 }

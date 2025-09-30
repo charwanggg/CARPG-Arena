@@ -26,6 +26,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Transform weaponCanvas;
     [SerializeField] private Transform weaponCanvasLayout;
     [SerializeField] private GameObject reactionWeapons;
+    [SerializeField] private Transform reactionWeaponsLayout;
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
@@ -84,6 +85,9 @@ public class PlayerCanvas : MonoBehaviour
             {
                 GameObject g = Instantiate(weaponCard, weaponCanvasLayout);
                 g.GetComponent<WeaponCard>().InitializeWeaponCard(pc, weapon, ind);
+
+                GameObject g1 = Instantiate(weaponCard, reactionWeaponsLayout);
+                g1.GetComponent<WeaponCard>().InitializeWeaponCardForReactions(pc, weapon, ind);
                 ind++;
             }
         }

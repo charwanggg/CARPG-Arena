@@ -10,6 +10,8 @@ public class WeaponData : ScriptableObject
     public WeaponType weaponType;
     public Stat scalingStat;
     public float scalingFactor;
+    public float blockNeg;
+    public float parryNeg;
     public Vector2Int range;
     public int baActionCount; //basic attack Action Count;
     public GameObject basicAttackToken;

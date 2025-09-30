@@ -19,3 +19,9 @@ public interface SpaceTarget
 {
     void TargetSpace(Vector2Int coords);
 }
+
+public interface MovementAim
+{
+    Vector2Int PathTo(Vector2Int coords);
+    Vector2Int Clear();
+}
