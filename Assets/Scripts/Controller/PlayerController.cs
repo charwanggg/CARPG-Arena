@@ -21,7 +21,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Camera UIcamera;
     [SerializeField] private GameObject abilityConfirmCanvas;
     [SerializeField] private GameObject rightHandUI;
-    [SerializeField] private GameObject reactionInput;
     [SerializeField] private Indicator ind;
     private Ghost ghost;
     public void InitializeController()

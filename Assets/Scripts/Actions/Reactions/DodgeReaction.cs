@@ -10,20 +10,23 @@ public class DodgeReaction : IReaction, IHandlesInput
     private Hero reactor;
     public float DMGmult => 0;
     public int ActionCost => 3;
-    public string ResolutionInfo => "Dodged!";
+    public string ResolutionInfo => "Dodge!";
     public GameObject Token => TokenManager.Instance.DodgeToken;
     private MoveAction dodgeMove;
+    private bool moveQueued;
     public DodgeReaction(Hero p)
     {
         reactor = p;
         dodgeMove = new MoveAction(p);
+        moveQueued = false;
     }
 
     public IEnumerator ReactionResolveCoroutine
     {
         get
         {
-            return dodgeMove.ResolveCoroutine;
+            if (!moveQueued) { DuelManager.Instance.InsertActionEnd(dodgeMove); moveQueued = true; }
+            yield return null;
         }
     }
     public bool isInputComplete => true;

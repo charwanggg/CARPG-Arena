@@ -11,9 +11,9 @@ public class Ghost : MonoBehaviour
     [SerializeField] GameObject ghostObj;
 
     private Vector2Int currBoardPosition;
-    public float HP { get; private set; }
-    public int ActionCount { get; private set; }
-    public int STM { get; private set; }
+    public float HP { get; set; }
+    public int ActionCount { get; set; }
+    public int STM { get; set; }
     public Vector2Int boardPosition { get; private set; }
     private Stack<Vector2Int> positionStack;
 

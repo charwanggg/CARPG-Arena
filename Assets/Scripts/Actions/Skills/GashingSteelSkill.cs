@@ -130,6 +130,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     private class Bleed : IBuff, ITriggeredEvent
     {
         public GameObject Icon { get; }
+        public BuffType buffType => BuffType.Other;
         public bool IsBuff => false;
         private int roundsRemaining;
         private float maxHPdamage = 0.03f;
@@ -153,7 +154,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             afflictedCharacter.OnTurnStart -= Trigger;
         }
 
-        private void Trigger()
+        public void Trigger()
         {
             DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }
@@ -179,5 +180,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        
     }
 }

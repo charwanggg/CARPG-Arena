@@ -104,6 +104,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                         skillObj.HitVFX.Play();
                         skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     }
+                    yield return new WaitForSeconds(0.1f);
                 }
 
                 yield return new WaitForSeconds(1f);

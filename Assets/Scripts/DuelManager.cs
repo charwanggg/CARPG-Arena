@@ -218,15 +218,40 @@ public class DuelManager : MonoBehaviour
             Debug.Log(react.Key.name);
         }
     }
-
+    private int currIndex;
     IEnumerator ResolveActions(List<IAction> actions)
     {
-        foreach (IAction action in actions)
+        currIndex = 0;
+        for (int i = 0; i < actions.Count; i++)
         {
-            yield return StartCoroutine(action.ResolveCoroutine);
+            currIndex = i;
+            yield return StartCoroutine(actions.ElementAt(i).ResolveCoroutine);
         }
         active.EndTurn();
         NextTurn();
+    }
+
+    public void InsertActionFront(IAction a)
+    {
+        if (currState == State.Resolve)
+        {
+            declaredActions.Insert(currIndex + 1, a);
+        }
+        else
+        {
+            Debug.Log("CANNOT INSERT NOW");
+        }
+    }
+    public void InsertActionEnd(IAction a)
+    {
+        if (currState == State.Resolve)
+        {
+            declaredActions.Add(a);
+        }
+        else
+        {
+            Debug.Log("CANNOT INSERT NOW");
+        }
     }
 
     public bool canAct()

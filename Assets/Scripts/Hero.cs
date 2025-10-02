@@ -67,7 +67,6 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
     public int MaxHealth => maxHP;
-    public int potentialSTM { get; private set; }
     public int STM
     {
         get { return currSTM; }
@@ -135,7 +134,6 @@ public class Hero : MonoBehaviour, ICharacter
 
         maxSTM = 75 + 5 * END;
         currSTM = maxSTM;
-        potentialSTM = STM;
 
         maxPoise = 35 + 3 * RES;
         currPoise = maxPoise;
@@ -146,13 +144,23 @@ public class Hero : MonoBehaviour, ICharacter
 
         DMGnegation = DFS * 0.01f;
         OnRoundStart += (a) => ResetActionCount();
-        OnTurnEnd += () => { potentialSTM = currSTM; };
 
         CurrState = PCState.Waiting;
 
         dm = DuelManager.Instance;
 
         UpdateInventory();
+    }
+
+    private List<IBuff> Buffs;
+
+    public int MoveSpeed
+    {
+        get
+        {
+
+            return 0;
+        }
     }
 
     /*BOARD*/
@@ -247,7 +255,6 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public void EndTurn()
     {
-        potentialSTM = currSTM;
         OnTurnEnd?.Invoke();
     }
     public void EndDeclaration(List<IAction> l)
@@ -334,14 +341,13 @@ public class Hero : MonoBehaviour, ICharacter
         if (CurrState == PCState.Acting)
         {
             
-            if (hoveredAction.ActionCost <= actionCount && hoveredAction.STMCost <= potentialSTM)
+            if (hoveredAction.ActionCost <= ghost.ActionCount && hoveredAction.STMCost <= ghost.STM)
             {
-                potentialSTM -= hoveredAction.STMCost;
-                OnAddAction?.Invoke(hoveredAction);
-                declaredTurn.Add(hoveredAction);
-                
+                ghost.STM -= hoveredAction.STMCost;
+                ghost.ActionCount -= hoveredAction.ActionCost;
 
-                actionCount -= hoveredAction.ActionCost;
+                OnAddAction?.Invoke(hoveredAction);
+                declaredTurn.Add(hoveredAction);                
                 hoveredAction = null;
             }
             else
@@ -371,6 +377,7 @@ public class Hero : MonoBehaviour, ICharacter
             // Debug.Log("Action out of bounds.");
         }
     }
+
     public IAction GetActionByID(int ID)
     {
         int skillID = ID % 10;
@@ -462,7 +469,9 @@ public class Hero : MonoBehaviour, ICharacter
         }
         if (skillID == 2)
         {
-
+            ParryReaction p = new ParryReaction(this, weapon);
+            actionCount -= p.ActionCost;
+            ret = p; 
         }
 
         return ret;
@@ -485,21 +494,25 @@ public class Hero : MonoBehaviour, ICharacter
         }
 
     }
+
+    public void ChangeActionCount(int a)
+    {
+        actionCount += a;
+    }
+
+    public void Stun(int a) { actionCount -= a; }
     public void ResetActionCount()
     {
         actionCount = Mathf.Clamp(0, _ac + 6, 9);
     }
-
     public void AssignDuelID(int id)
     {
         DuelID = id;
     }
-
     public void HandleOnHit()
     {
         OnHit?.Invoke();
     }
-
     public void HandleOnBlock()
     {
         OnBlock?.Invoke();
