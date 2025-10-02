@@ -152,7 +152,10 @@ public class Hero : MonoBehaviour, ICharacter
         UpdateInventory();
     }
 
-    private List<IBuff> Buffs;
+    private List<IBuff> _buffs;
+
+    public List<IBuff> Buffs => _buffs;
+    
 
     public int MoveSpeed
     {
@@ -340,6 +343,18 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (CurrState == PCState.Acting)
         {
+            int actualActionCost = hoveredAction.ActionCost;
+            if (hoveredAction.IsAttack)
+            {
+                foreach (IBuff b in Buffs)
+                {
+                    if (b.buffType == BuffType.AttackActionReduction)
+                    {
+                        actualActionCost = Mathf.Max(0, actualActionCost - (int)b.Modifier);
+                        b.OnTrigger();
+                    }
+                }   
+            }   
             if (hoveredAction.ActionCost <= ghost.ActionCount && hoveredAction.STMCost <= ghost.STM)
             {
                 ghost.STM -= hoveredAction.STMCost;
@@ -347,7 +362,7 @@ public class Hero : MonoBehaviour, ICharacter
                 ActionCount -= hoveredAction.ActionCost;
 
                 OnAddAction?.Invoke(hoveredAction);
-                declaredTurn.Add(hoveredAction);                
+                declaredTurn.Add(hoveredAction);
                 hoveredAction = null;
             }
             else
@@ -359,6 +374,12 @@ public class Hero : MonoBehaviour, ICharacter
         {
             Debug.Log("Not your turn");
         }
+    }
+
+    public void ReceiveBuff(IBuff b)
+    {
+        _buffs.Add(b);
+        b.OnApply(this);
     }
     public void RefundAction(int i)
     {

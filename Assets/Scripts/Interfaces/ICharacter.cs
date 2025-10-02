@@ -13,6 +13,7 @@ public interface ICharacter : IUnit
     int MaxPoise { get; }
     int Position { get; set; }
     string name { get; set; }
+    List<IBuff> Buffs { get; }
     Transform ObjectTransform { get; }
     bool canReact { get; }
     CharacterAnimator Animator { get; }

@@ -91,7 +91,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     BattleReadyBuff b = new BattleReadyBuff(2);
-                    b.Apply(buffTarget);
+                    b.OnApply(buffTarget);
                     actor.HandleOnHit();
                 }
 
@@ -119,6 +119,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     }
     private class BattleReadyBuff : IBuff, ITriggeredEvent
     {
+        public float Modifier => 0.15f; //15% damage increase
         public GameObject Icon { get; }
         public BuffType buffType => BuffType.DamagePercent;
         public bool IsBuff => true;
@@ -129,20 +130,20 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         {
             duration = dur;
         }
-        public void Apply(ICharacter c)
+        public void OnApply(ICharacter c)
         {
             buffedCharacter = c;
-            c.OnTurnStart += Trigger;
+            c.OnTurnStart += OnTrigger;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
         public void Remove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            buffedCharacter.OnTurnStart -= Trigger;
+            buffedCharacter.OnTurnStart -= OnTrigger;
         }
 
-        public void Trigger()
+        public void OnTrigger()
         {
             //DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }

@@ -99,7 +99,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     Bleed b = new Bleed(0.05f, 2);
-                    b.Apply(enemyTarget);
+                    b.OnApply(enemyTarget);
                     actor.HandleOnHit();
                 }
 
@@ -136,25 +136,26 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private float maxHPdamage = 0.03f;
         private int duration = 2; //Rounds
         private ICharacter afflictedCharacter;
+        public float Modifier => maxHPdamage;
         public Bleed(float d, int dur)
         {
             maxHPdamage = d;
             duration = dur;
         }
-        public void Apply(ICharacter c)
+        public void OnApply(ICharacter c)
         {
             afflictedCharacter = c;
-            c.OnTurnStart += Trigger;
+            c.OnTurnStart += OnTrigger;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
         }
         public void Remove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            afflictedCharacter.OnTurnStart -= Trigger;
+            afflictedCharacter.OnTurnStart -= OnTrigger;
         }
 
-        public void Trigger()
+        public void OnTrigger()
         {
             DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }

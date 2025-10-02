@@ -5,9 +5,10 @@ public interface IBuff
     GameObject Icon { get; }
     BuffType buffType { get; }
     bool IsBuff { get; }
-    void Apply(ICharacter c);
-    void Trigger();
+    void OnApply(ICharacter c);
+    void OnTrigger();
     void Remove();
+    float Modifier{ get; }
 }
 
 public enum BuffType
@@ -18,5 +19,6 @@ public enum BuffType
     MoveSpeedPercent,
     MoveSpeedInt,
     AttackRange,
+    AttackActionReduction,
     Other,
 }
