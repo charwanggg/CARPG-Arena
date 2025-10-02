@@ -44,7 +44,9 @@ public class Ghost : MonoBehaviour
     {
         HP = c.HP;
         STM = c.STM;
+        ActionCount = ((Hero)c).ActionCount;
         boardPosition = c.BoardPosition;
+
         ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
         positionStack = new Stack<Vector2Int>();
         positionStack.Push(boardPosition);

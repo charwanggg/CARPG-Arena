@@ -120,6 +120,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     private class BattleReadyBuff : IBuff, ITriggeredEvent
     {
         public GameObject Icon { get; }
+        public BuffType buffType => BuffType.DamagePercent;
         public bool IsBuff => true;
         private int roundsRemaining;
         private int duration = 2; //Rounds
@@ -141,9 +142,9 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             buffedCharacter.OnTurnStart -= Trigger;
         }
 
-        private void Trigger()
+        public void Trigger()
         {
-            DuelManager.Instance.QueueTurnEvent(EventCoroutine);
+            //DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }
         private void DurationTickDown()
         {

@@ -123,17 +123,17 @@ public class PlayerCanvas : MonoBehaviour
     public void UpdateActionCounters(int playerID)
     {
         int currDisplaying = nameCards[playerID].ActionCountContainer.childCount;
-        if (players[playerID].actionCount > currDisplaying)
+        if (players[playerID].ActionCount > currDisplaying)
         {
-            int diff = players[playerID].actionCount - currDisplaying;
+            int diff = players[playerID].ActionCount - currDisplaying;
             for (int i = 0; i < diff; i++)
             {
                 Instantiate(TokenManager.Instance.ActionCounter, nameCards[playerID].ActionCountContainer);
             }
         }
-        else if (players[playerID].actionCount < currDisplaying)
+        else if (players[playerID].ActionCount < currDisplaying)
         {
-            int diff = currDisplaying - players[playerID].actionCount;
+            int diff = currDisplaying - players[playerID].ActionCount;
             for (int i = 0; i < diff; i++)
             {
                 Destroy(nameCards[playerID].ActionCountContainer.GetChild(i).gameObject);

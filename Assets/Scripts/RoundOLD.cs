@@ -30,7 +30,7 @@ public class RoundOLD {
             size--;
             TurnNode h = head;
             head = h.next;
-            if (h.player is Hero && ((Hero) h.player).actionCount > 0)
+            if (h.player is Hero && ((Hero) h.player).ActionCount > 0)
             {
                 Queue(h.player);
             }

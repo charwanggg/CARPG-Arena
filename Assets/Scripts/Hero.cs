@@ -16,7 +16,7 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private string _name;
     [SerializeField] private PlayerStats stats;
     private int _ac;
-    public int actionCount
+    public int ActionCount
     {
         get => _ac;
         private set
@@ -261,7 +261,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnDeclareTurn?.Invoke(l);
         CurrState = PCState.Waiting;
-        if (actionCount == 0)
+        if (ActionCount == 0)
         {
             dm.PlayerEndsRound(this);
         }
@@ -270,7 +270,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
-        if (actionCount == 0)
+        if (ActionCount == 0)
         {
             dm.PlayerEndsRound(this);
         }
@@ -325,7 +325,7 @@ public class Hero : MonoBehaviour, ICharacter
     public IAction HoverAction(int ID)
     {
         IAction a = GetActionByID(ID);
-        if (a.ActionCost > actionCount)
+        if (a.ActionCost > ActionCount)
         {
             Debug.Log("Not enough Action Count");
             return null;
@@ -340,11 +340,11 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (CurrState == PCState.Acting)
         {
-            
             if (hoveredAction.ActionCost <= ghost.ActionCount && hoveredAction.STMCost <= ghost.STM)
             {
                 ghost.STM -= hoveredAction.STMCost;
                 ghost.ActionCount -= hoveredAction.ActionCost;
+                ActionCount -= hoveredAction.ActionCost;
 
                 OnAddAction?.Invoke(hoveredAction);
                 declaredTurn.Add(hoveredAction);                
@@ -367,7 +367,7 @@ public class Hero : MonoBehaviour, ICharacter
             IAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
 
-            actionCount += action.ActionCost;
+            ActionCount += action.ActionCost;
             OnRemoveAction.Invoke();
             Debug.Log("Refunded " + action.name);
             ghost.RestoreToLast();
@@ -447,7 +447,7 @@ public class Hero : MonoBehaviour, ICharacter
             if (currReacting < toReact.Count)
             {
                 BlockReaction b = new BlockReaction(this, weapon);
-                actionCount -= b.ActionCost;
+                ActionCount -= b.ActionCost;
                 ((HitBit)toReact.ElementAt(currReacting)).SetReaction(b);
                 currReacting++;
                 ret = b;
@@ -460,7 +460,7 @@ public class Hero : MonoBehaviour, ICharacter
         if (skillID == 1)
         {
             DodgeReaction d = new DodgeReaction(this);
-            actionCount -= d.ActionCost;
+            ActionCount -= d.ActionCost;
             ret = d;
             foreach (IActionBit a in toReact)
             {
@@ -470,7 +470,7 @@ public class Hero : MonoBehaviour, ICharacter
         if (skillID == 2)
         {
             ParryReaction p = new ParryReaction(this, weapon);
-            actionCount -= p.ActionCost;
+            ActionCount -= p.ActionCost;
             ret = p; 
         }
 
@@ -497,13 +497,13 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void ChangeActionCount(int a)
     {
-        actionCount += a;
+        ActionCount += a;
     }
 
-    public void Stun(int a) { actionCount -= a; }
+    public void Stun(int a) { ActionCount -= a; }
     public void ResetActionCount()
     {
-        actionCount = Mathf.Clamp(0, _ac + 6, 9);
+        ActionCount = Mathf.Clamp(0, _ac + 6, 9);
     }
     public void AssignDuelID(int id)
     {
