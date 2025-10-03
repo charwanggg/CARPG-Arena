@@ -29,7 +29,6 @@ public class PlayerController : MonoBehaviour
         ind.Hide();
 
         ghost = AssignedCharacter.ghost;
-        Debug.Log(AssignedCharacter + " " + ghost);
     }
     // Update is called once per frame
     void Update()
@@ -65,7 +64,7 @@ public class PlayerController : MonoBehaviour
                 if (c != null)
                 {
                     currTarget = c;
-                    Debug.Log("Targetting " + currTarget.name);
+                    Debug.Log("Targetting " + currTarget.Name);
                 }
             }
         }

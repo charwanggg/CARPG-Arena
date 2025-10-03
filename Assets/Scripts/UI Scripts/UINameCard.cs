@@ -8,9 +8,11 @@ public class UINameCard : MonoBehaviour
     public Slider HPRedSlider;
     public Slider HPWhiteSlider;
     public Slider STMSlider;
+    public Slider PotentialSTMSlider;
     public Slider poiseSlider;
     public TextMeshProUGUI nameText;
     public Transform ActionCountContainer;
+    
     void Start()
     {
 
@@ -27,5 +29,6 @@ public class UINameCard : MonoBehaviour
         HPWhiteSlider.value = 1f;
         STMSlider.value = 1f;
         poiseSlider.value = 1f;
+        PotentialSTMSlider.value = 1f;
     }
 }

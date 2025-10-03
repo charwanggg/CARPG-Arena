@@ -12,13 +12,14 @@ public interface ICharacter : IUnit
     int Poise { get; }
     int MaxPoise { get; }
     int Position { get; set; }
-    string name { get; set; }
-    List<IBuff> Buffs { get; }
+    string Name { get; set; }
+    IReadOnlyList<IBuff> Buffs { get; }
+    void ReceiveBuff(IBuff b);
+    void RemoveBuff(IBuff b);
     Transform ObjectTransform { get; }
     bool canReact { get; }
     CharacterAnimator Animator { get; }
     IEnumerable<IAction> GetAvailableActions();
-    //IAction DeclareAction(IAction action);
     int TakeDamage(int damage);
     int TakePoiseDamage(int poiseDamage);
     int ConsumeSTM(int amount);

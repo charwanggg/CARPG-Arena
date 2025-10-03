@@ -64,13 +64,13 @@ public class Round
                 if (current.Value is CharacterTurn && ((CharacterTurn)current.Value).character == player)
                 {
                     turnOrder.Remove(current);
-                    Debug.Log(player.name + " has ended their Round");
+                    Debug.Log(player.Name + " has ended their Round");
                     nextRoundOrder.Add(player);
                     return;
                 }
                 current = current.Next;
             }
-            Debug.Log(player.name + " has ended their Round");
+            Debug.Log(player.Name + " has ended their Round");
             nextRoundOrder.Add(player);
         }
     }

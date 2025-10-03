@@ -52,8 +52,7 @@ public class WeaponCard : MonoBehaviour
         dodgeInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Dodge", 10 * weaponID + 1, "" , 3);
         
         GameObject parryInfo = Instantiate(reactionCardPrefab, container);
-        string pN = ((int)(weapon.BlockNegation * 100)) + "%";
-        parryInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Parry", 10 * weaponID + 2, pN, 0);
+        parryInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Parry", 10 * weaponID + 2, weapon.ParryNegation.ToString("P0"), 0);
 
         foreach (IReactionSkillObj skillObj in weapon.GetReactionSkillObjects())
         {

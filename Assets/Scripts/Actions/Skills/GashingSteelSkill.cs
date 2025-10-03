@@ -17,7 +17,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     public float stacks { get; private set; }
     void Awake()
     {
-
+        SlashVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
@@ -29,7 +29,10 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private GashingSteelSkill skillObj;
         public string name => skillObj.Name;
         public GameObject Token => skillObj.SkillToken;
-        public int STMCost => 10;
+        public WeaponData WeaponData => weaponObj.WeaponInfo;
+        public int ActionCost => 3;
+        private float damage => weaponObj.ATK * 1.5f;
+        public int STMCost => 20;
         public bool IsAttack => true;
         public string description
         {
@@ -41,9 +44,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 3;
-        private float damage => weaponObj.ATK * 1.5f;
         private ICharacter actor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
@@ -99,8 +99,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     Bleed b = new Bleed(0.05f, 2);
-                    b.OnApply(enemyTarget);
-                    actor.HandleOnHit();
+                    enemyTarget.ReceiveBuff(b);
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -133,14 +132,15 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public BuffType buffType => BuffType.Other;
         public bool IsBuff => false;
         private int roundsRemaining;
-        private float maxHPdamage = 0.03f;
-        private int duration = 2; //Rounds
+        private float maxHPdamage;
+        private int duration;
         private ICharacter afflictedCharacter;
         public float Modifier => maxHPdamage;
         public Bleed(float d, int dur)
         {
             maxHPdamage = d;
             duration = dur;
+            roundsRemaining = duration;
         }
         public void OnApply(ICharacter c)
         {
@@ -175,8 +175,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                Debug.Log("EVENT: Bleed Damage!");
-                afflictedCharacter.TakeDamage((int)(0.03f * afflictedCharacter.MaxHealth));
+                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHealth));
                 yield return new WaitForSeconds(0.5f);
             }
         }

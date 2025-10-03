@@ -48,6 +48,7 @@ public class DuelManager : MonoBehaviour
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
     public event System.Action OnRoundEnd;
+    public event System.Action OnBeginResolve;
     public enum State
     {
         Turn,
@@ -81,35 +82,35 @@ public class DuelManager : MonoBehaviour
 
     void Update()
     {
-        if (currState == State.Turn)
-        {
+        // if (currState == State.Turn)
+        // {
 
-        }
-        else if (currState == State.Reaction)
-        {
+        // }
+        // else if (currState == State.Reaction)
+        // {
 
-        }
-        else if (currState == State.Resolve)
-        {
+        // }
+        // else if (currState == State.Resolve)
+        // {
 
-        }
+        // }
 
-        if (Input.GetKeyDown(KeyCode.O))
-        {
-            TurnEvent t = round.Pop();
-            if (t is CharacterTurn)
-            {
-                active = ((CharacterTurn)t).character;
-            }
-            t.Execute();
-        }
+        // if (Input.GetKeyDown(KeyCode.O))
+        // {
+        //     TurnEvent t = round.Pop();
+        //     if (t is CharacterTurn)
+        //     {
+        //         active = ((CharacterTurn)t).character;
+        //     }
+        //     t.Execute();
+        // }
     }
 
     public void LockInTurn(List<IAction> actions, int declaredCharID) //replace with encrypted Token?
     {
         if (declaredCharID == active.DuelID && currState == State.Turn)
         {
-            Debug.Log(active.name + " declared their turn!");
+            Debug.Log(active.Name + " declared their turn!");
             declaredActions = actions;
             declaredBits = new List<IActionBit>();
             heroesToReact = new Dictionary<ICharacter, List<IActionBit>>();
@@ -204,9 +205,9 @@ public class DuelManager : MonoBehaviour
 
     public void LockInReaction(ICharacter c)
     {
-        Debug.Log("Reactions locked in for " + c.name);
+        Debug.Log("Reactions locked in for " + c.Name);
         heroesToReact.Remove(c);
-        Debug.Log("No longer waiting for response from " + c.name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
+        Debug.Log("No longer waiting for response from " + c.Name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
@@ -215,12 +216,13 @@ public class DuelManager : MonoBehaviour
 
         foreach (KeyValuePair<ICharacter, List<IActionBit>> react in heroesToReact)
         {
-            Debug.Log(react.Key.name);
+            Debug.Log(react.Key.Name);
         }
     }
     private int currIndex;
     IEnumerator ResolveActions(List<IAction> actions)
     {
+        OnBeginResolve?.Invoke();
         currIndex = 0;
         for (int i = 0; i < actions.Count; i++)
         {

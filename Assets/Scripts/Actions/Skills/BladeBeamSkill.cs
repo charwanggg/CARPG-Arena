@@ -35,7 +35,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(actor.name + " " + name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + damage + " DMG");
                 return desc.ToString();
             }
         }

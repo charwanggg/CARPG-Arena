@@ -1,9 +1,12 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.VFX;
 
 public class WarCrySkill : MonoBehaviour, ISkillObj
@@ -106,8 +109,11 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public void HandleInput(PlayerController pc) { }
     }
-    private class WarCryBuff : IBuff, ITriggeredEvent
+    private class WarCryBuff : IBuff
     {
+        public GameObject Icon { get; }
+        public bool IsBuff => true;
+        public BuffType buffType => BuffType.AttackActionReduction;
         public float Modifier
         {
             get
@@ -119,38 +125,62 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 return 0f;
             }
         }
-        public GameObject Icon { get; }
-        public bool IsBuff => true;
-        public BuffType buffType => BuffType.AttackActionReduction;
-        private int roundsRemaining;
         private int duration = 2; //Rounds
-        private ICharacter characterToBuff;
+        private int roundsRemaining;
+        private ICharacter buffedCharacter;
         private bool isActive = false;
+        private IAction buffedAction;
+        private Action<IAction> buffHandler;
+        private Action<IAction> buffResetHandler;
         public WarCryBuff()
         {
             roundsRemaining = duration;
         }
         public void OnApply(ICharacter c)
         {
-            characterToBuff = c;
+            buffedCharacter = c;
             c.OnTurnStart += activateBuff;
+
+            buffHandler = (a) => onBuffAction(a);
+            buffResetHandler = (a) => onRemoveBuffedAction(a);
+
+            ((Hero)c).OnAddAction += buffHandler;
+            ((Hero)c).OnRemoveAction += buffResetHandler;
+
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
         }
         public void Remove()
         {
+            buffedCharacter.RemoveBuff(this);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            characterToBuff.OnTurnStart -= activateBuff;
+            buffedCharacter.OnTurnStart -= activateBuff;
+
+            ((Hero)buffedCharacter).OnAddAction -= buffHandler;
+            ((Hero)buffedCharacter).OnRemoveAction -= buffResetHandler;
         }
 
         private void activateBuff()
         {
             isActive = true;
         }
+        private void onBuffAction(IAction a)
+        {
+            isActive = false;
+            buffedAction = a;
+        }
+
+        private void onRemoveBuffedAction(IAction a)
+        {
+            if (a == buffedAction)
+            {
+                isActive = true;
+                buffedAction = null;
+            }
+        }
 
         public void OnTrigger()
         {
-            isActive = false;
         }
         private void DurationTickDown()
         {
@@ -159,18 +189,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             if (roundsRemaining <= 0)
             {
                 Remove();
-                Debug.Log("WarCry Removed");
-            }
-        }
-        
-        public IEnumerator EventCoroutine
-        {
-            get
-            {
-                yield return new WaitForSeconds(0.5f);
-                //Debug.Log("EVENT: Bleed Damage!");
-                //afflictedCharacter.TakeDamage((int)(0.03f * afflictedCharacter.MaxHealth));
-                //yield return new WaitForSeconds(0.5f);
             }
         }
 

@@ -42,20 +42,13 @@ public class HitBit : IActionBit
             if (Reaction != null)
             {
                 DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-                if (Reaction is BlockReaction)
-                {
-                    Damage *= Reaction.DMGmult;
-                    info = Reaction.ResolutionInfo;
-                }
-                else if (Reaction is DodgeReaction)
-                {
-                    Damage = 0;
-                    info = Reaction.ResolutionInfo;
-                } 
+                Damage *= Reaction.DMGmult;
+                info = Reaction.ResolutionInfo;
             }
             else
             {
                 info = "hit";
+                Actor.HandleOnHit();
             }
             int postMit = Target.TakeDamage((int)Damage);
             Target.TakePoiseDamage(postMit);

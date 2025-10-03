@@ -33,9 +33,10 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private int currPoise;
     private int maxPoise;
     [SerializeField] private GameObject[] gameObjectInventory;
-
     [Header("UI References")]
-    public IWeapon[] inventory { get; private set; }
+    public IWeapon[] Inventory { get; private set; }
+    public List<IWeapon> _hands;
+    public IReadOnlyList<IWeapon> Hands => _hands;
     public int VIT => stats.Get(Stat.VIT);
     public int STR => stats.Get(Stat.STR);
     public int DEX => stats.Get(Stat.DEX);
@@ -50,7 +51,7 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public int? DuelID { get; private set; }
     public float DMGnegation;
-    public string name
+    public string Name
     {
         get { return _name; }
         set { _name = value; }
@@ -72,9 +73,9 @@ public class Hero : MonoBehaviour, ICharacter
         get { return currSTM; }
         private set
         {
-            int newVal = Mathf.Clamp(0, value, maxSTM);
-            OnSTMChanged?.Invoke(newVal - currSTM);
+            int newVal = Mathf.Clamp(value, 0, maxSTM);
             currSTM = newVal;
+            OnSTMChanged?.Invoke(newVal - currSTM);
         }
     }
     public int MaxSTM => maxSTM;
@@ -92,7 +93,8 @@ public class Hero : MonoBehaviour, ICharacter
     public CharacterAnimator Animator => animator;
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
-    public Transform ObjectTransform { get => this.transform; }
+    [SerializeField] private Transform ModelObject;
+    public Transform ObjectTransform { get => ModelObject; }
     
     private int _df;    
     public int DodgeFocus
@@ -149,26 +151,44 @@ public class Hero : MonoBehaviour, ICharacter
 
         dm = DuelManager.Instance;
 
+        _buffs = new List<IBuff>();
+
         UpdateInventory();
+        _hands = new List<IWeapon>
+        {
+            Inventory[0],
+            Inventory[1]
+        };
     }
 
     private List<IBuff> _buffs;
-
-    public List<IBuff> Buffs => _buffs;
-    
-
+    public IReadOnlyList<IBuff> Buffs => _buffs;
     public int MoveSpeed
     {
         get
         {
+            int baseMS = (int)(SPD / 5);
+            float msPercent = 1f;
+            int flatMS = 0;
+            foreach (IBuff b in Buffs)
+            {
+                if (b.buffType == BuffType.MoveSpeedPercent)
+                {
+                    msPercent += b.Modifier;
+                }
+                if (b.buffType == BuffType.MoveSpeedInt)
+                {
+                    flatMS += (int) b.Modifier;
+                }
+            }
 
-            return 0;
+            int ms = ((int) (((float)baseMS) * msPercent)) + flatMS;
+            return ms;
         }
     }
 
     /*BOARD*/
     public Vector2Int BoardPosition { get; private set; }
-
     public void Spawn(Vector2Int boardLoc)
     {
         if (BoardPosition != null)
@@ -181,6 +201,7 @@ public class Hero : MonoBehaviour, ICharacter
         // Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+        DuelManager.Instance.OnBeginResolve += () => { ActionCount = ghost.ActionCount; };
     }
 
     public void MoveTo(Vector2Int boardLoc)
@@ -251,7 +272,7 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action<IAction> OnAddAction;
     public event System.Action OnTurnPrompt;
     public event System.Action<List<IAction>> OnReactionPrompt;
-    public event System.Action OnRemoveAction;
+    public event System.Action<IAction> OnRemoveAction;
     public void StartTurn()
     {
         OnTurnStart?.Invoke();
@@ -323,7 +344,7 @@ public class Hero : MonoBehaviour, ICharacter
         declaredTurn = new List<IAction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
-        Debug.Log(name + " is Acting");
+        Debug.Log(Name + " is Acting");
     }
     public IAction HoverAction(int ID)
     {
@@ -359,7 +380,6 @@ public class Hero : MonoBehaviour, ICharacter
             {
                 ghost.STM -= hoveredAction.STMCost;
                 ghost.ActionCount -= hoveredAction.ActionCost;
-                ActionCount -= hoveredAction.ActionCost;
 
                 OnAddAction?.Invoke(hoveredAction);
                 declaredTurn.Add(hoveredAction);
@@ -381,6 +401,11 @@ public class Hero : MonoBehaviour, ICharacter
         _buffs.Add(b);
         b.OnApply(this);
     }
+
+    public void RemoveBuff(IBuff b)
+    {
+        _buffs.Remove(b);
+    }
     public void RefundAction(int i)
     {
         if (i < declaredTurn.Count && i >= 0)
@@ -388,8 +413,8 @@ public class Hero : MonoBehaviour, ICharacter
             IAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
 
-            ActionCount += action.ActionCost;
-            OnRemoveAction.Invoke();
+            ghost.ActionCount += action.ActionCost;
+            OnRemoveAction.Invoke(action);
             Debug.Log("Refunded " + action.name);
             ghost.RestoreToLast();
         }
@@ -407,7 +432,7 @@ public class Hero : MonoBehaviour, ICharacter
         {
             return GetBasicAction(skillID);
         }
-        return inventory[weapon].GetRawAction(skillID);
+        return Inventory[weapon].GetRawAction(skillID);
     }
     public IAction GetBasicAction(int ID)
     {
@@ -443,7 +468,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void PromptReaction(List<IActionBit> toR, List<IAction> turn)
     {
         OnReactionPrompt?.Invoke(turn);
-        Debug.Log(name + " is Reacting to " + toR.Count + " Bits.");
+        Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         isReacting = true;
         ghost.SetGhostActive(true);
@@ -458,9 +483,9 @@ public class Hero : MonoBehaviour, ICharacter
     public IReaction DeclareReaction(int ID)
     {
         int skillID = ID % 10;
-        int wID = ID / 10;
+        int wID = ID / 10 - 1;
 
-        IWeapon weapon = inventory[wID];
+        IWeapon weapon = Inventory[wID];
         
         IReaction ret = null;
         if (skillID == 0)
@@ -493,6 +518,8 @@ public class Hero : MonoBehaviour, ICharacter
             ParryReaction p = new ParryReaction(this, weapon);
             ActionCount -= p.ActionCost;
             ret = p; 
+            ((HitBit)toReact.ElementAt(currReacting)).SetReaction(p);
+            currReacting++;
         }
 
         return ret;
@@ -506,14 +533,13 @@ public class Hero : MonoBehaviour, ICharacter
         //     Array.Copy(gameObjectInventory, newWeaponGameObjects, maxInventorySpace);
         //     gameObjectInventory = newWeaponGameObjects;
         // }
-        inventory = new IWeapon[maxInventorySpace];
+        Inventory = new IWeapon[maxInventorySpace];
         for (int i = 0; i < Mathf.Min(maxInventorySpace, gameObjectInventory.Length); i++)
         {
             IWeapon w = gameObjectInventory[i].GetComponent<IWeapon>();
             w.AssignPlayer(this);
-            inventory[i] = w;
+            Inventory[i] = w;
         }
-
     }
 
     public void ChangeActionCount(int a)

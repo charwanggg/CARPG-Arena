@@ -23,16 +23,15 @@ public class PlayerCanvas : MonoBehaviour
 
     [Header("Weapon Canvas")]
     [SerializeField] private GameObject weaponCard;
-    [SerializeField] private Transform weaponCanvas;
     [SerializeField] private Transform weaponCanvasLayout;
-    [SerializeField] private GameObject reactionWeapons;
     [SerializeField] private Transform reactionWeaponsLayout;
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
 
     [Header("Turn Declaration")]
-    [SerializeField] private Transform turnDeclaration;
+    [SerializeField] private Transform turnDeclarationContent;
+    [SerializeField] private GameObject turnDeclaration;
     [SerializeField] private ReactionCanvas reactionCanvas;
     private Hero AssignedCharacter;
     private Hero[] players;
@@ -64,10 +63,12 @@ public class PlayerCanvas : MonoBehaviour
             }
             int d = i;
             players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
-            nameCards[i].nameText.text = players[i].name;
+            nameCards[i].nameText.text = players[i].Name;
             players[i].OnActionCountChanged += (a) => UpdateActionCounters(d);
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
+            players[i].ghost.OnActionCountChanged += (a) => { };
+            players[i].ghost.OnSTMChanged += (a) => UpdatePotentialSTMSlider(d);
             
             blockFocusText.text = AssignedCharacter.BlockFocus + "";
             dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
@@ -79,7 +80,7 @@ public class PlayerCanvas : MonoBehaviour
             nameCards[i].ResetSliders();
         }
         int ind = 1;
-        foreach (IWeapon weapon in AssignedCharacter.inventory)
+        foreach (IWeapon weapon in AssignedCharacter.Hands)
         {
             if (weapon != null)
             {
@@ -93,16 +94,18 @@ public class PlayerCanvas : MonoBehaviour
         }
 
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
-        AssignedCharacter.OnRemoveAction += () => UpdateTurnDeclaration();
+        AssignedCharacter.OnRemoveAction += (a) => UpdateTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
 
         AssignedCharacter.OnTurnPrompt += () =>
         {
+            turnDeclaration.SetActive(true);
             playerAlerts.WriteAlert("Your Turn");
             ToggleRightHandToScreen(-1);
         };
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
+            turnDeclaration.SetActive(false);
             playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
@@ -145,6 +148,11 @@ public class PlayerCanvas : MonoBehaviour
         StartCoroutine(LerpSTMSlider(nameCards[playerID].STMSlider, players[playerID], 0.4f));
     }
 
+    public void UpdatePotentialSTMSlider(int playerID)
+    {
+        StartCoroutine(LerpPotentialSTMSlider(nameCards[playerID].PotentialSTMSlider, players[playerID], 0.25f));
+    }
+
     public void UpdatePoiseSlider(int playerID)
     {
         StartCoroutine(LerpPoiseSlider(nameCards[playerID].poiseSlider, players[playerID], 0.1f));
@@ -179,6 +187,20 @@ public class PlayerCanvas : MonoBehaviour
     {
         float a = s.value;
         float b = (float)p.STM / (float)p.MaxSTM;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            s.value = Mathf.Lerp(a, b, elapsed / duration);
+            yield return null;
+        }
+        s.value = b;
+    }
+    private IEnumerator LerpPotentialSTMSlider(Slider s, Hero p, float duration)
+    {
+        float a = s.value;
+        float b = ((float)p.ghost.STM) / ((float)p.MaxSTM);
+        Debug.Log("B" + p.ghost.STM + " " + b);
         float elapsed = 0f;
         while (elapsed < duration)
         {
@@ -233,11 +255,11 @@ public class PlayerCanvas : MonoBehaviour
     {
         if (a.Token == null)
         {
-            Instantiate(TokenManager.Instance.GenericToken, turnDeclaration);
+            Instantiate(TokenManager.Instance.GenericToken, turnDeclarationContent);
         }
         else
         {
-            Instantiate(a.Token, turnDeclaration);
+            Instantiate(a.Token, turnDeclarationContent);
         }
     }
 
@@ -254,7 +276,7 @@ public class PlayerCanvas : MonoBehaviour
     {
         List<GameObject> children = new List<GameObject>();
 
-        foreach (Transform child in turnDeclaration)
+        foreach (Transform child in turnDeclarationContent)
         {
             children.Add(child.gameObject);
         }

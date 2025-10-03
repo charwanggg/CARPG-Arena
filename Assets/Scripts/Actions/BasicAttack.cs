@@ -16,7 +16,7 @@ public class BasicAttack : IAction, SingleTarget
         get
         {
             StringBuilder desc = new StringBuilder();
-            desc.AppendLine(actor.name + " " + name + " | " + ActionCost + "A | " + AD + " DMG");
+            desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + AD + " DMG");
             return desc.ToString();
         }
     }
