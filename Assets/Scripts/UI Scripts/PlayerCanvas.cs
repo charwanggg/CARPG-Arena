@@ -16,6 +16,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private PlayerAlerts playerAlerts;
+    [SerializeField] private ActionCountContainer actionCountContainer;
 
     [Header("Right Hand Menu")]
     [SerializeField] private GameObject buttons;
@@ -64,7 +65,8 @@ public class PlayerCanvas : MonoBehaviour
             int d = i;
             players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
             nameCards[i].nameText.text = players[i].Name;
-            players[i].OnActionCountChanged += (a) => UpdateActionCounters(d);
+            
+            players[i].OnActionCountChanged += (a) => nameCards[i].ActionCountContainer.UpdateActionCount(a, 0);
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
             players[i].ghost.OnActionCountChanged += (a) => { };
@@ -76,7 +78,6 @@ public class PlayerCanvas : MonoBehaviour
             players[i].OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
             players[i].OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
             players[i].OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
-            UpdateActionCounters(d);
             nameCards[i].ResetSliders();
         }
         int ind = 1;
@@ -123,36 +124,32 @@ public class PlayerCanvas : MonoBehaviour
     {
     }
 
-    public void UpdateActionCounters(int playerID)
-    {
-        int currDisplaying = nameCards[playerID].ActionCountContainer.childCount;
-        if (players[playerID].ActionCount > currDisplaying)
-        {
-            int diff = players[playerID].ActionCount - currDisplaying;
-            for (int i = 0; i < diff; i++)
-            {
-                Instantiate(TokenManager.Instance.ActionCounter, nameCards[playerID].ActionCountContainer);
-            }
-        }
-        else if (players[playerID].ActionCount < currDisplaying)
-        {
-            int diff = currDisplaying - players[playerID].ActionCount;
-            for (int i = 0; i < diff; i++)
-            {
-                Destroy(nameCards[playerID].ActionCountContainer.GetChild(i).gameObject);
-            }
-        }
-    }
     public void UpdateSTMSlider(int playerID)
     {
         StartCoroutine(LerpSTMSlider(nameCards[playerID].STMSlider, players[playerID], 0.4f));
     }
 
+    private Coroutine pSTMco;
     public void UpdatePotentialSTMSlider(int playerID)
     {
-        StartCoroutine(LerpPotentialSTMSlider(nameCards[playerID].PotentialSTMSlider, players[playerID], 0.25f));
+        if (pSTMco != null) StopCoroutine(pSTMco);
+        pSTMco = StartCoroutine(LerpPotentialSTMSlider(nameCards[playerID].PotentialSTMSlider, players[playerID], 0.25f));
     }
-
+    private IEnumerator LerpPotentialSTMSlider(Slider s, Hero p, float duration)
+    {
+        yield return new WaitForSeconds(0.2f);
+        float a = s.value;
+        float b = ((float)p.ghost.STM) / ((float)p.MaxSTM);
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            s.value = Mathf.Lerp(a, b, elapsed / duration);
+            yield return null;
+        }
+        s.value = b;
+        pSTMco = null;
+    }
     public void UpdatePoiseSlider(int playerID)
     {
         StartCoroutine(LerpPoiseSlider(nameCards[playerID].poiseSlider, players[playerID], 0.1f));
@@ -165,7 +162,6 @@ public class PlayerCanvas : MonoBehaviour
         {
             StopCoroutine(whiteBarCoroutine[playerID]);
         }
-
         whiteBarCoroutine[playerID] = StartCoroutine(LerpWhiteSlider(playerID, players[playerID]));
         StartCoroutine(LerpPrimarySlider(nameCards[playerID].HPRedSlider, playerID, 0.15f));
     }
@@ -196,20 +192,7 @@ public class PlayerCanvas : MonoBehaviour
         }
         s.value = b;
     }
-    private IEnumerator LerpPotentialSTMSlider(Slider s, Hero p, float duration)
-    {
-        float a = s.value;
-        float b = ((float)p.ghost.STM) / ((float)p.MaxSTM);
-        Debug.Log("B" + p.ghost.STM + " " + b);
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            s.value = Mathf.Lerp(a, b, elapsed / duration);
-            yield return null;
-        }
-        s.value = b;
-    }
+    
     private IEnumerator LerpPrimarySlider(Slider s1, int playerID, float duration)
     {
         Hero p = players[playerID];

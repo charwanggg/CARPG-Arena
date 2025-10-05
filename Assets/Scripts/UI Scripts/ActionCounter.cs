@@ -3,6 +3,7 @@ using UnityEngine;
 public class ActionCounter : MonoBehaviour
 {
     [SerializeField] private GameObject aura;
+    [SerializeField] private GameObject token;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -15,13 +16,14 @@ public class ActionCounter : MonoBehaviour
 
     }
 
-    public void OnSelect()
+    public void SetAuraActive(bool b)
     {
-        aura.SetActive(true);
+        aura.SetActive(b);
     }
-
-    public void OnDeselect()
+    
+    public void SetTokenActive(bool b)
     {
-        aura.SetActive(false);
+        token.SetActive(b);
+        aura.SetActive(b);
     }
 }

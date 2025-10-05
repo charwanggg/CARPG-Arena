@@ -269,9 +269,9 @@ public class Hero : MonoBehaviour, ICharacter
     //Player Input
     public event System.Action<List<IAction>> OnDeclareTurn;
     public event System.Action<List<IReaction>> OnDeclareReaction;
-    public event System.Action<IAction> OnAddAction;
     public event System.Action OnTurnPrompt;
     public event System.Action<List<IAction>> OnReactionPrompt;
+    public event System.Action<IAction> OnAddAction;
     public event System.Action<IAction> OnRemoveAction;
     public void StartTurn()
     {

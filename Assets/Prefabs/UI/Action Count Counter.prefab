@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4239489910107206320}
   - component: {fileID: 4669295820886236882}
   m_Layer: 5
-  m_Name: Image
+  m_Name: Token
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29,7 +29,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 299232225404558871}
   m_Father: {fileID: 4367122530605538530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -87,7 +88,7 @@ GameObject:
   - component: {fileID: 6820271924610373044}
   - component: {fileID: 6842089123248509560}
   m_Layer: 5
-  m_Name: Image (1)
+  m_Name: Aura
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -175,12 +176,12 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2847341541612386554}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4367122530605538530}
+  m_Father: {fileID: 358465942704953781}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -297,6 +298,7 @@ GameObject:
   - component: {fileID: 4367122530605538530}
   - component: {fileID: 4694433886245242945}
   - component: {fileID: 3917152701529268613}
+  - component: {fileID: 3911039993919548262}
   m_Layer: 5
   m_Name: Action Count Counter
   m_TagString: Untagged
@@ -318,7 +320,6 @@ RectTransform:
   m_Children:
   - {fileID: 6612271495128087933}
   - {fileID: 358465942704953781}
-  - {fileID: 299232225404558871}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -364,3 +365,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3911039993919548262
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3663847952218894835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66cb8396f5303384d983fc25367b3bcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  aura: {fileID: 2465912850362433200}
+  token: {fileID: 1603528449876885775}

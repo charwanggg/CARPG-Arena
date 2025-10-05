@@ -68,33 +68,8 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                /*
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
-
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
-                yield return new WaitForSeconds(0.25f);
-                
-                string info = "";
-                IActionBit bit = bits.ElementAt(0);
-                bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    skillObj.HitVFX.enabled = true;
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    Bleed b = new Bleed(0.05f, 2);
-                    b.Apply(enemyTarget);
-                    actor.HandleOnHit();
-                }
-
                 yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
-                */
+
                 WarCryBuff buff = new WarCryBuff();
                 buff.OnApply(actor);
 

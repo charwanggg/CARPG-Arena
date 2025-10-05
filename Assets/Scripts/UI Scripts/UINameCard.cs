@@ -11,7 +11,7 @@ public class UINameCard : MonoBehaviour
     public Slider PotentialSTMSlider;
     public Slider poiseSlider;
     public TextMeshProUGUI nameText;
-    public Transform ActionCountContainer;
+    public ActionCountContainer ActionCountContainer;
     
     void Start()
     {

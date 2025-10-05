@@ -22,7 +22,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject abilityConfirmCanvas;
     [SerializeField] private GameObject rightHandUI;
     [SerializeField] private Indicator ind;
-    private Ghost ghost;
+    [SerializeField] private ActionCountContainer acc;
+    public Ghost ghost { get; private set; }
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();

@@ -929,6 +929,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6797679891358207670}
   - component: {fileID: 5862960666249490908}
+  - component: {fileID: 5734792928912605528}
   m_Layer: 5
   m_Name: ActionCountContainer
   m_TagString: Untagged
@@ -953,7 +954,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 150, y: -141.1}
+  m_AnchoredPosition: {x: 140, y: -141.1}
   m_SizeDelta: {x: 300, y: 7}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5862960666249490908
@@ -980,6 +981,18 @@ MonoBehaviour:
   m_Spacing: {x: 0, y: 0}
   m_Constraint: 0
   m_ConstraintCount: 2
+--- !u!114 &5734792928912605528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4581139740990655490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e68cc16db96571647be2375e57fdb4b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4654270086873204517
 GameObject:
   m_ObjectHideFlags: 0
