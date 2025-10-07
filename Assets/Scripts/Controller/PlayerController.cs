@@ -22,10 +22,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject abilityConfirmCanvas;
     [SerializeField] private GameObject rightHandUI;
     [SerializeField] private Indicator ind;
-    [SerializeField] private ActionCountContainer acc;
     public Ghost ghost { get; private set; }
     public void InitializeController()
     {
+        
         playerCanvas.InitializeCanvas();
         ind.Hide();
 
@@ -281,7 +281,6 @@ public class PlayerController : MonoBehaviour
     {
         if (Input.GetMouseButtonUp(0))
         {
-            Debug.Log(!EventSystem.current.IsPointerOverGameObject());
             return !EventSystem.current.IsPointerOverGameObject();
         }
         return false;

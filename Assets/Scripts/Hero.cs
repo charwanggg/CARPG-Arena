@@ -1,12 +1,8 @@
-using System;
-using System.Collections;
+
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
-using Unity.VisualScripting;
-using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
-using UnityEngine.UI;
+
 
 public class Hero : MonoBehaviour, ICharacter
 {
@@ -21,9 +17,10 @@ public class Hero : MonoBehaviour, ICharacter
         get => _ac;
         private set
         {
-            int diff = value - _ac;
-            _ac = value;
-            OnActionCountChanged?.Invoke(diff);
+            value = Mathf.Clamp(value, 0, 12);
+            Debug.Log("BEFORE AFTER AC" + _ac + " " + value);
+            OnActionCountChanged?.Invoke(_ac, value);
+            _ac = value;   
         }
     }
     [SerializeField] private int currHP;
@@ -62,7 +59,7 @@ public class Hero : MonoBehaviour, ICharacter
         private set
         {
             int prevHP = currHP;
-            int newVal = Mathf.Clamp(0, value, maxHP);
+            int newVal = Mathf.Clamp(value, 0, maxHP);
             currHP = newVal;
             OnHealthChanged?.Invoke(currHP, prevHP, maxHP);
         }
@@ -84,7 +81,7 @@ public class Hero : MonoBehaviour, ICharacter
         get => currPoise;
         private set
         {
-            int newVal = Mathf.Clamp(0, value, maxPoise);
+            int newVal = Mathf.Clamp(value, 0, maxPoise);
             currPoise = newVal;
             OnPoiseChanged?.Invoke(newVal - currPoise);
         }
@@ -251,7 +248,7 @@ public class Hero : MonoBehaviour, ICharacter
 
     //Gameplay
     public event System.Action<int, int, int> OnHealthChanged; // (current, max)
-    public event System.Action<int> OnActionCountChanged;
+    public event System.Action<int, int> OnActionCountChanged; // (before, after)
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int> OnRoundStart;
     public event System.Action<int> OnRoundEnd;
@@ -550,7 +547,8 @@ public class Hero : MonoBehaviour, ICharacter
     public void Stun(int a) { ActionCount -= a; }
     public void ResetActionCount()
     {
-        ActionCount = Mathf.Clamp(0, _ac + 6, 9);
+        Debug.Log("RESETTING AC");
+        ActionCount = Mathf.Clamp(_ac + 6, 0, 9);
     }
     public void AssignDuelID(int id)
     {

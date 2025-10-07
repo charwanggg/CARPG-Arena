@@ -23,12 +23,19 @@ public class UINameCard : MonoBehaviour
     {
 
     }
-    public void ResetSliders()
+    public void ResetSliders(Hero h)
     {
-        HPRedSlider.value = 1f;
-        HPWhiteSlider.value = 1f;
-        STMSlider.value = 1f;
-        poiseSlider.value = 1f;
-        PotentialSTMSlider.value = 1f;
+        if (h != null)
+        {
+            HPRedSlider.value = 1f;
+            HPWhiteSlider.value = 1f;
+            STMSlider.value = 1f;
+            poiseSlider.value = 1f;
+            PotentialSTMSlider.value = 1f;
+            Debug.Log(h.ActionCount);
+            ActionCountContainer.UpdateActionCount(h.ActionCount);
+            ActionCountContainer.UpdateHoveredActionCount(0, 13);
+        }
+
     }
 }

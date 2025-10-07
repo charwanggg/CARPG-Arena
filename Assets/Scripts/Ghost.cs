@@ -12,20 +12,28 @@ public class Ghost : MonoBehaviour
 
     private Vector2Int currBoardPosition;
     public float HP { get; set; }
-    public int ActionCount { get; set; }
+    public int _ac;
+    public int ActionCount
+    {
+        get => _ac;
+        set
+        {
+            OnActionCountChanged?.Invoke(_ac, value);
+            _ac = value;
+        }
+    }
     private int _stm;
     public int STM { get => _stm;
         set
         {
-            int newVal = Mathf.Clamp(0, value, 1000);
+            int newVal = Mathf.Clamp(value, 0, 1000);
             _stm = newVal;
             OnSTMChanged?.Invoke(newVal - _stm);
-            Debug.Log(_stm);
         }
     }
 
     public event System.Action<int> OnSTMChanged;
-    public event System.Action<int> OnActionCountChanged;
+    public event System.Action<int, int> OnActionCountChanged;
     public Vector2Int boardPosition { get; private set; }
     private Stack<Vector2Int> positionStack;
 

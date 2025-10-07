@@ -5,17 +5,8 @@ public class ActionCountContainer : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private ActionCounter[] actionCounters;
     private int total;
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
+    private int active;
+    private int hovered;
     public void InitializeActionCountContainer()
     {
         total = 12;
@@ -24,13 +15,16 @@ public class ActionCountContainer : MonoBehaviour
         {
             GameObject g = Instantiate(TokenManager.Instance.ActionCounter, this.transform);
             actionCounters[i] = g.GetComponent<ActionCounter>();
+            actionCounters[i].SetAuraActive(false);
         }
     }
-    public void UpdateActionCount(int hovered, int totalActive)
+    public void UpdateActionCount(int a)
     {
+        active = a;
+        Debug.Log("AC" + a);
         for (int i = 0; i < total; i++)
         {
-            if (i < totalActive)
+            if (i < a)
             {
                 actionCounters[i].SetTokenActive(true);
             }
@@ -39,9 +33,21 @@ public class ActionCountContainer : MonoBehaviour
                 actionCounters[i].SetTokenActive(false);
             }
         }
-        for (int i = totalActive; i > totalActive - hovered; i--)
+    }
+
+    public void UpdateHoveredActionCount(int b, int a)
+    {
+        hovered = a;
+        for (int i = 0; i < total; i++)
         {
-            actionCounters[i].SetAuraActive(true);
+            if (i >= a && i < active)
+            {
+                actionCounters[i].SetAuraActive(true);
+            }
+            else
+            {
+                actionCounters[i].SetAuraActive(false);
+            }
         }
     }
 }

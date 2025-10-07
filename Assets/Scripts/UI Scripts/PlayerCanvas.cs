@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEditor.Timeline.Actions;
@@ -49,6 +50,7 @@ public class PlayerCanvas : MonoBehaviour
         nameCards = new UINameCard[players.Length];
         whiteDelay = new float[players.Length];
         whiteBarCoroutine = new Coroutine[players.Length];
+        
 
         for (int i = 0; i < players.Length; i++)
         {
@@ -65,11 +67,15 @@ public class PlayerCanvas : MonoBehaviour
             int d = i;
             players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
             nameCards[i].nameText.text = players[i].Name;
+
+            nameCards[i].ActionCountContainer.InitializeActionCountContainer();
             
-            players[i].OnActionCountChanged += (a) => nameCards[i].ActionCountContainer.UpdateActionCount(a, 0);
+            
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
-            players[i].ghost.OnActionCountChanged += (a) => { };
+
+            players[i].OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateActionCount(a);
+            players[i].ghost.OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateHoveredActionCount(b, a);
             players[i].ghost.OnSTMChanged += (a) => UpdatePotentialSTMSlider(d);
             
             blockFocusText.text = AssignedCharacter.BlockFocus + "";
@@ -78,7 +84,7 @@ public class PlayerCanvas : MonoBehaviour
             players[i].OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
             players[i].OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
             players[i].OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
-            nameCards[i].ResetSliders();
+            nameCards[i].ResetSliders(players[i]);
         }
         int ind = 1;
         foreach (IWeapon weapon in AssignedCharacter.Hands)
