@@ -25,6 +25,10 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Normals_Texture:
+        m_Texture: {fileID: 2800000, guid: 67672bbdb89c3b64595fd2ceb243f9e3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Normals_Texture_2:
         m_Texture: {fileID: 2800000, guid: 0944524ac28f0ac49b2370937eac9144, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -51,11 +55,11 @@ Material:
     - _Foam_Depth: 0.39
     - _Foam_Scale: 5.09
     - _Horizon_Distance: 3.8
-    - _Lighting_Hardness: 1.4
-    - _Lighting_Smoothness: 1.16
-    - _Normals_Scale: 0.22
-    - _Normals_Speed: 0.02
-    - _Normals_Strength: 7.84
+    - _Lighting_Hardness: 1
+    - _Lighting_Smoothness: 91.34
+    - _Normals_Scale: 0.17
+    - _Normals_Speed: 0.2
+    - _Normals_Strength: -0.15
     - _Posterize_Depth: 6.55
     - _Posterize_Steps: 49.5
     - _QueueControl: 1
@@ -68,12 +72,14 @@ Material:
     - _Surface_Foam_Distortion_Amount: 1.3
     - _Surface_Foam_Speed: 0.02
     - _Surface_Foam_Tiling: 1
+    - _Wave_Scale: 0
+    - _Wave_Speed: 0
     m_Colors:
     - _Color_Deep: {r: 0.10361687, g: 0.27326146, b: 0.554717, a: 0.6117647}
     - _Color_Horizon: {r: 0.5828976, g: 0.2429688, b: 0.735849, a: 0.39607844}
     - _Color_Surface: {r: 0.30776072, g: 0.6603774, b: 0.390549, a: 0.77254903}
     - _Foam_Color: {r: 1, g: 1, b: 1, a: 1}
-    - _Specular_Color: {r: 1, g: 1, b: 1, a: 0}
+    - _Specular_Color: {r: 0.42383048, g: 0.67285776, b: 0.90943396, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &3419945543985004664
