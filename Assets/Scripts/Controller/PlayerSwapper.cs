@@ -17,17 +17,7 @@ public class PlayerSwapper : MonoBehaviour
         foreach (PlayerController pc in playerControllers)
         {
             pc.SetEnabled(false);
-        }
-        // StartCoroutine(initialize());
-        
-    }
-    private IEnumerator initialize()
-    {
-        yield return new WaitForEndOfFrame();
-        foreach (PlayerController p in playerControllers)
-        {
-            p.InitializeController();
-        }
+        }        
     }
     // Update is called once per frame
     void Update()

@@ -24,6 +24,10 @@ public class ActionCounter : MonoBehaviour
     public void SetTokenActive(bool b)
     {
         token.SetActive(b);
-        aura.SetActive(b);
+        if (!b)
+        {
+            aura.SetActive(b);
+        }
+        
     }
 }

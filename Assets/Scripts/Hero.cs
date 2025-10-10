@@ -198,7 +198,13 @@ public class Hero : MonoBehaviour, ICharacter
         // Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
-        DuelManager.Instance.OnBeginResolve += () => { ActionCount = ghost.ActionCount; };
+        DuelManager.Instance.OnBeginResolve += () => {
+            ActionCount = ghost.ActionCount; 
+            if (ActionCount == 0)
+            {
+                dm.PlayerEndsRound(this);
+            }
+        };
     }
 
     public void MoveTo(Vector2Int boardLoc)
@@ -281,11 +287,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void EndDeclaration(List<IAction> l)
     {
         OnDeclareTurn?.Invoke(l);
-        CurrState = PCState.Waiting;
-        if (ActionCount == 0)
-        {
-            dm.PlayerEndsRound(this);
-        }
+        CurrState = PCState.Waiting; 
     }
     public void EndReactionDeclaration()
     {

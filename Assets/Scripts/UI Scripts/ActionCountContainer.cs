@@ -21,7 +21,6 @@ public class ActionCountContainer : MonoBehaviour
     public void UpdateActionCount(int a)
     {
         active = a;
-        Debug.Log("AC" + a);
         for (int i = 0; i < total; i++)
         {
             if (i < a)

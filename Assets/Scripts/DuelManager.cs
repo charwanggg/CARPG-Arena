@@ -12,16 +12,6 @@ public class DuelManager : MonoBehaviour
     {
         get
         {
-#if UNITY_EDITOR
-            if (!Application.isPlaying)
-            {
-                return null;
-            }
-            if (instance == null)
-            {
-                Instantiate(Resources.Load<DuelManager>("DuelManager"));
-            }
-#endif
             return instance;
         }
     }
@@ -58,7 +48,7 @@ public class DuelManager : MonoBehaviour
     }
     private State currState;
     private List<IAction> declaredActions;
-    private List<IActionBit> declaredBits;
+    private List<IResolvable> resolveQueue;
     public int RoundNumber { get; private set; }
     void Start()
     {
@@ -82,28 +72,7 @@ public class DuelManager : MonoBehaviour
 
     void Update()
     {
-        // if (currState == State.Turn)
-        // {
 
-        // }
-        // else if (currState == State.Reaction)
-        // {
-
-        // }
-        // else if (currState == State.Resolve)
-        // {
-
-        // }
-
-        // if (Input.GetKeyDown(KeyCode.O))
-        // {
-        //     TurnEvent t = round.Pop();
-        //     if (t is CharacterTurn)
-        //     {
-        //         active = ((CharacterTurn)t).character;
-        //     }
-        //     t.Execute();
-        // }
     }
 
     public void LockInTurn(List<IAction> actions, int declaredCharID) //replace with encrypted Token?
@@ -112,11 +81,10 @@ public class DuelManager : MonoBehaviour
         {
             Debug.Log(active.Name + " declared their turn!");
             declaredActions = actions;
-            declaredBits = new List<IActionBit>();
+
             heroesToReact = new Dictionary<ICharacter, List<IActionBit>>();
             foreach (IAction a in declaredActions)
             {
-                declaredBits.AddRange(a.bits);
                 foreach (IActionBit bit in a.bits)
                 {
                     if (bit is HitBit)
@@ -146,9 +114,8 @@ public class DuelManager : MonoBehaviour
             if (heroesToReact.Count == 0)
             {
                 currState = State.Resolve;
-                StartCoroutine(ResolveActions(declaredActions));
+                StartCoroutine(ResolveActions());
             }
-            //((Hero)((HitBit)declaredBits.ElementAt(0)).target).PromptReaction(declaredBits);
         }
     }
 
@@ -211,7 +178,7 @@ public class DuelManager : MonoBehaviour
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
-            StartCoroutine(ResolveActions(declaredActions));
+            StartCoroutine(ResolveActions());
         }
 
         foreach (KeyValuePair<ICharacter, List<IActionBit>> react in heroesToReact)
@@ -220,35 +187,36 @@ public class DuelManager : MonoBehaviour
         }
     }
     private int currIndex;
-    IEnumerator ResolveActions(List<IAction> actions)
+    IEnumerator ResolveActions()
     {
         OnBeginResolve?.Invoke();
+        resolveQueue = declaredActions.Cast<IResolvable>().ToList();
         currIndex = 0;
-        for (int i = 0; i < actions.Count; i++)
+        for (int i = 0; i < resolveQueue.Count; i++)
         {
             currIndex = i;
-            yield return StartCoroutine(actions.ElementAt(i).ResolveCoroutine);
+            yield return StartCoroutine(resolveQueue.ElementAt(i).ResolveCoroutine);
         }
         active.EndTurn();
         NextTurn();
     }
 
-    public void InsertActionFront(IAction a)
+    public void InsertActionFront(IResolvable a)
     {
         if (currState == State.Resolve)
         {
-            declaredActions.Insert(currIndex + 1, a);
+            resolveQueue.Insert(currIndex + 1, a);
         }
         else
         {
             Debug.Log("CANNOT INSERT NOW");
         }
     }
-    public void InsertActionEnd(IAction a)
+    public void InsertActionEnd(IResolvable a)
     {
         if (currState == State.Resolve)
         {
-            declaredActions.Add(a);
+            resolveQueue.Add(a);
         }
         else
         {
