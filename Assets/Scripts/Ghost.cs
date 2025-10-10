@@ -70,7 +70,6 @@ public class Ghost : MonoBehaviour
         ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
         positionStack = new Stack<Vector2Int>();
         positionStack.Push(boardPosition);
-        //ActionCount = c.Action
     }
 
     public void SetMoveAction(MoveAction ma)

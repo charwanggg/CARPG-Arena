@@ -32,7 +32,7 @@ public class UINameCard : MonoBehaviour
             STMSlider.value = 1f;
             poiseSlider.value = 1f;
             PotentialSTMSlider.value = 1f;
-            Debug.Log(h.ActionCount);
+
             ActionCountContainer.UpdateActionCount(h.ActionCount);
             ActionCountContainer.UpdateHoveredActionCount(0, 13);
         }

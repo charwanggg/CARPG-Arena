@@ -79,6 +79,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
+                actor.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(0.25f);
                 float elapsed = 0f;
                 float arcHeight = 1f;
@@ -108,6 +109,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 {
                     Debug.Log("Out of Range");
                 }
+                yield return new WaitForSeconds(0.5f);
             }
         }
         private int inputState;

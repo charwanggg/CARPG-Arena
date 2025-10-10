@@ -198,6 +198,8 @@ public class Hero : MonoBehaviour, ICharacter
         // Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+        ghost.UpdateGhost(this);
+        ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
             ActionCount = ghost.ActionCount; 
             if (ActionCount == 0)
@@ -462,6 +464,7 @@ public class Hero : MonoBehaviour, ICharacter
         EndDeclaration(sentTurn);
 
         ghost.SetGhostActive(false);
+        Debug.Log(_name + "is Reacting");
     }
 
     //REACTIONS
