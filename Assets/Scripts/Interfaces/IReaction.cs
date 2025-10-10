@@ -7,5 +7,6 @@ public interface IReaction
     float DMGmult { get; }
     int ActionCost { get; }
     GameObject Token { get; }
+    void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits);
     IEnumerator ReactionResolveCoroutine { get; }
 }

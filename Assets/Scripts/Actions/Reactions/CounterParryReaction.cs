@@ -7,39 +7,25 @@ using System.Collections.Generic;
 
 public class CounterParryReaction : ParryReaction
 {
+    
     public CounterParryReaction(Hero p, IWeapon w) : base(p, w)
     {
 
     }
 
-    public IEnumerator ReactionResolveCoroutine
+    public override IEnumerator ReactionResolveCoroutine 
     {
         get
         {
             base.reactor.ChangeActionCount(1);
             if (base.reactor is Hero)
             {
-
-                foreach (IWeapon w in ((Hero)base.reactor).Hands)
-                {
-                    if (w == weapon)
-                    {
-
-                    }
-                }
+                // CounterAttack ca = new CounterAttack((Hero)base.reactor, );
+                // DuelManager.Instance.InsertActionEnd();
             }
             yield return null;
         }
     }
-    
-    public IEnumerator CounterCoroutine
-    {
-        get
-        {
-            yield return null;
-        }
-    }
-
     internal class CounterAttack : IResolvable
     {
         private Hero actor;
@@ -47,9 +33,20 @@ public class CounterParryReaction : ParryReaction
         private IWeapon primWeapon;
         private IWeapon secondaryWeapon;
         private HitBit hb;
-        public CounterAttack(int damage)
+        public CounterAttack(Hero a, ICharacter e, IWeapon p, IWeapon s)
         {
-
+            actor = a;
+            enemyTarget = e;
+            primWeapon = p;
+            secondaryWeapon = s;
+            float counterdmg = 0.5f * primWeapon.ATK;
+            if (secondaryWeapon != null) { counterdmg += 0.25f * secondaryWeapon.ATK; }
+            hb = new HitBit()
+            {
+                Actor = actor,
+                Damage = counterdmg,
+                Range = primWeapon.WeaponInfo.range,
+            };
         }
         
          public IEnumerator ResolveCoroutine

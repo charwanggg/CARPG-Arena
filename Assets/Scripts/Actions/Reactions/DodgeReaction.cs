@@ -29,6 +29,14 @@ public class DodgeReaction : IReaction, IHandlesInput
             yield return null;
         }
     }
+
+    public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    {
+        foreach (HitBit hb in bits)
+        {
+            hb.SetReaction(this);
+        }
+    }
     public bool isInputComplete => true;
     public void HandleInput(PlayerController pc)
     {

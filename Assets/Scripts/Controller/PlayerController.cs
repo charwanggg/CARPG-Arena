@@ -215,7 +215,6 @@ public class PlayerController : MonoBehaviour
 
     public void OnReactionPressed(int id)
     {
-        Debug.Log("WHAT DA HAIL" + id); 
         currReaction = AssignedCharacter.DeclareReaction(id);
         if (currReaction is IHandlesInput)
         {

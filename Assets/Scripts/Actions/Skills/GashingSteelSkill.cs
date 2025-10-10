@@ -176,7 +176,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             {
                 yield return new WaitForSeconds(0.5f);
                 afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHealth));
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSeconds(1f);
             }
         }
 

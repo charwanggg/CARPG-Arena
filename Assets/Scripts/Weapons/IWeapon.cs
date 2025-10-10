@@ -19,8 +19,8 @@ public interface IWeapon
     VisualEffect HitVFX { get; }
     AnimationClip BasicAttackAnimation { get; }
     void AssignPlayer(Hero p);
-    List<IAction> GetActionList();
     List<ISkillObj> GetSkillObjects();
     List<IReactionSkillObj> GetReactionSkillObjects();
-    IAction GetRawAction(int i); 
+    IAction GetAction(int i);
+    IReaction GetReaction(int i);
 }

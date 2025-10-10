@@ -21,7 +21,12 @@ public class ParryReaction : IReaction
         DMGneg = w.ParryNegation;
     }
 
-    public IEnumerator ReactionResolveCoroutine
+    public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    {
+        currHB.SetReaction(this);
+    }
+
+    public virtual IEnumerator ReactionResolveCoroutine
     {
         get
         {

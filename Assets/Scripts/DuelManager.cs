@@ -34,7 +34,7 @@ public class DuelManager : MonoBehaviour
     private ICharacter active;
     private Round round;
     private int currID;
-    private Dictionary<ICharacter, List<IActionBit>> heroesToReact;
+    private Dictionary<ICharacter, List<HitBit>> heroesToReact;
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
     public event System.Action OnRoundEnd;
@@ -82,7 +82,7 @@ public class DuelManager : MonoBehaviour
             Debug.Log(active.Name + " declared their turn!");
             declaredActions = actions;
 
-            heroesToReact = new Dictionary<ICharacter, List<IActionBit>>();
+            heroesToReact = new Dictionary<ICharacter, List<HitBit>>();
             foreach (IAction a in declaredActions)
             {
                 foreach (IActionBit bit in a.bits)
@@ -90,19 +90,19 @@ public class DuelManager : MonoBehaviour
                     if (bit is HitBit)
                     {
                         HitBit hbit = (HitBit)bit;
-                        List<IActionBit> toReact;
+                        List<HitBit> toReact;
                         if (heroesToReact.TryGetValue(hbit.Target, out toReact))
                         {
-                            toReact.Add(bit);
+                            toReact.Add(hbit);
                         }
-                        else
+                        else 
                         {
-                            heroesToReact.Add(hbit.Target, new List<IActionBit> { bit });
+                            heroesToReact.Add(hbit.Target, new List<HitBit> { hbit });
                         }
                     }
                 }
             }
-            foreach (KeyValuePair<ICharacter, List<IActionBit>> kv in heroesToReact)
+            foreach (KeyValuePair<ICharacter, List<HitBit>> kv in heroesToReact)
             {
                 if (kv.Key is Hero && kv.Key.canReact)
                 {
@@ -180,8 +180,7 @@ public class DuelManager : MonoBehaviour
             currState = State.Resolve;
             StartCoroutine(ResolveActions());
         }
-
-        foreach (KeyValuePair<ICharacter, List<IActionBit>> react in heroesToReact)
+        foreach (KeyValuePair<ICharacter, List<HitBit>> react in heroesToReact)
         {
             Debug.Log(react.Key.Name);
         }

@@ -30,7 +30,7 @@ public interface ICharacter : IUnit
     void EndRound(int roundNum);
     void AssignDuelID(int id);
     void PromptTurn();
-    void PromptReaction(List<IActionBit> toR, List<IAction> turn);
+    void PromptReaction(List<HitBit> toR, List<IAction> turn);
     event System.Action<int, int, int> OnHealthChanged; // (current, prev, max)
     event System.Action<int> OnSTMChanged;
     event System.Action<int> OnPoiseChanged;

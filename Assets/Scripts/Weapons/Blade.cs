@@ -20,18 +20,15 @@ public class Blade : MonoBehaviour, IWeapon
     [SerializeField] private List<GameObject> skillObjects;
     [SerializeField] private List<GameObject> reactionSkillObjects;
     public AnimationClip BasicAttackAnimation => basicAttackAnim;
-    private List<IAction> actionList;
     public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
     public float ParryNegation => weaponData.parryNeg; 
     void Start()
     {
         hitVFX.enabled = false;
-        ResetActionList();
     }
     public void AssignPlayer(Hero p)
     {
         Owner = p;
-        ResetActionList();
     }
     public int BD => weaponData.BD;
     public int AD
@@ -65,23 +62,6 @@ public class Blade : MonoBehaviour, IWeapon
     }
 
     public string Name => _name;
-
-    private void ResetActionList()
-    {
-        actionList = new List<IAction>
-        {
-            new BasicAttack(Owner, this, weaponData.basicAttackToken)
-        };
-        foreach (GameObject g in skillObjects)
-        {
-            actionList.Add(g.GetComponent<ISkillObj>().GetSkillAction(this));
-        }
-        foreach (GameObject g in reactionSkillObjects)
-        {
-            
-        }
-    }
-
     public List<ISkillObj> GetSkillObjects()
     {
         List<ISkillObj> skillObjList = new List<ISkillObj>();
@@ -102,18 +82,36 @@ public class Blade : MonoBehaviour, IWeapon
         return reactionSkillObjList;
     }
 
-    public List<IAction> GetActionList()
+    public IAction GetAction(int i)
     {
-        return actionList;
+        if (i == 0)
+        {
+            return new BasicAttack(Owner, this, weaponData.basicAttackToken);
+        }
+        else
+        {
+            return GetSkillObjects().ElementAt(i - 1).GetSkillAction(this);
+        }
     }
     
-    public IAction GetRawAction(int i)
+    public IReaction GetReaction(int i)
     {
-        if (i > actionList.Count)
+        if (i == 0)
         {
-            return actionList.ElementAt(0).Copy();
+            return new BlockReaction(Owner, this);
         }
-        return actionList.ElementAt(i).Copy();
+        else if (i == 1)
+        {
+            return new DodgeReaction(Owner);
+        }
+        else if (i == 2)
+        {
+            return new ParryReaction(Owner, this); 
+        }
+        else
+        {
+            return GetReactionSkillObjects().ElementAt(i - 3).GetSkillReaction(this);
+        }
     }
     
 }

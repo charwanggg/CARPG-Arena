@@ -13,17 +13,15 @@ public class BlockReaction : IReaction
     public int ActionCost => 1;
     public string ResolutionInfo => "Blocked!";
     public GameObject Token => TokenManager.Instance.BlockToken;
-    public BlockReaction(Hero p)
-    {
-        reactor = p;
-        _neg = 0.7f + reactor.DMGnegation;
-        // rollReaction();
-    }
-
     public BlockReaction(Hero p, IWeapon w)
     {
         reactor = p;
         _neg = w.BlockNegation + reactor.DMGnegation;
+    }
+
+    public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    {
+        currHB.SetReaction(this);
     }
     
     public IEnumerator ReactionResolveCoroutine
