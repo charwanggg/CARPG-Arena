@@ -144,6 +144,23 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void HandleFrontBackAim(IHandlesInput input)
+    {
+        //TODO: Hover Indicator Display
+        if (LeftClicked())
+        {
+            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+            Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
+            float distance;
+
+            if (plane.Raycast(ray, out distance))
+            {
+                Vector3 worldDirection = ray.GetPoint(distance) - AssignedCharacter.ObjectTransform.position;
+                ((FrontBackAim) input).TargetFrontBack(Mathf.Sign(worldDirection.x) > 0 ? 1 : -1);
+            }
+        }
+    }
+
     public void HanldeOriginate(IHandlesInput input)
     {
         ((Originate)input).SetOrigin(ghost.boardPosition);

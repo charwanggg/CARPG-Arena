@@ -25,3 +25,7 @@ public interface MovementAim
     Vector2Int PathTo(Vector2Int coords);
     Vector2Int Clear();
 }
+public interface FrontBackAim
+{
+    void TargetFrontBack(int dir);
+}
