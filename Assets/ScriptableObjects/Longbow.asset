@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Longbow
   m_EditorClassIdentifier: 
   name: Longbow
-  id: 1
+  id: 12
   BD: 7
   weaponType: 1
   scalingStat: 3

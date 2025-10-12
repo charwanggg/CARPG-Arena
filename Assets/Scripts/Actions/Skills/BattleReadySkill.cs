@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -90,7 +91,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    BattleReadyBuff b = new BattleReadyBuff(2);
+                    BattleReadyBuff b = new BattleReadyBuff(0.5f, 0.25f, 0.25f, 2);
                     b.OnApply(buffTarget);
                     actor.HandleOnHit();
                 }
@@ -119,20 +120,30 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     }
     private class BattleReadyBuff : IBuff, ITriggeredEvent
     {
-        public float Modifier => 0.15f; //15% damage increase
+
+        public float DamagePercentModifier { get; private set; }    
+        public float DamageNegationModifier { get; private set; }   
+        public float MoveSpeedPercentModifier { get; private set; }
         public GameObject Icon { get; }
+        
         public BuffType buffType => BuffType.DamagePercent;
+
         public bool IsBuff => true;
         private int roundsRemaining;
         private int duration = 2; //Rounds
         private ICharacter buffedCharacter;
-        public BattleReadyBuff(int dur)
+        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur)
         {
+            DamagePercentModifier = damagePercent;
+            DamageNegationModifier = damageNegation;
+            MoveSpeedPercentModifier = moveSpeedPercent;
             duration = dur;
+            roundsRemaining = dur;
         }
         public void OnApply(ICharacter c)
         {
             buffedCharacter = c;
+            c.ReceiveBuff(this);
             c.OnTurnStart += OnTrigger;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
@@ -141,6 +152,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= OnTrigger;
+            buffedCharacter.RemoveBuff(this);
         }
 
         public void OnTrigger()
@@ -169,5 +181,6 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public float Modifier => throw new System.NotImplementedException();
     }
 }

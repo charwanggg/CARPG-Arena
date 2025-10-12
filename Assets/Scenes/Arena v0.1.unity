@@ -901,7 +901,6 @@ MonoBehaviour:
   UIcamera: {fileID: 0}
   abilityConfirmCanvas: {fileID: 0}
   rightHandUI: {fileID: 0}
-  reactionInput: {fileID: 0}
   ind: {fileID: 0}
 --- !u!114 &791563994
 MonoBehaviour:
@@ -923,7 +922,6 @@ MonoBehaviour:
   UIcamera: {fileID: 0}
   abilityConfirmCanvas: {fileID: 0}
   rightHandUI: {fileID: 0}
-  reactionInput: {fileID: 0}
   ind: {fileID: 0}
 --- !u!114 &791563995
 MonoBehaviour:
@@ -1422,6 +1420,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1676412498145674201, guid: e8144e8b90ab50642a079999fe160acf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1870058354452814242, guid: e8144e8b90ab50642a079999fe160acf, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1870058354452814242, guid: e8144e8b90ab50642a079999fe160acf, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
@@ -2105,6 +2111,7 @@ MonoBehaviour:
   - {fileID: 82136183}
   DMGnegation: 0
   animator: {fileID: 0}
+  ModelObject: {fileID: 0}
 --- !u!4 &1596334245
 Transform:
   m_ObjectHideFlags: 0
@@ -2501,6 +2508,7 @@ MonoBehaviour:
   - {fileID: 933639053}
   DMGnegation: 0
   animator: {fileID: 0}
+  ModelObject: {fileID: 0}
 --- !u!114 &2008037031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2563,6 +2571,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1676412498145674201, guid: e8144e8b90ab50642a079999fe160acf, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1870058354452814242, guid: e8144e8b90ab50642a079999fe160acf, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1870058354452814242, guid: e8144e8b90ab50642a079999fe160acf, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}

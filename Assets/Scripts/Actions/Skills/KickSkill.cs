@@ -99,7 +99,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    //enemyTarget.Poise // Add setter method to modify enemy poise, figure out how to get user level;
+                    enemyTarget.TakePoiseDamage(40);
                 }
 
                 yield return new WaitForSeconds(1f);

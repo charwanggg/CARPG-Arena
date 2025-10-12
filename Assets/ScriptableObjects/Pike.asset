@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pike
   m_EditorClassIdentifier: 
   name: Pike
-  id: 2
+  id: 1
   BD: 6
   weaponType: 0
   scalingStat: 2

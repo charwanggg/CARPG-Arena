@@ -502,6 +502,17 @@ public class Hero : MonoBehaviour, ICharacter
 
         return ret;
     }
+
+    public void RemoveAllDeclaredReactions()
+    {
+        if (toReact != null)
+            toReact.Clear();
+        if (toReactTurn != null)
+            toReactTurn.Clear();
+        currReacting = 0;
+        isReacting = false;
+        OnDeclareReaction?.Invoke(new List<IReaction>());
+    }
     private void UpdateInventory()
     {
         int maxInventorySpace = 2 + END / 5;

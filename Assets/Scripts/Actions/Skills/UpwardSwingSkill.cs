@@ -97,8 +97,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    //sAirborne a = new Airborne();
-                    //a.Apply(enemyTarget);
+                    enemyTarget.ReceiveBuff(new Airborne());
                     actor.HandleOnHit();
                 }
 
@@ -126,54 +125,64 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             pc.HandleSingleTarget(this);
         }
     }
-    // private class Airborne : IBuff, ITriggeredEvent
-    // {
-    //     public GameObject Icon { get; }
-    //     public bool IsBuff => false;
-    //     private int roundsRemaining;
-    //     private int duration = 1;
-    //     private ICharacter airborneCharacter;
-    //     public Airborne()
-    //     {
-    //     }
-    //     public void Apply(ICharacter c)
-    //     {
-    //         airborneCharacter = c;
-    //         c.OnTurnStart += Trigger;
-    //         DuelManager.Instance.OnRoundEnd += DurationTickDown;
-    //         Debug.Log("Airborne Rounds Remaining: " + roundsRemaining);
-    //     }
-    //     public void Remove()
-    //     {
-    //         DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-    //         airborneCharacter.OnTurnStart -= Trigger;
-    //     }
+    private class Airborne : IBuff, ITriggeredEvent
+    {
+        public GameObject Icon { get; }
+        public bool IsBuff => true;
+        public BuffType buffType => BuffType.Other;
+        private ICharacter airborneCharacter;
+        private int roundsRemaining = 1;
 
-    //     private void Trigger()
-    //     {
-    //         DuelManager.Instance.QueueTurnEvent(EventCoroutine);
-    //     }
-    //     private void DurationTickDown()
-    //     {
-    //         roundsRemaining--;
-    //         Debug.Log("Airborne Round Ticks Down");
-    //         if (roundsRemaining <= 0)
-    //         {
-    //             Remove();
-    //             Debug.Log("Airborne Removed");
-    //         }
-    //     }
+        public void OnApply(ICharacter c)
+        {
+            airborneCharacter = c;
+            c.OnTurnStart += OnTurnStart;
+            DuelManager.Instance.OnRoundEnd += DurationTickDown;
+            RemoveAllReactions(c); 
+            Debug.Log("Airborne applied: Cannot react.");
+        }
 
-    //     public IEnumerator EventCoroutine
-    //     {
-    //         get
-    //         {
-    //             yield return new WaitForSeconds(0.5f);
-    //             Debug.Log("EVENT: Airborne");
-    //             // airborneCharacter.canReact = false; add airborne setter method to ICharacter
-    //             yield return new WaitForSeconds(0.5f);
-    //         }
-    //     }
+        public void Remove()
+        {
+            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
+            airborneCharacter.OnTurnStart -= OnTurnStart;
+            Debug.Log("Airborne removed.");
+        }
 
-    // }
+        private void OnTurnStart()
+        {
+            Remove(); 
+        }
+
+        private void DurationTickDown()
+        {
+            roundsRemaining--;
+            if (roundsRemaining <= 0)
+            {
+                Remove();
+            }
+        }
+
+        public IEnumerator EventCoroutine
+        {
+            get
+            {
+                yield return new WaitForSeconds(0.5f);
+                Debug.Log("EVENT: Airborne");
+                yield return new WaitForSeconds(0.5f);
+            }
+        }
+
+        private void RemoveAllReactions(ICharacter c)
+        {
+            c.RemoveAllDeclaredReactions();
+        }
+
+        public float Modifier => throw new System.NotImplementedException();
+
+        public void OnTrigger()
+        {
+            throw new System.NotImplementedException();
+        }
+    }
 }
