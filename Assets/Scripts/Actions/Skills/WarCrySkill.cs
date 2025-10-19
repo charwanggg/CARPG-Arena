@@ -68,6 +68,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             get
             {
+                actor.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(1f);
 
                 WarCryBuff buff = new WarCryBuff();
@@ -123,7 +124,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             ((Hero)c).OnRemoveAction += buffResetHandler;
 
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Bleed Applied");
+            //Debug.Log("Bleed Applied");
         }
         public void Remove()
         {
