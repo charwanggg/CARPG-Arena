@@ -12,7 +12,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Bullet Lance";
+    public string SkillName => "Bullet Lance";
     void Awake()
     {
         HitVFX.enabled = false;
@@ -25,7 +25,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     private class BulletLance : IAction, FrontBackAim, Originate
     {
         private BulletLanceSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost
         {

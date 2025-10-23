@@ -6,7 +6,7 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.VFX;
 
-public class Blade : MonoBehaviour, IWeapon
+public class BasicWeapon : MonoBehaviour, IWeapon
 {
     [SerializeField] private string _name;
     public Hero Owner { get; private set; }
@@ -35,14 +35,8 @@ public class Blade : MonoBehaviour, IWeapon
     {
         get
         {
-            if (Owner == null)
-            {
-                return BD;
-            }
-            else
-            {
-                return (int) (BD + ScalingFactor * (float) Owner.GetStat(ScalingStat));
-            }
+            if (Owner == null) return BD;
+            else return (int) (BD + ScalingFactor * (float) Owner.GetStat(ScalingStat));
         }
     }
 
@@ -50,18 +44,12 @@ public class Blade : MonoBehaviour, IWeapon
     {
         get
         {
-            if (Owner == null)
-            {
-                return BD;
-            }
-            else
-            {
-                return (int) (BD + Owner.GetStat(ScalingStat));
-            }
+            if (Owner == null) return BD;
+            else return (int) (BD + Owner.GetStat(ScalingStat));
         }
     }
 
-    public string Name => _name;
+    public string WeaponName => _name;
     public List<ISkillObj> GetSkillObjects()
     {
         List<ISkillObj> skillObjList = new List<ISkillObj>();
@@ -93,7 +81,7 @@ public class Blade : MonoBehaviour, IWeapon
             return GetSkillObjects().ElementAt(i - 1).GetSkillAction(this);
         }
     }
-    
+
     public IReaction GetReaction(int i)
     {
         if (i == 0)
@@ -106,12 +94,25 @@ public class Blade : MonoBehaviour, IWeapon
         }
         else if (i == 2)
         {
-            return new ParryReaction(Owner, this); 
+            if (ContainsAttribute(Attribute.Counter))
+            {
+                Debug.Log("Counter Parry Gotten");
+                return new CounterParryReaction(Owner, this);
+            } 
+            else
+            {
+                return new ParryReaction(Owner, this);
+            }
         }
         else
         {
             return GetReactionSkillObjects().ElementAt(i - 3).GetSkillReaction(this);
         }
+    }
+    
+    public bool ContainsAttribute(Attribute attr)
+    {
+        return weaponData.WeaponAttributes.Contains(attr);
     }
     
 }

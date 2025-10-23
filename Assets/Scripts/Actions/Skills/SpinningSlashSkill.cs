@@ -13,7 +13,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Spinning Slash";
+    public string SkillName => "Spinning Slash";
     public bool isUsedThisRound;
     private bool isUsedLastRound;
     private bool subscribed;
@@ -52,7 +52,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     private class SpinningSlash : IAction, SingleTarget
     {
         private SpinningSlashSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 10;
         public bool IsAttack => true;

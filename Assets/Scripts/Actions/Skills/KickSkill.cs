@@ -13,7 +13,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Kick";
+    public string SkillName => "Kick";
     void Awake()
     {
         HitVFX.enabled = false;
@@ -27,7 +27,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
     private class Kick : IAction, SingleTarget
     {
         private KickSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 10;
         public bool IsAttack => true;

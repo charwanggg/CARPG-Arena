@@ -15,9 +15,9 @@ public class BasicAttack : IAction, SingleTarget
     {
         get
         {
-            StringBuilder desc = new StringBuilder();
-            desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + AD + " DMG");
-            return desc.ToString();
+            // StringBuilder desc = new StringBuilder();
+            // desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + AD + " DMG");
+            return "";
         }
     }
     public int ActionCost => weaponData.baActionCount;

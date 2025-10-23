@@ -14,7 +14,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Battle Ready";
+    public string SkillName => "Battle Ready";
     void Awake()
     {
 
@@ -27,7 +27,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     private class BattleReady : IAction, SingleTarget
     {
         private BattleReadySkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 30;
         public bool IsAttack => false;

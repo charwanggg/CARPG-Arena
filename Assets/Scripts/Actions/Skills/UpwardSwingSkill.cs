@@ -13,7 +13,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Upward Swing";
+    public string SkillName => "Upward Swing";
     void Awake()
     {
 
@@ -26,7 +26,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
     private class UpwardSwing : IAction, SingleTarget
     {
         private UpwardSwingSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => true;

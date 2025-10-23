@@ -1,16 +1,23 @@
 using System;
 using UnityEngine;
-using UnityEngine.TextCore.Text;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 
 public class CounterParryReaction : ParryReaction
 {
-    
+    private CounterAttack ca;
     public CounterParryReaction(Hero p, IWeapon w) : base(p, w)
     {
 
+    }
+    
+    public override void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    {
+        base.ActivateReaction(currHB, actions, bits);
+        ICharacter enemyTarget = currHB.Actor; 
+        ca = new CounterAttack(base.reactor, enemyTarget, base.weapon, base.reactor.Hands.ElementAt(1));
     }
 
     public override IEnumerator ReactionResolveCoroutine 
@@ -20,8 +27,7 @@ public class CounterParryReaction : ParryReaction
             base.reactor.ChangeActionCount(1);
             if (base.reactor is Hero)
             {
-                // CounterAttack ca = new CounterAttack((Hero)base.reactor, );
-                // DuelManager.Instance.InsertActionEnd();
+                DuelManager.Instance.InsertActionFront(ca);
             }
             yield return null;
         }
@@ -44,8 +50,9 @@ public class CounterParryReaction : ParryReaction
             hb = new HitBit()
             {
                 Actor = actor,
+                Target = enemyTarget,
                 Damage = counterdmg,
-                Range = primWeapon.WeaponInfo.range,
+                Range = primWeapon.WeaponInfo.range
             };
         }
         

@@ -13,7 +13,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Sparking Firework";
+    public string SkillName => "Sparking Firework";
     void Awake()
     {
 
@@ -26,7 +26,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     private class SparklingFirework : IAction, SingleTarget
     {
         private SparklingFireworkSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 15;
         public bool IsAttack => true;
