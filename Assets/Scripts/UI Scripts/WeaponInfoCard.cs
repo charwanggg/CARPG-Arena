@@ -13,7 +13,7 @@ public class WeaponInfoCard : MonoBehaviour
     public void InitializeCard(IWeapon w)
     {
         weapon = w;
-        weaponName.text = weapon.WeaponInfo.name;
+        weaponName.text = weapon.WeaponInfo.WeaponName;
         weaponAD.text = w.AD + " AD";
         weaponATK.text = w.ATK + " ATK";
     }

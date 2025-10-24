@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public interface IWeapon
 {
-    string Name { get; }
+    string WeaponName { get; }
     int BD { get; }
     Hero Owner { get; }
     WeaponData WeaponInfo { get; }

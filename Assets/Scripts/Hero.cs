@@ -18,7 +18,6 @@ public class Hero : MonoBehaviour, ICharacter
         private set
         {
             value = Mathf.Clamp(value, 0, 12);
-            Debug.Log("BEFORE AFTER AC" + _ac + " " + value);
             OnActionCountChanged?.Invoke(_ac, value);
             _ac = value;   
         }

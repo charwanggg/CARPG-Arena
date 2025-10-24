@@ -13,7 +13,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Gashing Steel";
+    public string SkillName => "Gashing Steel";
     public float stacks { get; private set; }
     void Awake()
     {
@@ -27,7 +27,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     private class GashingSteel : IAction, SingleTarget
     {
         private GashingSteelSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 3;

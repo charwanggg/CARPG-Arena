@@ -16,7 +16,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "WarCry";
+    public string SkillName => "WarCry";
     void Awake()
     {
 
@@ -29,7 +29,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     private class WarCry : IAction
     {
         private WarCrySkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => false;
@@ -68,6 +68,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             get
             {
+                actor.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(1f);
 
                 WarCryBuff buff = new WarCryBuff();
@@ -123,7 +124,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             ((Hero)c).OnRemoveAction += buffResetHandler;
 
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Bleed Applied");
+            //Debug.Log("Bleed Applied");
         }
         public void Remove()
         {

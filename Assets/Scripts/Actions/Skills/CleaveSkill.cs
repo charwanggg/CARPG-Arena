@@ -12,7 +12,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Cleave";
+    public string SkillName => "Cleave";
     void Awake()
     {
         HitVFX.enabled = false;
@@ -25,7 +25,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     private class Cleave : IAction, CardinalAiming, Originate
     {
         private CleaveSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 20;
         public bool IsAttack => true;
@@ -74,7 +74,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         {
 
                             IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
-                            Debug.Log("UNIT" + unit);
                             if (unit != null && unit is ICharacter && unit != actor)
                             {
 

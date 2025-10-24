@@ -13,7 +13,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Blade Beam";
+    public string SkillName => "Blade Beam";
     void Awake()
     {
 
@@ -26,7 +26,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     private class BladeBeam : IAction, SingleTarget
     {
         private BladeBeamSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => true;

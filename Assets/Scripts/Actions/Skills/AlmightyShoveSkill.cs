@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -13,7 +12,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Almighty Shove";
+    public string SkillName => "Almighty Shove";
     public float stacks { get; private set; }
     void Awake()
     {
@@ -28,7 +27,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     private class AlmightyShove : IAction, SingleTarget, SpaceTarget
     {
         private AlmightyShoveSkill skillObj;
-        public string name => skillObj.Name;
+        public string name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
         private float damage => weaponObj.ATK * 0.6f;

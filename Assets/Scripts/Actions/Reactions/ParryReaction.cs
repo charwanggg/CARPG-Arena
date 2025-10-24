@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.TextCore.Text;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -21,7 +20,7 @@ public class ParryReaction : IReaction
         DMGneg = w.ParryNegation;
     }
 
-    public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    public virtual void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
         currHB.SetReaction(this);
     }

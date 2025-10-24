@@ -23,7 +23,7 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         actionCountAndStamina.text = skill.ActionCost + "A "
             + skill.STMCost + "STM";
         descriptor.text = "";
-        description.text = skill.description;
+        //description.text = skill.description;
 
         // Debug.Log(playerController.AssignedCharacter.GetAction)
 

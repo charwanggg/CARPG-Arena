@@ -288,7 +288,7 @@ GameObject:
   - component: {fileID: 82136185}
   - component: {fileID: 82136184}
   m_Layer: 0
-  m_Name: Sword
+  m_Name: Scimitar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -306,8 +306,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f499d3ec2c8c7ee4f95d3d5ff77a87e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _name: Long Sword
-  weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
+  _name: Scimitar
+  weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 1515580069}
   basicAttackAnim: {fileID: 7400000, guid: 788662e6b555a6543bc278bd5182dd6c, type: 2}
   skillObjects:
@@ -1803,13 +1803,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 671511457}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -2.24, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -5.24, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1736920446}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1129134205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &708647188
 GameObject:
@@ -3746,6 +3746,7 @@ Transform:
   - {fileID: 1590544575}
   - {fileID: 960923204}
   - {fileID: 340939994}
+  - {fileID: 671511458}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1149809296
@@ -7475,5 +7476,4 @@ SceneRoots:
   - {fileID: 299963718}
   - {fileID: 1816863198}
   - {fileID: 1916157691}
-  - {fileID: 671511458}
   - {fileID: 1129134205}
