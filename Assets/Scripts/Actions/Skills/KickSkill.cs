@@ -43,7 +43,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
-        private float damage => (weaponObj.ATK - weaponObj.BD); //ATK - BD = STR
+        private float damage => ((Hero)actor).STR; 
         private ICharacter actor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
