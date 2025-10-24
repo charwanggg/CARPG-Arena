@@ -512,6 +512,22 @@ public class Hero : MonoBehaviour, ICharacter
         isReacting = false;
         OnDeclareReaction?.Invoke(new List<IReaction>());
     }
+
+    public void Airborne()
+    {
+        if (toReact != null)
+        {
+            foreach (HitBit hitBit in toReact)
+            {
+                hitBit.SetReaction(null);
+            }
+        }
+        
+        RemoveAllDeclaredReactions();
+        
+        EndReactionDeclaration();
+    }
+
     private void UpdateInventory()
     {
         int maxInventorySpace = 2 + END / 5;
