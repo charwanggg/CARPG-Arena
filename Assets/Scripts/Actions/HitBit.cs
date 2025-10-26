@@ -13,6 +13,8 @@ public class HitBit : IActionBit
     public IReaction Reaction { get; private set; }
     public event System.Action<IReaction> OnReactToHit;
 
+    public bool IsDeft { get; set; } = false;
+
     public HitBit()
     {
 

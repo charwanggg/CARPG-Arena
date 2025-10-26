@@ -22,14 +22,15 @@ public class ParryReaction : IReaction
 
     public virtual void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        if (reactor != null && reactor.ParryFocus > 0)
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        if (reactor != null && reactor.ParryFocus >= focusCost)
         {
-            reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - 1);
+            reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
             currHB.SetReaction(this);
         }
         else
         {
-            // no focus -> cannot set parry
+            // insufficient focus -> cannot set parry
         }
     }
 

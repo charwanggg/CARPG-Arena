@@ -32,9 +32,10 @@ public class DodgeReaction : IReaction, IHandlesInput
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        if (reactor != null && reactor.DodgeFocus > 0)
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        if (reactor != null && reactor.DodgeFocus >= focusCost)
         {
-            reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - 1);
+            reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - focusCost);
             foreach (HitBit hb in bits)
             {
                 hb.SetReaction(this);
@@ -42,7 +43,7 @@ public class DodgeReaction : IReaction, IHandlesInput
         }
         else
         {
-            // no focus -> cannot set dodge reaction
+            // insufficient focus -> cannot set dodge reaction
         }
     }
     public bool isInputComplete => true;

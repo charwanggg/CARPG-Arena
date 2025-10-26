@@ -20,14 +20,15 @@ public class BlockReaction : IReaction
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        if (reactor != null && reactor.BlockFocus > 0)
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        if (reactor != null && reactor.BlockFocus >= focusCost)
         {
-            reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - 1);
+            reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
             currHB.SetReaction(this);
         }
         else
         {
-            // no focus -> cannot set reaction
+            // insufficient focus -> cannot set reaction
             // leaving the HitBit's reaction null will result in a normal hit
         }
     }
