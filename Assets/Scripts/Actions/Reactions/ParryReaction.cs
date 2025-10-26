@@ -22,13 +22,22 @@ public class ParryReaction : IReaction
 
     public virtual void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        currHB.SetReaction(this);
+        if (reactor != null && reactor.ParryFocus > 0)
+        {
+            reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - 1);
+            currHB.SetReaction(this);
+        }
+        else
+        {
+            // no focus -> cannot set parry
+        }
     }
 
     public virtual IEnumerator ReactionResolveCoroutine
     {
         get
         {
+            reactor.OnParry?.Invoke();
             reactor.ChangeActionCount(1);
             yield return null;
         }

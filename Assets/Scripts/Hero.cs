@@ -119,7 +119,7 @@ public class Hero : MonoBehaviour, ICharacter
         private set
         {
             _pf = value;
-            OnBlockFocusChanged?.Invoke(_pf);
+            OnParryFocusChanged?.Invoke(_pf);
         }
     }
     public bool canReact => true;
@@ -304,6 +304,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnRoundStart?.Invoke(roundNum);
     }
+
     public void EndRound(int roundNum)
     {
         OnRoundEnd?.Invoke(roundNum);
@@ -489,17 +490,25 @@ public class Hero : MonoBehaviour, ICharacter
         int wID = ID / 10 - 1;
 
         IWeapon weapon = Inventory[wID];
-
         IReaction ret = weapon.GetReaction(skillID);
-        ret.ActivateReaction(toReact.ElementAt(currReacting), toReactTurn, toReact);
-        ghost.ActionCount -= ret.ActionCost;
         
-        if (currReacting < toReact.Count)
-        {
-            currReacting++;
-        }
+        HitBit currHB = toReact.ElementAt(currReacting);
+        ret.ActivateReaction(currHB, toReactTurn, toReact);
 
-        return ret;
+        if (currHB.Reaction == ret)
+        {
+            ghost.ActionCount -= ret.ActionCost;
+            if (currReacting < toReact.Count)
+            {
+                currReacting++;
+            }
+            return ret;
+        }
+        else
+        {
+            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
+            return null;
+        }
     }
 
     public void RemoveAllDeclaredReactions()
@@ -565,19 +574,22 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnHit?.Invoke();
     }
-    public void HandleOnBlock()
+
+/*    public void HandleOnBlock()
     {
         OnBlock?.Invoke();
     }
+
     public void HandleOnDodge()
     {
-        OnBlock?.Invoke();
+        OnDodge?.Invoke();
     }
+
     public void HandleOnParry()
     {
-        OnBlock?.Invoke();
+        OnParry?.Invoke();
     }
-}
+}*/
 
 public enum PCState
 {
