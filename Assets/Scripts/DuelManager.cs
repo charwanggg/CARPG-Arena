@@ -85,7 +85,7 @@ public class DuelManager : MonoBehaviour
             heroesToReact = new Dictionary<ICharacter, List<HitBit>>();
             foreach (IAction a in declaredActions)
             {
-                foreach (IActionBit bit in a.bits)
+                foreach (IActionBit bit in a.Bits)
                 {
                     if (bit is HitBit)
                     {

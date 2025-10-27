@@ -8,11 +8,7 @@ using System.Linq;
 public class CounterParryReaction : ParryReaction
 {
     private CounterAttack ca;
-    public CounterParryReaction(Hero p, IWeapon w) : base(p, w)
-    {
-
-    }
-    
+    public CounterParryReaction(Hero p, IWeapon w) : base(p, w) {}
     public override void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
         base.ActivateReaction(currHB, actions, bits);
@@ -55,8 +51,7 @@ public class CounterParryReaction : ParryReaction
                 Range = primWeapon.WeaponInfo.range
             };
         }
-        
-         public IEnumerator ResolveCoroutine
+        public IEnumerator ResolveCoroutine
         {
             get
             {

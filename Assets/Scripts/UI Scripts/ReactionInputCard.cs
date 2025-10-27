@@ -29,7 +29,7 @@ public class ReactionInputCard : MonoBehaviour
         action = a;
         int i = 0;
         reactSquares = new List<GameObject>();
-        foreach (IActionBit bit in action.bits)
+        foreach (IActionBit bit in action.Bits)
         {
             if (bit is HitBit)
             {

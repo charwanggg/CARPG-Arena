@@ -27,11 +27,11 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     private class BattleReady : IAction, SingleTarget
     {
         private BattleReadySkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 30;
         public bool IsAttack => false;
-        public string description
+        public string Description
         {
             get
             {
@@ -46,7 +46,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         private ICharacter actor;
         private ICharacter buffTarget;
         private List<IActionBit> _bits;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -87,7 +87,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.25f);
 
                 string info = "";
-                IActionBit bit = bits.ElementAt(0);
+                IActionBit bit = Bits.ElementAt(0);
                 bit.Resolve(out info);
                 if (info == "hit")
                 {

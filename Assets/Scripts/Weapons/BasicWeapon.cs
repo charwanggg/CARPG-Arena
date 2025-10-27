@@ -63,7 +63,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public List<IReactionSkillObj> GetReactionSkillObjects()
     {
         List<IReactionSkillObj> reactionSkillObjList = new List<IReactionSkillObj>();
-        foreach (GameObject g in skillObjects)
+        foreach (GameObject g in reactionSkillObjects)
         {
             reactionSkillObjList.Add(g.GetComponent<IReactionSkillObj>());
         }
@@ -106,6 +106,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
         else
         {
+            Debug.Log(i - 3);
             return GetReactionSkillObjects().ElementAt(i - 3).GetSkillReaction(this);
         }
     }

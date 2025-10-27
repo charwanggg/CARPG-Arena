@@ -4,8 +4,9 @@ using System.Collections;
 using System.Collections.Generic;
 
 
-public class ParryReaction : IReaction 
+public class ParryReaction : IReaction
 {
+    public string Name => "Parry";
     protected Hero reactor;
     protected IWeapon weapon;
     private float DMGneg;

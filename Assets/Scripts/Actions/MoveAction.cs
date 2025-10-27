@@ -7,8 +7,8 @@ using UnityEngine;
 using UnityEngine.VFX;
 public class MoveAction : IAction, MovementAim
 {
-    public string name => "Move";
-    public string description { get; private set; }
+    public string Name => "Move";
+    public string Description { get; private set; }
     public int ActionCost => 1;
     public int STMCost => 0;
     public bool IsAttack => false;
@@ -39,7 +39,7 @@ public class MoveAction : IAction, MovementAim
         Destination = a.ghost.boardPosition;
         starting = a.ghost.boardPosition;
     }
-    public List<IActionBit> bits
+    public List<IActionBit> Bits
     {
         get
         {
@@ -172,7 +172,7 @@ public class MoveAction : IAction, MovementAim
     {
         get
         {
-            foreach (IActionBit bit in bits)
+            foreach (IActionBit bit in Bits)
             {
                 string info;
                 MoveBit mBit = (MoveBit)bit;

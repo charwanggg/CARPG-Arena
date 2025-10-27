@@ -25,11 +25,11 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     private class Cleave : IAction, CardinalAiming, Originate
     {
         private CleaveSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 20;
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
@@ -46,7 +46,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         private Vector2Int targetDirection;
         private Vector2Int origin;
         private List<IActionBit> _bits;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -160,7 +160,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
 
                 yield return new WaitForSeconds(0.15f);
-                foreach (IActionBit bit in bits)
+                foreach (IActionBit bit in Bits)
                 {
                     string info;
                     bit.Resolve(out info);

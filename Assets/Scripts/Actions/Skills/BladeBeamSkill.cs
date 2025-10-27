@@ -26,16 +26,16 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     private class BladeBeam : IAction, SingleTarget
     {
         private BladeBeamSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine(actor.Name + " " + Name + " | " + ActionCost + "A | " + damage + " DMG");
                 return desc.ToString();
             }
         }
@@ -48,7 +48,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         private Vector2Int origin;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -94,7 +94,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
 
                 yield return new WaitForSeconds(0.25f);
 
-                foreach (IActionBit bit in bits)
+                foreach (IActionBit bit in Bits)
                 {
                     string info;
                     bit.Resolve(out info);

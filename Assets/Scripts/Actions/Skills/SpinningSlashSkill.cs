@@ -52,11 +52,11 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     private class SpinningSlash : IAction, SingleTarget
     {
         private SpinningSlashSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 10;
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
@@ -72,7 +72,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         private ICharacter actor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -119,7 +119,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 
                 yield return new WaitForSeconds(0.25f);
                 string info = "";
-                IActionBit bit = bits.ElementAt(0);
+                IActionBit bit = Bits.ElementAt(0);
 
                 ((HitBit)bit).Damage = damage * (1f + 0.25f * skillObj.stacks);
                 bit.Resolve(out info);

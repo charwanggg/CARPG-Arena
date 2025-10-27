@@ -26,11 +26,11 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     private class SparklingFirework : IAction, SingleTarget
     {
         private SparklingFireworkSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 15;
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
@@ -46,7 +46,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         private ICharacter actor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -90,7 +90,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.25f);
 
                 string info = "";
-                IActionBit bit = bits.ElementAt(0);
+                IActionBit bit = Bits.ElementAt(0);
                 bit.Resolve(out info);
                 if (info == "hit")
                 {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public interface IReaction
 {
+    string Name { get; }
     string ResolutionInfo { get; }
     float DMGmult { get; }
     int ActionCost { get; }

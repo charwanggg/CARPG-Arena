@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +15,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Battle Scream";
+    public string SkillName => "Battle Scream";
     void Awake() { }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
@@ -24,11 +25,11 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
     private class BattleScream : IAction
     {
         private BattleScreamSKill skillObj;
-        public string name => skillObj.Name;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => false;
-        public string description
+        public string Description
         {
             get
             {
@@ -45,7 +46,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         private ICharacter buffTarget => actor;
 
         private List<IActionBit> _bits;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {

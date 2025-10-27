@@ -416,7 +416,7 @@ public class Hero : MonoBehaviour, ICharacter
 
             ghost.ActionCount += action.ActionCost;
             OnRemoveAction.Invoke(action);
-            Debug.Log("Refunded " + action.name);
+            Debug.Log("Refunded " + action.Name);
             ghost.RestoreToLast();
         }
         else
@@ -434,6 +434,14 @@ public class Hero : MonoBehaviour, ICharacter
             return GetBasicAction(skillID);
         }
         return Inventory[weapon].GetAction(skillID);
+    }
+
+    public IReaction GetReactionByID(int ID)
+    {
+        int skillID = ID % 10;
+        int wID = ID / 10 - 1;
+        IWeapon weapon = Inventory[wID];
+        return weapon.GetReaction(skillID);
     }
     public IAction GetBasicAction(int ID)
     {
@@ -485,20 +493,13 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public IReaction DeclareReaction(int ID)
     {
-        int skillID = ID % 10;
-        int wID = ID / 10 - 1;
-
-        IWeapon weapon = Inventory[wID];
-
-        IReaction ret = weapon.GetReaction(skillID);
+        IReaction ret = GetReactionByID(ID);
         ret.ActivateReaction(toReact.ElementAt(currReacting), toReactTurn, toReact);
         ghost.ActionCount -= ret.ActionCost;
-        
         if (currReacting < toReact.Count)
         {
             currReacting++;
         }
-
         return ret;
     }
 

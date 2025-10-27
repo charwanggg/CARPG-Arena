@@ -27,13 +27,13 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     private class AlmightyShove : IAction, SingleTarget, SpaceTarget
     {
         private AlmightyShoveSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
         private float damage => weaponObj.ATK * 0.6f;
         public int STMCost => 20;
         public bool IsAttack => false;
-        public string description
+        public string Description
         {
             get
             {
@@ -48,7 +48,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
         private Vector2Int targetLocation;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -91,7 +91,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 if (BattleField.InStepRange(1, actor.BoardPosition, enemyTarget.BoardPosition) && BattleField.InRange(2, actor.BoardPosition, targetLocation))
                 {
                     enemyTarget.TakeDamage((int)damage);
-                    bits.ElementAt(0).Resolve(out _);
+                    Bits.ElementAt(0).Resolve(out _);
                     while (elapsed < time)
                     {
                         float t = elapsed / time;

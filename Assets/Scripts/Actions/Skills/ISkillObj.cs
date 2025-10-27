@@ -11,6 +11,6 @@ public interface ISkillObj
 
 public interface IReactionSkillObj
 {
-    string Name { get; }
+    string SkillName { get; }
     IReaction GetSkillReaction(IWeapon weapon);
 }

@@ -5,15 +5,14 @@ using UnityEngine;
 
 public interface IAction : IHandlesInput, IResolvable
 {
-    string name { get; }
-    string description { get; }
+    string Name { get; }
+    string Description { get; }
     int ActionCost { get; }
     int STMCost { get; }
     bool IsAttack { get; }
     GameObject Token { get; }
-    List<IActionBit> bits { get; }
+    List<IActionBit> Bits { get; }
     IAction Copy();
-    // void Execute(ICharacter performer, IInteractable target);
 }
 
 public interface IResolvable

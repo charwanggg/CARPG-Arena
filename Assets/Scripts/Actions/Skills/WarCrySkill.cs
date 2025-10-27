@@ -29,11 +29,11 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     private class WarCry : IAction
     {
         private WarCrySkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => false;
-        public string description
+        public string Description
         {
             get
             {
@@ -49,7 +49,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         private ICharacter actor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {

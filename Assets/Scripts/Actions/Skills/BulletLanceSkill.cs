@@ -25,7 +25,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     private class BulletLance : IAction, FrontBackAim, Originate
     {
         private BulletLanceSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost
         {
@@ -39,7 +39,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             }
         }
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
@@ -58,7 +58,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> _bits;
 
         private int direction;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -114,7 +114,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.83f);
 
                 yield return new WaitForSeconds(0.15f);
-                foreach (IActionBit bit in bits)
+                foreach (IActionBit bit in Bits)
                 {
                     string info;
                     bit.Resolve(out info);

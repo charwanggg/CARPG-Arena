@@ -14,7 +14,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string Name => "Anger Issues";
+    public string SkillName => "Anger Issues";
     void Awake()
     {
 
@@ -27,11 +27,11 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     private class AngerIssues : IAction
     {
         private AngerIssuesSkill skillObj;
-        public string name => skillObj.Name;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => false;
-        public string description
+        public string Description
         {
             get
             {
@@ -46,7 +46,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         private ICharacter actor;
         private ICharacter buffTarget => actor; //Can i just do this here??????? Do i need to initialize this properly?
         private List<IActionBit> _bits;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -87,7 +87,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.25f);
 
                 string info = "";
-                IActionBit bit = bits.ElementAt(0);
+                IActionBit bit = Bits.ElementAt(0);
                 bit.Resolve(out info);
                 if (info == "hit")
                 {

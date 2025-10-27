@@ -7,6 +7,7 @@ using System.Collections.Generic;
 public class DodgeReaction : IReaction, IHandlesInput
 {
     private Hero reactor;
+    public string Name => "Dodge";
     public float DMGmult => 0;
     public int ActionCost => 3;
     public string ResolutionInfo => "Dodge!";

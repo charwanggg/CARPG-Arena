@@ -8,6 +8,7 @@ public class BlockReaction : IReaction
 {
     private Hero reactor;
     private float _neg;
+    public string Name => "Block";
     public float DMGmult => 1 - _neg;
     public int ActionCost => 1;
     public string ResolutionInfo => "Blocked!";

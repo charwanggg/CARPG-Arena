@@ -27,11 +27,11 @@ public class KickSkill : MonoBehaviour, ISkillObj
     private class Kick : IAction, SingleTarget
     {
         private KickSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 10;
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
@@ -47,7 +47,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         private ICharacter actor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
-        public List<IActionBit> bits
+        public List<IActionBit> Bits
         {
             get
             {
@@ -90,7 +90,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
 
                 yield return new WaitForSeconds(0.25f);
                 string info = "";
-                IActionBit bit = bits.ElementAt(0);
+                IActionBit bit = Bits.ElementAt(0);
 
                 ((HitBit)bit).Damage = damage;
                 bit.Resolve(out info);

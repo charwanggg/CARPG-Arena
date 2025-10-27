@@ -8,10 +8,10 @@ using UnityEngine.VFX;
 
 public class BasicAttack : IAction, SingleTarget
 {
-    public string name => "Basic Attack";
+    public string Name => "Basic Attack";
     public GameObject Token { get; set; }
     public WeaponData weaponData { get; private set; }
-    public string description
+    public string Description
     {
         get
         {
@@ -30,7 +30,7 @@ public class BasicAttack : IAction, SingleTarget
     private AnimationClip AttackAnimation;
     private List<IActionBit> _bits;
     private IWeapon weaponObj;
-    public List<IActionBit> bits
+    public List<IActionBit> Bits
     {
         get
         {
@@ -77,7 +77,7 @@ public class BasicAttack : IAction, SingleTarget
             actor.Animator.PlayAnim(AttackAnimation);
             yield return new WaitForSeconds(0.5f);
             string info = "";
-            bits.ElementAt(0).Resolve(out info);
+            Bits.ElementAt(0).Resolve(out info);
             if (info == "hit")
             {
                 hitVFX.enabled = true;
