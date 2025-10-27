@@ -25,6 +25,7 @@ public class DodgeReaction : IReaction, IHandlesInput
     {
         get
         {
+            reactor.OnDodge?.Invoke();
             if (!moveQueued) { DuelManager.Instance.InsertActionEnd(dodgeMove); moveQueued = true; }
             yield return null;
         }
@@ -32,9 +33,18 @@ public class DodgeReaction : IReaction, IHandlesInput
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        foreach (HitBit hb in bits)
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        if (reactor != null && reactor.DodgeFocus >= focusCost)
         {
-            hb.SetReaction(this);
+            reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - focusCost);
+            foreach (HitBit hb in bits)
+            {
+                hb.SetReaction(this);
+            }
+        }
+        else
+        {
+            // insufficient focus -> cannot set dodge reaction
         }
     }
     public bool isInputComplete => true;

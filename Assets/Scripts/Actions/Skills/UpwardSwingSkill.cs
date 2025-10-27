@@ -97,7 +97,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    enemyTarget.ReceiveBuff(new Airborne());
+                    enemyTarget.Airborne();
                     actor.HandleOnHit();
                 }
 
@@ -123,66 +123,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);
-        }
-    }
-    private class Airborne : IBuff, ITriggeredEvent
-    {
-        public GameObject Icon { get; }
-        public bool IsBuff => true;
-        public BuffType buffType => BuffType.Other;
-        private ICharacter airborneCharacter;
-        private int roundsRemaining = 1;
-
-        public void OnApply(ICharacter c)
-        {
-            airborneCharacter = c;
-            c.OnTurnStart += OnTurnStart;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            RemoveAllReactions(c); 
-            Debug.Log("Airborne applied: Cannot react.");
-        }
-
-        public void Remove()
-        {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            airborneCharacter.OnTurnStart -= OnTurnStart;
-            Debug.Log("Airborne removed.");
-        }
-
-        private void OnTurnStart()
-        {
-            Remove(); 
-        }
-
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                Remove();
-            }
-        }
-
-        public IEnumerator EventCoroutine
-        {
-            get
-            {
-                yield return new WaitForSeconds(0.5f);
-                Debug.Log("EVENT: Airborne");
-                yield return new WaitForSeconds(0.5f);
-            }
-        }
-
-        private void RemoveAllReactions(ICharacter c)
-        {
-            c.RemoveAllDeclaredReactions();
-        }
-
-        public float Modifier => throw new System.NotImplementedException();
-
-        public void OnTrigger()
-        {
-            throw new System.NotImplementedException();
         }
     }
 }

@@ -119,7 +119,7 @@ public class Hero : MonoBehaviour, ICharacter
         private set
         {
             _pf = value;
-            OnBlockFocusChanged?.Invoke(_pf);
+            OnParryFocusChanged?.Invoke(_pf);
         }
     }
     public bool canReact => true;
@@ -304,6 +304,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnRoundStart?.Invoke(roundNum);
     }
+
     public void EndRound(int roundNum)
     {
         OnRoundEnd?.Invoke(roundNum);
@@ -494,13 +495,24 @@ public class Hero : MonoBehaviour, ICharacter
     public IReaction DeclareReaction(int ID)
     {
         IReaction ret = GetReactionByID(ID);
-        ret.ActivateReaction(toReact.ElementAt(currReacting), toReactTurn, toReact);
-        ghost.ActionCount -= ret.ActionCost;
-        if (currReacting < toReact.Count)
+        
+        HitBit currHB = toReact.ElementAt(currReacting);
+        ret.ActivateReaction(currHB, toReactTurn, toReact);
+
+        if (currHB.Reaction == ret)
         {
-            currReacting++;
+            ghost.ActionCount -= ret.ActionCost;
+            if (currReacting < toReact.Count)
+            {
+                currReacting++;
+            }
+            return ret;
         }
-        return ret;
+        else
+        {
+            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
+            return null;
+        }
     }
 
     public void RemoveAllDeclaredReactions()
@@ -513,6 +525,22 @@ public class Hero : MonoBehaviour, ICharacter
         isReacting = false;
         OnDeclareReaction?.Invoke(new List<IReaction>());
     }
+
+    public void Airborne()
+    {
+        if (toReact != null)
+        {
+            foreach (HitBit hitBit in toReact)
+            {
+                hitBit.SetReaction(null);
+            }
+        }
+        
+        RemoveAllDeclaredReactions();
+        
+        EndReactionDeclaration();
+    }
+
     private void UpdateInventory()
     {
         int maxInventorySpace = 2 + END / 5;
@@ -550,18 +578,22 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnHit?.Invoke();
     }
-    public void HandleOnBlock()
+
+/*    public void HandleOnBlock()
     {
         OnBlock?.Invoke();
     }
+
     public void HandleOnDodge()
     {
-        OnBlock?.Invoke();
+        OnDodge?.Invoke();
     }
+
     public void HandleOnParry()
     {
-        OnBlock?.Invoke();
+        OnParry?.Invoke();
     }
+*/
 }
 
 public enum PCState

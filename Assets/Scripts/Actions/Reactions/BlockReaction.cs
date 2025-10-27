@@ -21,13 +21,24 @@ public class BlockReaction : IReaction
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        currHB.SetReaction(this);
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        if (reactor != null && reactor.BlockFocus >= focusCost)
+        {
+            reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
+            currHB.SetReaction(this);
+        }
+        else
+        {
+            // insufficient focus -> cannot set reaction
+            // leaving the HitBit's reaction null will result in a normal hit
+        }
     }
     
     public IEnumerator ReactionResolveCoroutine
     {
         get
         {
+            reactor.OnBlock?.Invoke();
             //PLAY VFX
             yield return null;
         }
