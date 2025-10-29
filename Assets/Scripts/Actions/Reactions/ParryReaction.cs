@@ -26,7 +26,7 @@ public class ParryReaction : IReaction
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.ParryFocus >= focusCost)
         {
-            reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
+            //reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
             currHB.SetReaction(this);
         }
         else
@@ -39,7 +39,7 @@ public class ParryReaction : IReaction
     {
         get
         {
-            reactor.OnParry?.Invoke();
+            //reactor.OnParry?.Invoke();
             reactor.ChangeActionCount(1);
             yield return null;
         }

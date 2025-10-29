@@ -20,7 +20,7 @@ public class CounterParryReaction : ParryReaction
     {
         get
         {
-            base.reactor.OnParry?.Invoke();
+            //base.reactor.OnParry?.Invoke();
             base.reactor.ChangeActionCount(1);
             if (base.reactor is Hero)
             {

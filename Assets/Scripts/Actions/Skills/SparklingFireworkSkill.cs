@@ -97,7 +97,9 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    enemyTarget.Airborne();
+                    if (enemyTarget is Hero) {
+                        ((Hero)enemyTarget).Airborne();
+                    }
                     if (enemyTarget is Hero heroTarget)
                     {
                         heroTarget.Stun(1); 

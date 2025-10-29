@@ -24,7 +24,7 @@ public class BlockReaction : IReaction
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.BlockFocus >= focusCost)
         {
-            reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
+            //reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
             currHB.SetReaction(this);
         }
         else
@@ -38,7 +38,7 @@ public class BlockReaction : IReaction
     {
         get
         {
-            reactor.OnBlock?.Invoke();
+            //reactor.OnBlock?.Invoke();
             //PLAY VFX
             yield return null;
         }
