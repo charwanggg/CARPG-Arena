@@ -518,9 +518,9 @@ public class Hero : MonoBehaviour, ICharacter
     public void RemoveAllDeclaredReactions()
     {
         if (toReact != null)
-            toReact.Clear();
+            toReact = null;
         if (toReactTurn != null)
-            toReactTurn.Clear();
+            toReactTurn = null;
         currReacting = 0;
         isReacting = false;
         OnDeclareReaction?.Invoke(new List<IReaction>());
@@ -579,21 +579,24 @@ public class Hero : MonoBehaviour, ICharacter
         OnHit?.Invoke();
     }
 
-/*    public void HandleOnBlock()
+    public void HandleOnBlock()
     {
+        reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
         OnBlock?.Invoke();
     }
 
     public void HandleOnDodge()
     {
+        reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - focusCost);
         OnDodge?.Invoke();
     }
 
     public void HandleOnParry()
     {
+        reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
         OnParry?.Invoke();
     }
-*/
+
 }
 
 public enum PCState
