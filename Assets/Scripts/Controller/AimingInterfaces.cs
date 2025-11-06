@@ -7,6 +7,7 @@ public interface CardinalAiming
 
 public interface SingleTarget
 {
+    ICharacter Target {get;}
     void TargetCharacter(ICharacter character);
 }
 

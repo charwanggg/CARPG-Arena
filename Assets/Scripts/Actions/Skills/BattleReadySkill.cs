@@ -43,8 +43,8 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 4;
-        private ICharacter actor;
-        private ICharacter buffTarget;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -63,16 +63,16 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = 0,
                 Range = WeaponData.range,
-                Target = buffTarget
+                Target = Target
             };
             _bits.Add(hb);
         }
         internal BattleReady(IWeapon wObj, GameObject t, BattleReadySkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -81,8 +81,8 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -92,8 +92,8 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     BattleReadyBuff b = new BattleReadyBuff(0.5f, 0.25f, 0.25f, 2);
-                    b.OnApply(buffTarget);
-                    actor.HandleOnHit();
+                    b.OnApply(Target);
+                    Actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -102,17 +102,17 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            buffTarget = character;
+            Target = character;
             CreateBits();
         }
 
         public IAction Copy()
         {
             BattleReady ret = new BattleReady(weaponObj, Token, skillObj);
-            ret.TargetCharacter(buffTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (buffTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

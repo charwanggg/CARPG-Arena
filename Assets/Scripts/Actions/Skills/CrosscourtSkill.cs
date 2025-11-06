@@ -43,25 +43,25 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 2;
         private float damage => weaponObj.ATK * 1.3f;
-        
+
         private bool IsValidTarget(ICharacter target)
         {
-            if (target == null || actor == null) return false;
-            
-            Vector2Int actorPos = actor.BoardPosition;
+            if (target == null || Actor == null) return false;
+
+            Vector2Int actorPos = Actor.BoardPosition;
             Vector2Int targetPos = target.BoardPosition;
-            
+
             if (actorPos.x == targetPos.x) return false;
-            
+
             if (Mathf.Abs(actorPos.x - targetPos.x) <= 1) return false;
-            
+
             if (Mathf.Abs(actorPos.y - targetPos.y) <= 3) return false;
-            
+
             return true;
         }
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
         public List<IActionBit> Bits
         {
             get
@@ -78,17 +78,17 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = damage,
                 Range = new Vector2Int(6767, 6767), 
-                Target = enemyTarget,
+                Target = Target,
                 IsDeft = true
             };
             _bits.Add(hb);
         }
         internal Crosscourt(IWeapon wObj, GameObject t, CrosscourtSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -97,12 +97,8 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
-
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -114,11 +110,10 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    actor.HandleOnHit();
+                    Actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
                 skillObj.HitVFX.Stop();
             }
         }
@@ -127,13 +122,13 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         {
             if (IsValidTarget(character))
             {
-                enemyTarget = character;
+                Target = character;
                 CreateBits();
             }
             else
             {
                 Debug.Log("Invalid Crosscourt target");
-                enemyTarget = null;
+                Target = null;
                 _bits = null;
             }
         }
@@ -141,10 +136,10 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             Crosscourt ret = new Crosscourt(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

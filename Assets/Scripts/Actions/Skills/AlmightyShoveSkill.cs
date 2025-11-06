@@ -44,9 +44,9 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
+        public ICharacter Target { get; private set; }
         private Vector2Int targetLocation;
         public List<IActionBit> Bits
         {
@@ -62,13 +62,13 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            MoveBit mb = new MoveBit(enemyTarget, targetLocation);
+            MoveBit mb = new MoveBit(Target, targetLocation);
             _bits.Add(mb);
 
         }
         internal AlmightyShove(IWeapon wObj, GameObject t, AlmightyShoveSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
             inputState = 0;
@@ -78,31 +78,31 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
+                Actor.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(0.25f);
                 float elapsed = 0f;
                 float arcHeight = 1f;
                 float time = 1f;
-                Vector3 start = BattleField.BoardToWorldSpace(enemyTarget.BoardPosition);
+                Vector3 start = BattleField.BoardToWorldSpace(Target.BoardPosition);
                 Debug.Log(start);
                 Debug.Log(targetLocation);
                 Vector3 end = BattleField.BoardToWorldSpace(targetLocation);
 
-                if (BattleField.InStepRange(1, actor.BoardPosition, enemyTarget.BoardPosition) && BattleField.InRange(2, actor.BoardPosition, targetLocation))
+                if (BattleField.InStepRange(1, Actor.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, Actor.BoardPosition, targetLocation))
                 {
-                    enemyTarget.TakeDamage((int)damage);
+                    Target.TakeDamage((int)damage);
                     Bits.ElementAt(0).Resolve(out _);
                     while (elapsed < time)
                     {
                         float t = elapsed / time;
                         Vector3 linearPos = Vector3.Lerp(start, end, t);
                         float yOffset = arcHeight * 4f * (t - t * t);
-                        enemyTarget.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+                        Target.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
 
                         elapsed += Time.deltaTime;
                         yield return null;
                     }
-                    enemyTarget.ObjectTransform.position = end;
+                    Target.ObjectTransform.position = end;
                 }
                 else
                 {
@@ -117,14 +117,14 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             if (character != null)
             {
                 inputState = 1;
-                enemyTarget = character;
-                Debug.Log("Targetting" + enemyTarget);
+                Target = character;
+                Debug.Log("Targetting" + Target);
             }
         }
 
         public void TargetSpace(Vector2Int boardSpace)
         {
-            if (BattleField.InRange(2, actor.ghost.boardPosition, boardSpace))
+            if (BattleField.InRange(2, Actor.ghost.boardPosition, boardSpace))
             {
                 targetLocation = boardSpace;
                 inputState = 2;

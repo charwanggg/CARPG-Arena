@@ -43,8 +43,8 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
-        private ICharacter actor;
-        private ICharacter buffTarget => actor; //Can i just do this here??????? Do i need to initialize this properly?
+        public ICharacter Actor { get; private set; }
+        private ICharacter buffTarget => Actor; //Can i just do this here??????? Do i need to initialize this properly?
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -63,7 +63,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = 0,
                 Range = WeaponData.range,
                 Target = buffTarget //maybe taget actor?
@@ -72,7 +72,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         }
         internal AngerIssues(IWeapon wObj, GameObject t, AngerIssuesSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -81,8 +81,8 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -93,7 +93,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 {
                     AngerIssuesBuff b = new AngerIssuesBuff(6f, 2);
                     b.OnApply(buffTarget);
-                    actor.HandleOnHit();
+                    Actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);

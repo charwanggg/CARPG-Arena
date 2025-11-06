@@ -23,8 +23,8 @@ public class BasicAttack : IAction, SingleTarget
     public int ActionCost => weaponData.baActionCount;
     public int STMCost => 0;
     public bool IsAttack => true;
-    private Hero actor;
-    private ICharacter enemyTarget;
+    public ICharacter Actor { get; private set; }
+    public ICharacter Target { get; private set; }
     private int AD;
     private VisualEffect hitVFX;
     private AnimationClip AttackAnimation;
@@ -41,9 +41,9 @@ public class BasicAttack : IAction, SingleTarget
             return _bits;
         }
     }
-    public BasicAttack(Hero a, IWeapon weapon, GameObject t)
+    public BasicAttack(ICharacter a, IWeapon weapon, GameObject t)
     {
-        actor = a;
+        Actor = a;
         weaponObj = weapon;
         weaponData = weapon.WeaponInfo;
         AD = weapon.AD;
@@ -56,16 +56,16 @@ public class BasicAttack : IAction, SingleTarget
         _bits = new List<IActionBit>();
         HitBit hb = new HitBit()
         {
-            Actor = actor,
+            Actor = Actor,
             Damage = AD,
             Range = weaponData.range,
         };
         _bits.Add(hb);
-        if (enemyTarget != null)
+        if (Target != null)
         {
             foreach (IActionBit a in _bits)
             {
-                ((HitBit)a).Target = this.enemyTarget;
+                ((HitBit)a).Target = this.Target;
             }
         }
     }
@@ -74,32 +74,37 @@ public class BasicAttack : IAction, SingleTarget
     {
         get
         {
-            actor.Animator.PlayAnim(AttackAnimation);
-            yield return new WaitForSeconds(0.5f);
+            Actor.Animator.PlayAnim(AttackAnimation);
+            yield return new WaitForSeconds(0.8f);
+            weaponObj.SlashVFX.enabled = true;
+            // weaponObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+            weaponObj.SlashVFX.Play();
+            yield return new WaitForSeconds(0.1f);
             string info = "";
             Bits.ElementAt(0).Resolve(out info);
             if (info == "hit")
             {
                 hitVFX.enabled = true;
-                hitVFX.transform.position = enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 hitVFX.Play();
             }
             yield return new WaitForSeconds(1f);
             hitVFX.Stop();
+            weaponObj.SlashVFX.Stop();
         }
     }
 
     public void TargetCharacter(ICharacter t)
     {
-        enemyTarget = t;
+        Target = t;
     }
 
     public IAction Copy()
     {
-        return new BasicAttack(actor, weaponObj, Token);
+        return new BasicAttack(Actor, weaponObj, Token);
     }
 
-    public bool isInputComplete => (enemyTarget != null);
+    public bool isInputComplete => (Target != null);
     public void HandleInput(PlayerController pc)
     {
         pc.HandleSingleTarget(this);

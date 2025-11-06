@@ -43,10 +43,10 @@ public class KickSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
-        private float damage => ((Hero)actor).STR; 
-        private ICharacter actor;
+        private float damage => ((Hero)Actor).STR; 
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
         public List<IActionBit> Bits
         {
             get
@@ -63,16 +63,16 @@ public class KickSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = damage,
                 Range = new Vector2Int(1, 1),
-                Target = enemyTarget
+                Target = Target
             };
             _bits.Add(hb);
         }
         internal Kick(IWeapon wObj, GameObject t, KickSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -81,12 +81,12 @@ public class KickSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
                 string info = "";
@@ -99,7 +99,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    enemyTarget.TakePoiseDamage(40);
+                    Target.TakePoiseDamage(40);
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -110,18 +110,18 @@ public class KickSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
 
         public IAction Copy()
         {
             Kick ret = new Kick(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
 
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

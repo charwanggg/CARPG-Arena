@@ -42,7 +42,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => WeaponData.baActionCount;
         private float damage => weaponObj.AD * 1.15f;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
         private Vector2Int targetDirection;
         private Vector2Int origin;
         private List<IActionBit> _bits;
@@ -74,12 +74,12 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         {
 
                             IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
-                            if (unit != null && unit is ICharacter && unit != actor)
+                            if (unit != null && unit is ICharacter && unit != Actor)
                             {
 
                                 HitBit hb = new HitBit()
                                 {
-                                    Actor = actor,
+                                    Actor = Actor,
                                     Damage = damage,
                                     Range = WeaponData.range,
                                     Target = (ICharacter)unit
@@ -104,14 +104,14 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         {
                             HitBit hb = new HitBit()
                             {
-                                Actor = actor,
+                                Actor = Actor,
                                 Damage = damage,
                                 Range = WeaponData.range,
                                 Target = (ICharacter)unit,
                             };
                         }
                     }
-                    x = actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
+                    x = Actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
                     if (BattleField.Instance.isLegalSpace(new Vector2Int(x, y)))
                     {
                         IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
@@ -119,7 +119,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         {
                             HitBit hb = new HitBit()
                             {
-                                Actor = actor,
+                                Actor = Actor,
                                 Damage = damage,
                                 Range = WeaponData.range,
                                 Target = (ICharacter)unit,
@@ -132,7 +132,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         }
         internal Cleave(IWeapon wObj, GameObject t, CleaveSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -141,12 +141,12 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.83f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 float rot = 0f;
                 if (targetDirection == new Vector2Int(0, 1))

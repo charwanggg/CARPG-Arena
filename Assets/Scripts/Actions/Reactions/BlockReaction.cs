@@ -25,11 +25,7 @@ public class BlockReaction : IReaction
         if (reactor != null && reactor.BlockFocus >= focusCost)
         {
             currHB.SetReaction(this);
-        }
-        else
-        {
-            // insufficient focus -> cannot set reaction
-            // leaving the HitBit's reaction null will result in a normal hit
+            reactor.ConsumeFocus(FocusType.Block, focusCost);
         }
     }
     

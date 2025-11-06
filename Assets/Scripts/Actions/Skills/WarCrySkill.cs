@@ -46,7 +46,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 2;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
         public List<IActionBit> Bits
@@ -59,7 +59,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         
         internal WarCry(IWeapon wObj, GameObject t, WarCrySkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -68,11 +68,11 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
+                Actor.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(1f);
 
                 WarCryBuff buff = new WarCryBuff();
-                buff.OnApply(actor);
+                buff.OnApply(Actor);
 
                 yield return new WaitForSeconds(1f);
             }

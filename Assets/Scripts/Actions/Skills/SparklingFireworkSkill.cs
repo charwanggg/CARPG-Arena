@@ -43,9 +43,10 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
         private float damage => weaponObj.ATK;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
+        
         public List<IActionBit> Bits
         {
             get
@@ -62,16 +63,16 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = damage,
                 Range = WeaponData.range,
-                Target = enemyTarget
+                Target = Target
             };
             _bits.Add(hb);
         }
         internal SparklingFirework(IWeapon wObj, GameObject t, SparklingFireworkSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -80,12 +81,12 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -97,14 +98,14 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    if (enemyTarget is Hero) {
-                        ((Hero)enemyTarget).Airborne();
+                    if (Target is Hero) {
+                        ((Hero)Target).Airborne();
                     }
-                    if (enemyTarget is Hero heroTarget)
+                    if (Target is Hero heroTarget)
                     {
                         heroTarget.Stun(1); 
                     }
-                    actor.HandleOnHit();
+                    Actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -115,17 +116,17 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
 
         public IAction Copy()
         {
             SparklingFirework ret = new SparklingFirework(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

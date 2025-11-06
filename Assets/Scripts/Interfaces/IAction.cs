@@ -10,6 +10,7 @@ public interface IAction : IHandlesInput, IResolvable
     int ActionCost { get; }
     int STMCost { get; }
     bool IsAttack { get; }
+    public ICharacter Actor { get; }
     GameObject Token { get; }
     List<IActionBit> Bits { get; }
     IAction Copy();

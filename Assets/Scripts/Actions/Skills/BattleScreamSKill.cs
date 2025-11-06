@@ -42,8 +42,8 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
-        private ICharacter actor;
-        private ICharacter buffTarget => actor;
+        public ICharacter Actor { get; private set; }
+        private ICharacter buffTarget => Actor;
 
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
@@ -62,7 +62,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = 0,
                 Range = WeaponData.range,
                 Target = buffTarget
@@ -72,7 +72,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
 
         internal BattleScream(IWeapon wObj, GameObject t, BattleScreamSKill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -80,14 +80,14 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
 
                 // apply buff
                 BattleScreamBuff buff = new BattleScreamBuff();
-                buff.OnApply(actor);
+                buff.OnApply(Actor);
 
                 yield return new WaitForSeconds(1f);
             }

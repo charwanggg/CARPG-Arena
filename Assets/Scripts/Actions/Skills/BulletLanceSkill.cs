@@ -52,7 +52,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => WeaponData.baActionCount;
         private float damage => weaponObj.AD * 1.15f;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
         private Vector2Int targetDirection;
         private Vector2Int origin;
         private List<IActionBit> _bits;
@@ -82,11 +82,11 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             while (BattleField.Instance.withinBounds(new Vector2Int(x, y)))
             {
                 IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
-                if (unit != null && unit is ICharacter && unit != actor)
+                if (unit != null && unit is ICharacter && unit != Actor)
                 {
                     HitBit hb = new HitBit()
                     {
-                        Actor = actor,
+                        Actor = Actor,
                         Damage = currDamage,
                         Range = WeaponData.range,
                         Target = (ICharacter)unit
@@ -100,7 +100,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         }
         internal BulletLance(IWeapon wObj, GameObject t, BulletLanceSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -109,8 +109,8 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.83f);
 
                 yield return new WaitForSeconds(0.15f);

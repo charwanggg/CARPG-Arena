@@ -15,13 +15,13 @@ public class MoveAction : IAction, MovementAim
     public int spacesLeft { get; private set; }
     private int maxSpaces;
     private Vector2Int starting;
-    public ICharacter actor { get; private set; }
+    public ICharacter Actor { get; private set; }
     public Vector2Int Destination { get; private set; }
     private float MoveSpeed;
     public MoveAction(Hero a)
     {
         MoveSpeed = ((float)a.SPD) / 3f;
-        actor = a;
+        Actor = a;
         moves = new List<MoveBit>();
         spacesLeft = (int)((Hero)a).SPD / 5;
         maxSpaces = spacesLeft;
@@ -32,7 +32,7 @@ public class MoveAction : IAction, MovementAim
     public MoveAction(ICharacter a, int spaces, float ms)
     {
         MoveSpeed = ms;
-        actor = a;
+        Actor = a;
         moves = new List<MoveBit>();
         spacesLeft = spaces;
         maxSpaces = spaces;
@@ -111,7 +111,7 @@ public class MoveAction : IAction, MovementAim
                         broken = true;
                         break;
                     }
-                    Add(new MoveBit(actor, d));
+                    Add(new MoveBit(Actor, d));
                 }
             }
             else
@@ -124,7 +124,7 @@ public class MoveAction : IAction, MovementAim
                         broken = true;
                         break;
                     }
-                    Add(new MoveBit(actor, d));
+                    Add(new MoveBit(Actor, d));
                 }
             }
 
@@ -140,7 +140,7 @@ public class MoveAction : IAction, MovementAim
                         {
                             break;
                         }
-                        Add(new MoveBit(actor, d));
+                        Add(new MoveBit(Actor, d));
                     }
                 }
                 else
@@ -152,7 +152,7 @@ public class MoveAction : IAction, MovementAim
                         {
                             break;
                         }
-                        Add(new MoveBit(actor, new Vector2Int(i - 1, Destination.y)));
+                        Add(new MoveBit(Actor, new Vector2Int(i - 1, Destination.y)));
                     }
                 }
             }
@@ -162,7 +162,7 @@ public class MoveAction : IAction, MovementAim
 
     public Vector2Int Clear()
     {
-        Destination = actor.BoardPosition;
+        Destination = Actor.BoardPosition;
         moves = new List<MoveBit>();
         spacesLeft = maxSpaces;
         return starting;
@@ -172,6 +172,7 @@ public class MoveAction : IAction, MovementAim
     {
         get
         {
+            yield return new WaitForSeconds(0.25f);
             foreach (IActionBit bit in Bits)
             {
                 string info;
@@ -182,17 +183,17 @@ public class MoveAction : IAction, MovementAim
                 {
                     ResolveDuration = 1 / MoveSpeed;
                 }
-                Vector3 start = actor.ObjectTransform.position;
+                Vector3 start = Actor.ObjectTransform.position;
                 Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
                 while (elapsed < ResolveDuration)
                 {
                     float t = elapsed / ResolveDuration;
-                    actor.ObjectTransform.position = Vector3.Lerp(start, end, t);
+                    Actor.ObjectTransform.position = Vector3.Lerp(start, end, t);
                     elapsed += Time.deltaTime;
                     yield return null;
                 }
-                actor.ObjectTransform.position = end;
+                Actor.ObjectTransform.position = end;
             }
         }
     }

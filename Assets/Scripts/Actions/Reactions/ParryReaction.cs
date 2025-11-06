@@ -27,10 +27,7 @@ public class ParryReaction : IReaction
         if (reactor != null && reactor.ParryFocus >= focusCost)
         {
             currHB.SetReaction(this);
-        }
-        else
-        {
-            // insufficient focus -> cannot set parry
+            reactor.ConsumeFocus(FocusType.Parry, focusCost);
         }
     }
 

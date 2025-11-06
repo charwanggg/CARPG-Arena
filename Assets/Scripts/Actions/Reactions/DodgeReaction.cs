@@ -14,6 +14,7 @@ public class DodgeReaction : IReaction, IHandlesInput
     public GameObject Token => TokenManager.Instance.DodgeToken;
     private MoveAction dodgeMove;
     private bool moveQueued;
+    private int focusCost;
     public DodgeReaction(Hero p)
     {
         reactor = p;
@@ -33,13 +34,14 @@ public class DodgeReaction : IReaction, IHandlesInput
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.DodgeFocus >= focusCost)
         {
             foreach (HitBit hb in bits)
             {
                 hb.SetReaction(this);
             }
+            reactor.ConsumeFocus(FocusType.Dodge, focusCost);
         }
         else
         {

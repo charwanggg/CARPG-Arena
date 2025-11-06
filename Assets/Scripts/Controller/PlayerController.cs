@@ -25,11 +25,24 @@ public class PlayerController : MonoBehaviour
     public Ghost ghost { get; private set; }
     public void InitializeController()
     {
-        
+
         playerCanvas.InitializeCanvas();
         ind.Hide();
-
         ghost = AssignedCharacter.ghost;
+
+        DuelManager.Instance.OnResolvable += (r) =>
+        {
+            if (r is IAction)
+            {
+                IAction a = (IAction)r;
+                CameraManager.Instance.FocusCamera(playerCamera.transform,
+                            BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+            }
+        };
+        DuelManager.Instance.OnResolutionEnded += (c) =>
+        {
+            CameraManager.Instance.CameraToDefault(playerCamera.transform);
+        };
     }
     // Update is called once per frame
     void Update()
@@ -92,6 +105,10 @@ public class PlayerController : MonoBehaviour
             DuelManager.Instance.LockInReaction(AssignedCharacter);
             AssignedCharacter.EndReactionDeclaration();
         }
+    }
+    public void PlayerResetCamera()
+    {
+        CameraManager.Instance.CameraToDefault(playerCamera.transform);
     }
 
     public void PlayerLocksInReaction()

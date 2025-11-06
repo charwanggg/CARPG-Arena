@@ -17,6 +17,7 @@ public interface IWeapon
     float BlockNegation { get; }
     float ParryNegation { get; }
     VisualEffect HitVFX { get; }
+    VisualEffect SlashVFX { get; }
     AnimationClip BasicAttackAnimation { get; }
     void AssignPlayer(Hero p);
     List<ISkillObj> GetSkillObjects();

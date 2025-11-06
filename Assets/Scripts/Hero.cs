@@ -11,6 +11,8 @@ public class Hero : MonoBehaviour, ICharacter
     */
     [SerializeField] private string _name;
     [SerializeField] private PlayerStats stats;
+    [SerializeField] private int teamID;
+    public int TeamID => teamID;
     private int _ac;
     public int ActionCount
     {
@@ -98,7 +100,7 @@ public class Hero : MonoBehaviour, ICharacter
         get => _df;
         private set
         {
-            _df = value;
+            _df = Mathf.Max(0, value);
             OnDodgeFocusChanged?.Invoke(_df);
         }
     }
@@ -108,7 +110,7 @@ public class Hero : MonoBehaviour, ICharacter
         get => _bf;
         private set
         {
-            _bf = value;
+            _bf = Mathf.Max(0, value);
             OnBlockFocusChanged?.Invoke(_bf);
         }
     }
@@ -118,7 +120,7 @@ public class Hero : MonoBehaviour, ICharacter
         get => _pf;
         private set
         {
-            _pf = value;
+            _pf = Mathf.Max(0, value);
             OnParryFocusChanged?.Invoke(_pf);
         }
     }
@@ -578,22 +580,28 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnHit?.Invoke();
     }
+    public void ConsumeFocus(FocusType type, int cost)
+    {
+        if (type == FocusType.Block) BlockFocus -= cost;
+        if (type == FocusType.Dodge) DodgeFocus -= cost;
+        if (type == FocusType.Parry) ParryFocus -= cost;
+    }
 
     public void HandleOnBlock()
     {
-        reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
+        //reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
         OnBlock?.Invoke();
     }
 
     public void HandleOnDodge()
     {
-        reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - focusCost);
+        //reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - focusCost);
         OnDodge?.Invoke();
     }
 
     public void HandleOnParry()
     {
-        reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
+        //reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
         OnParry?.Invoke();
     }
 
@@ -604,4 +612,11 @@ public enum PCState
     Waiting,
     Acting,
     Reacting
+}
+
+public enum FocusType
+{
+    Block,
+    Dodge,
+    Parry
 }

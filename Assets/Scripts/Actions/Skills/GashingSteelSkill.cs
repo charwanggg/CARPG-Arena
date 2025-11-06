@@ -44,9 +44,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
         public List<IActionBit> Bits
         {
             get
@@ -63,16 +63,16 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = damage,
                 Range = WeaponData.range,
-                Target = enemyTarget
+                Target = Target
             };
             _bits.Add(hb);
         }
         internal GashingSteel(IWeapon wObj, GameObject t, GashingSteelSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -81,14 +81,14 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
-
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
+                
+                yield return new WaitForSeconds(0.9f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
-                yield return new WaitForSeconds(0.25f);
                 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
@@ -99,7 +99,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     Bleed b = new Bleed(0.05f, 2);
-                    enemyTarget.ReceiveBuff(b);
+                    Target.ReceiveBuff(b);
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -110,17 +110,17 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
 
         public IAction Copy()
         {
             GashingSteel ret = new GashingSteel(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

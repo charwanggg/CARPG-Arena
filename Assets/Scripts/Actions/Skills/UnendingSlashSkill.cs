@@ -49,11 +49,11 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
     private class UnendingSlash : IAction, SingleTarget
     {
         private UnendingSlashSkill skillObj;
-        public string name => skillObj.SkillName;
+        public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 10;
         public bool IsAttack => true;
-        public string description
+        public string Description
         {
             get
             {
@@ -66,10 +66,11 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
         private float AD => weaponObj.ATK;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
-        public List<IActionBit> bits
+        
+        public List<IActionBit> Bits
         {
             get
             {
@@ -93,10 +94,10 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             {
                 HitBit hb = new HitBit()
                 {
-                    Actor = actor,
+                    Actor = Actor,
                     Damage = AD * mult,
                     Range = WeaponData.range,
-                    Target = enemyTarget,
+                    Target = Target,
                 };
                 if (deft) hb.IsDeft = true;
                 _bits.Add(hb);
@@ -128,7 +129,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         }
         internal UnendingSlash(IWeapon wObj, GameObject t, UnendingSlashSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -137,16 +138,16 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
                 int stage = skillObj.nextStage ?? 1;
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 _bits = new List<IActionBit>();
-                BuildStageBits(stage);
+                LoadStageBits(stage);
                 for (int i = 0; i < _bits.Count; i++)
                 {
                     yield return new WaitForSeconds(0.25f);
@@ -173,17 +174,17 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
         
         public IAction Copy()
         {
             UnendingSlash ret = new UnendingSlash(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
 
         public void HandleInput(PlayerController pc)
         {

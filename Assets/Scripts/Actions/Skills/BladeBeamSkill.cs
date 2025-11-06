@@ -35,7 +35,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(actor.Name + " " + Name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine(Actor.Name + " " + Name + " | " + ActionCost + "A | " + damage + " DMG");
                 return desc.ToString();
             }
         }
@@ -43,11 +43,9 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 5;
         private float damage => weaponObj.AD * 0.7f;
-        private ICharacter actor;
-        private Vector2Int targetDirection;
-        private Vector2Int origin;
+        public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
+        public ICharacter Target { get; private set; }
         public List<IActionBit> Bits
         {
             get
@@ -65,10 +63,10 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             for (int i = 0; i < 4; i++) {
                 HitBit hb = new HitBit()
                 {
-                    Actor = actor,
+                    Actor = Actor,
                     Damage = damage,
                     Range = new Vector2Int(6767, 6767),
-                    Target = enemyTarget
+                    Target = Target
                 };
                 _bits.Add(hb);
             }
@@ -76,7 +74,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         }
         internal BladeBeam(IWeapon wObj, GameObject t, BladeBeamSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -85,12 +83,12 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -115,18 +113,18 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
         
         public IAction Copy()
         {
             BladeBeam ret = new BladeBeam(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
 
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

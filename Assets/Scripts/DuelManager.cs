@@ -29,6 +29,8 @@ public class DuelManager : MonoBehaviour
         }
     }
     [SerializeField] private Hero[] players;
+
+    [SerializeField] private int teamCount;
     public LayerMask Units;
     public LayerMask Ground;
     private ICharacter active;
@@ -37,6 +39,8 @@ public class DuelManager : MonoBehaviour
     private Dictionary<ICharacter, List<HitBit>> heroesToReact;
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
+    public event System.Action<IResolvable> OnResolvable;
+    public event System.Action<ICharacter> OnResolutionEnded;
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
     public enum State
@@ -59,12 +63,41 @@ public class DuelManager : MonoBehaviour
             p.ResetActionCount();
             currID++;
         }
-        ICharacter[] initialOrder = new ICharacter[] { players[0], players[1] };
+
+        Queue<ICharacter>[] teams = new Queue<ICharacter>[teamCount];
+        for (int i = 0; i < teamCount; i++)
+        {
+            teams[i] = new Queue<ICharacter>();
+        }
+
+        foreach (var p in players)
+        {
+            teams[p.TeamID].Enqueue(p);
+        }
+
+        var result = new List<ICharacter>(players.Length);
+        bool anyLeft = true;
+        while (anyLeft)
+        {
+            anyLeft = false;
+            for (int i = 0; i < teamCount; i++)
+            {
+                if (teams[i].Count > 0)
+                {
+                    result.Add(teams[i].Dequeue());
+                    anyLeft = true;
+                }
+            }
+        }
+
+        ICharacter[] initialOrder = result.ToArray();
         round = new Round(initialOrder);
         
         BattleField.Instance.InitializeBattleField();
-        players[0].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 - 2));
-        players[1].Spawn(new Vector2Int(1, BattleField.Instance.length / 2 + 1));
+        initialOrder[0].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 - 2));
+        initialOrder[1].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 + 1));
+        // initialOrder[2].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 - 2));
+        // initialOrder[3].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 + 1));
 
         NextTurn();
         RoundNumber = 1;
@@ -139,14 +172,14 @@ public class DuelManager : MonoBehaviour
         currState = State.Turn;
     }
 
-    private IEnumerator WaitForNextTurn()
-    {
-        while (currState == State.Event)
-        {
-            yield return null;
-        }
-        NextTurn();
-    }
+    // private IEnumerator WaitForNextTurn()
+    // {
+    //     while (currState == State.Event)
+    //     {
+    //         yield return null;
+    //     }
+    //     NextTurn();
+    // }
 
     private void NewRound()
     {
@@ -194,10 +227,12 @@ public class DuelManager : MonoBehaviour
         for (int i = 0; i < resolveQueue.Count; i++)
         {
             currIndex = i;
+            OnResolvable?.Invoke(resolveQueue.ElementAt(i));
             yield return StartCoroutine(resolveQueue.ElementAt(i).ResolveCoroutine);
         }
         active.EndTurn();
         NextTurn();
+        OnResolutionEnded?.Invoke(active);
     }
 
     public void InsertActionFront(IResolvable a)

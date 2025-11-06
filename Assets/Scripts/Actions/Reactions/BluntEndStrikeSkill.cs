@@ -29,7 +29,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         public string Name => "Blunt End Strike";
         private BluntEndStrikeSkill skillObj;
         public string name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
+        public GameObject Token => TokenManager.Instance.ParryToken;
         public int ActionCost => 0;
         public int STMCost => 20;
         public float DMGmult => 0;
@@ -46,33 +46,70 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private ICharacter actor;
+        private Hero reactor;
         private List<IActionBit> _bits;
         private ICharacter enemyTarget;
+        private int focusCost;
+        private BluntEndStrikeResolvable ba;
         public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
         {
-            // base.ActivateReaction(currHB, actions, bits);
-            // ICharacter enemyTarget = currHB.Actor; 
-            // ca = new CounterAttack(base.reactor, enemyTarget, base.weapon, base.reactor.Hands.ElementAt(1));
+            focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+            enemyTarget = currHB.Actor;
+            ba = new BluntEndStrikeResolvable(reactor, enemyTarget, weaponObj, skillObj);
+            if (reactor != null && reactor.ParryFocus >= focusCost)
+            {
+                currHB.SetReaction(this);
+                reactor.ConsumeFocus(FocusType.Parry, focusCost);
+            }
         }
 
-        public IEnumerator ReactionResolveCoroutine 
+        public IEnumerator ReactionResolveCoroutine
         {
             get
             {
-                // base.reactor.ChangeActionCount(1);
-                // if (base.reactor is Hero)
-                // {
-                //     DuelManager.Instance.InsertActionFront(ca);
-                // }
+                DuelManager.Instance.InsertActionFront(ba);
                 yield return null;
             }
         }
         internal BluntEndStrike(IWeapon wObj, GameObject t, BluntEndStrikeSkill skObj)
         {
-            actor = wObj.Owner;
+            reactor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
     }
+    
+    internal class BluntEndStrikeResolvable : IResolvable
+    {
+        private Hero actor;
+        private ICharacter enemyTarget;
+        private BluntEndStrikeSkill skillObj;
+        private IWeapon primWeapon;
+        public BluntEndStrikeResolvable(Hero a, ICharacter e, IWeapon p, BluntEndStrikeSkill bes)
+        {
+            actor = a;
+            enemyTarget = e;
+            primWeapon = p;
+            skillObj = bes;
+        }
+        public IEnumerator ResolveCoroutine
+        {
+            get
+            {
+                actor.Animator.PlayAnim(skillObj.animClip);
+                yield return new WaitForSeconds(0.5f);
+                enemyTarget.TakePoiseDamage(10);
+                if (enemyTarget is Hero)
+                {
+                    ((Hero)enemyTarget).ChangeActionCount(-1);
+                }
+                primWeapon.HitVFX.enabled = true;
+                primWeapon.HitVFX.transform.position = enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                primWeapon.HitVFX.Play();
+                yield return new WaitForSeconds(1f);
+                primWeapon.HitVFX.Stop();
+            }
+        }
+    }
+
 }

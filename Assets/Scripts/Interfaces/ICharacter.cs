@@ -13,6 +13,7 @@ public interface ICharacter : IUnit
     int MaxPoise { get; }
     int Position { get; set; }
     string Name { get; set; }
+    int TeamID { get; }
     IReadOnlyList<IBuff> Buffs { get; }
     void ReceiveBuff(IBuff b);
     void RemoveBuff(IBuff b);

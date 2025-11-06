@@ -69,9 +69,10 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
         private float damage => weaponObj.ATK * 0.5f;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
+        
         public List<IActionBit> Bits
         {
             get
@@ -88,16 +89,16 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Damage = damage * (1f + 0.5f * skillObj.stacks),
                 Range = WeaponData.range,
-                Target = enemyTarget
+                Target = Target
             };
             _bits.Add(hb);
         }
         internal SpinningSlash(IWeapon wObj, GameObject t, SpinningSlashSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -106,8 +107,8 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 
@@ -115,7 +116,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
                 string info = "";
@@ -138,17 +139,17 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
         
         public IAction Copy()
         {
             SpinningSlash ret = new SpinningSlash(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
 
         public void HandleInput(PlayerController pc)
         {

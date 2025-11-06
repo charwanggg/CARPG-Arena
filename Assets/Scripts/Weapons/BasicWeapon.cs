@@ -16,6 +16,8 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public Stat ScalingStat => weaponData.scalingStat;
     [SerializeField] private VisualEffect hitVFX;
     public VisualEffect HitVFX => hitVFX;
+    [SerializeField] private VisualEffect slashVFX;
+    public VisualEffect SlashVFX => slashVFX;
     [SerializeField] private AnimationClip basicAttackAnim;
     [SerializeField] private List<GameObject> skillObjects;
     [SerializeField] private List<GameObject> reactionSkillObjects;
