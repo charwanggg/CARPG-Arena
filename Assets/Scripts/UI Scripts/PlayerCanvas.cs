@@ -118,14 +118,16 @@ public class PlayerCanvas : MonoBehaviour
             reactionCanvas.InitiailzeReactionCanvas(a);
             ToggleRightHandToScreen(2);
         };
+        AssignedCharacter.OnDeclareTurn += (a) =>
+        {
+            playerAlerts.WriteAlert("...");
+        };
         AssignedCharacter.OnDeclareReaction += (a) =>
         {
             reactionCanvas.gameObject.SetActive(false);
         };
         ToggleRightHandToScreen(-1);
     }
-
-    // Update is called once per frame
     void Update()
     {
     }

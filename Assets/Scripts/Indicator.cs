@@ -22,10 +22,10 @@ public class Indicator : MonoBehaviour
     {
         indObj.transform.position = BattleField.BoardToWorldSpace(boardPosition) + new Vector3(0, 0.9f, 0);
     }
-
-    public void MoveIndicator(Vector3 worldPosition)
+    public void Indicate(Vector3 worldPosition, float scale)
     {
         indObj.transform.position = worldPosition + new Vector3(0, 0.9f, 0);
+        indObj.transform.localScale = new Vector3(scale * BattleField.Instance.meter, 1f, scale * BattleField.Instance.meter);
     }
 
     public void Hide()
@@ -40,6 +40,6 @@ public class Indicator : MonoBehaviour
 
     public void Reset()
     {
-        
+        indObj.transform.localScale = new Vector3(BattleField.Instance.meter, 1f, BattleField.Instance.meter);
     }
 }

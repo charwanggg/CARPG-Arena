@@ -96,8 +96,8 @@ public class DuelManager : MonoBehaviour
         BattleField.Instance.InitializeBattleField();
         initialOrder[0].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 - 2));
         initialOrder[1].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 + 1));
-        // initialOrder[2].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 - 2));
-        // initialOrder[3].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 + 1));
+        initialOrder[2].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 - 2));
+        initialOrder[3].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 + 1));
 
         NextTurn();
         RoundNumber = 1;

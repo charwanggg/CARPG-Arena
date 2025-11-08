@@ -98,10 +98,13 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
             {
                 actor.Animator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.5f);
-                enemyTarget.TakePoiseDamage(10);
-                if (enemyTarget is Hero)
+                if (BattleField.InRange(primWeapon.WeaponInfo.range, actor.BoardPosition, enemyTarget.BoardPosition))
                 {
-                    ((Hero)enemyTarget).ChangeActionCount(-1);
+                    enemyTarget.TakePoiseDamage(10);
+                    if (enemyTarget is Hero)
+                    {
+                        ((Hero)enemyTarget).ChangeActionCount(-1);
+                    }
                 }
                 primWeapon.HitVFX.enabled = true;
                 primWeapon.HitVFX.transform.position = enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0);

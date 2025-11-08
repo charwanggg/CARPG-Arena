@@ -27,6 +27,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     void Start()
     {
         hitVFX.enabled = false;
+        slashVFX.enabled = false;
     }
     public void AssignPlayer(Hero p)
     {

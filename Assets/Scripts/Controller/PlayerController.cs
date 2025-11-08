@@ -85,30 +85,11 @@ public class PlayerController : MonoBehaviour
     }
     void HandleReactionInput()
     {
-        // if (Input.GetKeyUp(KeyCode.B))
-        // {
-        //     Debug.Log("Added Block to Reaction");
-        //     AssignedCharacter.DeclareReaction(0);
-        // }
-        // if (Input.GetKeyUp(KeyCode.D))
-        // {
-        //     Debug.Log("Dodging all attacks");
-        //     AssignedCharacter.DeclareReaction(1);
-        // }
-        // if (Input.GetKeyUp(KeyCode.Space))
-        // {
-        //     Debug.Log("Skipped Blocking this attack");
-        //     AssignedCharacter.ChangeCurrReacting(1);
-        // }
         if (Input.GetKeyUp(KeyCode.Return))
         {
             DuelManager.Instance.LockInReaction(AssignedCharacter);
             AssignedCharacter.EndReactionDeclaration();
         }
-    }
-    public void PlayerResetCamera()
-    {
-        CameraManager.Instance.CameraToDefault(playerCamera.transform);
     }
 
     public void PlayerLocksInReaction()
@@ -116,6 +97,7 @@ public class PlayerController : MonoBehaviour
         DuelManager.Instance.LockInReaction(AssignedCharacter);
         AssignedCharacter.EndReactionDeclaration();
     }
+
     public void HandleMovementInput(IHandlesInput input)
     {
         Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
@@ -133,7 +115,7 @@ public class PlayerController : MonoBehaviour
         {
             s = hit.collider.GetComponent<Space>();
             GameObject hitObject = hit.collider.gameObject;
-            ind.MoveIndicator(hitObject.transform.position);
+            ind.Indicate(hitObject.transform.position, 1f);
             if (LeftClicked())
             {
                 Vector2Int a = ((MovementAim)input).PathTo(s.boardPosition);
@@ -144,7 +126,6 @@ public class PlayerController : MonoBehaviour
 
     public void HandleCardinalDirectionAim(IHandlesInput input)
     {
-        //TODO: Hover Indicator Display
         if (LeftClicked())
         {
             Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
@@ -185,21 +166,21 @@ public class PlayerController : MonoBehaviour
 
     public void HandleSingleTarget(IHandlesInput input)
     {
-        if (LeftClicked())
+        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        RaycastHit hit;
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
-            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
-            RaycastHit hit;
-            if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+            GameObject hitObject = hit.collider.gameObject;
+            ICharacter c = hitObject.GetComponentInParent<ICharacter>();
+            if (c != null)
             {
-                GameObject hitObject = hit.collider.gameObject;
-                ICharacter c = hitObject.GetComponentInParent<ICharacter>();
-                if (c != null)
-                {
-                    currTarget = c;
-                    ((SingleTarget)input).TargetCharacter(c);
-                }
+                currTarget = c;
+                ((SingleTarget)input).TargetCharacter(c);
             }
+            ind.Show();
+            ind.Indicate(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
         }
+        
     }
 
     public void HandleSpaceSelection(IHandlesInput input)
@@ -210,7 +191,7 @@ public class PlayerController : MonoBehaviour
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
         {
             GameObject hitObject = hit.collider.gameObject;
-            ind.MoveIndicator(hitObject.transform.position);
+            ind.Indicate(hitObject.transform.position, 1f);
             if (LeftClicked())
             {
                 ((SpaceTarget)input).TargetSpace(hitObject.GetComponent<Space>().boardPosition);
@@ -308,6 +289,7 @@ public class PlayerController : MonoBehaviour
             }
         }
         ind.Hide();
+        ind.Reset();
     }
 
     private bool LeftClicked()
@@ -317,7 +299,5 @@ public class PlayerController : MonoBehaviour
             return !EventSystem.current.IsPointerOverGameObject();
         }
         return false;
-    }
-
-    
+    }    
 }

@@ -102,5 +102,10 @@ public class BattleField : MonoBehaviour
     {
         return (Mathf.Abs(posA.x - posB.x) <= range) && (Mathf.Abs(posA.y - posB.y) <= range);
     }
+
+    public static bool InRange(Vector2Int range, Vector2Int posA, Vector2Int posB)
+    {
+        return (Mathf.Abs(posA.x - posB.x) <= range.x) && (Mathf.Abs(posA.y - posB.y) <= range.y);
+    }
 }
 

@@ -146,7 +146,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.83f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                // skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 float rot = 0f;
                 if (targetDirection == new Vector2Int(0, 1))
