@@ -319,6 +319,18 @@ public class Hero : MonoBehaviour, ICharacter
         DamagePopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
         return (int)postMit;
     }
+
+    public int TakeDamage(int damage, float negationPenetration)
+    {
+        float fdmg = damage;
+        // Reduce the negation effectiveness based on penetration
+        float effectiveNegation = DMGnegation * (1 - negationPenetration);
+        float postMit = fdmg * (1 - effectiveNegation);
+        HP -= (int)postMit;
+        DamagePopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        return (int)postMit;
+    }
+    
     public int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;

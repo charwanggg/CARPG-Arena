@@ -85,7 +85,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                     _bits.Add(hb);
                 }
             }
-
             
         }
         internal ShotVolley(IWeapon wObj, GameObject t, ShotVolleySkill skObj)

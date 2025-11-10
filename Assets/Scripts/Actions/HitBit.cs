@@ -29,7 +29,7 @@ public class HitBit : IActionBit
         OnReactToHit?.Invoke(r);
         Reaction = r;
     }
-    public void Resolve(out string info)
+    public virtual void Resolve(out string info)
     {
         info = "";
         if (BattleField.Instance.DistanceBetween(Actor, Target).x > Range.x

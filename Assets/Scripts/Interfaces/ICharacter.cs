@@ -22,6 +22,7 @@ public interface ICharacter : IUnit
     CharacterAnimator Animator { get; }
     IEnumerable<IAction> GetAvailableActions();
     int TakeDamage(int damage);
+    public int TakeDamage(int damage, float negationPenetration);
     int TakePoiseDamage(int poiseDamage);
     int ConsumeSTM(int amount);
     void ResetActionCount();
