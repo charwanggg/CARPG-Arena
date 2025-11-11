@@ -68,12 +68,14 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            NegationPenHitBit hb = new NegationPenHitBit(0.5f) // 50% penetration
+            //NegationPenHitBit hb = new NegationPenHitBit(0.5f) // 50% penetration
+            HitBit hb = new HitBit()
             {
                 Actor = Actor,
                 Damage = damage,
                 Range = WeaponData.range,
-                Target = Target
+                Target = Target,
+                NegationPen = 0.5f
             };
             _bits.Add(hb);
         }

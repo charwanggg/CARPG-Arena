@@ -15,6 +15,8 @@ public class HitBit : IActionBit
 
     public bool IsDeft { get; set; } = false;
 
+    public float NegationPen { get; set; } = 0f;
+
     public HitBit()
     {
 
@@ -51,7 +53,7 @@ public class HitBit : IActionBit
                 info = "hit";
                 Actor.HandleOnHit();
             }
-            int postMit = Target.TakeDamage((int)Damage);
+            int postMit = Target.TakeDamage((int)Damage, NegationPen);
             Target.TakePoiseDamage(postMit);
             //PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
