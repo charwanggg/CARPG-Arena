@@ -7,6 +7,7 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 //MAYBE DO WEAPONObj.AD + 6
+//ADDBUFFS TO ENEMY PLAYERS WHERE ONHIT THEY TAKE 6 more damage from the current player.
 public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -144,7 +145,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public void Remove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            if(buffedCharacter != null)
+            if (buffedCharacter != null)
             {
                 buffedCharacter.OnTurnStart -= OnTrigger;
                 buffedCharacter.RemoveBuff(this);
@@ -166,7 +167,12 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 Debug.Log("Battle Ready Removed");
             }
         }
-        
+
+        public void OnTurnStart()
+        {
+
+        }
+
         public IEnumerator EventCoroutine
         {
             get
