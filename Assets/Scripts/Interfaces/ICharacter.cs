@@ -21,8 +21,10 @@ public interface ICharacter : IUnit
     bool canReact { get; }
     CharacterAnimator Animator { get; }
     IEnumerable<IAction> GetAvailableActions();
+    void ReceiveHealing(int healAmount);
     int TakeDamage(int damage);
-    public int TakeDamage(int damage, float negationPenetration);
+    int TakeDamage(int damage, float negationPenetration);
+    int TakeDamageMitigated(int damage);
     int TakePoiseDamage(int poiseDamage);
     int ConsumeSTM(int amount);
     void ResetActionCount();

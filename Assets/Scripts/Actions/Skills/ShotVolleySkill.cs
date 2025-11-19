@@ -100,11 +100,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.Animator.PlayAnim(skillObj.animClip);
-
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
+                
                 yield return new WaitForSeconds(0.25f);
 
                 foreach (IActionBit bit in Bits)
@@ -121,7 +117,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                 }
 
                 yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
+                // skillObj.SlashVFX.Stop();
                 skillObj.HitVFX.Stop();
             }
         }
@@ -138,7 +134,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             ret.TargetCharacter(Target);
             return ret;
         }
-
         public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {

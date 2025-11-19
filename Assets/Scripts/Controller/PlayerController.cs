@@ -172,7 +172,7 @@ public class PlayerController : MonoBehaviour
         {
             GameObject hitObject = hit.collider.gameObject;
             ICharacter c = hitObject.GetComponentInParent<ICharacter>();
-            if (c != null)
+            if (c != null && LeftClicked())
             {
                 currTarget = c;
                 ((SingleTarget)input).TargetCharacter(c);
@@ -180,7 +180,27 @@ public class PlayerController : MonoBehaviour
             ind.Show();
             ind.Indicate(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
         }
-        
+    }
+
+    public void HandleSingleTargetAlly(IHandlesInput input)
+    {
+        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        RaycastHit hit;
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        {
+            GameObject hitObject = hit.collider.gameObject;
+            ICharacter c = hitObject.GetComponentInParent<ICharacter>();
+            if (c != null && c.TeamID == AssignedCharacter.TeamID)
+            {
+                if (LeftClicked())
+                {
+                    currTarget = c;
+                    ((SingleTarget)input).TargetCharacter(c);
+                }
+                ind.Show();
+                ind.Indicate(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
+            }
+        }
     }
 
     public void HandleSpaceSelection(IHandlesInput input)

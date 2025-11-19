@@ -160,8 +160,6 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             {
                 pc.HandleSpaceSelection(this);
             }
-
-
         }
     }
 }

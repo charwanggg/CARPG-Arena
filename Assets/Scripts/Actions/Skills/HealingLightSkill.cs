@@ -1,0 +1,139 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Unity.VisualScripting.Antlr3.Runtime;
+using UnityEngine;
+using UnityEngine.VFX;
+
+public class HealingLightSkill : MonoBehaviour, ISkillObj
+{
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public VisualEffect HealVFX;
+    [SerializeField] public VisualEffect HitVFX;
+    [SerializeField] public GameObject SkillToken;
+    public string SkillName => "Healing Light";
+    public bool isUsedThisRound;
+    private bool isUsedLastRound;
+    private bool subscribed;
+    public float stacks { get; private set; }
+    void Awake()
+    {
+        subscribed = false;
+        HitVFX.enabled = false;
+        HealVFX.enabled = false;
+    }
+    public IAction GetSkillAction(IWeapon weaponObj)
+    {
+        if (!subscribed)
+        {
+            weaponObj.Owner.OnRoundEnd += (d) => ResetStacks(weaponObj);
+            subscribed = true;
+        }
+        return new HealingLight(weaponObj, SkillToken, this);
+    }
+
+    public void ResetStacks(IWeapon weaponObj)
+    {
+        isUsedLastRound = false;
+
+        if (isUsedThisRound)
+        {
+            isUsedLastRound = true;
+        }
+        isUsedThisRound = false;
+    }
+    private class HealingLight : IAction, SingleTarget
+    {
+        private HealingLightSkill skillObj;
+        public string Name => skillObj.SkillName;
+        public GameObject Token => skillObj.SkillToken;
+        public int STMCost => 25;
+        public bool IsAttack => false;
+        public string Description
+        {
+            get
+            {
+                StringBuilder desc = new StringBuilder();
+                desc.AppendLine("");
+                return desc.ToString();
+            }
+        }
+        private IWeapon weaponObj;
+        public WeaponData WeaponData => weaponObj.WeaponInfo;
+        public int ActionCost => 3;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
+        private List<IActionBit> _bits;
+        public List<IActionBit> Bits
+        {
+            get
+            {
+                if (_bits == null)
+                {
+                    CreateBits();
+                }
+                return _bits;
+            }
+        }
+        private void CreateBits()
+        {
+            _bits = new List<IActionBit>();
+        }
+        internal HealingLight(IWeapon wObj, GameObject t, HealingLightSkill skObj)
+        {
+            Actor = wObj.Owner;
+            weaponObj = wObj;
+            skillObj = skObj;
+        }
+
+        public IEnumerator ResolveCoroutine
+        {
+            get
+            {
+                Actor.ConsumeSTM(STMCost);
+                Actor.Animator.PlayAnim(skillObj.animClip);
+
+                skillObj.HealVFX.enabled = true;
+                skillObj.HealVFX.Play();
+                skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.5f, 0);
+
+                yield return new WaitForSeconds(0.25f);
+                if (BattleField.InRange(weaponObj.WeaponInfo.range, Actor.BoardPosition, Target.BoardPosition))
+                {
+                    float heal = ((Hero)Actor).MAG * 2;
+                    if (skillObj.isUsedLastRound || skillObj.isUsedThisRound)
+                    {
+                        heal *= 0.75f;
+                    }
+                    Target.ReceiveHealing((int) heal);
+                }
+
+                yield return new WaitForSeconds(1f);
+                skillObj.HealVFX.Stop();
+                skillObj.HitVFX.Stop();
+                skillObj.isUsedThisRound = true;
+            }
+        }
+
+        public void TargetCharacter(ICharacter character)
+        {
+            Target = character;
+            CreateBits();
+        }
+        
+        public IAction Copy()
+        {
+            HealingLight ret = new HealingLight(weaponObj, Token, skillObj);
+            ret.TargetCharacter(Target);
+            return ret;
+        }
+        public bool isInputComplete => (Target != null);
+
+        public void HandleInput(PlayerController pc)
+        {
+            pc.HandleSingleTargetAlly(this);
+        }
+    }
+}

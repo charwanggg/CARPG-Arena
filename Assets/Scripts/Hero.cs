@@ -311,7 +311,19 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnRoundEnd?.Invoke(roundNum);
     }
+
+    public void ReceiveHealing(int healAmount)
+    {
+        HP += healAmount;
+        DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1.5f, this.ObjectTransform.position + Vector3.up * 3f);
+    }
     public int TakeDamage(int damage)
+    {
+        HP -= damage;
+        DamagePopUpManager.Instance.DisplayPopUp("-" + (int)damage, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        return damage;
+    }
+    public int TakeDamageMitigated(int damage)
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
