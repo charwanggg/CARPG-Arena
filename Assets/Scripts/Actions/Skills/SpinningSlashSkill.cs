@@ -113,6 +113,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 skillObj.stacks++;
 
                 Debug.Log(skillObj.stacks + "Stacks");
+                yield return new WaitForSeconds(1.0f);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();

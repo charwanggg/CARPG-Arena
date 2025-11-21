@@ -75,7 +75,7 @@ public class BasicAttack : IAction, SingleTarget
         get
         {
             Actor.Animator.PlayAnim(AttackAnimation);
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSeconds(1.0f);
             weaponObj.SlashVFX.enabled = true;
             // weaponObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
             weaponObj.SlashVFX.Play();

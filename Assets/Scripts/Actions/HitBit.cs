@@ -14,7 +14,6 @@ public class HitBit : IActionBit
     public event System.Action<IReaction> OnReactToHit;
 
     public bool IsDeft { get; set; } = false;
-
     public float NegationPen { get; set; } = 0f;
 
     public HitBit()

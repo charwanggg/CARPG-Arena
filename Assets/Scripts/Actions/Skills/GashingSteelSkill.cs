@@ -84,7 +84,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 Actor.Animator.PlayAnim(skillObj.animClip);
                 
-                yield return new WaitForSeconds(0.9f);
+                yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);

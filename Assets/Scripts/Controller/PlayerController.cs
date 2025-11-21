@@ -38,6 +38,12 @@ public class PlayerController : MonoBehaviour
                 CameraManager.Instance.FocusCamera(playerCamera.transform,
                             BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
             }
+            if (r is SingleTarget)
+            {
+                SingleTarget st = (SingleTarget)r;
+                CameraManager.Instance.FocusCamera(playerCamera.transform,
+                            BattleField.BoardToWorldSpace(st.Target.BoardPosition));
+            }
         };
         DuelManager.Instance.OnResolutionEnded += (c) =>
         {
