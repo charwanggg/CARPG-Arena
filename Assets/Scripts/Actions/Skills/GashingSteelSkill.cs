@@ -82,7 +82,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
@@ -95,12 +95,12 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.enabled = true;
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     Bleed b = new Bleed(0.05f, 2);
                     Target.ReceiveBuff(b);
                 }
+                skillObj.HitVFX.enabled = true;
+                skillObj.HitVFX.Play();
+                skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(1f);
                 skillObj.SlashVFX.Stop();

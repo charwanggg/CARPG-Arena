@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301a2c1f6a0a2d143b0e43edeba115cb, type: 3}
   m_Name: Ring
   m_EditorClassIdentifier: 
-  name: Ring
+  WeaponName: Ring
   id: 15
   BD: 6
   weaponType: 2
   scalingStat: 4
+  baActionCount: 1
   scalingFactor: 0.5
   blockNeg: 0.4
   parryNeg: 0.2
   range: {x: 3, y: 3}
-  baActionCount: 1
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  WeaponAttributes: 

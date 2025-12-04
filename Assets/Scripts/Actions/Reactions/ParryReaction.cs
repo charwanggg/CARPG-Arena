@@ -37,6 +37,8 @@ public class ParryReaction : IReaction
         {
             reactor.HandleOnParry();
             reactor.ChangeActionCount(1);
+            reactor.CharAnimator.animator.SetTrigger("Parry");
+            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
             yield return null;
         }
     }

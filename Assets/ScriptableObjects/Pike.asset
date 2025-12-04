@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301a2c1f6a0a2d143b0e43edeba115cb, type: 3}
   m_Name: Pike
   m_EditorClassIdentifier: 
-  name: Pike
+  WeaponName: Pike
   id: 1
   BD: 6
   weaponType: 0
   scalingStat: 2
+  baActionCount: 2
   scalingFactor: 1
   blockNeg: 0.7
   parryNeg: 0.35
   range: {x: 2, y: 2}
-  baActionCount: 2
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  WeaponAttributes: 

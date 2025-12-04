@@ -18,6 +18,7 @@ public class MoveAction : IAction, MovementAim
     public ICharacter Actor { get; private set; }
     public Vector2Int Destination { get; private set; }
     private float MoveSpeed;
+    private Vector3 forward;
     public MoveAction(Hero a)
     {
         MoveSpeed = ((float)a.SPD) / 3f;
@@ -172,7 +173,8 @@ public class MoveAction : IAction, MovementAim
     {
         get
         {
-            yield return new WaitForSeconds(0.25f);
+            Actor.CharAnimator.animator.SetBool("isSprinting", true);
+            yield return new WaitForSeconds(0.15f);
             foreach (IActionBit bit in Bits)
             {
                 string info;
@@ -194,7 +196,10 @@ public class MoveAction : IAction, MovementAim
                     yield return null;
                 }
                 Actor.ObjectTransform.position = end;
+                
             }
+            Actor.CharAnimator.animator.SetBool("isSprinting", false);
+            yield return new WaitForSeconds(0.3f);
         }
     }
 }

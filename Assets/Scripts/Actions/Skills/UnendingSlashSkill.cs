@@ -139,7 +139,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 int stage = skillObj.nextStage ?? 1;
 
                 skillObj.SlashVFX.enabled = true;

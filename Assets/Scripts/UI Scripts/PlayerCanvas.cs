@@ -50,7 +50,6 @@ public class PlayerCanvas : MonoBehaviour
         nameCards = new UINameCard[players.Length];
         whiteDelay = new float[players.Length];
         whiteBarCoroutine = new Coroutine[players.Length];
-        
 
         for (int i = 0; i < players.Length; i++)
         {

@@ -32,18 +32,31 @@ public class PlayerController : MonoBehaviour
 
         DuelManager.Instance.OnResolvable += (r) =>
         {
-            if (r is IAction)
+            if (r is SingleTarget)
+            {
+                SingleTarget st = (SingleTarget)r;
+                List<Vector3> locations = new List<Vector3>();
+                locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
+                IAction a = (IAction)r;
+                locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+                CameraManager.Instance.FocusCamera(playerCamera, locations);
+            }
+            else if (r is MoveAction)
+            {
+                MoveAction m = (MoveAction)r;
+                List<Vector3> locations = new List<Vector3>();
+                locations.Add(BattleField.BoardToWorldSpace(m.Destination));
+                 IAction a = (IAction)r;
+                locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+                CameraManager.Instance.FocusCamera(playerCamera, locations);
+            }
+            else if (r is IAction)
             {
                 IAction a = (IAction)r;
                 CameraManager.Instance.FocusCamera(playerCamera.transform,
                             BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
             }
-            if (r is SingleTarget)
-            {
-                SingleTarget st = (SingleTarget)r;
-                CameraManager.Instance.FocusCamera(playerCamera.transform,
-                            BattleField.BoardToWorldSpace(st.Target.BoardPosition));
-            }
+            
         };
         DuelManager.Instance.OnResolutionEnded += (c) =>
         {
@@ -65,6 +78,11 @@ public class PlayerController : MonoBehaviour
                 if (currReaction is IHandlesInput) ((IHandlesInput)currReaction).HandleInput(this);
                 else HandleReactionInput();
             }
+        }
+
+        if (Input.GetKeyUp(KeyCode.U))
+        {
+            SetPlayerUIActive(!playerUIopen);
         }
     }
     void HandleTurnInput()
@@ -326,4 +344,12 @@ public class PlayerController : MonoBehaviour
         }
         return false;
     }    
+
+    private bool playerUIopen = true;
+    public void SetPlayerUIActive(bool b)
+    {
+        playerCanvas.gameObject.SetActive(b);
+        playerUIopen = b;
+    }
+
 }

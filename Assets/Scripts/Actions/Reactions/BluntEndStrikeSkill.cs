@@ -96,7 +96,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         {
             get
             {
-                actor.Animator.PlayAnim(skillObj.animClip);
+                actor.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(1.0f);
                 if (BattleField.InRange(primWeapon.WeaponInfo.range, actor.BoardPosition, enemyTarget.BoardPosition))
                 {

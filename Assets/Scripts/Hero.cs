@@ -87,8 +87,8 @@ public class Hero : MonoBehaviour, ICharacter
             OnPoiseChanged?.Invoke(newVal - currPoise);
         }
     }
-    [SerializeField] private CharacterAnimator animator;
-    public CharacterAnimator Animator => animator;
+    [SerializeField] private CharacterAnimator charAnimator;
+    public CharacterAnimator CharAnimator => charAnimator;
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
@@ -321,6 +321,14 @@ public class Hero : MonoBehaviour, ICharacter
     {
         HP -= damage;
         DamagePopUpManager.Instance.DisplayPopUp("-" + (int)damage, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        // if ((float) damage / (float) MaxHealth >= 0.25f)
+        // {
+        //     charAnimator.animator.SetTrigger("HitHeavy");
+        // }
+        // else
+        // {
+        //     charAnimator.animator.SetTrigger("HitLight");
+        // }
         return damage;
     }
     public int TakeDamageMitigated(int damage)
@@ -329,6 +337,7 @@ public class Hero : MonoBehaviour, ICharacter
         float postMit = fdmg * (1 - DMGnegation);
         HP -= (int)postMit;
         DamagePopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        
         return (int)postMit;
     }
 

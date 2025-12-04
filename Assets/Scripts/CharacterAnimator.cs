@@ -1,12 +1,13 @@
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Animations;
+using System.Collections;
 
 public class CharacterAnimator : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] Animation animation;
-    [SerializeField] AnimationClip idle;
+    public Animator animator;
 
     private PlayableGraph graph;
     private AnimationMixerPlayable mixer;
@@ -16,27 +17,36 @@ public class CharacterAnimator : MonoBehaviour
     private int currID;
     void Start()
     {
-        idle.legacy = true; 
-        animation.AddClip(idle, "Anim" + currID);
-        animation.Play("Anim" + currID);
-        currID++;
+        animation.enabled = false;
+        animator.enabled = true;
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (!animation.isPlaying)
-        {
-            animation.Play("Anim0");
-        }
+        // if (!animation.isPlaying)
+        // {
+        //     animation.Play("Anim0");
+        // }
     }
 
     public void PlayAnim(AnimationClip clip)
+    {       
+        StartCoroutine(PlayClipCoroutine(clip));
+    }
+
+    private IEnumerator PlayClipCoroutine(AnimationClip clip)
     {
+        Debug.Log("Playing Animation Clip: " + clip.name); 
+        animation.enabled = true;
+        animator.enabled = false;
         clip.legacy = true; 
         animation.AddClip(clip, "Anim" + currID);
         animation.Play("Anim" + currID);
         currID++;
+        yield return new WaitForSeconds(clip.length);
+        animation.enabled = false;
+        animator.enabled = true;
     }
 
     public void PlayAnim(int id)

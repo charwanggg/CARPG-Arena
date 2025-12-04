@@ -54,6 +54,19 @@ public class HitBit : IActionBit
             }
             int postMit = Target.TakeDamage((int)Damage, NegationPen);
             Target.TakePoiseDamage(postMit);
+
+            if (info == "hit")
+            {
+                if ((float) postMit / (float) Target.MaxHealth >= 0.25f)
+                {
+                    Target.CharAnimator.animator.SetTrigger("HitHeavy");
+                }
+                else
+                {
+                    Target.CharAnimator.animator.SetTrigger("HitLight");
+                }
+            }
+            
             //PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
     }

@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301a2c1f6a0a2d143b0e43edeba115cb, type: 3}
   m_Name: Sling
   m_EditorClassIdentifier: 
-  name: Sling
+  WeaponName: Sling
   id: 10
   BD: 5
   weaponType: 1
   scalingStat: 3
+  baActionCount: 2
   scalingFactor: 0.5
   blockNeg: 0.2
   parryNeg: 0.1
   range: {x: 10000, y: 10000}
-  baActionCount: 2
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  WeaponAttributes: 

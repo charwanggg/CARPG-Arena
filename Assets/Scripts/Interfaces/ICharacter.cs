@@ -19,7 +19,7 @@ public interface ICharacter : IUnit
     void RemoveBuff(IBuff b);
     Transform ObjectTransform { get; }
     bool canReact { get; }
-    CharacterAnimator Animator { get; }
+    CharacterAnimator CharAnimator { get; }
     IEnumerable<IAction> GetAvailableActions();
     void ReceiveHealing(int healAmount);
     int TakeDamage(int damage);

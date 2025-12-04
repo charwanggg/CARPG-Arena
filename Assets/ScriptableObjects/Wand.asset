@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301a2c1f6a0a2d143b0e43edeba115cb, type: 3}
   m_Name: Wand
   m_EditorClassIdentifier: 
-  name: Wand
+  WeaponName: Wand
   id: 15
   BD: 8
   weaponType: 2
   scalingStat: 4
+  baActionCount: 2
   scalingFactor: 1
   blockNeg: 0.4
   parryNeg: 0.2
   range: {x: 4, y: 4}
-  baActionCount: 2
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  WeaponAttributes: 

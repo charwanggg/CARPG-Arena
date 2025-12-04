@@ -34,7 +34,8 @@ public class BlockReaction : IReaction
         get
         {
             reactor.HandleOnBlock();
-            //PLAY VFX
+            reactor.CharAnimator.animator.SetTrigger("Block");
+            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
             yield return null;
         }
     }

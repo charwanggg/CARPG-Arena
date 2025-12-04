@@ -108,7 +108,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 

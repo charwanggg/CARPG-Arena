@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301a2c1f6a0a2d143b0e43edeba115cb, type: 3}
   m_Name: Claymore
   m_EditorClassIdentifier: 
-  WeaponName: Blade
+  WeaponName: Claymore
   id: 0
   BD: 7
   weaponType: 0

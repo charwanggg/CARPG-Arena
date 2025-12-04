@@ -93,13 +93,14 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
+               
+                yield return new WaitForSeconds(2.0f);
                 skillObj.HealVFX.enabled = true;
                 skillObj.HealVFX.Play();
                 skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
 
-                yield return new WaitForSeconds(0.25f);
                 if (BattleField.InRange(weaponObj.WeaponInfo.range, Actor.BoardPosition, Target.BoardPosition))
                 {
                     float heal = ((Hero)Actor).MAG * 2;

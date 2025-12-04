@@ -99,7 +99,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 yield return new WaitForSeconds(0.25f);
 
