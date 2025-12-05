@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
@@ -83,6 +84,11 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyUp(KeyCode.U))
         {
             SetPlayerUIActive(!playerUIopen);
+        }
+
+        if (Input.GetKeyUp(KeyCode.R))
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
     }
     void HandleTurnInput()
@@ -353,3 +359,4 @@ public class PlayerController : MonoBehaviour
     }
 
 }
+   

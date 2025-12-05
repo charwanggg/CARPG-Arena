@@ -185,6 +185,10 @@ PrefabInstance:
       propertyPath: HitVFX
       value: 
       objectReference: {fileID: 782095824}
+    - target: {fileID: 5186200503715291463, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
+      propertyPath: animClip
+      value: 
+      objectReference: {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -362,7 +366,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 1197883634}
   slashVFX: {fileID: 1094824718}
-  basicAttackAnim: {fileID: 6894048144907006912, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
+  basicAttackAnim: {fileID: 7400000, guid: 972bd8675d8dad440bf2538bb98c832f, type: 2}
   skillObjects:
   - {fileID: 497950737}
   - {fileID: 1014293354}
@@ -436,6 +440,10 @@ PrefabInstance:
       propertyPath: HitVFX
       value: 
       objectReference: {fileID: 782095824}
+    - target: {fileID: 330660809633224611, guid: 0ecf867e2298b544d8ee90704100192b, type: 3}
+      propertyPath: animClip
+      value: 
+      objectReference: {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
     - target: {fileID: 2531818750692512621, guid: 0ecf867e2298b544d8ee90704100192b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -9150,10 +9158,15 @@ Animation:
   m_GameObject: {fileID: 149558476}
   m_Enabled: 1
   serializedVersion: 4
-  m_Animation: {fileID: 3782534254167287572, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
+  m_Animation: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   m_Animations:
-  - {fileID: -2525335104579921638, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
-  - {fileID: 5397082240003904135, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  - {fileID: 7400000, guid: 972bd8675d8dad440bf2538bb98c832f, type: 2}
+  - {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
+  - {fileID: 7400000, guid: 350f4ca17570dbe40ba3d8fbaa8bc1b2, type: 2}
+  - {fileID: 7400000, guid: 1e44ded251c2f394290b7e20be4d0b05, type: 2}
+  - {fileID: 7400000, guid: 2201b3e76705f464a9a692f0ac16d3d3, type: 2}
+  - {fileID: 7400000, guid: 1e6fa1ec26908d94b84216dbe9835d28, type: 2}
+  - {fileID: 7400000, guid: 0d30be9c201a00e48ba3b4ca414cfea1, type: 2}
   m_WrapMode: 0
   m_PlayAutomatically: 1
   m_AnimatePhysics: 0
@@ -10299,7 +10312,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a8386c95aa6b0d44b6db14cc515299a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: -2024281849206365011, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  animClip: {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
   SlashVFX: {fileID: 1290781589}
   HitVFX: {fileID: 1127805909}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
@@ -18744,10 +18757,15 @@ Animation:
   m_GameObject: {fileID: 534256048}
   m_Enabled: 1
   serializedVersion: 4
-  m_Animation: {fileID: 3782534254167287572, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
+  m_Animation: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   m_Animations:
-  - {fileID: -2525335104579921638, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
-  - {fileID: 3782534254167287572, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
+  - {fileID: 7400000, guid: 972bd8675d8dad440bf2538bb98c832f, type: 2}
+  - {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
+  - {fileID: 7400000, guid: 350f4ca17570dbe40ba3d8fbaa8bc1b2, type: 2}
+  - {fileID: 7400000, guid: 1e44ded251c2f394290b7e20be4d0b05, type: 2}
+  - {fileID: 7400000, guid: 2201b3e76705f464a9a692f0ac16d3d3, type: 2}
+  - {fileID: 7400000, guid: 1e6fa1ec26908d94b84216dbe9835d28, type: 2}
+  - {fileID: 7400000, guid: 0d30be9c201a00e48ba3b4ca414cfea1, type: 2}
   m_WrapMode: 0
   m_PlayAutomatically: 1
   m_AnimatePhysics: 0
@@ -19142,7 +19160,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
   hitVFX: {fileID: 857578487}
   slashVFX: {fileID: 686379360}
-  basicAttackAnim: {fileID: 6894048144907006912, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  basicAttackAnim: {fileID: 7400000, guid: 972bd8675d8dad440bf2538bb98c832f, type: 2}
   skillObjects:
   - {fileID: 736801165}
   - {fileID: 1109435046}
@@ -19705,7 +19723,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 803148571692020232, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -0.0001759575
+      value: -0.00011025096
       objectReference: {fileID: 0}
     - target: {fileID: 857941883141552110, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y
@@ -21058,7 +21076,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9920331d538685e4694eabedecbdd602, type: 2}
   hitVFX: {fileID: 539648173}
   slashVFX: {fileID: 83965816}
-  basicAttackAnim: {fileID: -1881745211483973649, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
+  basicAttackAnim: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   skillObjects: []
   reactionSkillObjects: []
 --- !u!1 &798467559
@@ -22033,7 +22051,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
   hitVFX: {fileID: 1127805909}
   slashVFX: {fileID: 474889454}
-  basicAttackAnim: {fileID: -7794248169324820908, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  basicAttackAnim: {fileID: 7400000, guid: 1e6fa1ec26908d94b84216dbe9835d28, type: 2}
   skillObjects:
   - {fileID: 5256182583018175672}
   - {fileID: 476042733}
@@ -23850,7 +23868,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d27a3a79b9fb084588eab7d8b2d7636, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: -8221570875405791496, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  animClip: {fileID: 7400000, guid: 0d30be9c201a00e48ba3b4ca414cfea1, type: 2}
   HealVFX: {fileID: 89752276}
   HitVFX: {fileID: 1630900863}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
@@ -24443,7 +24461,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
   hitVFX: {fileID: 849590543}
   slashVFX: {fileID: 849482186}
-  basicAttackAnim: {fileID: 6894048144907006912, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  basicAttackAnim: {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
   skillObjects:
   - {fileID: 2116326247}
   - {fileID: 1984655831}
@@ -33105,26 +33123,15 @@ Animation:
   m_GameObject: {fileID: 1378185742}
   m_Enabled: 1
   serializedVersion: 4
-  m_Animation: {fileID: 3782534254167287572, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
+  m_Animation: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   m_Animations:
-  - {fileID: -2525335104579921638, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 6657257378198413051, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 6117304574963047244, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 6295046462414430125, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -7122470399332061254, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -6949587170600854813, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -1881745211483973649, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -1881745211483973649, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 6894048144907006912, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -2024281849206365011, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 976300519819884222, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -7794248169324820908, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 1023199136632398853, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -7794248169324820908, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -1673897258521302402, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 233228830424563757, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: 8740582268190232905, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
-  - {fileID: -8221570875405791496, guid: af65bca57b9c419409a391fbf0c217ff, type: 3}
+  - {fileID: 7400000, guid: 972bd8675d8dad440bf2538bb98c832f, type: 2}
+  - {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
+  - {fileID: 7400000, guid: 350f4ca17570dbe40ba3d8fbaa8bc1b2, type: 2}
+  - {fileID: 7400000, guid: 1e44ded251c2f394290b7e20be4d0b05, type: 2}
+  - {fileID: 7400000, guid: 2201b3e76705f464a9a692f0ac16d3d3, type: 2}
+  - {fileID: 7400000, guid: 1e6fa1ec26908d94b84216dbe9835d28, type: 2}
+  - {fileID: 7400000, guid: 0d30be9c201a00e48ba3b4ca414cfea1, type: 2}
   m_WrapMode: 0
   m_PlayAutomatically: 1
   m_AnimatePhysics: 0
@@ -33493,6 +33500,10 @@ PrefabInstance:
       propertyPath: HitVFX
       value: 
       objectReference: {fileID: 782095824}
+    - target: {fileID: 8876177964091782882, guid: b8bb748215fc3f44f8ae9ceb0398f2f1, type: 3}
+      propertyPath: animClip
+      value: 
+      objectReference: {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -35966,7 +35977,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 782095824}
   slashVFX: {fileID: 373408294}
-  basicAttackAnim: {fileID: 5397082240003904135, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  basicAttackAnim: {fileID: 7400000, guid: 1e44ded251c2f394290b7e20be4d0b05, type: 2}
   skillObjects:
   - {fileID: 83384394}
   - {fileID: 62381748}
@@ -45183,15 +45194,15 @@ Animation:
   m_GameObject: {fileID: 1934820348}
   m_Enabled: 1
   serializedVersion: 4
-  m_Animation: {fileID: -2525335104579921638, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
+  m_Animation: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   m_Animations:
-  - {fileID: -2525335104579921638, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
-  - {fileID: 6894048144907006912, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
-  - {fileID: -2024281849206365011, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
-  - {fileID: 976300519819884222, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
-  - {fileID: 5397082240003904135, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
-  - {fileID: -7794248169324820908, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
-  - {fileID: 1023199136632398853, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  - {fileID: 7400000, guid: 972bd8675d8dad440bf2538bb98c832f, type: 2}
+  - {fileID: 7400000, guid: 4d733e5016a401747bc5617baf1be9a5, type: 2}
+  - {fileID: 7400000, guid: 350f4ca17570dbe40ba3d8fbaa8bc1b2, type: 2}
+  - {fileID: 7400000, guid: 1e44ded251c2f394290b7e20be4d0b05, type: 2}
+  - {fileID: 7400000, guid: 2201b3e76705f464a9a692f0ac16d3d3, type: 2}
+  - {fileID: 7400000, guid: 1e6fa1ec26908d94b84216dbe9835d28, type: 2}
+  - {fileID: 7400000, guid: 0d30be9c201a00e48ba3b4ca414cfea1, type: 2}
   m_WrapMode: 0
   m_PlayAutomatically: 1
   m_AnimatePhysics: 0
@@ -47800,6 +47811,10 @@ PrefabInstance:
       propertyPath: HitVFX
       value: 
       objectReference: {fileID: 1127805909}
+    - target: {fileID: 2356294729755899114, guid: 52d083aef8feab248927fbbf3dec1f3e, type: 3}
+      propertyPath: animClip
+      value: 
+      objectReference: {fileID: 7400000, guid: 350f4ca17570dbe40ba3d8fbaa8bc1b2, type: 2}
     - target: {fileID: 4384775034150413896, guid: 52d083aef8feab248927fbbf3dec1f3e, type: 3}
       propertyPath: m_Name
       value: Gashing Steel
