@@ -34,15 +34,17 @@ public class DuelManager : MonoBehaviour
     public LayerMask Units;
     public LayerMask Ground;
     private ICharacter active;
-    private Round round;
+    public Round round;
     private int currID;
     private Dictionary<ICharacter, List<HitBit>> heroesToReact;
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<ICharacter> OnResolutionEnded;
+    public event System.Action<TurnEvent> OnActionOrderChanged;
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
+    public event System.Action<Round> OnNewRound;
     public enum State
     {
         Turn,
@@ -152,6 +154,13 @@ public class DuelManager : MonoBehaviour
         }
     }
 
+    private void EndCurrentTurn()
+    {
+        active.EndTurn();
+        round.Pop();
+        NextTurn();
+    }
+
     public void NextTurn()
     {
         if (round.isOver())
@@ -161,7 +170,7 @@ public class DuelManager : MonoBehaviour
             return;
         }
 
-        TurnEvent t = round.Pop();
+        TurnEvent t = round.Peek();
         if (t is CharacterTurn)
         {
             active = ((CharacterTurn)t).character;
@@ -170,16 +179,8 @@ public class DuelManager : MonoBehaviour
         t.Execute();
 
         currState = State.Turn;
+        OnActionOrderChanged?.Invoke(t);
     }
-
-    // private IEnumerator WaitForNextTurn()
-    // {
-    //     while (currState == State.Event)
-    //     {
-    //         yield return null;
-    //     }
-    //     NextTurn();
-    // }
 
     private void NewRound()
     {
@@ -190,18 +191,16 @@ public class DuelManager : MonoBehaviour
         {
             c.StartRound(RoundNumber);
         }
+        OnNewRound?.Invoke(round);
         NextTurn();
+
     }
 
     public void PlayerEndsRound(ICharacter c)
     {
+        OnActionOrderChanged?.Invoke(null);
         round.EndRound(c);
     }
-
-    // public void PlayerContinuesActing(ICharacter c)
-    // {
-    //     round.Queue(c);
-    // }
 
     public void LockInReaction(ICharacter c)
     {
@@ -230,7 +229,9 @@ public class DuelManager : MonoBehaviour
             OnResolvable?.Invoke(resolveQueue.ElementAt(i));
             yield return StartCoroutine(resolveQueue.ElementAt(i).ResolveCoroutine);
         }
-        active.EndTurn();
+
+        
+        EndCurrentTurn();
         NextTurn();
         OnResolutionEnded?.Invoke(active);
     }
@@ -257,12 +258,6 @@ public class DuelManager : MonoBehaviour
             Debug.Log("CANNOT INSERT NOW");
         }
     }
-
-    public bool canAct()
-    {
-        return false;
-    }
-
     public Hero[] PlayerArray()
     {
         return players;

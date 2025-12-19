@@ -10,6 +10,8 @@ public class Hero : MonoBehaviour, ICharacter
     Stats and Stat Set Up
     */
     [SerializeField] private string _name;
+    [SerializeField] private Sprite icon;
+    public Sprite Icon => icon;
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
     public int TeamID => teamID;

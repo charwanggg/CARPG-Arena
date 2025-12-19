@@ -30,6 +30,9 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
 
+    [Header("Action Order")]
+    [SerializeField] private ActionOrder actionOrder;
+
     [Header("Turn Declaration")]
     [SerializeField] private Transform turnDeclarationContent;
     [SerializeField] private GameObject turnDeclaration;
@@ -124,6 +127,15 @@ public class PlayerCanvas : MonoBehaviour
         {
             reactionCanvas.gameObject.SetActive(false);
         };
+        DuelManager.Instance.OnActionOrderChanged += (a) =>
+        {
+            actionOrder.UpdateTurnOrder();
+        };
+        DuelManager.Instance.OnNewRound += (a) =>
+        {
+            actionOrder.MakeNewRound(a);
+        };
+        actionOrder.MakeNewRound(DuelManager.Instance.round);
         ToggleRightHandToScreen(-1);
     }
     void Update()

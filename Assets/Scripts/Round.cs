@@ -10,6 +10,7 @@ public class Round
     private int l;
     private List<ICharacter> nextRoundOrder;
     private LinkedList<TurnEvent> turnOrder;
+    // public IReadOnlyList<TurnEvent> TurnOrder => turnOrder as IReadOnlyList<TurnEvent>;
     public Round(ICharacter[] io)
     {
         initialOrder = io;

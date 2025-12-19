@@ -48,4 +48,5 @@ public interface ICharacter : IUnit
     event System.Action OnHit;
     void HandleOnHit();
     Ghost ghost { get; }
+    Sprite Icon {get; }
 }
