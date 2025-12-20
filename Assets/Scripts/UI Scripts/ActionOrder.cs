@@ -26,14 +26,15 @@ public class ActionOrder : MonoBehaviour
 
     public void UpdateTurnOrder()
     {
-        int i = 0;
         float y = 0;
         List<TurnEvent> roundEvent = currentRound.asList();
         List<TurnEvent> toRemove = new List<TurnEvent>();
+
+        //REMOVE ANY CARDS NOT IN THE ROUND ANYMORE
         foreach (TurnEvent t in cardLookup.Keys)
         {
             ActionOrderCard card = cardLookup[t];
-            if (!roundEvent.Contains(t))
+            if (!roundEvent.Contains(t) && currentRound.CurrentTurn != t)
             {
                 card.BeginRemove(animationTime);
                 toRemove.Add(t);
@@ -43,10 +44,32 @@ public class ActionOrder : MonoBehaviour
         {
             cardLookup.Remove(t);
         }
-        foreach (TurnEvent t in currentRound.asList())
+
+        //UPDATE OR CREATE THE CURRENT TURN CARD
+        TurnEvent currentTurn = currentRound.CurrentTurn;
+        Vector3 newScale = new Vector3(1.2f, 1.2f, 1f);
+        ActionOrderCard firstCard; 
+        if (currentTurn != null && cardLookup.TryGetValue(currentTurn, out firstCard))
+        {
+            firstCard.BeginAnimate(new Vector2(0, y), newScale, animationTime);
+            y -= firstCard.Height * newScale.y + space;
+            firstCard.UpdateActionCount();
+        }
+        else if (currentTurn != null)
+        {
+            firstCard = Instantiate(CardPrefab, CardContainer);
+            cardLookup[currentTurn] = firstCard;
+            firstCard.Initialize(currentTurn);
+            firstCard.BeginAnimate(new Vector2(0, y), newScale, animationTime);
+            y -= firstCard.Height * newScale.y + space;
+            firstCard.UpdateActionCount();
+        }
+
+        //UPDATE OR CREATE THE REST OF THE CARDS
+        foreach (TurnEvent t in roundEvent)
         {   
             ActionOrderCard card;
-            Vector3 newScale = (i == 0) ? new Vector3(1.2f, 1.2f, 1f) : new Vector3(1f, 1f, 1f);
+            newScale = new Vector3(1f, 1f, 1f);
             if (cardLookup.TryGetValue(t, out card))
             {                
                 card.BeginAnimate(new Vector2(0, y), newScale, animationTime);
@@ -61,7 +84,6 @@ public class ActionOrder : MonoBehaviour
                 y -= card.Height * newScale.y + space;
             }
             card.UpdateActionCount();
-            i++;
         }
     }
 }

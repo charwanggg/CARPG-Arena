@@ -55,18 +55,11 @@ public class ActionOrderCard : MonoBehaviour
         float t = 0;
         while (t < 1)
         {
-            t += Time.deltaTime / duration; 
+            t += Time.unscaledDeltaTime / duration; 
             rect.anchoredPosition = Vector2.Lerp(start, target, Mathf.SmoothStep(0, 1, t)); 
             canvasGroup.alpha = Mathf.Lerp(startAlpha, 0, t / duration);
             yield return null;
         }
-        // t = 0; 
-        // while (t < 1)
-        // {
-        //     t += Time.deltaTime / duration; 
-        //     canvasGroup.alpha = Mathf.Lerp(startAlpha, 0, t / duration);
-        //     yield return null;
-        // }
         Destroy(gameObject);
     }
     public void BeginAnimate(Vector2 target, Vector3 targetScale, float duration)
@@ -78,14 +71,16 @@ public class ActionOrderCard : MonoBehaviour
     {
         Vector2 start = rect.anchoredPosition;
         Vector3 startScale = rect.localScale;
+        //Debug.Log(((CharacterTurn)turn).character.Name + " startScale: " + startScale + " to " + targetScale);
         float t = 0;
         while (t < 1)
         {
-            t += Time.deltaTime / duration;
+            t += Time.unscaledDeltaTime / duration;
             rect.anchoredPosition = Vector2.Lerp(start, target, Mathf.SmoothStep(0, 1, t));
             rect.localScale = Vector3.Lerp(startScale, targetScale, Mathf.SmoothStep(0, 1, t));
             yield return null;
         }
         rect.anchoredPosition = target;
+        rect.localScale = targetScale;
     }
 }

@@ -275,6 +275,10 @@ public class PlayerController : MonoBehaviour
         {
             rightHandUI.SetActive(false);
             abilityConfirmCanvas.SetActive(true);
+            if (currAction is ICustomUI)
+            {
+                ((ICustomUI)currAction).OnOpenUI(playerCamera);
+            }
         }
     }
 
@@ -323,6 +327,10 @@ public class PlayerController : MonoBehaviour
                 AssignedCharacter.LockInHoveredAction();
                 rightHandUI.SetActive(true);
                 abilityConfirmCanvas.SetActive(false);
+                if (currAction is ICustomUI)
+                {
+                    ((ICustomUI)currAction).OnCloseUI(playerCamera);
+                }
                 currAction = null;
                 ghost.EndAction();
             }
@@ -334,6 +342,10 @@ public class PlayerController : MonoBehaviour
             {
                 rightHandUI.SetActive(true);
                 abilityConfirmCanvas.SetActive(false);
+                if (currAction is ICustomUI)
+                {
+                    ((ICustomUI)currAction).OnCloseUI(playerCamera);
+                }
                 currReaction = null;
                 ghost.EndAction();
             }

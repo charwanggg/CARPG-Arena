@@ -9,6 +9,7 @@ public class Round
     private ICharacter[] initialOrder;
     private int l;
     private List<ICharacter> nextRoundOrder;
+    public TurnEvent CurrentTurn;
     private LinkedList<TurnEvent> turnOrder;
     // public IReadOnlyList<TurnEvent> TurnOrder => turnOrder as IReadOnlyList<TurnEvent>;
     public Round(ICharacter[] io)
@@ -28,11 +29,20 @@ public class Round
         if (turnOrder.Count > 0)
         {
             TurnEvent h = turnOrder.First.Value;
+            CurrentTurn = h;
             turnOrder.RemoveFirst();
-            turnOrder.AddLast(h);
             return h;
         }
         return null;
+    }
+
+    public void Requeue()
+    {
+        if (CurrentTurn != null)
+        {
+            turnOrder.AddLast(CurrentTurn);
+            CurrentTurn = null;
+        }
     }
 
     public bool isOver()
@@ -57,6 +67,13 @@ public class Round
 
     public void EndRound(ICharacter player)
     {
+        if (CurrentTurn != null && CurrentTurn is CharacterTurn ct && ct.character == player)
+        {
+            CurrentTurn = null;
+            Debug.Log(player.Name + " has ended their Round");
+            nextRoundOrder.Add(player);
+            return;
+        }
         LinkedListNode<TurnEvent> current = turnOrder.First;
         if (!nextRoundOrder.Contains(player))
         {
@@ -80,7 +97,35 @@ public class Round
     {
         return nextRoundOrder.ToArray();
     }
+    public void Rally(ICharacter player)
+    {
+        LinkedListNode<TurnEvent> current = turnOrder.First;
+        while (current != null)
+        {
+            if (current.Value is CharacterTurn && ((CharacterTurn)current.Value).character == player)
+            {
+                turnOrder.Remove(current);
+                turnOrder.AddFirst(current);
+                return;
+            }
+            current = current.Next;
+        }
+    }
 
+    public void Stall(ICharacter player)
+    {
+        LinkedListNode<TurnEvent> current = turnOrder.First;
+        while (current != null)
+        {
+            if (current.Value is CharacterTurn && ((CharacterTurn)current.Value).character == player)
+            {
+                turnOrder.Remove(current);
+                turnOrder.AddLast(current);
+                return;
+            }
+            current = current.Next;
+        }
+    }
     public void Advance(ICharacter player, int positions)
     {
         if (turnOrder == null || positions <= 0) return;
@@ -103,6 +148,34 @@ public class Round
                 {
                     turnOrder.Remove(node);
                     turnOrder.AddBefore(current, node);
+                }
+                return; // Only move the first matching node
+            }
+            node = node.Next;
+        }
+    }
+
+    public void Delay(ICharacter player, int positions)
+    {
+        if (turnOrder == null || positions <= 0) return;
+
+        LinkedListNode<TurnEvent> node = turnOrder.First;
+
+        while (node != null)
+        {
+            if (node.Value is CharacterTurn && ((CharacterTurn)node.Value).character == player)
+            {
+                LinkedListNode<TurnEvent> current = node;
+
+                for (int i = 0; i < positions && current.Next != null; i++)
+                {
+                    current = current.Next;
+                }
+
+                if (current != node)
+                {
+                    turnOrder.Remove(node);
+                    turnOrder.AddAfter(current, node);
                 }
                 return; // Only move the first matching node
             }

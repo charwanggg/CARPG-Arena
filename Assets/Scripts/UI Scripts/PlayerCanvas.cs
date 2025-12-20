@@ -135,7 +135,7 @@ public class PlayerCanvas : MonoBehaviour
         {
             actionOrder.MakeNewRound(a);
         };
-        actionOrder.MakeNewRound(DuelManager.Instance.round);
+        DuelManager.Instance.InitSetUpActionOrder(actionOrder);
         ToggleRightHandToScreen(-1);
     }
     void Update()

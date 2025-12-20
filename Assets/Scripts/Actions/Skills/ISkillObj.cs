@@ -14,3 +14,11 @@ public interface IReactionSkillObj
     string SkillName { get; }
     IReaction GetSkillReaction(IWeapon weapon);
 }
+
+public interface ICustomUI
+{
+    // event System.Action<Camera> OnOpenUI;
+    // event System.Action<Camera> OnCloseUI;
+    void OnOpenUI(Camera cam);
+    void OnCloseUI(Camera cam);
+}

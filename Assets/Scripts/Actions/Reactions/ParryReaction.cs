@@ -39,6 +39,7 @@ public class ParryReaction : IReaction
             reactor.ChangeActionCount(1);
             reactor.CharAnimator.animator.SetTrigger("Parry");
             ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
+            DuelManager.Instance.Rally(reactor);
             yield return null;
         }
     }

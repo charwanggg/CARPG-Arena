@@ -34,7 +34,7 @@ public class DuelManager : MonoBehaviour
     public LayerMask Units;
     public LayerMask Ground;
     private ICharacter active;
-    public Round round;
+    private Round round;
     private int currID;
     private Dictionary<ICharacter, List<HitBit>> heroesToReact;
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
@@ -105,6 +105,11 @@ public class DuelManager : MonoBehaviour
         RoundNumber = 1;
     }
 
+    public void InitSetUpActionOrder(ActionOrder ao)
+    {
+        ao.MakeNewRound(round);
+    }
+
     void Update()
     {
 
@@ -153,55 +158,6 @@ public class DuelManager : MonoBehaviour
             }
         }
     }
-
-    private void EndCurrentTurn()
-    {
-        active.EndTurn();
-        round.Pop();
-        NextTurn();
-    }
-
-    public void NextTurn()
-    {
-        if (round.isOver())
-        {
-            Debug.Log("Round " + RoundNumber + " is over");
-            NewRound();
-            return;
-        }
-
-        TurnEvent t = round.Peek();
-        if (t is CharacterTurn)
-        {
-            active = ((CharacterTurn)t).character;
-        }
-        else { active = null; }
-        t.Execute();
-
-        currState = State.Turn;
-        OnActionOrderChanged?.Invoke(t);
-    }
-
-    private void NewRound()
-    {
-        RoundNumber++;
-        Debug.Log("Round " + RoundNumber + " begins");
-        round = new Round(round.NextRoundInitalOrder());
-        foreach (ICharacter c in round.GetCharacters())
-        {
-            c.StartRound(RoundNumber);
-        }
-        OnNewRound?.Invoke(round);
-        NextTurn();
-
-    }
-
-    public void PlayerEndsRound(ICharacter c)
-    {
-        OnActionOrderChanged?.Invoke(null);
-        round.EndRound(c);
-    }
-
     public void LockInReaction(ICharacter c)
     {
         Debug.Log("Reactions locked in for " + c.Name);
@@ -229,11 +185,8 @@ public class DuelManager : MonoBehaviour
             OnResolvable?.Invoke(resolveQueue.ElementAt(i));
             yield return StartCoroutine(resolveQueue.ElementAt(i).ResolveCoroutine);
         }
-
-        
-        EndCurrentTurn();
-        NextTurn();
         OnResolutionEnded?.Invoke(active);
+        EndCurrentTurn();
     }
 
     public void InsertActionFront(IResolvable a)
@@ -258,6 +211,57 @@ public class DuelManager : MonoBehaviour
             Debug.Log("CANNOT INSERT NOW");
         }
     }
+
+    private void EndCurrentTurn()
+    {
+        active.EndTurn();
+        round.Requeue();
+        foreach (ICharacter c in EndRoundQueue)
+        {
+            round.EndRound(c);
+        }
+        NextTurn();
+    }
+
+    public void NextTurn()
+    {
+        if (round.isOver())
+        {
+            Debug.Log("Round " + RoundNumber + " is over");
+            NewRound();
+            return;
+        }
+
+        TurnEvent t = round.Pop();
+        if (t is CharacterTurn)
+        {
+            active = ((CharacterTurn)t).character;
+        }
+        else { active = null; }
+        t.Execute();
+
+        currState = State.Turn;
+        OnActionOrderChanged?.Invoke(t);
+    }
+    private Queue<ICharacter> EndRoundQueue = new Queue<ICharacter>();
+    public void PlayerEndsRound(ICharacter c)
+    {
+        OnActionOrderChanged?.Invoke(null);
+        EndRoundQueue.Enqueue(c);
+    }
+
+    private void NewRound()
+    {
+        RoundNumber++;
+        Debug.Log("Round " + RoundNumber + " begins");
+        round = new Round(round.NextRoundInitalOrder());
+        foreach (ICharacter c in round.GetCharacters())
+        {
+            c.StartRound(RoundNumber);
+        }
+        OnNewRound?.Invoke(round);
+        NextTurn();
+    }
     public Hero[] PlayerArray()
     {
         return players;
@@ -281,5 +285,24 @@ public class DuelManager : MonoBehaviour
             yield return StartCoroutine(events.Dequeue());
         }
         yield return null;
+    }
+
+    public void Rally(ICharacter player)
+    {
+        round.Rally(player);
+        Debug.Log("RALLY");
+        OnActionOrderChanged?.Invoke(null);
+    }
+
+    public void Advance(ICharacter player, int positions)
+    {
+        round.Advance(player, positions);
+        OnActionOrderChanged?.Invoke(null);
+    }   
+
+    public void Delay(ICharacter player, int positions)
+    {
+        round.Delay(player, positions);
+        OnActionOrderChanged?.Invoke(null);
     }
 } 
