@@ -305,4 +305,15 @@ public class DuelManager : MonoBehaviour
         round.Delay(player, positions);
         OnActionOrderChanged?.Invoke(null);
     }
+    public void CallHitStun()
+    {
+        StartCoroutine(HitStun());
+    }
+
+    private IEnumerator HitStun() {
+        yield return null;
+        Time.timeScale = 0.01f;
+        yield return new WaitForSecondsRealtime(0.25f);
+        Time.timeScale = 1f;
+    }
 } 

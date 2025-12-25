@@ -486,7 +486,8 @@ public class Hero : MonoBehaviour, ICharacter
         IAction ret;
         switch (ID)
         {
-            case 0: ret = new MoveAction(this); break;
+            case 0: ret = new MoveAction(this); break; // MOVE ACTION
+            case 1: ret = new SprintAction(this); break; // SPRINT ACTION
             default: ret = new MoveAction(this); break;
         }
         return ret;

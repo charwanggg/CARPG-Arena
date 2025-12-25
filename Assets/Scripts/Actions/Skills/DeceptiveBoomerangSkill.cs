@@ -130,7 +130,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 Vector3 targetPos = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 Vector3 startPos = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                float overshootDistance = 2f;
+                float overshootDistance = 3.5f;
                 Vector3 dir = (targetPos - startPos).normalized;
                 Vector3 overshootPos = targetPos + dir * overshootDistance;
                 float goDuration = 1f;
@@ -230,8 +230,12 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
-            mode = skillObj.mode;
             pc.HandleSingleTarget(this);
+            if (mode != skillObj.mode)
+            {
+                mode = skillObj.mode;
+                CreateBits();
+            }   
         }
 
         public void OnCloseUI(Camera cam)

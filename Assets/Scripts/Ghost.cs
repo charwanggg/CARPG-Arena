@@ -5,10 +5,11 @@ using UnityEngine;
 public class Ghost : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    private MoveAction currMove;
+    private Movement currMove;
     [SerializeField] GameObject canvas;
     [SerializeField] TextMeshProUGUI stepText;
     [SerializeField] GameObject ghostObj;
+    public bool isJumped { get; private set;}
 
     private Vector2Int currBoardPosition;
     public float HP { get; set; }
@@ -72,7 +73,7 @@ public class Ghost : MonoBehaviour
         positionStack.Push(boardPosition);
     }
 
-    public void SetMoveAction(MoveAction ma)
+    public void SetMovement(Movement ma)
     {
         if (ma != null)
         {

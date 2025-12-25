@@ -5,47 +5,36 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : IAction, MovementAim
+public class MoveAction : IAction, Movement, MovementAim
 {
+    //IACTION
     public string Name => "Move";
     public string Description { get; private set; }
     public int ActionCost => 1;
     public int STMCost => 0;
     public bool IsAttack => false;
-    public int spacesLeft { get; private set; }
-    private int maxSpaces;
-    private Vector2Int starting;
+    public int spacesLeft => mhelper.SpacesLeft;
     public ICharacter Actor { get; private set; }
-    public Vector2Int Destination { get; private set; }
-    private float MoveSpeed;
+    public Vector2Int Destination => mhelper.Destination;
+
+    //PRIVATE
+    private float AmimationMoveSpeed;
     private Vector3 forward;
+    private MovementHelper mhelper;
     public MoveAction(Hero a)
     {
-        MoveSpeed = ((float)a.SPD) / 3f;
+        AmimationMoveSpeed = ((float)a.MoveSpeed) * 5f / 3f;
         Actor = a;
         moves = new List<MoveBit>();
-        spacesLeft = (int)((Hero)a).SPD / 5;
-        maxSpaces = spacesLeft;
-        Destination = a.ghost.boardPosition;
-        starting = a.ghost.boardPosition;
+        mhelper = new MovementHelper(a, a.MoveSpeed);
     }
 
-    public MoveAction(ICharacter a, int spaces, float ms)
-    {
-        MoveSpeed = ms;
-        Actor = a;
-        moves = new List<MoveBit>();
-        spacesLeft = spaces;
-        maxSpaces = spaces;
-        Destination = a.ghost.boardPosition;
-        starting = a.ghost.boardPosition;
-    }
     public List<IActionBit> Bits
     {
         get
         {
             List<IActionBit> ret = new List<IActionBit>();
-            foreach (MoveBit m in moves)
+            foreach (MoveBit m in mhelper.Moves)
             {
                 ret.Add((IActionBit)m);
             }
@@ -54,37 +43,6 @@ public class MoveAction : IAction, MovementAim
     }
     public GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public bool Add(MoveBit m)
-    {
-        if (isCrossLane(m))
-        {
-            if (spacesLeft >= 1)
-            {
-                spacesLeft -= 1;
-                moves.Add(m);
-                Destination = m.destination;
-                return true;
-            }
-        }
-        else if (spacesLeft > 0)
-        {
-            spacesLeft--;
-            moves.Add(m);
-            Destination = m.destination;
-            return true;
-        }
-        return false;
-    }
-
-    private bool isCrossLane(MoveBit m)
-    {
-        if ((Destination - m.destination).x != 0)
-        {
-            return true;
-        }
-        return false;
-    }
-
     public IAction Copy()
     {
         return null;
@@ -98,81 +56,20 @@ public class MoveAction : IAction, MovementAim
 
     public Vector2Int PathTo(Vector2Int v)
     {
-        int startY = Destination.y;
-        bool broken = false;
-        if (BattleField.Instance.isLegalSpace(v))
-        {
-            if (startY <= v.y)
-            {
-                for (int i = startY; i < v.y; i++)
-                {
-                    Vector2Int d = new Vector2Int(Destination.x, i + 1);
-                    if (!BattleField.Instance.isLegalSpace(d))
-                    {
-                        broken = true;
-                        break;
-                    }
-                    Add(new MoveBit(Actor, d));
-                }
-            }
-            else
-            {
-                for (int i = startY; i > v.y; i--)
-                {
-                    Vector2Int d = new Vector2Int(Destination.x, i - 1);
-                    if (!BattleField.Instance.isLegalSpace(d))
-                    {
-                        broken = true;
-                        break;
-                    }
-                    Add(new MoveBit(Actor, d));
-                }
-            }
-
-            int startX = Destination.x;
-            if (!broken)
-            {
-                if (startX <= v.x)
-                {
-                    for (int i = startX; i < v.x; i++)
-                    {
-                        Vector2Int d = new Vector2Int(i + 1, Destination.y);
-                        if (!BattleField.Instance.isLegalSpace(d))
-                        {
-                            break;
-                        }
-                        Add(new MoveBit(Actor, d));
-                    }
-                }
-                else
-                {
-                    for (int i = startX; i > v.x; i--)
-                    {
-                        Vector2Int d = new Vector2Int(i - 1, Destination.y);
-                        if (!BattleField.Instance.isLegalSpace(d))
-                        {
-                            break;
-                        }
-                        Add(new MoveBit(Actor, new Vector2Int(i - 1, Destination.y)));
-                    }
-                }
-            }
-        }
-        return this.Destination;
+        return mhelper.DefaultPathTo(v);
     }
 
     public Vector2Int Clear()
     {
-        Destination = Actor.BoardPosition;
-        moves = new List<MoveBit>();
-        spacesLeft = maxSpaces;
-        return starting;
+        mhelper.Reset();
+        return mhelper.Starting;
     }
 
     public IEnumerator ResolveCoroutine
     {
         get
         {
+            yield return new WaitForSeconds(0.25f);
             Actor.CharAnimator.animator.SetBool("isSprinting", true);
             yield return new WaitForSeconds(0.15f);
             foreach (IActionBit bit in Bits)
@@ -181,9 +78,9 @@ public class MoveAction : IAction, MovementAim
                 MoveBit mBit = (MoveBit)bit;
                 bit.Resolve(out info);
                 float ResolveDuration = 0.2f;
-                if (MoveSpeed != 0)
+                if (AmimationMoveSpeed != 0)
                 {
-                    ResolveDuration = 1 / MoveSpeed;
+                    ResolveDuration = 1 / AmimationMoveSpeed;
                 }
                 Vector3 start = Actor.ObjectTransform.position;
                 Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);

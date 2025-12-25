@@ -296,8 +296,19 @@ public class PlayerController : MonoBehaviour
     {
         currAction = AssignedCharacter.HoverAction(0); //0 is MoveAction
         Debug.Log(AssignedCharacter.ghost);
-        ghost.SetMoveAction((MoveAction)currAction);
-        playerCamera.transform.SetParent(ghost.transform);
+        ghost.SetMovement((MoveAction)currAction);
+        //playerCamera.transform.SetParent(ghost.transform);
+
+        rightHandUI.SetActive(false);
+        abilityConfirmCanvas.SetActive(true);
+    }
+
+    public void OnSprintPressed()
+    {
+        currAction = AssignedCharacter.HoverAction(1); //1 is SprintAction
+        Debug.Log(AssignedCharacter.ghost);
+        ghost.SetMovement((Movement)currAction);
+        // playerCamera.transform.SetParent(ghost.transform);
 
         rightHandUI.SetActive(false);
         abilityConfirmCanvas.SetActive(true);

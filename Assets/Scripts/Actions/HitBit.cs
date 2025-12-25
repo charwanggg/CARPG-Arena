@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class HitBit : IActionBit
+public class HitBit : MonoBehaviour, IActionBit
 {
     public ICharacter Actor { get; set; }
     public ICharacter Target { get; set; }
@@ -50,6 +50,7 @@ public class HitBit : IActionBit
             else
             {
                 info = "hit";
+                DuelManager.Instance.CallHitStun();
                 Actor.HandleOnHit();
             }
             int postMit = Target.TakeDamage((int)Damage, NegationPen);
@@ -70,4 +71,6 @@ public class HitBit : IActionBit
             //PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
     }
+
+    
 }

@@ -77,7 +77,6 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
                 playerController.ghost.STM += skillAction.STMCost;
             }
         }
-           
     }
 
 }
