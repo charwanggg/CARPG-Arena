@@ -9,8 +9,7 @@ public class Ghost : MonoBehaviour
     [SerializeField] GameObject canvas;
     [SerializeField] TextMeshProUGUI stepText;
     [SerializeField] GameObject ghostObj;
-    public bool isJumped { get; private set;}
-
+    public bool isJumped { get; set;}
     private Vector2Int currBoardPosition;
     public float HP { get; set; }
     public int _ac;
@@ -37,7 +36,7 @@ public class Ghost : MonoBehaviour
     public event System.Action<int, int> OnActionCountChanged;
     public Vector2Int boardPosition { get; private set; }
     private Stack<Vector2Int> positionStack;
-
+    private ICharacter character;
     void Start()
     {
         canvas.SetActive(false);
@@ -67,6 +66,7 @@ public class Ghost : MonoBehaviour
         STM = c.STM;
         ActionCount = ((Hero)c).ActionCount;
         boardPosition = c.BoardPosition;
+        character = c;
 
         ghostObj.transform.position = BattleField.BoardToWorldSpace(boardPosition);
         positionStack = new Stack<Vector2Int>();

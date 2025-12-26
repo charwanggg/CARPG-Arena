@@ -22,12 +22,14 @@ public interface ICharacter : IUnit
     CharacterAnimator CharAnimator { get; }
     IEnumerable<IAction> GetAvailableActions();
     void ReceiveHealing(int healAmount);
+    void RestorePoise(int p);
     int TakeDamage(int damage);
     int TakeDamage(int damage, float negationPenetration);
     int TakeDamageMitigated(int damage);
     int TakePoiseDamage(int poiseDamage);
     int ConsumeSTM(int amount);
     void ResetActionCount();
+    void SaveActionCount();
     void StartTurn();
     void EndTurn();
     void StartRound(int roundNum);

@@ -307,7 +307,7 @@ public class DuelManager : MonoBehaviour
     }
     public void CallHitStun()
     {
-        StartCoroutine(HitStun());
+        //StartCoroutine(HitStun());
     }
 
     private IEnumerator HitStun() {

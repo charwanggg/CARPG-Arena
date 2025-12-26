@@ -26,6 +26,7 @@ public class Hero : MonoBehaviour, ICharacter
             _ac = value;   
         }
     }
+    private int savedAC;
     [SerializeField] private int currHP;
     private int maxHP;
     [SerializeField] private int currSTM;
@@ -319,6 +320,11 @@ public class Hero : MonoBehaviour, ICharacter
         HP += healAmount;
         DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1.5f, this.ObjectTransform.position + Vector3.up * 3f);
     }
+
+    public void RestorePoise(int p)
+    {
+        Poise += p;
+    }
     public int TakeDamage(int damage)
     {
         HP -= damage;
@@ -359,7 +365,6 @@ public class Hero : MonoBehaviour, ICharacter
         Poise -= (int)postMit;
         return postMit;
     }
-
     public int ConsumeSTM(int amount)
     {
         STM -= amount;
@@ -387,6 +392,11 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public IAction HoverAction(int ID)
     {
+        if (DeclaredTurn.Count >= 1 && DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
+        {
+            Debug.Log("Previous Action forces Turn End");
+            return null;
+        }
         IAction a = GetActionByID(ID);
         if (a.ActionCost > ActionCount)
         {
@@ -488,6 +498,10 @@ public class Hero : MonoBehaviour, ICharacter
         {
             case 0: ret = new MoveAction(this); break; // MOVE ACTION
             case 1: ret = new SprintAction(this); break; // SPRINT ACTION
+            case 2: ret = new JumpAction(this); break;
+            case 3: ret = new JumpMoveAction(this); break;
+            case 4: ret = new JumpSprintAction(this); break;
+            case 5: ret = new SaveAction(this); break; 
             default: ret = new MoveAction(this); break;
         }
         return ret;
@@ -606,7 +620,15 @@ public class Hero : MonoBehaviour, ICharacter
     public void ResetActionCount()
     {
         Debug.Log("RESETTING AC");
-        ActionCount = Mathf.Clamp(_ac + 6, 0, 9);
+        ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
+    }
+
+    public void SaveActionCount()
+    {
+        savedAC = Mathf.Clamp(ActionCount, 0, 3);
+        Debug.Log("SAVED" + savedAC);
+        ActionCount = 0;
+        ghost.UpdateGhost(this);
     }
     public void AssignDuelID(int id)
     {

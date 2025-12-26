@@ -36,3 +36,8 @@ public interface FrontBackAim
 {
     void TargetFrontBack(int dir);
 }
+
+public interface EndsTurn
+{
+    
+}

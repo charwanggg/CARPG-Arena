@@ -26,7 +26,6 @@ public class PlayerController : MonoBehaviour
     public Ghost ghost { get; private set; }
     public void InitializeController()
     {
-
         playerCanvas.InitializeCanvas();
         ind.Hide();
         ghost = AssignedCharacter.ghost;
@@ -294,26 +293,61 @@ public class PlayerController : MonoBehaviour
 
     public void OnMovePressed()
     {
-        currAction = AssignedCharacter.HoverAction(0); //0 is MoveAction
-        Debug.Log(AssignedCharacter.ghost);
-        ghost.SetMovement((MoveAction)currAction);
-        //playerCamera.transform.SetParent(ghost.transform);
-
+        int i = AssignedCharacter.DeclaredTurn.Count - 1;
+        if (i >= 0 && AssignedCharacter.DeclaredTurn.ElementAt(i) is JumpAction)
+        {
+            AssignedCharacter.RefundAction(i);
+            currAction = AssignedCharacter.HoverAction(3); //3 is Jump Move;
+        } 
+        else
+        {
+            currAction = AssignedCharacter.HoverAction(0); //0 is MoveAction
+        }
+        ghost.SetMovement((Movement)currAction);  
         rightHandUI.SetActive(false);
         abilityConfirmCanvas.SetActive(true);
     }
 
     public void OnSprintPressed()
     {
-        currAction = AssignedCharacter.HoverAction(1); //1 is SprintAction
-        Debug.Log(AssignedCharacter.ghost);
-        ghost.SetMovement((Movement)currAction);
-        // playerCamera.transform.SetParent(ghost.transform);
+        int i = AssignedCharacter.DeclaredTurn.Count - 1;
+        if (i >= 0 && AssignedCharacter.DeclaredTurn.ElementAt(i) is JumpAction)
+        {
+            AssignedCharacter.RefundAction(i);
+            currAction = AssignedCharacter.HoverAction(4); //3 is Jump Sprint;
+        } 
+        else
+        {
+            currAction = AssignedCharacter.HoverAction(1); //1 is Sprint
+        }
 
+        ghost.SetMovement((Movement)currAction);
         rightHandUI.SetActive(false);
         abilityConfirmCanvas.SetActive(true);
     }
 
+    public void OnSavePressed()
+    {
+        currAction = AssignedCharacter.HoverAction(5);
+        rightHandUI.SetActive(false);
+        abilityConfirmCanvas.SetActive(true);
+    }
+
+
+    public void OnJumpPressed()
+    {
+        currAction = AssignedCharacter.HoverAction(2); //2 is Jump
+
+        // ghost.isJumped = true;
+        // AssignedCharacter.OnRemoveAction += (a) =>
+        // {
+        //     ghost.isJumped = false;
+        //     AssignedCharacter.OnRemoveAction
+        // };
+
+        rightHandUI.SetActive(false);
+        abilityConfirmCanvas.SetActive(true);
+    }
     public void OnLockIn()
     {
         if (AssignedCharacter.DeclaredTurn.Count > 0)
