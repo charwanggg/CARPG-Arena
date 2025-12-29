@@ -33,6 +33,8 @@ public class Hero : MonoBehaviour, ICharacter
     private int maxSTM;
     [SerializeField] private int currPoise;
     private int maxPoise;
+    [SerializeField] private GameObject _charSkill;
+    public ICharacterSkill CharacterSkill;
     [SerializeField] private GameObject[] gameObjectInventory;
     [Header("UI References")]
     public IWeapon[] Inventory { get; private set; }
@@ -75,8 +77,9 @@ public class Hero : MonoBehaviour, ICharacter
         private set
         {
             int newVal = Mathf.Clamp(value, 0, maxSTM);
+            int change = newVal - currSTM;
             currSTM = newVal;
-            OnSTMChanged?.Invoke(newVal - currSTM);
+            OnSTMChanged?.Invoke(change);
         }
     }
     public int MaxSTM => maxSTM;
@@ -211,6 +214,8 @@ public class Hero : MonoBehaviour, ICharacter
                 dm.PlayerEndsRound(this);
             }
         };
+        
+        if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
     }
 
     public void MoveTo(Vector2Int boardLoc)
@@ -392,12 +397,22 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public IAction HoverAction(int ID)
     {
-        if (DeclaredTurn.Count >= 1 && DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
-        {
-            Debug.Log("Previous Action forces Turn End");
-            return null;
-        }
         IAction a = GetActionByID(ID);
+        int i = DeclaredTurn.Count - 1;
+        if (i >= 0)
+        {
+            if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
+            {
+                Debug.Log("Previous Action forces Turn End");
+                return null;
+            }
+            if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
+            {
+                if (ID == 0) {RefundAction(i); return HoverAction(3);}
+                if (ID == 1) {RefundAction(i); return HoverAction(4);}   
+            }   
+        }
+        
         if (a.ActionCost > ActionCount)
         {
             Debug.Log("Not enough Action Count");
@@ -408,6 +423,11 @@ public class Hero : MonoBehaviour, ICharacter
             hoveredAction = a;
             return hoveredAction;
         }
+    }
+
+    public void UnhoverAction()
+    {
+        hoveredAction = null;
     }
     public void LockInHoveredAction()
     {
@@ -481,7 +501,16 @@ public class Hero : MonoBehaviour, ICharacter
         {
             return GetBasicAction(skillID);
         }
+        if (weapon == 9)
+        {
+            return GetCharacterSkillAction(skillID);
+        }
         return Inventory[weapon].GetAction(skillID);
+    }
+
+    public IAction GetCharacterSkillAction(int ID)
+    {
+        return CharacterSkill.GetSkillAction(ID, this);
     }
 
     public IReaction GetReactionByID(int ID)
@@ -619,14 +648,14 @@ public class Hero : MonoBehaviour, ICharacter
     public void Stun(int a) { ActionCount -= a; }
     public void ResetActionCount()
     {
-        Debug.Log("RESETTING AC");
+        // Debug.Log("RESETTING AC");
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
     }
 
     public void SaveActionCount()
     {
         savedAC = Mathf.Clamp(ActionCount, 0, 3);
-        Debug.Log("SAVED" + savedAC);
+        // Debug.Log("SAVED" + savedAC);
         ActionCount = 0;
         ghost.UpdateGhost(this);
     }

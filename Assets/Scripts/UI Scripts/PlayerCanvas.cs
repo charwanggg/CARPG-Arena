@@ -17,6 +17,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private PlayerAlerts playerAlerts;
     [SerializeField] private ActionCountContainer actionCountContainer;
+    [SerializeField] private SkillCard SkillCardPrefab;
 
     [Header("Right Hand Menu")]
     [SerializeField] private GameObject buttons;
@@ -29,6 +30,9 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
+
+    [Header("Soul Flare")]
+    [SerializeField] private Transform soulflareLayout;
 
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
@@ -101,6 +105,17 @@ public class PlayerCanvas : MonoBehaviour
             }
         }
 
+        if (AssignedCharacter.CharacterSkill != null)
+        {
+            for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
+            {
+                int skillID = i + 100;
+                SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
+                charSkillCard.InitializeCard(pc, skillID);
+            }
+        }
+            
+ 
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
         AssignedCharacter.OnRemoveAction += (a) => UpdateTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();

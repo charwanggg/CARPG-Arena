@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -5,10 +6,12 @@ using UnityEngine;
 public class CameraManager : MonoBehaviour
 {
     [SerializeField] private Transform DefaultTransform;
+    [SerializeField] private Transform TopDownTransform;
     public float minDistance = 3f;
     public float maxDistance = 30f;
     public int iterations = 20;
     private static CameraManager instance;
+    private Dictionary<Transform, Coroutine> activeCoroutines;
     public static CameraManager Instance
     {
         get
@@ -26,6 +29,7 @@ public class CameraManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+        activeCoroutines = new Dictionary<Transform, Coroutine>();
     }
 
     public void FocusCamera(Transform camera, Vector3 location)
@@ -79,49 +83,88 @@ public class CameraManager : MonoBehaviour
         float angleDeg = Random.Range(0, 360);
         float angleRad = angleDeg * Mathf.Deg2Rad;
 
-        float radius = Random.Range(requiredDistance, 12);
+        float radius = Random.Range(requiredDistance + 3, 12);
         float x = Mathf.Cos(angleRad) * radius;
         float z = Mathf.Sin(angleRad) * radius;
 
         float yAngleDeg = Random.Range(20, 90) * Mathf.Deg2Rad;
         float y = Mathf.Sin(yAngleDeg) * radius;
         Vector3 dir = Vector3.Normalize(new Vector3(x, y, z));
-        camera.transform.position = new Vector3(x, y, z) + centroid;
-        camera.transform.LookAt(centroid + new Vector3(0, 2, 0));
+        Vector3 targetPos = new Vector3(x, y, z) + centroid;
+        Quaternion targetRot = Quaternion.LookRotation(
+            centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
+        StartCoroutine(LerpTransform(camera.transform, targetPos, targetRot, 0.35f));
     }
 
-    private bool AllPointsVisible(Camera camera, List<Vector3> pts, Vector3 camPos, Quaternion camRot)
+    public void SetCamera(Transform camera, CameraView camView)
     {
-        foreach (var p in pts)
-            if (!IsPointVisible(camera, p, camPos, camRot))
-                return false;
-        return true;
+        if (activeCoroutines.TryGetValue(camera, out Coroutine routine) && routine != null)
+        {
+            StopCoroutine(routine);
+            activeCoroutines.Remove(camera);
+        } 
+        switch (camView)
+        {
+            case CameraView.Default: activeCoroutines[camera] = StartCoroutine(LerpTransform(camera.transform, DefaultTransform, 0.25f)); break;
+            case CameraView.TopDown: activeCoroutines[camera] = StartCoroutine(LerpTransform(camera.transform, TopDownTransform, 0.25f)); break;
+            default: StartCoroutine(LerpTransform(camera.transform, DefaultTransform, 0.25f)); break;
+        }
     }
 
-    private bool IsPointVisible(Camera camera, Vector3 point, Vector3 camPos, Quaternion camRot)
+    private void CameraFaceCharacter(IUnit unit)
     {
-        // Build custom view matrix
-        Matrix4x4 view = Matrix4x4.TRS(camPos, camRot, Vector3.one).inverse;
-
-        // Project point into clip space
-        Vector3 worldToView = view.MultiplyPoint(point);
-        Vector4 clip = camera.projectionMatrix * new Vector4(worldToView.x, worldToView.y, worldToView.z, 1f);
-
-        // Behind camera?
-        if (clip.w <= 0) return false;
-
-        // Convert to NDC
-        Vector3 ndc = new Vector3(clip.x, clip.y, clip.z) / clip.w;
-
-        // Check NDC bounds
-        return Mathf.Abs(ndc.x) <= 1f &&
-               Mathf.Abs(ndc.y) <= 1f &&
-               ndc.z >= -1f && ndc.z <= 1f;
+        
     }
 
-    
-    public void CameraToDefault(Transform camera)
+    private IEnumerator LerpTransform(Transform camera, Transform target, float duration)
     {
-        camera.SetPositionAndRotation(DefaultTransform.position, DefaultTransform.rotation);
+        Vector3 startPos = camera.position;
+        Quaternion startRot = camera.rotation;
+
+        float t = 0f;
+        float t1 = t;
+        while (t < 1f)
+        {
+            t += Time.deltaTime / duration;
+            t1 = Mathf.SmoothStep(0f, 1f, t);
+
+            camera.position = Vector3.Lerp(startPos, target.position, t1);
+            camera.rotation = Quaternion.Slerp(startRot, target.rotation, t1);
+
+            yield return null;
+        }
+
+        // Snap exactly at the end
+        camera.position = target.position;
+        camera.rotation = target.rotation;
     }
+
+    private IEnumerator LerpTransform(Transform camera, Vector3 targetPos, Quaternion targetRot, float duration)
+    {
+        Vector3 startPos = camera.position;
+        Quaternion startRot = camera.rotation;
+
+        float t = 0f;
+        float t1 = t;
+        while (t < 1f)
+        {
+            t += Time.deltaTime / duration;
+            t1 = Mathf.SmoothStep(0f, 1f, t);
+
+            camera.position = Vector3.Lerp(startPos, targetPos, t1);
+            camera.rotation = Quaternion.Slerp(startRot, targetRot, t1);
+
+            yield return null;
+        }
+
+        // Snap exactly at the end
+        camera.position = targetPos;
+        camera.rotation = targetRot;
+    }
+}
+
+public enum CameraView
+{
+    Default,
+    TopDown,
 }

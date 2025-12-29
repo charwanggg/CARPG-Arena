@@ -102,9 +102,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 skillObj.HitVFX.Play();
                 skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
+                // yield return new WaitForSeconds(1f);
+                // skillObj.SlashVFX.Stop();
+                // skillObj.HitVFX.Stop();
             }
         }
 

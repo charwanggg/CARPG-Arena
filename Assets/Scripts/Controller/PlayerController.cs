@@ -41,9 +41,9 @@ public class PlayerController : MonoBehaviour
                 locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
                 CameraManager.Instance.FocusCamera(playerCamera, locations);
             }
-            else if (r is MoveAction)
+            else if (r is Movement)
             {
-                MoveAction m = (MoveAction)r;
+                Movement m = (Movement)r;
                 List<Vector3> locations = new List<Vector3>();
                 locations.Add(BattleField.BoardToWorldSpace(m.Destination));
                  IAction a = (IAction)r;
@@ -60,8 +60,9 @@ public class PlayerController : MonoBehaviour
         };
         DuelManager.Instance.OnResolutionEnded += (c) =>
         {
-            CameraManager.Instance.CameraToDefault(playerCamera.transform);
+            CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
         };
+        CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
     }
     // Update is called once per frame
     void Update()
@@ -278,6 +279,11 @@ public class PlayerController : MonoBehaviour
             {
                 ((ICustomUI)currAction).OnOpenUI(playerCamera);
             }
+            if (currAction is Movement)
+            {
+                ghost.SetMovement((Movement)currAction);
+                CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.TopDown);
+            }
         }
     }
 
@@ -293,37 +299,12 @@ public class PlayerController : MonoBehaviour
 
     public void OnMovePressed()
     {
-        int i = AssignedCharacter.DeclaredTurn.Count - 1;
-        if (i >= 0 && AssignedCharacter.DeclaredTurn.ElementAt(i) is JumpAction)
-        {
-            AssignedCharacter.RefundAction(i);
-            currAction = AssignedCharacter.HoverAction(3); //3 is Jump Move;
-        } 
-        else
-        {
-            currAction = AssignedCharacter.HoverAction(0); //0 is MoveAction
-        }
-        ghost.SetMovement((Movement)currAction);  
-        rightHandUI.SetActive(false);
-        abilityConfirmCanvas.SetActive(true);
+        OnAbilityPressed(0);
     }
 
     public void OnSprintPressed()
     {
-        int i = AssignedCharacter.DeclaredTurn.Count - 1;
-        if (i >= 0 && AssignedCharacter.DeclaredTurn.ElementAt(i) is JumpAction)
-        {
-            AssignedCharacter.RefundAction(i);
-            currAction = AssignedCharacter.HoverAction(4); //3 is Jump Sprint;
-        } 
-        else
-        {
-            currAction = AssignedCharacter.HoverAction(1); //1 is Sprint
-        }
-
-        ghost.SetMovement((Movement)currAction);
-        rightHandUI.SetActive(false);
-        abilityConfirmCanvas.SetActive(true);
+        OnAbilityPressed(1);
     }
 
     public void OnSavePressed()
@@ -337,14 +318,6 @@ public class PlayerController : MonoBehaviour
     public void OnJumpPressed()
     {
         currAction = AssignedCharacter.HoverAction(2); //2 is Jump
-
-        // ghost.isJumped = true;
-        // AssignedCharacter.OnRemoveAction += (a) =>
-        // {
-        //     ghost.isJumped = false;
-        //     AssignedCharacter.OnRemoveAction
-        // };
-
         rightHandUI.SetActive(false);
         abilityConfirmCanvas.SetActive(true);
     }
@@ -361,6 +334,14 @@ public class PlayerController : MonoBehaviour
         {
             Debug.Log("Please consume at least 1 Action Count");
         }
+    }
+
+    public void CancelHoveredAction()
+    {
+        // AssignedCharacter.UnhoverAction();
+        PlayerLocksInHovered();
+        AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
+        CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
     }
 
     public void PlayerLocksInHovered()
@@ -395,6 +376,7 @@ public class PlayerController : MonoBehaviour
                 ghost.EndAction();
             }
         }
+        CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
         ind.Hide();
         ind.Reset();
     }
