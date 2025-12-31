@@ -72,7 +72,7 @@ public class PlayerCanvas : MonoBehaviour
             int d = i;
             players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
             nameCards[i].nameText.text = players[i].Name;
-
+            nameCards[i].Icon.sprite = players[i].Icon; 
             nameCards[i].ActionCountContainer.InitializeActionCountContainer();
             
             
@@ -114,7 +114,6 @@ public class PlayerCanvas : MonoBehaviour
                 charSkillCard.InitializeCard(pc, skillID);
             }
         }
-            
  
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
         AssignedCharacter.OnRemoveAction += (a) => UpdateTurnDeclaration();
@@ -132,7 +131,7 @@ public class PlayerCanvas : MonoBehaviour
             playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
-            ToggleRightHandToScreen(2);
+            ToggleRightHandToScreen(3);
         };
         AssignedCharacter.OnDeclareTurn += (a) =>
         {

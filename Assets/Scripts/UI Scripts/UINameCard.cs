@@ -5,6 +5,7 @@ using TMPro;
 public class UINameCard : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public Image Icon;
     public Slider HPRedSlider;
     public Slider HPWhiteSlider;
     public Slider STMSlider;

@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 
-public class DodgeReaction : IReaction, IHandlesInput
+public class DodgeReaction : IReaction, IHandlesInput, Movement
 {
     private Hero reactor;
     public string Name => "Dodge";
@@ -13,6 +13,8 @@ public class DodgeReaction : IReaction, IHandlesInput
     public string ResolutionInfo => "Dodge!";
     public GameObject Token => TokenManager.Instance.DodgeToken;
     private MoveAction dodgeMove;
+    public int spacesLeft => dodgeMove.spacesLeft;
+    public Vector2Int Destination => dodgeMove.Destination;
     private bool moveQueued;
     private int focusCost;
     public DodgeReaction(Hero p)

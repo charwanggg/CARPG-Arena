@@ -11,7 +11,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect HealVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Healing Light";
     public bool isUsedThisRound;
@@ -21,7 +20,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
         subscribed = false;
-        HitVFX.enabled = false;
         HealVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
@@ -111,9 +109,8 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                     Target.ReceiveHealing((int) heal);
                 }
 
-                yield return new WaitForSeconds(1f);
-                skillObj.HealVFX.Stop();
-                skillObj.HitVFX.Stop();
+                // yield return new WaitForSeconds(1f);
+                // skillObj.HealVFX.Stop();
                 skillObj.isUsedThisRound = true;
             }
         }

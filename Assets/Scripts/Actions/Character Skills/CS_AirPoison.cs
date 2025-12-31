@@ -11,7 +11,11 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     public int NumberOfActions => 1;
     [SerializeField] public GameObject Token;
     public VisualEffect vfx;
-    
+
+    void Start()
+    {
+        vfx.Stop();
+    }
     public IAction GetSkillAction(int i, Hero a)
     {
         switch (i)

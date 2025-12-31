@@ -294,6 +294,11 @@ public class PlayerController : MonoBehaviour
         {
             rightHandUI.SetActive(false);
             abilityConfirmCanvas.SetActive(true);
+            if (currReaction is Movement)
+            {
+                ghost.SetMovement((Movement)currAction);
+                CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.TopDown);
+            }
         }
     }
 
