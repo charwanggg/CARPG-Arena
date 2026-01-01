@@ -15,6 +15,7 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
     private MoveAction dodgeMove;
     public int spacesLeft => dodgeMove.spacesLeft;
     public Vector2Int Destination => dodgeMove.Destination;
+    public List<Vector2Int> path => dodgeMove.path;
     private bool moveQueued;
     private int focusCost;
     public DodgeReaction(Hero p)

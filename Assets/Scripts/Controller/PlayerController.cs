@@ -24,10 +24,11 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject rightHandUI;
     [SerializeField] private Indicator ind;
     public Ghost ghost { get; private set; }
+
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
-        ind.Hide();
+        ind.HideAll();
         ghost = AssignedCharacter.ghost;
 
         DuelManager.Instance.OnResolvable += (r) =>
@@ -78,6 +79,23 @@ public class PlayerController : MonoBehaviour
             {
                 if (currReaction is IHandlesInput) ((IHandlesInput)currReaction).HandleInput(this);
                 else HandleReactionInput();
+            }
+
+            if (LeftClicked())
+            {
+                Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+                RaycastHit hit;
+                if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+                {
+                    GameObject hitObject = hit.collider.gameObject;
+                    ICharacter c = hitObject.GetComponentInParent<ICharacter>();
+                    if (c != null && c.DuelID != null)
+                    {
+                        playerCanvas.ToggleNameCardTo((int) c.DuelID);
+                    }
+                    // ind.Show();
+                    // ind.Indicate(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
+                }
             }
         }
 
@@ -133,7 +151,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         Space s;
-        ind.Show();
+        ind.Show(IndicatorType.Square);
 
         if (Input.GetKeyUp(KeyCode.Backspace))
         {
@@ -145,11 +163,13 @@ public class PlayerController : MonoBehaviour
         {
             s = hit.collider.GetComponent<Space>();
             GameObject hitObject = hit.collider.gameObject;
-            ind.Indicate(hitObject.transform.position, 1f);
+            ind.IndicateSquare(hitObject.transform.position, 1f);
             if (LeftClicked())
             {
                 Vector2Int a = ((MovementAim)input).PathTo(s.boardPosition);
                 ghost.MoveTo(a);
+                ind.Show(IndicatorType.Line);
+                ind.SetLineRenderer((Movement)input);
             }
         }
     }
@@ -207,8 +227,8 @@ public class PlayerController : MonoBehaviour
                 currTarget = c;
                 ((SingleTarget)input).TargetCharacter(c);
             }
-            ind.Show();
-            ind.Indicate(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
+            ind.Show(IndicatorType.Square);
+            ind.IndicateSquare(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
         }
     }
 
@@ -227,8 +247,8 @@ public class PlayerController : MonoBehaviour
                     currTarget = c;
                     ((SingleTarget)input).TargetCharacter(c);
                 }
-                ind.Show();
-                ind.Indicate(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
+                ind.Show(IndicatorType.Square);
+                ind.IndicateSquare(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
             }
         }
     }
@@ -237,11 +257,11 @@ public class PlayerController : MonoBehaviour
     {
         Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
-        ind.Show();
+        ind.Show(IndicatorType.Square);
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
         {
             GameObject hitObject = hit.collider.gameObject;
-            ind.Indicate(hitObject.transform.position, 1f);
+            ind.IndicateSquare(hitObject.transform.position, 1f);
             if (LeftClicked())
             {
                 ((SpaceTarget)input).TargetSpace(hitObject.GetComponent<Space>().boardPosition);
@@ -332,7 +352,7 @@ public class PlayerController : MonoBehaviour
         {
             playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
-            ind.Hide();
+            ind.HideAll();
             playerCanvas.ToggleRightHandToScreen(-1);
         }
         else
@@ -382,8 +402,8 @@ public class PlayerController : MonoBehaviour
             }
         }
         CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
-        ind.Hide();
-        ind.Reset();
+        ind.HideAll();
+        ind.ResetAll();
     }
 
     private bool LeftClicked()

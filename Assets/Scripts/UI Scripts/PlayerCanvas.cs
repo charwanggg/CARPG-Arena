@@ -151,9 +151,26 @@ public class PlayerCanvas : MonoBehaviour
         };
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
         ToggleRightHandToScreen(-1);
+        ToggleNameCardTo(-1);
     }
     void Update()
     {
+    }
+
+    public void ToggleNameCardTo(int DuelID)
+    {
+        for (int i = 0; i < nameCards.Length; i++)
+        {
+            if (i == DuelID || i == AssignedCharacter.DuelID)
+            {
+                nameCards[i].gameObject.SetActive(true);
+            } 
+            else
+            {
+                nameCards[i].gameObject.SetActive(false);
+            }
+            
+        }
     }
 
     public void UpdateSTMSlider(int playerID)

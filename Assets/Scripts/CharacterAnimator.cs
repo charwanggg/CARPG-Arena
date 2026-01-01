@@ -39,6 +39,7 @@ public class CharacterAnimator : MonoBehaviour
         else
         {
             string id = "Anim" + currID;
+            clip.legacy = true;
             animationIDs[clip] = currID;
             animation.AddClip(clip, id);
             currID++;

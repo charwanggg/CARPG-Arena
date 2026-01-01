@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Indicator : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private GameObject indObj;
+    [SerializeField] private GameObject squareIndicator;
+    [SerializeField] private LineRenderer lineIndicator;
     void Awake()
     {
 
@@ -18,28 +20,78 @@ public class Indicator : MonoBehaviour
 
     }
 
-    public void MoveIndicator(Vector2Int boardPosition)
+    public void MoveSquareIndicator(Vector2Int boardPosition)
     {
-        indObj.transform.position = BattleField.BoardToWorldSpace(boardPosition) + new Vector3(0, 0.9f, 0);
+        squareIndicator.transform.position = BattleField.BoardToWorldSpace(boardPosition) + new Vector3(0, 0.9f, 0);
     }
-    public void Indicate(Vector3 worldPosition, float scale)
+    public void IndicateSquare(Vector3 worldPosition, float scale)
     {
-        indObj.transform.position = worldPosition + new Vector3(0, 0.9f, 0);
-        indObj.transform.localScale = new Vector3(scale * BattleField.Instance.meter, 1f, scale * BattleField.Instance.meter);
-    }
-
-    public void Hide()
-    {
-        indObj.SetActive(false);
+        squareIndicator.transform.position = worldPosition + new Vector3(0, 0.9f, 0);
+        squareIndicator.transform.localScale = new Vector3(scale * BattleField.Instance.meter, 1f, scale * BattleField.Instance.meter);
     }
 
-    public void Show()
+    public void SetLineRenderer(Movement m)
     {
-        indObj.SetActive(true);
+        List<Vector3> positions = new List<Vector3>();
+        List<Vector2Int> boardPos = m.path;
+        foreach (Vector2Int v2 in boardPos)
+        {
+            positions.Add(BattleField.BoardToWorldSpace(v2) + Vector3.up * 0.7f);
+        }
+        lineIndicator.positionCount = positions.Count;
+        lineIndicator.SetPositions(positions.ToArray());
+    }    
+
+    public void Hide(IndicatorType it)
+    {
+        switch (it)
+        {
+            case IndicatorType.Square: squareIndicator.SetActive(false); break;
+            case IndicatorType.Line: lineIndicator.gameObject.SetActive(false); break;
+            default: HideAll(); break;
+        }
     }
 
-    public void Reset()
+    public void HideAll()
     {
-        indObj.transform.localScale = new Vector3(BattleField.Instance.meter, 1f, BattleField.Instance.meter);
+        squareIndicator.SetActive(false);
+        lineIndicator.gameObject.SetActive(false);
     }
+
+    public void Show(IndicatorType it)
+    {
+        switch (it)
+        {
+            case IndicatorType.Square: squareIndicator.SetActive(true); break;
+            case IndicatorType.Line: lineIndicator.gameObject.SetActive(true); break;
+            default: break;
+        }
+    }
+
+    public void ShowAll()
+    {
+        squareIndicator.SetActive(true);
+        lineIndicator.gameObject.SetActive(true);
+    }
+    public void Reset(IndicatorType it)
+    {
+        switch (it)
+        {
+            case IndicatorType.Square: squareIndicator.transform.localScale = new Vector3(BattleField.Instance.meter, 1f, BattleField.Instance.meter); break;
+            case IndicatorType.Line: lineIndicator.positionCount = 0; break;
+            default: ResetAll(); break;
+        }
+    }
+
+    public void ResetAll()
+    {
+        squareIndicator.transform.localScale = new Vector3(BattleField.Instance.meter, 1f, BattleField.Instance.meter);
+        lineIndicator.positionCount = 0; 
+    }
+}
+
+public enum IndicatorType
+{
+    Square,
+    Line,
 }

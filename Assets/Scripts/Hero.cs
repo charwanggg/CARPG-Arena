@@ -11,6 +11,7 @@ public class Hero : MonoBehaviour, ICharacter
     */
     [SerializeField] private string _name;
     [SerializeField] private Sprite icon;
+    [SerializeField] private WorldSpaceHealthBar worldSpaceHealthBar;
     public Sprite Icon => icon;
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
@@ -163,6 +164,8 @@ public class Hero : MonoBehaviour, ICharacter
             Inventory[0],
             Inventory[1]
         };
+
+        worldSpaceHealthBar.Initialize(this);
     }
 
     private List<IBuff> _buffs;

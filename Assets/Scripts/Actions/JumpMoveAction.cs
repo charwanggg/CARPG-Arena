@@ -14,7 +14,20 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     public bool IsAttack => false;
     public int spacesLeft {get; private set; }
     public ICharacter Actor { get; private set; }
+    public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
+    public List<Vector2Int> path
+    {
+        get
+        {
+            List<Vector2Int> ret = new List<Vector2Int>
+            {
+                Starting,
+                Destination
+            };
+            return ret;
+        }
+    }
 
     //PRIVATE
     private float AmimationMoveSpeed;
@@ -23,8 +36,9 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
-        moves = new List<MoveBit>();
         spacesLeft = a.MoveSpeed;
+        Starting = Actor.ghost.boardPosition;
+        Destination = Actor.ghost.boardPosition;
     }
 
     public List<IActionBit> Bits
@@ -37,7 +51,6 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         }
     }
     public GameObject Token => TokenManager.Instance.MoveToken;
-    private List<MoveBit> moves;
     public IAction Copy()
     {
         return null;

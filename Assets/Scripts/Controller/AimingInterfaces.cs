@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public interface CardinalAiming
 {
@@ -29,6 +30,7 @@ public interface MovementAim
 
 public interface Movement
 {
+    List<Vector2Int> path {get; }
     int spacesLeft { get; }
     Vector2Int Destination { get; }
 }

@@ -16,6 +16,19 @@ public class SprintAction : IAction, Movement, MovementAim
     public int spacesLeft => mhelper.SpacesLeft;
     public ICharacter Actor { get; private set; }
     public Vector2Int Destination => mhelper.Destination;
+    public List<Vector2Int> path
+    {
+        get
+        {
+            List<Vector2Int> ret = new List<Vector2Int>();
+            ret.Add(mhelper.Starting);
+            foreach (MoveBit m in mhelper.Moves)
+            {
+                ret.Add(m.destination);
+            }
+            return ret;
+        }
+    }
 
     //PRIVATE
     private float AmimationMoveSpeed;
