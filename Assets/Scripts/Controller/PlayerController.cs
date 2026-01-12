@@ -21,7 +21,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Camera playerCamera;
     [SerializeField] private Camera UIcamera;
     [SerializeField] private GameObject abilityConfirmCanvas;
-    [SerializeField] private GameObject rightHandUI;
     [SerializeField] private Indicator ind;
     public Ghost ghost { get; private set; }
 
@@ -284,6 +283,7 @@ public class PlayerController : MonoBehaviour
     {
         isEnabled = b;
         playerCanvas.GetComponent<Canvas>().enabled = b;
+        //playerCanvas.gameObject.SetActive(b);
         playerCamera.gameObject.SetActive(b);
         UIcamera.gameObject.SetActive(b);
     }
@@ -293,7 +293,7 @@ public class PlayerController : MonoBehaviour
         currAction = AssignedCharacter.HoverAction(id);
         if (currAction != null)
         {
-            rightHandUI.SetActive(false);
+            playerCanvas.rightHand.Hide();
             abilityConfirmCanvas.SetActive(true);
             if (currAction is ICustomUI)
             {
@@ -312,7 +312,7 @@ public class PlayerController : MonoBehaviour
         currReaction = AssignedCharacter.DeclareReaction(id);
         if (currReaction is IHandlesInput)
         {
-            rightHandUI.SetActive(false);
+            playerCanvas.rightHand.Hide();
             abilityConfirmCanvas.SetActive(true);
             if (currReaction is Movement)
             {
@@ -335,7 +335,7 @@ public class PlayerController : MonoBehaviour
     public void OnSavePressed()
     {
         currAction = AssignedCharacter.HoverAction(5);
-        rightHandUI.SetActive(false);
+        playerCanvas.rightHand.Hide();
         abilityConfirmCanvas.SetActive(true);
     }
 
@@ -343,7 +343,7 @@ public class PlayerController : MonoBehaviour
     public void OnJumpPressed()
     {
         currAction = AssignedCharacter.HoverAction(2); //2 is Jump
-        rightHandUI.SetActive(false);
+        playerCanvas.rightHand.Hide();
         abilityConfirmCanvas.SetActive(true);
     }
     public void OnLockIn()
@@ -353,7 +353,7 @@ public class PlayerController : MonoBehaviour
             playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
             ind.HideAll();
-            playerCanvas.ToggleRightHandToScreen(-1);
+            playerCanvas.rightHand.ToggleTo(-1);
         }
         else
         {
@@ -376,7 +376,7 @@ public class PlayerController : MonoBehaviour
             if (currAction.isInputComplete)
             {
                 AssignedCharacter.LockInHoveredAction();
-                rightHandUI.SetActive(true);
+                playerCanvas.rightHand.Reopen();
                 abilityConfirmCanvas.SetActive(false);
                 if (currAction is ICustomUI)
                 {
@@ -391,7 +391,7 @@ public class PlayerController : MonoBehaviour
             if ((currReaction is IHandlesInput && ((IHandlesInput)currReaction).isInputComplete) ||
             !(currAction is IHandlesInput))
             {
-                rightHandUI.SetActive(true);
+                playerCanvas.rightHand.Reopen();
                 abilityConfirmCanvas.SetActive(false);
                 if (currAction is ICustomUI)
                 {

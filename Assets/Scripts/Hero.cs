@@ -223,9 +223,13 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void MoveTo(Vector2Int boardLoc)
     {
-        if (BattleField.Instance.isLegalSpace(boardLoc))
+        if (BattleField.Instance.UnitCanMoveTo(boardLoc))
         {
             BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnCharacterExit(
+                this, BattleField.Instance.Board[boardLoc.x, boardLoc.y]);
+            BattleField.Instance.Board[boardLoc.x, boardLoc.y].OnCharacterEnter(
+                this, BattleField.Instance.Board[BoardPosition.x, BoardPosition.y]);
             BoardPosition = boardLoc;
             BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
             //this.transform.position = BattleField.BoardToWorldSpace(boardLoc);

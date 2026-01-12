@@ -97,7 +97,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 {
                     int x = origin.x;
                     int y = origin.y + i;
-                    if (BattleField.Instance.isLegalSpace(new Vector2Int(x, y)))
+                    if (BattleField.Instance.UnitCanMoveTo(new Vector2Int(x, y)))
                     {
                         IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
                         if (unit != null && unit is ICharacter)
@@ -112,7 +112,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         }
                     }
                     x = Actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
-                    if (BattleField.Instance.isLegalSpace(new Vector2Int(x, y)))
+                    if (BattleField.Instance.UnitCanMoveTo(new Vector2Int(x, y)))
                     {
                         IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
                         if (unit != null && unit is ICharacter)

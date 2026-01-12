@@ -17,6 +17,10 @@ public class MoveBit : IActionBit
 
     public void Resolve(out string info)
     {
+        if (BattleField.Instance.SpaceAt(destination))
+        {
+            
+        }
         unit.MoveTo(destination);
         info = "success";
     }   

@@ -252,6 +252,7 @@ public class DuelManager : MonoBehaviour
 
     private void NewRound()
     {
+        OnRoundEnd?.Invoke();
         RoundNumber++;
         Debug.Log("Round " + RoundNumber + " begins");
         round = new Round(round.NextRoundInitalOrder());

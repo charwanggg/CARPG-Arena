@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -22,6 +21,7 @@ public class PlayerCanvas : MonoBehaviour
     [Header("Right Hand Menu")]
     [SerializeField] private GameObject buttons;
     [SerializeField] private GameObject[] screens;
+    public RightHandUI rightHand;
 
     [Header("Weapon Canvas")]
     [SerializeField] private GameObject weaponCard;
@@ -75,7 +75,6 @@ public class PlayerCanvas : MonoBehaviour
             nameCards[i].Icon.sprite = players[i].Icon; 
             nameCards[i].ActionCountContainer.InitializeActionCountContainer();
             
-            
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
 
@@ -123,7 +122,8 @@ public class PlayerCanvas : MonoBehaviour
         {
             turnDeclaration.SetActive(true);
             playerAlerts.WriteAlert("Your Turn");
-            ToggleRightHandToScreen(-1);
+            rightHand.ToggleTo(-1);
+            //ToggleRightHandToScreen(-1);
         };
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
@@ -131,7 +131,8 @@ public class PlayerCanvas : MonoBehaviour
             playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
-            ToggleRightHandToScreen(3);
+            rightHand.ToggleTo(3);
+            //ToggleRightHandToScreen(3);
         };
         AssignedCharacter.OnDeclareTurn += (a) =>
         {
@@ -150,7 +151,7 @@ public class PlayerCanvas : MonoBehaviour
             actionOrder.MakeNewRound(a);
         };
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
-        ToggleRightHandToScreen(-1);
+        rightHand.ToggleTo(-1);
         ToggleNameCardTo(-1);
     }
     void Update()
@@ -315,34 +316,6 @@ public class PlayerCanvas : MonoBehaviour
         foreach (GameObject child in children)
         {
             Destroy(child);
-        }
-    }
-
-    public void ToggleRightHandToScreen(int ind)
-    {
-        if (ind == -1)
-        {
-            buttons.SetActive(true);
-            foreach (GameObject g in screens)
-            {
-                g.SetActive(false);
-            }
-        }
-        else
-        {
-            buttons.SetActive(false);
-            for (int i = 0; i < screens.Length; i++)
-            {
-                if (i == ind)
-                {
-                    screens[i].SetActive(true);
-                }
-                else
-                {
-                    screens[i].SetActive(false);
-                }
-                
-            }
         }
     }
 }

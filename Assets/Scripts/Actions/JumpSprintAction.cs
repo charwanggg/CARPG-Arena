@@ -94,7 +94,7 @@ public class JumpSprintAction : IAction, Movement, SpaceTarget
     {
         if (BattleField.InStepRange(spacesLeft, Actor.ghost.boardPosition, boardSpace))
         {
-            if (BattleField.Instance.isLegalSpace(boardSpace))
+            if (BattleField.Instance.UnitCanMoveTo(boardSpace))
             {
                 Destination = boardSpace;                   
                 Actor.ghost.MoveTo(boardSpace);

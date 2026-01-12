@@ -50,6 +50,11 @@ public class BattleField : MonoBehaviour
 
     }
 
+    public Space SpaceAt(Vector2Int boardSpace)
+    {
+        return Board[boardSpace.x, boardSpace.y];
+    }
+
     public static Vector3 BoardToWorldSpace(Vector2Int boardSpace)
     {
         return BattleField.Instance.Board[boardSpace.x, boardSpace.y].transform.position;
@@ -74,7 +79,7 @@ public class BattleField : MonoBehaviour
         return true;
     }
 
-    public bool isLegalSpace(Vector2Int boardSpace)
+    public bool UnitCanMoveTo(Vector2Int boardSpace)
     {
         if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)
         {

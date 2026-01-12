@@ -5,6 +5,7 @@ public class Space : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public IUnit onThisSpace;
     public Vector2Int boardPosition;
+    public IFieldCondition fieldCondition {get; private set;}
     [SerializeField] private Material mat1;
     [SerializeField] private Material mat2;
     private bool hoverActive;
@@ -29,48 +30,31 @@ public class Space : MonoBehaviour
         }
     }
 
-    private void OnHoverEnter(GameObject obj)
+    public void ApplyFieldCondition(IFieldCondition fc)
     {
+        fieldCondition = fc;
+        fieldCondition.HandleApply(this);
+    }
+    public void RemoveFieldCondition()
+    {
+        fieldCondition.HandleRemove();
+        fieldCondition = null;
     }
 
-    private void OnHoverStay(GameObject obj)
+    public void OnCharacterEnter(IUnit c, Space from)
     {
-
+        fieldCondition?.HandleEnter(c, from);
     }
 
-    private void OnHoverExit(GameObject obj)
+    public void OnCharacterExit(IUnit c, Space to)
     {
+        fieldCondition?.HandleExit(c, to);
     }
 
     // Update is called once per frame
     void Update()
     {
-        // Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        // RaycastHit hit;
 
-        // if (Physics.Raycast(ray, out hit, maxDistance, layerMask)) {
-        //     GameObject hitObject = hit.collider.gameObject;
-        //     //print(hitObject);
-
-        //     if (hitObject != lastHitObject)
-        //     {
-        //         if (lastHitObject != null)
-        //         {
-        //             OnHoverExit(lastHitObject);
-        //         }
-        //         OnHoverEnter(hitObject);
-        //         lastHitObject = hitObject;
-        //     }
-        //     else
-        //     {
-        //         OnHoverStay(hitObject);
-        //     }
-        // }
-        // else if (lastHitObject != null)
-        // {
-        //     OnHoverExit(lastHitObject);
-        //     lastHitObject = null;
-        // }
     }
     
     
