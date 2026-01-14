@@ -21,9 +21,11 @@ public class BlockReaction : IReaction
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        int focusCost = reactor.GetReactionFocusCost(currHB);
         if (reactor != null && reactor.BlockFocus >= focusCost)
         {
+            reactor.BlockFocus -= focusCost;
+            reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
             currHB.SetReaction(this);
             reactor.ConsumeFocus(FocusType.Block, focusCost);
         }
