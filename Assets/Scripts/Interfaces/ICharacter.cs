@@ -27,6 +27,7 @@ public interface ICharacter : IUnit
     int TakeDamage(int damage, float negationPenetration);
     int TakeDamageMitigated(int damage);
     int TakePoiseDamage(int poiseDamage);
+    int TakeTrueDamage(int damage);
     int ConsumeSTM(int amount);
     void ResetActionCount();
     void SaveActionCount();

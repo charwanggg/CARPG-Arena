@@ -194,7 +194,6 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    // One-shot empowerment: next attack stuns target for A action points on hit
     private int _nextAttackStunA;
     public int NextAttackStunA => _nextAttackStunA;
     public void GrantNextAttackStun(int a)
@@ -206,6 +205,15 @@ public class Hero : MonoBehaviour, ICharacter
         int a = _nextAttackStunA;
         _nextAttackStunA = 0;
         return a;
+    }
+
+    public int TakeTrueDamage(int damage)
+    {
+        int dmg = Mathf.Max(0, damage);
+        int prevHP = HP;
+        HP -= dmg;
+        DamagePopUpManager.Instance.DisplayPopUp("-" + dmg, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        return dmg;
     }
 
     /*BOARD*/
