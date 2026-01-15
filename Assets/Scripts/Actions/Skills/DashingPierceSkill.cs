@@ -67,7 +67,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
-            dashRange = Mathf.Max(2, (Actor.SPD / 5) * 2);
+            dashRange = Mathf.Max(2, (((Hero)Actor).SPD / 5) * 2);
             _path = new List<Vector2Int> { Actor.BoardPosition };
         }
 
@@ -97,7 +97,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             for (int i = 1; i < path.Count; i++)
             {
                 Vector2Int pos = path[i];
-                IUnit occupant = BattleField.Instance.Board[pos.x, pos.y].onThisSpace;
+                IBoardEntity occupant = BattleField.Instance.Board[pos.x, pos.y].onThisSpace;
                 if (occupant != null && occupant is ICharacter c && c.TeamID != ((Hero)Actor).TeamID)
                 {
                     targets.Add(c);

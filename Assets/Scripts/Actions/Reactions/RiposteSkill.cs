@@ -57,8 +57,9 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
             int focusCost = currHB.IsDeft ? 2 : 1;
             if (reactor != null && reactor.BlockFocus >= focusCost)
             {
-                reactor.BlockFocus -= focusCost;
-                reactor.ConsumeReaction();
+                // reactor.BlockFocus -= focusCost;
+                // reactor.ConsumeReaction();
+                reactor.ConsumeFocus(FocusType.Block, focusCost);
                 reactor.ConsumeSTM(STMCost);
 
                 absorbedDamage = currHB.Damage;
