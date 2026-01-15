@@ -43,7 +43,7 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        focusCost = reactor.GetReactionFocusCost(currHB);
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.DodgeFocus >= focusCost)
         {
             // reactor.DodgeFocus -= focusCost;

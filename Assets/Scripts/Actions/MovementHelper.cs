@@ -117,6 +117,17 @@ public class MovementHelper
         }
         return Destination;
     }
+
+    public void AddBonusSpaces(int bonus)
+    {
+        if (bonus <= 0)
+        {
+            return;
+        }
+
+        MaxSpaces += bonus;
+        SpacesLeft += bonus;
+    }
     public void Reset() 
     {
         moves.Clear();
