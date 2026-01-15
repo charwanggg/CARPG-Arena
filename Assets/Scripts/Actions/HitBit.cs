@@ -16,6 +16,9 @@ public class HitBit : MonoBehaviour, IActionBit
     public bool IsDeft { get; set; } = false;
     public float NegationPen { get; set; } = 0f;
 
+    public bool IsTrueStrike { get; set; } = false;
+    public float TrueDamagePortion { get; set; } = 0f;
+
     public HitBit()
     {
 
@@ -38,13 +41,58 @@ public class HitBit : MonoBehaviour, IActionBit
         {
             info = "miss";
             DamagePopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
+            return;
+        }
+
+        float truePortion = IsTrueStrike ? Damage * Mathf.Clamp01(TrueDamagePortion) : 0f;
+        float normalPortion = Damage - truePortion;
+
+        int appliedTrue = 0;
+        int appliedNormal = 0;
+
+        if (IsTrueStrike)
+        {
+            info = "hit";
+            Actor.HandleOnHit();
+
+            // Apply stun-on-hit if empowered for next attack
+            if (Actor is Hero stunActorTrue)
+            {
+                int stunA = stunActorTrue.ConsumeNextAttackStun();
+                if (stunA > 0 && Target is Hero stunTargetTrue)
+                {
+                    stunTargetTrue.Stun(stunA);
+                }
+            }
+
+            if (truePortion > 0.001f)
+            {
+                appliedTrue = Target.TakeTrueDamage(Mathf.RoundToInt(truePortion));
+            }
+
+            if (Reaction != null)
+            {
+                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+
+                if (normalPortion > 0.001f)
+                {
+                    appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion * Reaction.DMGmult));
+                }
+            }
+            else
+            {
+                if (normalPortion > 0.001f)
+                {
+                    appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion));
+                }
+            }
         }
         else
         {
             if (Reaction != null)
             {
                 DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-                Damage *= Reaction.DMGmult;
+                appliedNormal = Target.TakeDamage(Mathf.RoundToInt(Damage * Reaction.DMGmult));
                 info = Reaction.ResolutionInfo;
             }
             else
@@ -53,21 +101,8 @@ public class HitBit : MonoBehaviour, IActionBit
                 DuelManager.Instance.CallHitStun();
                 Actor.HandleOnHit();
             }
-            int postMit = Target.TakeDamage((int)Damage, NegationPen);
+            int postMit = Target.TakeDamage((int)Damage);
             Target.TakePoiseDamage(postMit);
-
-            if (info == "hit")
-            {
-                if ((float) postMit / (float) Target.MaxHealth >= 0.25f)
-                {
-                    Target.CharAnimator.animator.SetTrigger("HitHeavy");
-                }
-                else
-                {
-                    Target.CharAnimator.animator.SetTrigger("HitLight");
-                }
-            }
-            
             //PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
     }
