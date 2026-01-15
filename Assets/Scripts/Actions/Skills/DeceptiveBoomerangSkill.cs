@@ -14,7 +14,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public Canvas CustomUICanvas;
-    public string SkillName => "DeceptiveBoomerang";
+    public string SkillName => "Deceptive Boomerang";
     private int mode;
     void Awake()
     {

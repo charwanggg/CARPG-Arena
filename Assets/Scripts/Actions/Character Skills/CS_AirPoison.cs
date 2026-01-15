@@ -27,7 +27,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     internal class AirPoisonAction : IAction, SingleTarget
     {
         private CS_AirPoison charSkillObj;
-        public string Name => "Air Poison Action";
+        public string Name => "Debuff";
         public string Description => "";
         public int ActionCost => 2;
         public int STMCost => 20;

@@ -10,17 +10,17 @@ public class ReactionCard : MonoBehaviour
     [SerializeField] private TextMeshProUGUI ReactionType;
     [SerializeField] private TextMeshProUGUI negation;
     [SerializeField] private TextMeshProUGUI ActionCount;
-    [SerializeField] private Button button;
+    [SerializeField] private UnderlineButton button;
     private IWeapon weapon;
     private PlayerController playerController;
     public void InitializeCard(PlayerController pc, IWeapon w, string name, int reactionID, string neg, int actionCount)
     {
         playerController = pc;
         weapon = w;
-        ReactionType.text = name;
+        ReactionType.text = name.ToUpper();
         ActionCount.text = actionCount + "A";
         negation.text = neg;
 
-        button.onClick.AddListener(() => playerController.OnReactionPressed(reactionID));
+        button.OnClickEvent.AddListener(() => playerController.OnReactionPressed(reactionID));
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class RightHandUI : MonoBehaviour
+public class CanvasToggler : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public SlidingCanvas mainMenu;
@@ -9,7 +9,10 @@ public class RightHandUI : MonoBehaviour
     
     void Start()
     {
-        ToggleTo(-1);
+        if (mainMenu != null)
+        {
+            ToggleTo(-1);
+        }
     }
 
     // Update is called once per frame

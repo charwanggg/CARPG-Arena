@@ -8,6 +8,7 @@ public class SlidingCanvas : MonoBehaviour
     private Vector2 openPosition;
     private Vector2 closePosition;
     public Vector2 closeDeltaPos = new Vector2(300, 0);
+    public CanvasGroup cg;
     public float closeScale = 0.8f;
     public float animDuration = 0.2f;
     public AnimationCurve animCurve;
@@ -15,15 +16,29 @@ public class SlidingCanvas : MonoBehaviour
     private RectTransform rect;
     private float t = 1;
     private Vector3 closeScaleV; 
+    private float lastOpenTime;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         rect = GetComponent<RectTransform>();
+        cg = GetComponent<CanvasGroup>();
 
         openPosition = rect.anchoredPosition;
         isOpen = true;
 
         closePosition = openPosition + closeDeltaPos;
+        closeScaleV = new Vector3(closeScale, closeScale, 1f);
+    }
+
+    public void SetCloseDeltaPos(Vector2 newDelta)
+    {
+        closeDeltaPos = newDelta;
+        closePosition = openPosition + closeDeltaPos;
+    }
+
+    public void SetCloseScale(float newCloseScale)
+    {
+        closeScale = newCloseScale;
         closeScaleV = new Vector3(closeScale, closeScale, 1f);
     }
 
@@ -37,9 +52,10 @@ public class SlidingCanvas : MonoBehaviour
 
         rect.anchoredPosition = Vector2.Lerp(closePosition, openPosition, actualT);
         rect.localScale = Vector3.Lerp(closeScaleV, Vector3.one, actualT);
+        cg.alpha = actualT;
 
         // Disable only AFTER fully closed
-        if (!isOpen && t < 0.00001)
+        if (!isOpen && t < 0.00001 && Time.time > lastOpenTime + 1f)
         {
             rect.anchoredPosition = closePosition; // snap cleanly
             gameObject.SetActive(false);
@@ -54,6 +70,7 @@ public class SlidingCanvas : MonoBehaviour
 
     public void Close()
     {
+        lastOpenTime = Time.time;
         isOpen = false;
     }
 }

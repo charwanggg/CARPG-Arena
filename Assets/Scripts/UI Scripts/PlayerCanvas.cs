@@ -21,18 +21,18 @@ public class PlayerCanvas : MonoBehaviour
     [Header("Right Hand Menu")]
     [SerializeField] private GameObject buttons;
     [SerializeField] private GameObject[] screens;
-    public RightHandUI rightHand;
+    public CanvasToggler rightHand;
 
     [Header("Weapon Canvas")]
-    [SerializeField] private GameObject weaponCard;
-    [SerializeField] private Transform weaponCanvasLayout;
-    [SerializeField] private Transform reactionWeaponsLayout;
+    [SerializeField] private WeaponSelector weaponSelector;
+    [SerializeField] private WeaponSelector weaponSelectorForReactions;
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
 
     [Header("Soul Flare")]
     [SerializeField] private Transform soulflareLayout;
+    [SerializeField] private TextMeshProUGUI soulFlareText;
 
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
@@ -90,19 +90,9 @@ public class PlayerCanvas : MonoBehaviour
             players[i].OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
             nameCards[i].ResetSliders(players[i]);
         }
-        int ind = 1;
-        foreach (IWeapon weapon in AssignedCharacter.Hands)
-        {
-            if (weapon != null)
-            {
-                GameObject g = Instantiate(weaponCard, weaponCanvasLayout);
-                g.GetComponent<WeaponCard>().InitializeWeaponCard(pc, weapon, ind);
 
-                GameObject g1 = Instantiate(weaponCard, reactionWeaponsLayout);
-                g1.GetComponent<WeaponCard>().InitializeWeaponCardForReactions(pc, weapon, ind);
-                ind++;
-            }
-        }
+        weaponSelector.InitializeWeaponSelector(AssignedCharacter, pc);
+        weaponSelectorForReactions.InitializeWeaponSelectorForReactions(AssignedCharacter, pc);
 
         if (AssignedCharacter.CharacterSkill != null)
         {
@@ -112,6 +102,7 @@ public class PlayerCanvas : MonoBehaviour
                 SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
                 charSkillCard.InitializeCard(pc, skillID);
             }
+            soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
         }
  
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
@@ -123,7 +114,6 @@ public class PlayerCanvas : MonoBehaviour
             turnDeclaration.SetActive(true);
             playerAlerts.WriteAlert("Your Turn");
             rightHand.ToggleTo(-1);
-            //ToggleRightHandToScreen(-1);
         };
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
@@ -132,7 +122,6 @@ public class PlayerCanvas : MonoBehaviour
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
             rightHand.ToggleTo(3);
-            //ToggleRightHandToScreen(3);
         };
         AssignedCharacter.OnDeclareTurn += (a) =>
         {

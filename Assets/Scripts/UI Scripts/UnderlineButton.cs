@@ -61,8 +61,16 @@ public class UnderlineButton : MonoBehaviour,
         CreateUnderline();
     }
 
+    public void SetText(string newText)
+    {
+        this.gameObject.GetComponentInChildren<TextMeshProUGUI>().text = newText;
+    }
+
     void CreateUnderline()
     {
+        if (underline != null)
+            Destroy(underline.gameObject);
+
         if (leftToRight)
         {
             GameObject u = new GameObject("Underline");
@@ -73,7 +81,7 @@ public class UnderlineButton : MonoBehaviour,
             underline.anchorMax = new Vector2(0, 0);
             underline.pivot = new Vector2(0, 0.5f);
 
-            underline.anchoredPosition = new Vector2((buttonRect.rect.width - text.preferredWidth) / 2, underlineYOffset);
+            //underline.anchoredPosition = new Vector2((buttonRect.rect.width - text.preferredWidth) / 2, underlineYOffset);
             underline.sizeDelta = new Vector2(0, underlineThickness);
 
             Image img = u.AddComponent<Image>();
@@ -137,66 +145,73 @@ public class UnderlineButton : MonoBehaviour,
 
         clickRoutine = StartCoroutine(ClickAnim());
     }
+    IEnumerator DelayInvoke(float dur)
+    {
+        yield return new WaitForSeconds(dur);
+        OnClickEvent.Invoke();
+    }
 
     IEnumerator ClickAnim()
-{
-    clicking = true;
-
-    Vector3 startTextScale = text.transform.localScale;
-    Vector2 startUnderlineSize = underline.sizeDelta;
-
-    Vector3 clickTextTarget = text.transform.localScale * clickTextScale;
-    Vector2 clickUnderlineTarget = new Vector2(
-        underline.sizeDelta.x * clickUnderlineScale,
-        underlineThickness
-    );
-
-    float t = 0f;
-
-    // Press in
-    while (t < 1f)
     {
-        t += Time.deltaTime / clickAnimDuration;
+        clicking = true;
 
-        text.transform.localScale = Vector3.Lerp(startTextScale, clickTextTarget, t);
-        underline.sizeDelta = Vector2.Lerp(startUnderlineSize, clickUnderlineTarget, t);
+        Vector3 startTextScale = text.transform.localScale;
+        Vector2 startUnderlineSize = underline.sizeDelta;
 
-        yield return null;
-    }
-
-    OnClickEvent.Invoke();
-
-    t = 0f;
-
-    // Release back
-    while (t < 1f)
-    {
-        t += Time.deltaTime / clickAnimDuration;
-
-        // Return to hover or base state
-        Vector3 textTarget =
-            hovered ? baseScale * hoverScale : Vector3.one;
-
-        float underlineTargetWidth =
-            hovered ? text.preferredWidth : 0f;
-
-        text.transform.localScale = Vector3.Lerp(
-            clickTextTarget,
-            textTarget,
-            t
+        Vector3 clickTextTarget = text.transform.localScale * clickTextScale;
+        Vector2 clickUnderlineTarget = new Vector2(
+            underline.sizeDelta.x * clickUnderlineScale,
+            underlineThickness
         );
 
-        underline.sizeDelta = Vector2.Lerp(
-            clickUnderlineTarget,
-            new Vector2(underlineTargetWidth, underlineThickness),
-            t
-        );
+        StartCoroutine(DelayInvoke(clickAnimDuration / 4f));
 
-        yield return null;
+        float t = 0f;
+
+        // Press in
+        while (t < 1f)
+        {
+            t += Time.deltaTime / clickAnimDuration;
+
+            text.transform.localScale = Vector3.Lerp(startTextScale, clickTextTarget, t);
+            underline.sizeDelta = Vector2.Lerp(startUnderlineSize, clickUnderlineTarget, t);
+
+            yield return null;
+        }
+
+        //OnClickEvent.Invoke();
+
+        t = 0f;
+
+        // Release back
+        while (t < 1f)
+        {
+            t += Time.deltaTime / clickAnimDuration;
+
+            // Return to hover or base state
+            Vector3 textTarget =
+                hovered ? baseScale * hoverScale : Vector3.one;
+
+            float underlineTargetWidth =
+                hovered ? text.preferredWidth : 0f;
+
+            text.transform.localScale = Vector3.Lerp(
+                clickTextTarget,
+                textTarget,
+                t
+            );
+
+            underline.sizeDelta = Vector2.Lerp(
+                clickUnderlineTarget,
+                new Vector2(underlineTargetWidth, underlineThickness),
+                t
+            );
+
+            yield return null;
+        }
+
+        clicking = false;
+        clickRoutine = null;
     }
-
-    clicking = false;
-    clickRoutine = null;
-}
 
 }
