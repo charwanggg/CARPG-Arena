@@ -24,8 +24,8 @@ public class BlockReaction : IReaction
         int focusCost = reactor.GetReactionFocusCost(currHB);
         if (reactor != null && reactor.BlockFocus >= focusCost)
         {
-            reactor.BlockFocus -= focusCost;
-            reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
+            // reactor.BlockFocus -= focusCost;
+            // reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
             currHB.SetReaction(this);
             reactor.ConsumeFocus(FocusType.Block, focusCost);
         }

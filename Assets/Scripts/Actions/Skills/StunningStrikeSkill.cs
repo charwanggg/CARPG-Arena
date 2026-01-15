@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -24,7 +23,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         return new StunningStrike(weaponObj, SkillToken, this);
     }
 
-    private class StunningStrike : IAction
+    private class StunningStrike : IAction, EndsTurn
     {
         private StunningStrikeSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -43,7 +42,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -61,16 +60,16 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = this.Actor,
                 Damage = 0,
                 Range = WeaponData.range,
-                Target = actor
+                Target = Actor
             };
             _bits.Add(hb);
         }
         internal StunningStrike(IWeapon wObj, GameObject t, StunningStrikeSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -79,12 +78,12 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
                 string info = "";
@@ -93,8 +92,8 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     StunningStrikeBuff b = new StunningStrikeBuff(3);
-                    b.OnApply(actor);
-                    actor.HandleOnHit();
+                    b.OnApply(Actor);
+                    Actor.HandleOnHit();
                 }
                 //end player turn
                 yield return new WaitForSeconds(1f);

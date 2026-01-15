@@ -111,7 +111,7 @@ public class CameraManager : MonoBehaviour
         }
     }
 
-    private void CameraFaceCharacter(IUnit unit)
+    private void CameraFaceCharacter(IBoardEntity unit)
     {
         
     }

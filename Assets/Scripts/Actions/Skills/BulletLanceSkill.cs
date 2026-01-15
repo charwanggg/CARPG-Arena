@@ -81,7 +81,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             float currDamage = damage;
             while (BattleField.Instance.withinBounds(new Vector2Int(x, y)))
             {
-                IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
+                IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
                 if (unit != null && unit is ICharacter && unit != Actor)
                 {
                     HitBit hb = new HitBit()

@@ -3,7 +3,7 @@ using UnityEngine;
 public class Space : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public IUnit onThisSpace;
+    public IBoardEntity onThisSpace;
     public Vector2Int boardPosition;
     public IFieldCondition fieldCondition {get; private set;}
     [SerializeField] private Material mat1;
@@ -41,12 +41,12 @@ public class Space : MonoBehaviour
         fieldCondition = null;
     }
 
-    public void OnCharacterEnter(IUnit c, Space from)
+    public void OnCharacterEnter(IBoardEntity c, Space from)
     {
         fieldCondition?.HandleEnter(c, from);
     }
 
-    public void OnCharacterExit(IUnit c, Space to)
+    public void OnCharacterExit(IBoardEntity c, Space to)
     {
         fieldCondition?.HandleExit(c, to);
     }

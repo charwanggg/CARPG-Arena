@@ -46,8 +46,8 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
         focusCost = reactor.GetReactionFocusCost(currHB);
         if (reactor != null && reactor.DodgeFocus >= focusCost)
         {
-            reactor.DodgeFocus -= focusCost;
-            reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
+            // reactor.DodgeFocus -= focusCost;
+            // reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
             foreach (HitBit hb in bits)
             {
                 hb.SetReaction(this);

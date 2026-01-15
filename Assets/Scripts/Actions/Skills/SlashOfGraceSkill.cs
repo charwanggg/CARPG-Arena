@@ -25,7 +25,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
 
     private class SlashOfGrace : IAction, SingleTarget
     {
-        private SlashOfGrace skillObj;
+        private SlashOfGraceSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
@@ -43,9 +43,9 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 1;
         private float damage => weaponObj.AD * 1.0f;
-        private ICharacter actor;
+        public ICharacter Actor { get; private set; }
+        public ICharacter Target { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
         public List<IActionBit> Bits
         {
             get
@@ -62,10 +62,10 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             HitBit hb = new HitBit()
             {
-                Actor = actor,
+                Actor = this.Actor,
                 Damage = damage,
                 Range = WeaponData.range,
-                Target = enemyTarget,
+                Target = Target,
                 IsTrueStrike = true,
                 TrueDamagePortion = 0.5f
             };
@@ -73,7 +73,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         }
         internal SlashOfGrace(IWeapon wObj, GameObject t, SlashOfGraceSkill skObj)
         {
-            actor = wObj.Owner;
+            Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
         }
@@ -82,11 +82,11 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                actor.ConsumeSTM(STMCost);
-                actor.Animator.PlayAnim(skillObj.animClip);
+                Actor.ConsumeSTM(STMCost);
+                Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
                 foreach (IActionBit bit in Bits)
@@ -109,17 +109,17 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
 
         public void TargetCharacter(ICharacter character)
         {
-            enemyTarget = character;
+            Target = character;
             CreateBits();
         }
         
         public IAction Copy()
         {
             SlashOfGrace ret = new SlashOfGrace(weaponObj, Token, skillObj);
-            ret.TargetCharacter(enemyTarget);
+            ret.TargetCharacter(Target);
             return ret;
         }
-        public bool isInputComplete => (enemyTarget != null);
+        public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

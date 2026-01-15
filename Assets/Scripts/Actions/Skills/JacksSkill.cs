@@ -181,14 +181,14 @@ public class JacksSkill : MonoBehaviour, ISkillObj
             _fieldConditionObject = Instantiate(skillObj.FieldConditionPrefab, 
                 BattleField.BoardToWorldSpace(on.boardPosition) + Vector3.up * 0.1f, Quaternion.identity);
         }
-        public void HandleEnter(IUnit unit, Space from)
+        public void HandleEnter(IBoardEntity unit, Space from)
         {
             if (unit is ICharacter)
             {
                 ((ICharacter) unit).TakeDamage(damage);
             }   
         }
-        public void HandleExit(IUnit unit, Space to)
+        public void HandleExit(IBoardEntity unit, Space to)
         {
             
         }

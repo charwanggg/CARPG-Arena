@@ -207,15 +207,6 @@ public class Hero : MonoBehaviour, ICharacter
         return a;
     }
 
-    public int TakeTrueDamage(int damage)
-    {
-        int dmg = Mathf.Max(0, damage);
-        int prevHP = HP;
-        HP -= dmg;
-        DamagePopUpManager.Instance.DisplayPopUp("-" + dmg, 2f, this.ObjectTransform.position + Vector3.up * 3f);
-        return dmg;
-    }
-
     /*BOARD*/
     public Vector2Int BoardPosition { get; private set; }
     public void Spawn(Vector2Int boardLoc)
@@ -634,6 +625,12 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
+    public int GetReactionFocusCost(HitBit currHB)
+    {
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+        return focusCost;
+    }
+
     public void RemoveAllDeclaredReactions()
     {
         if (toReact != null)
@@ -656,7 +653,6 @@ public class Hero : MonoBehaviour, ICharacter
         }
         
         RemoveAllDeclaredReactions();
-        
         EndReactionDeclaration();
     }
 

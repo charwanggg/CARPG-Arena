@@ -4,8 +4,8 @@ public interface IFieldCondition
 {
     GameObject FieldConditionObject { get; }
     void HandleApply(Space on);
-    void HandleEnter(IUnit unit, Space from);
-    void HandleExit(IUnit unit, Space to);
+    void HandleEnter(IBoardEntity unit, Space from);
+    void HandleExit(IBoardEntity unit, Space to);
     void HandleRemove();
 }
 

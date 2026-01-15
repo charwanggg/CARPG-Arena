@@ -73,7 +73,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         if (BattleField.Instance.withinBounds(new Vector2Int(x, y)))
                         {
 
-                            IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
+                            IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
                             if (unit != null && unit is ICharacter && unit != Actor)
                             {
 
@@ -99,7 +99,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     int y = origin.y + i;
                     if (BattleField.Instance.UnitCanMoveTo(new Vector2Int(x, y)))
                     {
-                        IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
+                        IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
                         if (unit != null && unit is ICharacter)
                         {
                             HitBit hb = new HitBit()
@@ -114,7 +114,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     x = Actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
                     if (BattleField.Instance.UnitCanMoveTo(new Vector2Int(x, y)))
                     {
-                        IUnit unit = BattleField.Instance.Board[x, y].onThisSpace;
+                        IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
                         if (unit != null && unit is ICharacter)
                         {
                             HitBit hb = new HitBit()

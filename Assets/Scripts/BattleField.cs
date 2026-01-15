@@ -92,7 +92,7 @@ public class BattleField : MonoBehaviour
         return true;
     }
 
-    public Vector2Int DistanceBetween(IUnit a, IUnit b)
+    public Vector2Int DistanceBetween(IBoardEntity a, IBoardEntity b)
     {
         return new Vector2Int(Mathf.Abs(a.BoardPosition.x - b.BoardPosition.x),
         Mathf.Abs(a.BoardPosition.y - b.BoardPosition.y));

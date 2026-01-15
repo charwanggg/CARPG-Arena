@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface IUnit
+public interface IBoardEntity
 {
     Vector2Int BoardPosition { get; }
     void Spawn(Vector2Int boardLoc);

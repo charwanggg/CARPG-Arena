@@ -6,12 +6,12 @@ using UnityEngine.VFX;
 public class MoveBit : IActionBit
 {
     private ICharacter actor;
-    private IUnit unit;
+    private IBoardEntity unit;
     public Vector2Int destination { get; private set; }
     public MoveBit(ICharacter a, Vector2Int d)
     {
         actor = a;
-        unit = (IUnit)a;
+        unit = (IBoardEntity)a;
         destination = d;
     }
 
