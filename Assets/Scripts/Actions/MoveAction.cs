@@ -79,6 +79,11 @@ public class MoveAction : IAction, Movement, MovementAim
         return mhelper.Starting;
     }
 
+    public void AddBonusSpaces(int bonus)
+    {
+        mhelper.AddBonusSpaces(bonus);
+    }
+
     public IEnumerator ResolveCoroutine
     {
         get

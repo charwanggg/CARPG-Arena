@@ -23,7 +23,7 @@ public class ParryReaction : IReaction
 
     public virtual void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
     {
-        int focusCost = reactor.GetReactionFocusCost(currHB);
+        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.ParryFocus >= focusCost)
         {
             reactor.ParryFocus -= focusCost;
