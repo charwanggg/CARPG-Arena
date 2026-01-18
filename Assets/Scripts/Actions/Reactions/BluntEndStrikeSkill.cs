@@ -16,9 +16,8 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     public float stacks { get; private set; }
     void Awake()
     {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
     }
+    
     public IReaction GetSkillReaction(IWeapon weaponObj)
     {
         return new BluntEndStrike(weaponObj, SkillToken, this);

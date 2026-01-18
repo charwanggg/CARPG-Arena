@@ -47,10 +47,8 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
             int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
             if (reactor != null && reactor.DodgeFocus >= focusCost)
             {
-                // reactor.DodgeFocus -= focusCost;
-                // reactor.ConsumeReaction();
                 reactor.ConsumeFocus(FocusType.Dodge, focusCost);
-                reactor.ConsumeSTM(STMCost); // Reference: BluntEndStrikeSkill also consumes stamina
+                reactor.ConsumeSTM(STMCost); 
 
                 bonusSpaces = bits != null ? bits.Count : 0;
                 if (bonusSpaces > 0)

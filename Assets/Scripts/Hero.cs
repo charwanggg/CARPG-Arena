@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+
 using System.Linq;
 using UnityEngine;
 
@@ -605,9 +606,11 @@ public class Hero : MonoBehaviour, ICharacter
     public IReaction DeclareReaction(int ID)
     {
         IReaction ret = GetReactionByID(ID);
-        
+          
         HitBit currHB = toReact.ElementAt(currReacting);
         ret.ActivateReaction(currHB, toReactTurn, toReact);
+        Debug.Log(currHB.Reaction);
+        Debug.Log(ret);
 
         if (currHB.Reaction == ret)
         {

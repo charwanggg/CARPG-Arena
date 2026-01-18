@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -25,9 +26,9 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
     private class RiposteReaction : IReaction
     {
-        private readonly Hero reactor;
-        private readonly IWeapon weapon;
-        private readonly RiposteSkill skillObj;
+        private Hero reactor;
+        private IWeapon weapon;
+        private RiposteSkill skillObj;
         private float absorbedDamage;
         private ICharacter attacker;
 
@@ -41,34 +42,25 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         }
 
         public string Name => skillObj.SkillName;
-        public string ResolutionInfo => "Riposte!";
-        public float DMGmult => 0f; // we zero the hit manually
+        public string ResolutionInfo => "Blocked";
+        public float DMGmult => 0f; 
         public int ActionCost => 1;
         public int STMCost => 15;
         public GameObject Token => TokenManager.Instance.BlockToken;
 
         public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
         {
-            if (currHB == null)
-            {
-                return;
-            }
-
-            int focusCost = currHB.IsDeft ? 2 : 1;
+            int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
             if (reactor != null && reactor.BlockFocus >= focusCost)
             {
-                // reactor.BlockFocus -= focusCost;
-                // reactor.ConsumeReaction();
+                currHB.SetReaction(this);
                 reactor.ConsumeFocus(FocusType.Block, focusCost);
                 reactor.ConsumeSTM(STMCost);
 
                 absorbedDamage = currHB.Damage;
                 attacker = currHB.Actor;
 
-                currHB.Damage = 0f; // fully negate this attack's damage
-                currHB.SetReaction(this);
-
-                reactor.ConsumeFocus(FocusType.Block, focusCost);
+                currHB.Damage = 0f; 
             }
         }
 
@@ -80,17 +72,16 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
                 reactor.CharAnimator.animator.SetTrigger("Block");
                 ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
 
-                // strike back for 50% of absorbed damage
                 if (attacker != null && absorbedDamage > 0.01f)
                 {
-                    DuelManager.Instance.InsertActionFront(new RiposteStrike(reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));
+                    DuelManager.Instance.InsertActionFront(new RiposteResolvable(reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));
                 }
                 yield return null;
             }
         }
     }
 
-    private class RiposteStrike : IResolvable
+    private class RiposteResolvable : IResolvable
     {
         private readonly Hero actor;
         private readonly ICharacter enemyTarget;
@@ -98,7 +89,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         private readonly RiposteSkill skillObj;
         private readonly float counterDamage;
 
-        public RiposteStrike(Hero actor, ICharacter enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
+        public RiposteResolvable(Hero actor, ICharacter enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
         {
             this.actor = actor;
             this.enemyTarget = enemyTarget;
