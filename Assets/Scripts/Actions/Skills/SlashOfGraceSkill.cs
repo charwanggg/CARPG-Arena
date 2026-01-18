@@ -41,7 +41,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => weaponObj.WeaponInfo.attackCost;
+        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         private float damage => weaponObj.AD * 1.0f;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
@@ -84,11 +84,13 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                
+                yield return new WaitForSeconds(1f);
+
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
-                yield return new WaitForSeconds(0.25f);
                 foreach (IActionBit bit in Bits)
                 {
                     string info;
