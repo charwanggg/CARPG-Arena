@@ -67,7 +67,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 1;
         private float AD => weaponObj.ATK;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         
         public List<IActionBit> Bits
@@ -172,9 +172,9 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
         

@@ -62,7 +62,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 3;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -106,7 +106,10 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                     {
                         heal *= 0.75f;
                     }
-                    Target.ReceiveHealing((int) heal);
+                    if (Target is ICharacter c)
+                    {
+                        c.ReceiveHealing((int) heal);
+                    }
                 }
 
                 // yield return new WaitForSeconds(1f);
@@ -115,9 +118,12 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            if (target is ICharacter c && c.TeamID == Actor.TeamID)
+            {
+                Target = target;
+            }
             CreateBits();
         }
         

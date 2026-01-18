@@ -44,7 +44,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 1;
         private float damage => weaponObj.ATK * 0.7f;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -101,7 +101,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                     if (Target is Hero) {
                         ((Hero)Target).Airborne();
                     }
-                    Actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -110,9 +109,9 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
 

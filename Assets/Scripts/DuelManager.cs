@@ -131,13 +131,15 @@ public class DuelManager : MonoBehaviour
                     {
                         HitBit hbit = (HitBit)bit;
                         List<HitBit> toReact;
-                        if (heroesToReact.TryGetValue(hbit.Target, out toReact))
-                        {
-                            toReact.Add(hbit);
-                        }
-                        else 
-                        {
-                            heroesToReact.Add(hbit.Target, new List<HitBit> { hbit });
+                        if (hbit.Target is ICharacter c) {
+                            if (heroesToReact.TryGetValue(c, out toReact))
+                            {
+                                toReact.Add(hbit);
+                            }
+                            else 
+                            {
+                                heroesToReact.Add(c, new List<HitBit> { hbit });
+                            }
                         }
                     }
                 }

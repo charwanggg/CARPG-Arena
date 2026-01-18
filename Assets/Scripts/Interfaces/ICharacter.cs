@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface ICharacter : IBoardEntity
+public interface ICharacter : IBoardEntity, ITargetable
 {
     int? DuelID { get; }
-    int HP { get; }
-    int MaxHealth { get; }
+    // int HP { get; }
+    // int MaxHealth { get; }
     int STM { get; }
     int MaxSTM { get; }
     int Poise { get; }
     int MaxPoise { get; }
-    int Position { get; set; }
+    // int Position { get; set; }
     string Name { get; set; }
     int TeamID { get; }
     IReadOnlyList<IBuff> Buffs { get; }
@@ -24,10 +24,8 @@ public interface ICharacter : IBoardEntity
     void ReceiveHealing(int healAmount);
     void RestorePoise(int p);
     int TakeDamage(int damage);
-    int TakeDamage(int damage, float negationPenetration);
     int TakeDamageMitigated(int damage);
     int TakePoiseDamage(int poiseDamage);
-    int TakeTrueDamage(int damage);
     int ConsumeSTM(int amount);
     void ResetActionCount();
     void SaveActionCount();
@@ -48,8 +46,8 @@ public interface ICharacter : IBoardEntity
     event System.Action OnTurnStart;
     event System.Action<List<IAction>> OnDeclareTurn;
     event System.Action<List<IReaction>> OnDeclareReaction;
-    event System.Action OnHit;
-    void HandleOnHit();
+    event System.Action<ITargetable> OnHit;
+    void HandleOnHit(ITargetable target);
     Ghost ghost { get; }
     Sprite Icon {get; }
 }

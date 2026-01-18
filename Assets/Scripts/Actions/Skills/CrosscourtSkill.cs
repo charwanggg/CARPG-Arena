@@ -44,7 +44,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 2;
         private float damage => weaponObj.ATK * 1.3f;
 
-        private bool IsValidTarget(ICharacter target)
+        private bool IsValidTarget(ITargetable target)
         {
             if (target == null || Actor == null) return false;
 
@@ -60,7 +60,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             return true;
         }
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -110,7 +110,6 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    Actor.HandleOnHit();
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -118,11 +117,11 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            if (IsValidTarget(character))
+            if (IsValidTarget(target))
             {
-                Target = character;
+                Target = target;
                 CreateBits();
             }
             else

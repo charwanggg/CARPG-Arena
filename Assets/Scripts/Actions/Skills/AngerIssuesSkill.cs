@@ -51,25 +51,9 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                if (_bits == null)
-                {
-                    CreateBits();
-                }
+                _bits = new List<IActionBit>();
                 return _bits;
             }
-        }
-
-        private void CreateBits()
-        {
-            _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
-            {
-                Actor = Actor,
-                Damage = 0,
-                Range = WeaponData.range,
-                Target = buffTarget //maybe taget actor?
-            };
-            _bits.Add(hb);
         }
         internal AngerIssues(IWeapon wObj, GameObject t, AngerIssuesSkill skObj)
         {
@@ -86,16 +70,6 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
-
-                string info = "";
-                IActionBit bit = Bits.ElementAt(0);
-                bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    AngerIssuesBuff b = new AngerIssuesBuff(6f, 2);
-                    b.OnApply(buffTarget);
-                    Actor.HandleOnHit();
-                }
 
                 yield return new WaitForSeconds(1f);
             }
@@ -118,17 +92,18 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             //pc.HandleSingleTarget(this); Do we need this because it is self buff?
         }
     }
-    private class AngerIssuesBuff : IBuff, ITriggeredEvent
+    private class AngerIssuesBuff : IBuff
     {
 
-        public float FlatDamageBonus { get; private set; }
+        public int FlatDamageBonus { get; private set; }
         public GameObject Icon { get; }
         public BuffType buffType => BuffType.Other;
         public bool IsBuff => true;
         private int roundsRemaining;
-        private int duration = 2; //Rounds
+        private int duration;
         private ICharacter buffedCharacter;
-        public AngerIssuesBuff(float flatDamageBonus, int dur)
+        private System.Action<ITargetable> OnHitEffect;
+        public AngerIssuesBuff(int flatDamageBonus, int dur)
         {
             FlatDamageBonus = flatDamageBonus;
             duration = dur;
@@ -138,7 +113,15 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         {
             buffedCharacter = c;
             c.ReceiveBuff(this);
-            //c.OnTurnStart += OnTrigger;
+
+            OnHitEffect = (t) =>
+            {
+                if (t is ICharacter h)
+                {
+                    h.TakeDamageMitigated(FlatDamageBonus);
+                }
+            };
+            c.OnHit += OnHitEffect;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
@@ -147,7 +130,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             if (buffedCharacter != null)
             {
-                buffedCharacter.OnTurnStart -= OnTrigger;
+                buffedCharacter.OnHit -= OnHitEffect;
                 buffedCharacter.RemoveBuff(this);
             }
             Debug.Log("Anger Issues removed.");
@@ -155,7 +138,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 
         public void OnTrigger()
         {
-            //DuelManager.Instance.QueueTurnEvent(EventCoroutine);
+           
         }
         private void DurationTickDown()
         {
@@ -171,17 +154,6 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public void OnTurnStart()
         {
 
-        }
-
-        public IEnumerator EventCoroutine
-        {
-            get
-            {
-                yield return new WaitForSeconds(0.5f);
-                Debug.Log("EVENT: Anger Issues Ready");
-                //apply buffs to buffedCharacter.
-                yield return new WaitForSeconds(0.5f);
-            }
         }
 
         //public float Modifier => throw new System.NotImplementedException();

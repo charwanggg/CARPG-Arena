@@ -1,6 +1,5 @@
 
 using System.Collections.Generic;
-
 using System.Linq;
 using UnityEngine;
 
@@ -293,7 +292,7 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action OnTurnEnd;
     public event System.Action OnTurnStart;
     public event System.Action<int> OnPoiseChanged;
-    public event System.Action OnHit;
+    public event System.Action<ITargetable> OnHit;
     public event System.Action OnBlock; 
     public event System.Action OnDodge;
     public event System.Action OnParry;
@@ -351,20 +350,26 @@ public class Hero : MonoBehaviour, ICharacter
     {
         Poise += p;
     }
+    
+    public void HandleGetsHit(HitBit hb)
+    {
+        float reactionDMGmult = (hb.Reaction != null) ? hb.Reaction.DMGmult : 1f; 
+        float DMGMult = Mathf.Clamp(reactionDMGmult - DMGnegation, 0f, 1f);
+
+        float actualDMGMult = DMGMult * (1 - hb.NegationPen);
+        int finalDamage = (int) (hb.Damage * (1 - hb.TrueStrike) * actualDMGMult + hb.Damage * hb.TrueStrike);
+
+        TakePoiseDamage(finalDamage);
+        TakeDamage(finalDamage);
+    }
+
     public int TakeDamage(int damage)
     {
         HP -= damage;
         DamagePopUpManager.Instance.DisplayPopUp("-" + (int)damage, 2f, this.ObjectTransform.position + Vector3.up * 3f);
-        // if ((float) damage / (float) MaxHealth >= 0.25f)
-        // {
-        //     charAnimator.animator.SetTrigger("HitHeavy");
-        // }
-        // else
-        // {
-        //     charAnimator.animator.SetTrigger("HitLight");
-        // }
         return damage;
     }
+
     public int TakeDamageMitigated(int damage)
     {
         float fdmg = damage;
@@ -375,26 +380,7 @@ public class Hero : MonoBehaviour, ICharacter
         return (int)postMit;
     }
 
-    public int TakeDamage(int damage, float negationPenetration)
-    {
-        float fdmg = damage;
-        // Reduce the negation effectiveness based on penetration
-        float effectiveNegation = DMGnegation * (1 - negationPenetration);
-        float postMit = fdmg * (1 - effectiveNegation);
-        HP -= (int)postMit;
-        DamagePopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
-        return (int)postMit;
-    }
 
-    public int TakeTrueDamage(int damage)
-    {
-        int dmg = Mathf.Max(0, damage);
-        int prevHP = HP;
-        HP -= dmg;
-        DamagePopUpManager.Instance.DisplayPopUp("-" + dmg, 2f, this.ObjectTransform.position + Vector3.up * 3f);
-        return dmg;
-    }
-    
     public int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;
@@ -606,11 +592,9 @@ public class Hero : MonoBehaviour, ICharacter
     public IReaction DeclareReaction(int ID)
     {
         IReaction ret = GetReactionByID(ID);
-          
+        
         HitBit currHB = toReact.ElementAt(currReacting);
         ret.ActivateReaction(currHB, toReactTurn, toReact);
-        Debug.Log(currHB.Reaction);
-        Debug.Log(ret);
 
         if (currHB.Reaction == ret)
         {
@@ -700,9 +684,9 @@ public class Hero : MonoBehaviour, ICharacter
     {
         DuelID = id;
     }
-    public void HandleOnHit()
+    public void HandleOnHit(ITargetable target)
     {
-        OnHit?.Invoke();
+        OnHit?.Invoke(target);
     }
     public void ConsumeFocus(FocusType type, int cost)
     {

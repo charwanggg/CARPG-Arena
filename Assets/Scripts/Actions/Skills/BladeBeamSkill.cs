@@ -44,8 +44,9 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 5;
         private float damage => weaponObj.AD * 0.7f;
         public ICharacter Actor { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public ICharacter Target { get; private set; }
+        
         public List<IActionBit> Bits
         {
             get
@@ -111,9 +112,9 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
         

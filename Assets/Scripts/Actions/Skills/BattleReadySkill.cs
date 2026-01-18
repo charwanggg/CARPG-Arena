@@ -44,31 +44,15 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 4;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
             get
             {
-                if (_bits == null)
-                {
-                    CreateBits();
-                }
+                _bits = new List<IActionBit>();
                 return _bits;
             }
-        }
-
-        private void CreateBits()
-        {
-            _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
-            {
-                Actor = Actor,
-                Damage = 0,
-                Range = WeaponData.range,
-                Target = Target
-            };
-            _bits.Add(hb);
         }
         internal BattleReady(IWeapon wObj, GameObject t, BattleReadySkill skObj)
         {
@@ -83,27 +67,19 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
-
+                //NEED VFX
                 yield return new WaitForSeconds(0.25f);
-
-                string info = "";
-                IActionBit bit = Bits.ElementAt(0);
-                bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    BattleReadyBuff b = new BattleReadyBuff(0.5f, 0.25f, 0.25f, 2);
-                    b.OnApply(Target);
-                    Actor.HandleOnHit();
-                }
-
+                ((ICharacter) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
                 yield return new WaitForSeconds(1f);
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable t)
         {
-            Target = character;
-            CreateBits();
+            if (t is ICharacter tc)
+            {
+                Target = tc;
+            }
         }
 
         public IAction Copy()

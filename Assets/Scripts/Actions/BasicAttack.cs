@@ -24,7 +24,7 @@ public class BasicAttack : IAction, SingleTarget
     public int STMCost => 0;
     public bool IsAttack => true;
     public ICharacter Actor { get; private set; }
-    public ICharacter Target { get; private set; }
+    public ITargetable Target { get; private set; }
     private int AD;
     private VisualEffect hitVFX;
     private AnimationClip AttackAnimation;
@@ -97,7 +97,7 @@ public class BasicAttack : IAction, SingleTarget
         }
     }
 
-    public void TargetCharacter(ICharacter t)
+    public void TargetCharacter(ITargetable t)
     {
         Target = t;
     }

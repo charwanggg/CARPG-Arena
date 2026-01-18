@@ -19,7 +19,8 @@ public class DamagePopUp : MonoBehaviour
     public void InitializeDamagePopUp(string damage, float d, Vector3 og)
     {
         transform.localScale = Vector3.one * scaleMult;
-        this.transform.position = og;
+        Vector3 random = new Vector3(Random.Range(-.5f, .5f), 0, Random.Range(-.5f, .5f));
+        this.transform.position = og + random;
         origin = og;
         text = this.gameObject.GetComponent<TextMeshProUGUI>();
         time = 0;

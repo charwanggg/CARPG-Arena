@@ -67,7 +67,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         private float highDamage => weaponObj.AD * 1.25f;
         private float trueDamage => weaponObj.AD * 0.5f; 
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         private int mode;
         public List<IActionBit> Bits
@@ -214,9 +214,9 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
 

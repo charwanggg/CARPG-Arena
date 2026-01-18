@@ -138,7 +138,7 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
         public int STMCost => 0;
         public bool IsAttack => true;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private int AD;
         private VisualEffect hitVFX;
         private AnimationClip AttackAnimation;
@@ -197,20 +197,21 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
                 yield return new WaitForSeconds(0.1f);
                 string info = "";
                 Bits.ElementAt(0).Resolve(out info);
+
                 if (info == "hit")
                 {
-                    
+                    hitVFX.enabled = true;
+                    hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    hitVFX.Play();
                 }
-                hitVFX.enabled = true;
-                hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                hitVFX.Play();
+                
                 yield return new WaitForSeconds(1f);
                 hitVFX.Stop();
                 weaponObj.SlashVFX.Stop();
             }
         }
 
-        public void TargetCharacter(ICharacter t)
+        public void TargetCharacter(ITargetable t)
         {
             Target = t;
         }

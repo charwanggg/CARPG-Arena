@@ -7,7 +7,7 @@ using UnityEngine.VFX;
 public class HitBit : MonoBehaviour, IActionBit
 {
     public ICharacter Actor { get; set; }
-    public ICharacter Target { get; set; }
+    public ITargetable Target { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
     public IReaction Reaction { get; private set; }
@@ -17,7 +17,7 @@ public class HitBit : MonoBehaviour, IActionBit
     public float NegationPen { get; set; } = 0f;
 
     public bool IsTrueStrike { get; set; } = false;
-    public float TrueDamagePortion { get; set; } = 0f;
+    public float TrueStrike { get; set; } = 0f;
 
     public HitBit()
     {
@@ -44,54 +44,31 @@ public class HitBit : MonoBehaviour, IActionBit
             return;
         }
 
-        float truePortion = IsTrueStrike ? Damage * Mathf.Clamp01(TrueDamagePortion) : 0f;
+        float truePortion = IsTrueStrike ? Damage * Mathf.Clamp01(TrueStrike) : 0f;
         float normalPortion = Damage - truePortion;
 
         int appliedTrue = 0;
         int appliedNormal = 0;
 
-        if (IsTrueStrike)
+        if (TrueStrike > 0f)
         {
-            info = "hit";
-            Actor.HandleOnHit();
-
-            if (Actor is Hero stunActorTrue)
-            {
-                int stunA = stunActorTrue.ConsumeNextAttackStun();
-                if (stunA > 0 && Target is Hero stunTargetTrue)
-                {
-                    stunTargetTrue.Stun(stunA);
-                }
-            }
-            appliedTrue = Target.TakeTrueDamage(Mathf.RoundToInt(truePortion));
-
-            if (Reaction != null)
-            {
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-                appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion * Reaction.DMGmult));
-            }
-            else
-            {
-                appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion));
-            }
+            info = "hit"; 
+            Target.HandleGetsHit(this);
+            Actor.HandleOnHit(Target);
         }
         else
         {
+            Target.HandleGetsHit(this);
             if (Reaction != null)
             {
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-                appliedNormal = Target.TakeDamage(Mathf.RoundToInt(Damage * Reaction.DMGmult));
                 info = Reaction.ResolutionInfo;
+                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
             }
             else
             {
                 info = "hit";
-                DuelManager.Instance.CallHitStun();
-                Actor.HandleOnHit();
+                Actor.HandleOnHit(Target);
             }
-            int postMit = Target.TakeDamage((int)Damage);
-            Target.TakePoiseDamage(postMit);
-            //PopUpManager.Instance.DisplayPopUp("-" + postMit, 2f, Target.ObjectTransform.position + Vector3.up * 3f);
         }
     }
 

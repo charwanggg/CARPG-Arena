@@ -5,13 +5,11 @@ using UnityEngine.VFX;
 
 public class MoveBit : IActionBit
 {
-    private ICharacter actor;
-    private IBoardEntity unit;
+    private IBoardEntity entity;
     public Vector2Int destination { get; private set; }
-    public MoveBit(ICharacter a, Vector2Int d)
+    public MoveBit(IBoardEntity a, Vector2Int d)
     {
-        actor = a;
-        unit = (IBoardEntity)a;
+        entity = a;
         destination = d;
     }
 
@@ -21,7 +19,7 @@ public class MoveBit : IActionBit
         {
             
         }
-        unit.MoveTo(destination);
+        entity.MoveTo(destination);
         info = "success";
     }   
 }

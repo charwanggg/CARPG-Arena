@@ -8,8 +8,8 @@ public interface CardinalAiming
 
 public interface SingleTarget
 {
-    ICharacter Target {get;}
-    void TargetCharacter(ICharacter character);
+    ITargetable Target {get;}
+    void TargetCharacter(ITargetable target);
 }
 
 public interface Originate

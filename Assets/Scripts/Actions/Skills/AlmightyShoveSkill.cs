@@ -46,7 +46,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private Vector2Int targetLocation;
         public List<IActionBit> Bits
         {
@@ -90,7 +90,10 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
                 if (BattleField.InStepRange(1, Actor.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, Actor.BoardPosition, targetLocation))
                 {
-                    Target.TakeDamage((int)damage);
+                    if (Target is ICharacter targetChar)
+                    {
+                        targetChar.TakeDamage((int)damage);
+                    }
                     Bits.ElementAt(0).Resolve(out _);
                     while (elapsed < time)
                     {
@@ -112,12 +115,12 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             }
         }
         private int inputState;
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            if (character != null)
+            if (target != null)
             {
                 inputState = 1;
-                Target = character;
+                Target = target;
                 Debug.Log("Targetting" + Target);
             }
         }

@@ -45,7 +45,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 1;
         private float damage => ((Hero)Actor).STR; 
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -99,7 +99,10 @@ public class KickSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    Target.TakePoiseDamage(40);
+                    if (Target is ICharacter c)
+                    {
+                        c.TakePoiseDamage(40);
+                    }
                 }
 
                 yield return new WaitForSeconds(1f);
@@ -108,9 +111,9 @@ public class KickSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
 

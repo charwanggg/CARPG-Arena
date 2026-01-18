@@ -89,16 +89,12 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
                 bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    StunningStrikeBuff b = new StunningStrikeBuff(3);
-                    b.OnApply(Actor);
-                    Actor.HandleOnHit();
-                }
-                //end player turn
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
+                StunningStrikeBuff b = new StunningStrikeBuff(3);
+                Actor.ReceiveBuff(b);
+
+                // yield return new WaitForSeconds(1f);
+                // skillObj.SlashVFX.Stop();
+                // skillObj.HitVFX.Stop();
             }
         }
 
@@ -121,7 +117,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public float Modifier => 0f;
         private int stunAmount;
         private ICharacter buffedCharacter;
-
+        private System.Action<ITargetable> OnTriggerEffect;
         public StunningStrikeBuff(int stunA)
         {
             stunAmount = stunA;
@@ -135,7 +131,8 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             {
                 h.GrantNextAttackStun(stunAmount);
             }
-            c.OnHit += OnTrigger;
+            OnTriggerEffect = (t) => Remove();
+            c.OnHit += OnTriggerEffect;
         }
 
         public void OnTrigger()
@@ -147,7 +144,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         {
             if (buffedCharacter != null)
             {
-                buffedCharacter.OnHit -= OnTrigger;
+                buffedCharacter.OnHit -= OnTriggerEffect;
                 buffedCharacter.RemoveBuff(this);
             }
         }

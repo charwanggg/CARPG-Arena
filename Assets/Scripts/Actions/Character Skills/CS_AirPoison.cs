@@ -34,7 +34,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         public bool IsAttack => false;
         public int Range => 3;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         public GameObject Token => charSkillObj.Token;
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
@@ -61,13 +61,19 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
                 charSkillObj.vfx.Play();
                 charSkillObj.vfx.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 AirPoison ap = new AirPoison(2);
-                ap.OnApply(Target);
+                if (Target is ICharacter c)
+                {
+                    c.ReceiveBuff(ap);
+                }
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            if (target is ICharacter c)
+            {
+                Target = c;
+            }
         }
 
         public bool isInputComplete => Target != null;

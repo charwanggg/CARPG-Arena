@@ -44,7 +44,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 1;
         private float damage => weaponObj.ATK;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         
         public List<IActionBit> Bits
@@ -98,25 +98,21 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    if (Target is Hero) {
-                        ((Hero)Target).Airborne();
-                    }
-                    if (Target is Hero heroTarget)
-                    {
-                        heroTarget.Stun(1); 
-                    }
-                    Actor.HandleOnHit();
-                }
 
+                    if (Target is Hero heroTarget) {
+                        heroTarget.Airborne();
+                        heroTarget.Stun(1);
+                    }
+                }
                 yield return new WaitForSeconds(1f);
                 skillObj.SlashVFX.Stop();
                 skillObj.HitVFX.Stop();
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
 

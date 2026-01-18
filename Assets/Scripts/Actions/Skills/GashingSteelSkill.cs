@@ -45,7 +45,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -96,7 +96,11 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     Bleed b = new Bleed(0.05f, 2);
-                    Target.ReceiveBuff(b);
+                    if (Target is ICharacter c)
+                    {
+                        c.ReceiveBuff(b);
+                    }
+                    
                 }
                 skillObj.HitVFX.enabled = true;
                 skillObj.HitVFX.Play();
@@ -108,9 +112,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
 

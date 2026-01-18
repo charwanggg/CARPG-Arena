@@ -46,8 +46,9 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         public int ActionCost => 3;
         private float damage => weaponObj.ATK * 0.3f;
         public ICharacter Actor { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public ICharacter Target { get; private set; }
+        
         public List<IActionBit> Bits
         {
             get
@@ -122,9 +123,9 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
         

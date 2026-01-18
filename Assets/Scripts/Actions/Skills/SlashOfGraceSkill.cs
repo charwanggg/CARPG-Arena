@@ -44,7 +44,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 1;
         private float damage => weaponObj.AD * 1.0f;
         public ICharacter Actor { get; private set; }
-        public ICharacter Target { get; private set; }
+        public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -67,7 +67,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                 Range = WeaponData.range,
                 Target = Target,
                 IsTrueStrike = true,
-                TrueDamagePortion = 0.5f
+                TrueStrike = 0.5f
             };
             _bits.Add(hb);
         }
@@ -107,9 +107,9 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ICharacter character)
+        public void TargetCharacter(ITargetable target)
         {
-            Target = character;
+            Target = target;
             CreateBits();
         }
         
