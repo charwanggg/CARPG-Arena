@@ -41,7 +41,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
+        public int ActionCost => weaponObj.WeaponInfo.attackCost;
         private float damage => weaponObj.AD * 1.0f;
         public ICharacter Actor { get; private set; }
         public ICharacter Target { get; private set; }
