@@ -55,7 +55,6 @@ public class HitBit : MonoBehaviour, IActionBit
             info = "hit";
             Actor.HandleOnHit();
 
-            // Apply stun-on-hit if empowered for next attack
             if (Actor is Hero stunActorTrue)
             {
                 int stunA = stunActorTrue.ConsumeNextAttackStun();
@@ -64,27 +63,16 @@ public class HitBit : MonoBehaviour, IActionBit
                     stunTargetTrue.Stun(stunA);
                 }
             }
-
-            if (truePortion > 0.001f)
-            {
-                appliedTrue = Target.TakeTrueDamage(Mathf.RoundToInt(truePortion));
-            }
+            appliedTrue = Target.TakeTrueDamage(Mathf.RoundToInt(truePortion));
 
             if (Reaction != null)
             {
                 DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-
-                if (normalPortion > 0.001f)
-                {
-                    appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion * Reaction.DMGmult));
-                }
+                appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion * Reaction.DMGmult));
             }
             else
             {
-                if (normalPortion > 0.001f)
-                {
-                    appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion));
-                }
+                appliedNormal = Target.TakeDamage(Mathf.RoundToInt(normalPortion));
             }
         }
         else
