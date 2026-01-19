@@ -58,14 +58,6 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
-            {
-                Actor = this.Actor,
-                Damage = 0,
-                Range = WeaponData.range,
-                Target = Actor
-            };
-            _bits.Add(hb);
         }
         internal StunningStrike(IWeapon wObj, GameObject t, StunningStrikeSkill skObj)
         {
@@ -81,14 +73,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
                 yield return new WaitForSeconds(0.25f);
-                string info = "";
-                IActionBit bit = Bits.ElementAt(0);
-                bit.Resolve(out info);
                 StunningStrikeBuff b = new StunningStrikeBuff(3);
                 Actor.ReceiveBuff(b);
 
@@ -126,12 +111,14 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public void OnApply(ICharacter c)
         {
             buffedCharacter = c;
-            c.ReceiveBuff(this);
-            if (c is Hero h)
+            OnTriggerEffect = (t) => 
             {
-                h.GrantNextAttackStun(stunAmount);
-            }
-            OnTriggerEffect = (t) => Remove();
+                if (t is Hero targetHero)
+                {
+                    targetHero.Stun(stunAmount);
+                }
+                Remove();
+            };
             c.OnHit += OnTriggerEffect;
         }
 
