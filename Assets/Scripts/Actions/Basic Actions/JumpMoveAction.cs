@@ -93,7 +93,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     {
         if (BattleField.InStepRange(spacesLeft, Actor.ghost.boardPosition, boardSpace))
         {
-            if (BattleField.Instance.UnitCanMoveTo(boardSpace))
+            if (BattleField.Instance.WithinBounds(boardSpace))
             {
                 Destination = boardSpace;                   
                 Actor.ghost.MoveTo(boardSpace);

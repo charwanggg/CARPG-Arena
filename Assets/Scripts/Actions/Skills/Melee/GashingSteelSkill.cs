@@ -17,7 +17,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     public float stacks { get; private set; }
     void Awake()
     {
-        SlashVFX.enabled = false;
+        //SlashVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
@@ -88,7 +88,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
                 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
@@ -133,13 +132,19 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     private class Bleed : IBuff, ITriggeredEvent
     {
         public GameObject Icon { get; }
-        public BuffType buffType => BuffType.Other;
+        public bool isType(BuffType t)
+        {
+            return false;
+        }
+        public float getModifierOfType(BuffType t)
+        {
+            return 0f;
+        }
         public bool IsBuff => false;
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
         private ICharacter afflictedCharacter;
-        public float Modifier => maxHPdamage;
         public Bleed(float d, int dur)
         {
             maxHPdamage = d;

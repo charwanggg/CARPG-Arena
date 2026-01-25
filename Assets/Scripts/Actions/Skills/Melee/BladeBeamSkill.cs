@@ -1,51 +1,52 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
+public class BladeBeamSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Slash of Grace";
+    public string SkillName => "Blade Beam";
     void Awake()
     {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
+
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new SlashOfGrace(weaponObj, SkillToken, this);
+        return new BladeBeam(weaponObj, SkillToken, this);
     }
 
-    private class SlashOfGrace : IAction, SingleTarget
+    private class BladeBeam : IAction, SingleTarget
     {
-        private SlashOfGraceSkill skillObj;
+        private BladeBeamSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 5;
         public int STMCost => 25;
+        private float damagePerHit => weaponObj.AD * 0.7f;
         public bool IsAttack => true;
         public string Description
         {
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
                 return desc.ToString();
             }
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
-        private float damage => weaponObj.AD * 1.0f;
+        
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
+        
         public List<IActionBit> Bits
         {
             get
@@ -60,18 +61,19 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
-            {
-                Actor = this.Actor,
-                Damage = damage,
-                Range = WeaponData.range,
-                Target = Target,
-                IsTrueStrike = true,
-                TrueStrike = 0.5f
-            };
-            _bits.Add(hb);
+            for (int i = 0; i < 4; i++) {
+                HitBit hb = new HitBit()
+                {
+                    Actor = Actor,
+                    Damage = damagePerHit,
+                    Range = new Vector2Int(9, 9),
+                    Target = Target
+                };
+                _bits.Add(hb);
+            }
+            
         }
-        internal SlashOfGrace(IWeapon wObj, GameObject t, SlashOfGraceSkill skObj)
+        internal BladeBeam(IWeapon wObj, GameObject t, BladeBeamSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -84,12 +86,11 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
-                
-                yield return new WaitForSeconds(1f);
 
-                skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+
+                yield return new WaitForSeconds(0.25f);
 
                 foreach (IActionBit bit in Bits)
                 {
@@ -97,15 +98,11 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        skillObj.HitVFX.enabled = true;
                         skillObj.HitVFX.Play();
                         skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     }
+                    yield return new WaitForSeconds(0.25f);
                 }
-
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
             }
         }
 
@@ -117,10 +114,11 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         
         public IAction Copy()
         {
-            SlashOfGrace ret = new SlashOfGrace(weaponObj, Token, skillObj);
+            BladeBeam ret = new BladeBeam(weaponObj, Token, skillObj);
             ret.TargetCharacter(Target);
             return ret;
         }
+
         public bool isInputComplete => (Target != null);
         public void HandleInput(PlayerController pc)
         {

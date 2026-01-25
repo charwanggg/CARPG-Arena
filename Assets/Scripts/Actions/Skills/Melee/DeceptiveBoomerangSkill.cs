@@ -88,6 +88,8 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = trueDamage,
+                IsTrueStrike = true,
+                TrueStrike = 1f,
                 Range = new Vector2Int(10000, 10000),
                 Target = Target
             };

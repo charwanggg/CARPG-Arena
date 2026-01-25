@@ -97,7 +97,14 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 
         public int FlatDamageBonus { get; private set; }
         public GameObject Icon { get; }
-        public BuffType buffType => BuffType.Other;
+        public bool isType(BuffType t)
+        {
+            return false;
+        }
+        public float getModifierOfType(BuffType t)
+        {
+            return 0f;
+        }
         public bool IsBuff => true;
         private int roundsRemaining;
         private int duration;
@@ -155,9 +162,5 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         {
 
         }
-
-        //public float Modifier => throw new System.NotImplementedException();
-        //Im a bit confused what this does?
-        public float Modifier => FlatDamageBonus;
     }
 }

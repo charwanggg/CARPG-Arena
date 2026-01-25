@@ -83,14 +83,14 @@ public class BasicAttack : IAction, SingleTarget
             weaponObj.SlashVFX.Play();
             string info = "";
             Bits.ElementAt(0).Resolve(out info);
-            yield return new WaitForSeconds(0.1f);
+            //yield return new WaitForSeconds(0.1f);
             if (info == "hit")
             {
-                
+                hitVFX.enabled = true;
+                hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                hitVFX.Play();
             }
-            hitVFX.enabled = true;
-            hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-            hitVFX.Play();
+            
             yield return new WaitForSeconds(1f);
             hitVFX.Stop();
             weaponObj.SlashVFX.Stop();

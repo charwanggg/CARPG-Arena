@@ -6,19 +6,20 @@ using System.Collections.Generic;
 
 public class ParryReaction : IReaction
 {
-    public string Name => "Parry";
     protected Hero reactor;
-    protected IWeapon weapon;
-    private float DMGneg;
-    public float DMGmult => 1 - DMGneg;
+    public string Name => "Parry";
+    public string ResolutionInfo => "Parry";
     public int ActionCost => 0;
-    public string ResolutionInfo => "Parry!";
+    public float BonusNegation => 0f;
+    public FocusType ReactionType => FocusType.Parry;
+    public float DMGmult => mult; private float mult;
+    protected IWeapon weapon;    
     public GameObject Token => TokenManager.Instance.ParryToken;
     public ParryReaction(Hero p, IWeapon w)
     {
         reactor = p;
         weapon = w;
-        DMGneg = w.ParryNegation;
+        mult = 1 - w.ParryNegation;
     }
 
     public virtual void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
@@ -26,10 +27,8 @@ public class ParryReaction : IReaction
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.ParryFocus >= focusCost)
         {
-            // reactor.ParryFocus -= focusCost;
-            // reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
             currHB.SetReaction(this);
-            reactor.ConsumeFocus(FocusType.Parry, focusCost);
+            reactor.ConsumeFocus(ReactionType, focusCost);
         }
     }
 

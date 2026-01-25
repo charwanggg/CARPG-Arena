@@ -79,16 +79,16 @@ public class BattleField : MonoBehaviour
         return true;
     }
 
-    public bool UnitCanMoveTo(Vector2Int boardSpace)
+    public bool WithinBounds(Vector2Int boardSpace)
     {
         if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)
         {
             return false;
         }
-        if (board[boardSpace.x, boardSpace.y].onThisSpace != null)
-        {
-            return false;
-        }
+        // if (board[boardSpace.x, boardSpace.y].onThisSpace != null)
+        // {
+        //     return false;
+        // }
         return true;
     }
 

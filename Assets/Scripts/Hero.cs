@@ -179,13 +179,13 @@ public class Hero : MonoBehaviour, ICharacter
             int flatMS = 0;
             foreach (IBuff b in Buffs)
             {
-                if (b.buffType == BuffType.MoveSpeedPercent)
+                if (b.isType(BuffType.MoveSpeedPercent))
                 {
-                    msPercent += b.Modifier;
+                    msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
                 }
-                if (b.buffType == BuffType.MoveSpeedInt)
+                if (b.isType(BuffType.MoveSpeedInt))
                 {
-                    flatMS += (int) b.Modifier;
+                    flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
                 }
             }
 
@@ -194,21 +194,13 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    private int _nextAttackStunA;
-    public int NextAttackStunA => _nextAttackStunA;
-    public void GrantNextAttackStun(int a)
-    {
-        _nextAttackStunA = Mathf.Max(_nextAttackStunA, a);
-    }
-    public int ConsumeNextAttackStun()
-    {
-        int a = _nextAttackStunA;
-        _nextAttackStunA = 0;
-        return a;
-    }
-
     /*BOARD*/
     public Vector2Int BoardPosition { get; private set; }
+    public bool IsObstacleTo(IBoardEntity b)
+    {
+        return true;
+    }
+    public bool IsGhosted { get; private set; }
     public void Spawn(Vector2Int boardLoc)
     {
         if (BoardPosition != null)
@@ -218,7 +210,8 @@ public class Hero : MonoBehaviour, ICharacter
         BoardPosition = boardLoc;
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
         this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
-        // Debug.Log(name + " " + BoardPosition + " " + BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace);
+
+        IsGhosted = false;
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
         ghost.UpdateGhost(this);
@@ -234,19 +227,25 @@ public class Hero : MonoBehaviour, ICharacter
         if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
     }
 
-    public void MoveTo(Vector2Int boardLoc)
+    public void MoveTo(Vector2Int boardLoc, out string info)
     {
-        if (BattleField.Instance.UnitCanMoveTo(boardLoc))
+        foreach (IBuff b in Buffs)
+        {
+            if (b.isType(BuffType.Immobilize))
+            {
+                info = "fail";
+                return;
+            }
+        }
+        if (BattleField.Instance.WithinBounds(boardLoc))
         {
             BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnCharacterExit(
-                this, BattleField.Instance.Board[boardLoc.x, boardLoc.y]);
-            BattleField.Instance.Board[boardLoc.x, boardLoc.y].OnCharacterEnter(
-                this, BattleField.Instance.Board[BoardPosition.x, BoardPosition.y]);
             BoardPosition = boardLoc;
             BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-            //this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+            info = "success";
+            return;
         }
+        info = "fail";
     }
     public enum Direction
     {
@@ -351,16 +350,24 @@ public class Hero : MonoBehaviour, ICharacter
         Poise += p;
     }
     
-    public void HandleGetsHit(HitBit hb)
+    public int HandleGetsHit(HitBit hb)
     {
-        float reactionDMGmult = (hb.Reaction != null) ? hb.Reaction.DMGmult : 1f; 
-        float DMGMult = Mathf.Clamp(reactionDMGmult - DMGnegation, 0f, 1f);
-
+        float DMGMult;
+        if (hb.Reaction != null && hb.Reaction.DMGmult != 1) 
+        {
+            DMGMult = (hb.Reaction != null) ? hb.Reaction.DMGmult : 1f;
+        } 
+        else
+        {
+            DMGMult = Mathf.Clamp(1 - ((hb.Reaction != null) ? hb.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
+        }
+        
         float actualDMGMult = DMGMult * (1 - hb.NegationPen);
         int finalDamage = (int) (hb.Damage * (1 - hb.TrueStrike) * actualDMGMult + hb.Damage * hb.TrueStrike);
 
         TakePoiseDamage(finalDamage);
         TakeDamage(finalDamage);
+        return finalDamage;
     }
 
     public int TakeDamage(int damage)
@@ -454,9 +461,9 @@ public class Hero : MonoBehaviour, ICharacter
             {
                 foreach (IBuff b in Buffs)
                 {
-                    if (b.buffType == BuffType.AttackActionReduction)
+                    if (b.isType(BuffType.AttackActionReduction))
                     {
-                        actualActionCost = Mathf.Max(0, actualActionCost - (int)b.Modifier);
+                        actualActionCost = Mathf.Max(0, actualActionCost - (int)b.getModifierOfType(BuffType.AttackActionReduction));
                         b.OnTrigger();
                     }
                 }   
@@ -664,19 +671,21 @@ public class Hero : MonoBehaviour, ICharacter
     public void ChangeActionCount(int a)
     {
         ActionCount += a;
+        if (ActionCount == 0)
+        {
+            dm.PlayerEndsRound(this);
+        }
     }
 
     public void Stun(int a) { ActionCount -= a; }
     public void ResetActionCount()
     {
-        // Debug.Log("RESETTING AC");
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
     }
 
     public void SaveActionCount()
     {
         savedAC = Mathf.Clamp(ActionCount, 0, 3);
-        // Debug.Log("SAVED" + savedAC);
         ActionCount = 0;
         ghost.UpdateGhost(this);
     }

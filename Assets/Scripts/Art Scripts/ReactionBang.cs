@@ -43,7 +43,7 @@ public class ReactionBang : MonoBehaviour
             float m = moveCurve.Evaluate(t);
             if (!slowed && m > -0.1)
             {
-                StartCoroutine(TimePulse());
+                //StartCoroutine(TimePulse());
                 slowed = true;
             }
             //transform.localScale = originalScale * s;
@@ -72,21 +72,21 @@ public class ReactionBang : MonoBehaviour
     public void InitializeBang(IReaction reaction)
     {
         matInstance = this.transform.GetChild(0).GetComponent<MeshRenderer>().materials.ElementAt(1);
-        if (reaction is BlockReaction)
+        if (reaction.ReactionType == FocusType.Block)
         {
             tmp1.text = "BLOCK";
             tmp2.text = "BLOCK";
             tmp3.text = "BLOCK";
             matInstance.SetColor("_Color", new Color(1f, 168f/255f, 0f, 1f));
         }
-        else if (reaction is ParryReaction)
+        else if (reaction.ReactionType == FocusType.Parry)
         {
             tmp1.text = "PARRY";
             tmp2.text = "PARRY";
             tmp3.text = "PARRY";
             matInstance.SetColor("_Color", new Color(1f, 0f, 16f/255f, 1f));
         }
-        else if (reaction is DodgeReaction)
+        else if (reaction.ReactionType == FocusType.Dodge)
         {
             tmp1.text = "DODGE";
             tmp2.text = "DODGE";

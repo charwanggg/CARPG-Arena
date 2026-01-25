@@ -6,43 +6,67 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class BladeBeamSkill : MonoBehaviour, ISkillObj
+public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Blade Beam";
+    public string SkillName => "Spinning Slash";
+    public bool isUsedThisRound;
+    private bool isUsedLastRound;
+    private bool subscribed;
+    public float stacks { get; private set; }
     void Awake()
     {
-
+        subscribed = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new BladeBeam(weaponObj, SkillToken, this);
+        if (!subscribed)
+        {
+            weaponObj.Owner.OnRoundEnd += (d) => ResetStacks(weaponObj);
+            subscribed = true;
+        }
+        return new SpinningSlash(weaponObj, SkillToken, this);
     }
 
-    private class BladeBeam : IAction, SingleTarget
+    public void ResetStacks(IWeapon weaponObj)
     {
-        private BladeBeamSkill skillObj;
+        Debug.Log("Try Resetting Stacks");
+        if (!isUsedThisRound && !isUsedLastRound)
+        {
+            stacks = 0;
+        }
+        isUsedLastRound = false;
+
+        if (isUsedThisRound)
+        {
+            isUsedLastRound = true;
+        }
+        isUsedThisRound = false;
+    }
+    private class SpinningSlash : IAction, SingleTarget
+    {
+        private SpinningSlashSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public int STMCost => 25;
+        public int STMCost => 10;
         public bool IsAttack => true;
         public string Description
         {
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(Actor.Name + " " + Name + " | " + ActionCost + "A | " + damage + " DMG");
+                desc.AppendLine("");
                 return desc.ToString();
             }
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 5;
-        private float damage => weaponObj.AD * 0.7f;
+        public int ActionCost => 1;
+        private float damage => weaponObj.ATK * 0.5f;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -61,19 +85,16 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            for (int i = 0; i < 4; i++) {
-                HitBit hb = new HitBit()
-                {
-                    Actor = Actor,
-                    Damage = damage,
-                    Range = new Vector2Int(6767, 6767),
-                    Target = Target
-                };
-                _bits.Add(hb);
-            }
-            
+            HitBit hb = new HitBit()
+            {
+                Actor = Actor,
+                Damage = damage * (1f + 0.5f * skillObj.stacks),
+                Range = WeaponData.range,
+                Target = Target
+            };
+            _bits.Add(hb);
         }
-        internal BladeBeam(IWeapon wObj, GameObject t, BladeBeamSkill skObj)
+        internal SpinningSlash(IWeapon wObj, GameObject t, SpinningSlashSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -86,29 +107,26 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                skillObj.isUsedThisRound = true;
+                skillObj.stacks++;
 
-                skillObj.SlashVFX.enabled = true;
+                Debug.Log(skillObj.stacks + "Stacks");
+                yield return new WaitForSeconds(1.0f);
+
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
+                string info = "";
+                IActionBit bit = Bits.ElementAt(0);
 
-                foreach (IActionBit bit in Bits)
+                ((HitBit)bit).Damage = damage * (1f + 0.25f * skillObj.stacks);
+                bit.Resolve(out info);
+                if (info == "hit")
                 {
-                    string info;
-                    bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        skillObj.HitVFX.enabled = true;
-                        skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    }
-                    yield return new WaitForSeconds(0.1f);
+                    skillObj.HitVFX.Play();
+                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 }
-
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
             }
         }
 
@@ -120,12 +138,12 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         
         public IAction Copy()
         {
-            BladeBeam ret = new BladeBeam(weaponObj, Token, skillObj);
+            SpinningSlash ret = new SpinningSlash(weaponObj, Token, skillObj);
             ret.TargetCharacter(Target);
             return ret;
         }
-
         public bool isInputComplete => (Target != null);
+
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

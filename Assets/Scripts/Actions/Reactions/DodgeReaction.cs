@@ -8,16 +8,17 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
 {
     private Hero reactor;
     public string Name => "Dodge";
+    public string ResolutionInfo => "Dodge";
     public float DMGmult => 0;
+    public float BonusNegation => 0f;
     public int ActionCost => 3;
-    public string ResolutionInfo => "Dodge!";
+    public FocusType ReactionType => FocusType.Dodge;
     public GameObject Token => TokenManager.Instance.DodgeToken;
     private MoveAction dodgeMove;
     public int spacesLeft => dodgeMove.spacesLeft;
     public Vector2Int Destination => dodgeMove.Destination;
     public List<Vector2Int> path => dodgeMove.path;
     private bool moveQueued;
-    private int focusCost;
     public DodgeReaction(Hero p)
     {
         reactor = p;
@@ -46,13 +47,11 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.DodgeFocus >= focusCost)
         {
-            // reactor.DodgeFocus -= focusCost;
-            // reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
             foreach (HitBit hb in bits)
             {
                 hb.SetReaction(this);
             }
-            reactor.ConsumeFocus(FocusType.Dodge, focusCost);
+            reactor.ConsumeFocus(ReactionType, focusCost);
         }
         else
         {

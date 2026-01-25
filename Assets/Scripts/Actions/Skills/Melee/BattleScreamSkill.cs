@@ -106,29 +106,31 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public GameObject Icon { get; }
         public bool IsBuff => true;
         public BuffType buffType => BuffType.MoveSpeedInt;
+        
+        public bool isType(BuffType t)
+        {
+            return t == BuffType.MoveSpeedInt;
+        }
+        
+        private float modifier;
+        public float getModifierOfType(BuffType t)
+        {
+            if (t == BuffType.MoveSpeedInt && isActive)
+            {
+                return modifier;
+            }
+            return 0f;
+        }
 
-        private int bonusSpaces => 10;
         private int duration = 2; //Rounds
         private int roundsRemaining;        
         private ICharacter buffedCharacter;
 
-        //I need to track the first round of each turn
+
         private bool isActive = false;
         private IAction buffedAction;
         private Action<IAction> addHandler;
         private Action<IAction> removeHandler;
-        public float Modifier
-        {
-            get
-            {
-                if (isActive)
-                {
-                    return 1f;
-                }
-                return 0f;
-            }
-        }
-
         public BattleScreamBuff()
         {
             this.roundsRemaining = this.duration;

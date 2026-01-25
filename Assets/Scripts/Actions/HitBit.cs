@@ -36,23 +36,17 @@ public class HitBit : MonoBehaviour, IActionBit
     public virtual void Resolve(out string info)
     {
         info = "";
-        if (BattleField.Instance.DistanceBetween(Actor, Target).x > Range.x
-        || BattleField.Instance.DistanceBetween(Actor, Target).y > Range.y)
+        if (!BattleField.InRange(Range, Actor.BoardPosition, Target.BoardPosition))
         {
             info = "miss";
             DamagePopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
             return;
         }
 
-        float truePortion = IsTrueStrike ? Damage * Mathf.Clamp01(TrueStrike) : 0f;
-        float normalPortion = Damage - truePortion;
-
-        int appliedTrue = 0;
-        int appliedNormal = 0;
-
         if (TrueStrike > 0f)
         {
             info = "hit"; 
+            DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
             Target.HandleGetsHit(this);
             Actor.HandleOnHit(Target);
         }

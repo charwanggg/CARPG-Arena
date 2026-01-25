@@ -109,7 +109,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
         else
         {
-            Debug.Log(i - 3);
             return GetReactionSkillObjects().ElementAt(i - 3).GetSkillReaction(this);
         }
     }

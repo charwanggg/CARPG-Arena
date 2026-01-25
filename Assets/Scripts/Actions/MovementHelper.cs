@@ -57,14 +57,14 @@ public class MovementHelper
     {
         int startY = Destination.y;
         bool broken = false;
-        if (BattleField.Instance.UnitCanMoveTo(v))
+        if (BattleField.Instance.WithinBounds(v))
         {
             if (startY <= v.y)
             {
                 for (int i = startY; i < v.y; i++)
                 {
                     Vector2Int d = new Vector2Int(Destination.x, i + 1);
-                    if (!BattleField.Instance.UnitCanMoveTo(d))
+                    if (!BattleField.Instance.WithinBounds(d))
                     {
                         broken = true;
                         break;
@@ -77,7 +77,7 @@ public class MovementHelper
                 for (int i = startY; i > v.y; i--)
                 {
                     Vector2Int d = new Vector2Int(Destination.x, i - 1);
-                    if (!BattleField.Instance.UnitCanMoveTo(d))
+                    if (!BattleField.Instance.WithinBounds(d))
                     {
                         broken = true;
                         break;
@@ -94,7 +94,7 @@ public class MovementHelper
                     for (int i = startX; i < v.x; i++)
                     {
                         Vector2Int d = new Vector2Int(i + 1, Destination.y);
-                        if (!BattleField.Instance.UnitCanMoveTo(d))
+                        if (!BattleField.Instance.WithinBounds(d))
                         {
                             break;
                         }
@@ -106,7 +106,7 @@ public class MovementHelper
                     for (int i = startX; i > v.x; i--)
                     {
                         Vector2Int d = new Vector2Int(i - 1, Destination.y);
-                        if (!BattleField.Instance.UnitCanMoveTo(d))
+                        if (!BattleField.Instance.WithinBounds(d))
                         {
                             break;
                         }

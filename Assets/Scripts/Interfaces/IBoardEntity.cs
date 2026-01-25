@@ -6,13 +6,16 @@ public interface IBoardEntity
 {
     Vector2Int BoardPosition { get; }
     Transform ObjectTransform { get; }
+    // bool IsObstacle {get; }
+    bool IsObstacleTo(IBoardEntity entity);
+    bool IsGhosted {get; }
     void Spawn(Vector2Int boardLoc);
-    void MoveTo(Vector2Int boardLoc);
+    void MoveTo(Vector2Int boardLoc, out string info);
 }
 
 public interface ITargetable : IBoardEntity
 {
     int HP {get ;}
     int MaxHealth { get; }
-    void HandleGetsHit(HitBit hb);
+    int HandleGetsHit(HitBit hb); // returns post-mit damage;
 }

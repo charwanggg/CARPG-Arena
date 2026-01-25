@@ -74,7 +74,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         {
 
                             IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                            if (unit != null && unit is ICharacter && unit != Actor)
+                            if (unit != null && unit is ITargetable && unit != Actor)
                             {
 
                                 HitBit hb = new HitBit()
@@ -82,7 +82,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                                     Actor = Actor,
                                     Damage = damage,
                                     Range = WeaponData.range,
-                                    Target = (ICharacter)unit
+                                    Target = (ITargetable)unit
                                 };
                                 _bits.Add(hb);
                             }
@@ -97,32 +97,32 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 {
                     int x = origin.x;
                     int y = origin.y + i;
-                    if (BattleField.Instance.UnitCanMoveTo(new Vector2Int(x, y)))
+                    if (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
                     {
                         IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                        if (unit != null && unit is ICharacter)
+                        if (unit != null && unit is ITargetable)
                         {
                             HitBit hb = new HitBit()
                             {
                                 Actor = Actor,
                                 Damage = damage,
                                 Range = WeaponData.range,
-                                Target = (ICharacter)unit,
+                                Target = (ITargetable)unit,
                             };
                         }
                     }
                     x = Actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
-                    if (BattleField.Instance.UnitCanMoveTo(new Vector2Int(x, y)))
+                    if (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
                     {
                         IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                        if (unit != null && unit is ICharacter)
+                        if (unit != null && unit is ITargetable)
                         {
                             HitBit hb = new HitBit()
                             {
                                 Actor = Actor,
                                 Damage = damage,
                                 Range = WeaponData.range,
-                                Target = (ICharacter)unit,
+                                Target = (ITargetable)unit,
                             };
                             _bits.Add(hb);
                         }

@@ -5,15 +5,12 @@ using UnityEngine;
 public interface ICharacter : IBoardEntity, ITargetable
 {
     int? DuelID { get; }
-    // int HP { get; }
-    // int MaxHealth { get; }
+    int TeamID { get; }
     int STM { get; }
     int MaxSTM { get; }
     int Poise { get; }
     int MaxPoise { get; }
-    // int Position { get; set; }
     string Name { get; set; }
-    int TeamID { get; }
     IReadOnlyList<IBuff> Buffs { get; }
     void ReceiveBuff(IBuff b);
     void RemoveBuff(IBuff b);

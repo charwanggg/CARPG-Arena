@@ -8,6 +8,9 @@ public class Space : MonoBehaviour
     public IFieldCondition fieldCondition {get; private set;}
     [SerializeField] private Material mat1;
     [SerializeField] private Material mat2;
+
+    public System.Action<IBoardEntity> OnEnterEvent;
+    public System.Action<IBoardEntity> OnExitEvent;
     private bool hoverActive;
     void Start()
     {
@@ -41,13 +44,15 @@ public class Space : MonoBehaviour
         fieldCondition = null;
     }
 
-    public void OnCharacterEnter(IBoardEntity c, Space from)
+    public void OnEntityEnter(IBoardEntity c, Space from)
     {
+        OnEnterEvent?.Invoke(c);
         fieldCondition?.HandleEnter(c, from);
     }
 
-    public void OnCharacterExit(IBoardEntity c, Space to)
+    public void OnEntityExit(IBoardEntity c, Space to)
     {
+        OnExitEvent?.Invoke(c);
         fieldCondition?.HandleExit(c, to);
     }
 

@@ -212,7 +212,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                     break;
                 }
                 newPath.Add(pos);
-                if (BattleField.Instance.UnitCanMoveTo(pos))
+                if (BattleField.Instance.WithinBounds(pos))
                 {
                     lastValid = pos;
                 }

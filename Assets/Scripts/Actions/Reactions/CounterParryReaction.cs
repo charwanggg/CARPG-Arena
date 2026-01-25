@@ -20,8 +20,10 @@ public class CounterParryReaction : ParryReaction
     {
         get
         {
-            //base.reactor.OnParry?.Invoke();
-            base.reactor.ChangeActionCount(1);
+            reactor.HandleOnParry();
+            reactor.ChangeActionCount(1);
+            reactor.CharAnimator.animator.SetTrigger("Parry");
+            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
             if (base.reactor is Hero)
             {
                 DuelManager.Instance.InsertActionFront(ca);
@@ -57,7 +59,7 @@ public class CounterParryReaction : ParryReaction
             get
             {
                 actor.CharAnimator.PlayAnim(primWeapon.BasicAttackAnimation);
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);
                 if (info == "hit")

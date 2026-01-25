@@ -96,14 +96,20 @@ public class MoveAction : IAction, Movement, MovementAim
                 string info;
                 MoveBit mBit = (MoveBit)bit;
                 bit.Resolve(out info);
-                float ResolveDuration = 0.2f;
-                if (AmimationMoveSpeed != 0)
+                if (info == "fail")
                 {
-                    ResolveDuration = 1 / AmimationMoveSpeed;
+                    Actor.CharAnimator.animator.SetBool("isSprinting", false);
+                    yield break;
                 }
+                float ResolveDuration = 0.2f;
+                if (AmimationMoveSpeed != 0) ResolveDuration = 1 / AmimationMoveSpeed;
+
+
+                //Physically Moving the model
                 Vector3 start = Actor.ObjectTransform.position;
                 Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
+
                 while (elapsed < ResolveDuration)
                 {
                     float t = elapsed / ResolveDuration;
@@ -113,6 +119,11 @@ public class MoveAction : IAction, Movement, MovementAim
                 }
                 Actor.ObjectTransform.position = end;
                 
+                // if (info == "break")
+                // {
+                //     Actor.CharAnimator.animator.SetBool("isSprinting", false);
+                //     yield break;
+                // }
             }
             Actor.CharAnimator.animator.SetBool("isSprinting", false);
             yield return new WaitForSeconds(0.3f);

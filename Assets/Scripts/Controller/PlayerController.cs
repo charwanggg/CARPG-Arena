@@ -12,7 +12,7 @@ public class PlayerController : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Hero AssignedCharacter;
-    private ICharacter currTarget;
+    private ITargetable currTarget;
     [SerializeField] private PlayerCanvas playerCanvas;
     [SerializeField] private bool isEnabled;
     private IAction currAction;
@@ -121,11 +121,10 @@ public class PlayerController : MonoBehaviour
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
             {
                 GameObject hitObject = hit.collider.gameObject;
-                ICharacter c = hitObject.GetComponentInParent<ICharacter>();
-                if (c != null)
+                ITargetable t = hitObject.GetComponentInParent<ITargetable>();
+                if (t != null)
                 {
-                    currTarget = c;
-                    Debug.Log("Targetting " + currTarget.Name);
+                    currTarget = t;
                 }
             }
         }
@@ -220,14 +219,14 @@ public class PlayerController : MonoBehaviour
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
             GameObject hitObject = hit.collider.gameObject;
-            ICharacter c = hitObject.GetComponentInParent<ICharacter>();
-            if (c != null && LeftClicked())
+            ITargetable t = hitObject.GetComponentInParent<ITargetable>();
+            if (t != null && LeftClicked())
             {
-                currTarget = c;
-                ((SingleTarget)input).TargetCharacter(c);
+                currTarget = t;
+                ((SingleTarget)input).TargetCharacter(t);
             }
             ind.Show(IndicatorType.Square);
-            ind.IndicateSquare(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
+            ind.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
         }
     }
 

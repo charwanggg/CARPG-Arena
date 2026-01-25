@@ -97,9 +97,15 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
     private class StunningStrikeBuff : IBuff
     {
         public GameObject Icon { get; }
-        public BuffType buffType => BuffType.Other;
+        public bool isType(BuffType t)
+        {
+            return false;
+        }
+        public float getModifierOfType(BuffType t)
+        {
+            return 0f;
+        }
         public bool IsBuff => true;
-        public float Modifier => 0f;
         private int stunAmount;
         private ICharacter buffedCharacter;
         private System.Action<ITargetable> OnTriggerEffect;

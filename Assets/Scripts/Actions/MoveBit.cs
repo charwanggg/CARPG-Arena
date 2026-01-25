@@ -5,21 +5,40 @@ using UnityEngine.VFX;
 
 public class MoveBit : IActionBit
 {
-    private IBoardEntity entity;
+    private IBoardEntity actingEntity;
     public Vector2Int destination { get; private set; }
     public MoveBit(IBoardEntity a, Vector2Int d)
     {
-        entity = a;
+        actingEntity = a;
         destination = d;
     }
 
     public void Resolve(out string info)
     {
-        if (BattleField.Instance.SpaceAt(destination))
+        IBoardEntity onSpace = BattleField.Instance.SpaceAt(destination).onThisSpace;
+        Vector2Int start = actingEntity.BoardPosition;
+        if (onSpace == null) 
+        { 
+            actingEntity.MoveTo(destination, out info);
+        } 
+        else
         {
-            
+            if (!onSpace.IsObstacleTo(actingEntity) || actingEntity.IsGhosted)
+            {
+                BattleField.Instance.Board[start.x, start.y].OnEntityExit(
+                    actingEntity, BattleField.Instance.Board[destination.x, destination.y]);
+                
+                actingEntity.MoveTo(destination, out info);
+
+                BattleField.Instance.Board[destination.x, destination.y].OnEntityEnter(
+                    actingEntity, BattleField.Instance.Board[start.x, start.y]);
+
+                
+            }
+            else
+            {
+                info = "fail";
+            }
         }
-        entity.MoveTo(destination);
-        info = "success";
     }   
 }

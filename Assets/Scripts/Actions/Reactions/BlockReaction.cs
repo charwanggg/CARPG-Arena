@@ -7,16 +7,17 @@ using System.Collections.Generic;
 public class BlockReaction : IReaction
 {
     private Hero reactor;
-    private float _neg;
     public string Name => "Block";
-    public float DMGmult => 1 - _neg;
+    public string ResolutionInfo => "Block";
     public int ActionCost => 1;
-    public string ResolutionInfo => "Blocked!";
+    public float DMGmult => 1;
+    public float BonusNegation => _neg; private float _neg;    
+    public FocusType ReactionType => FocusType.Block;
     public GameObject Token => TokenManager.Instance.BlockToken;
     public BlockReaction(Hero p, IWeapon w)
     {
         reactor = p;
-        _neg = w.BlockNegation + reactor.DMGnegation;
+        _neg = w.BlockNegation;
     }
 
     public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
@@ -24,10 +25,8 @@ public class BlockReaction : IReaction
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         if (reactor != null && reactor.BlockFocus >= focusCost)
         {
-            // reactor.BlockFocus -= focusCost;
-            // reactor.ConsumeReaction(); // Clear Dazed after declaring reaction
             currHB.SetReaction(this);
-            reactor.ConsumeFocus(FocusType.Block, focusCost);
+            reactor.ConsumeFocus(ReactionType, focusCost);
         }
     }
     

@@ -89,17 +89,17 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     {
         public GameObject Icon { get; }
         public bool IsBuff => true;
-        public BuffType buffType => BuffType.AttackActionReduction;
-        public float Modifier
+        public bool isType(BuffType t)
         {
-            get
+            return t == BuffType.AttackActionReduction;
+        }
+        public float getModifierOfType(BuffType t)
+        {
+            if (isActive)
             {
-                if (isActive)
-                {
-                    return 1f;
-                }
-                return 0f;
+                return 1f;
             }
+            return 0f;
         }
         private int duration = 2; //Rounds
         private int roundsRemaining;

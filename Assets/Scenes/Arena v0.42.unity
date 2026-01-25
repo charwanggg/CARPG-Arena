@@ -10471,6 +10471,7 @@ Transform:
   - {fileID: 1682631636}
   - {fileID: 1816863198}
   - {fileID: 1832465720}
+  - {fileID: 1962332836}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &251690608
@@ -21838,10 +21839,11 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 142348315}
-  - {fileID: 83965817}
   - {fileID: 539648175}
+  - {fileID: 83965817}
   - {fileID: 1456850808}
   - {fileID: 456328508}
+  - {fileID: 1531447299}
   - {fileID: 118823322}
   m_Father: {fileID: 2021256819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -21864,6 +21866,7 @@ MonoBehaviour:
   basicAttackAnim: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   skillObjects:
   - {fileID: 1456850807}
+  - {fileID: 1531447298}
   - {fileID: 118823321}
   - {fileID: 456328507}
   reactionSkillObjects: []
@@ -23068,7 +23071,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _name: Long Sword
-  weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
+  weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 1127805909}
   slashVFX: {fileID: 474889454}
   basicAttackAnim: {fileID: 7400000, guid: 1e6fa1ec26908d94b84216dbe9835d28, type: 2}
@@ -35373,6 +35376,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 82136185}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1531447298
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1531447299}
+  - component: {fileID: 1531447300}
+  m_Layer: 0
+  m_Name: Beartrap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1531447299
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531447298}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 793023096}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1531447300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531447298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfcf8af37a880ed479e866b13e4fec5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  VFX: {fileID: 0}
+  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  BeartrapPrefab: {fileID: 4742695505610318686, guid: 49a0bb12aca6fd548a3125cccc6c17c3, type: 3}
 --- !u!1 &1532911085
 GameObject:
   m_ObjectHideFlags: 0
@@ -46609,6 +46659,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1946905131}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1962332835
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1962332836}
+  - component: {fileID: 1962332837}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1962332836
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1962332835}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 251690607}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1962332837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1962332835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 287aff38f0d706f45bc9e1f137f8d446, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1965031221
 GameObject:
   m_ObjectHideFlags: 0
@@ -48523,7 +48617,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4436771189949220017, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
       propertyPath: m_Name
-      value: ' Rogue Step'
+      value: Rogue Step
       objectReference: {fileID: 0}
     - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
       propertyPath: m_LocalPosition.x

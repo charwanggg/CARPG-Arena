@@ -18,17 +18,17 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
     {
         private readonly Hero reactor;
         private readonly RogueStepSkill skillObj;
-        private MoveAction dodgeMove;
-        private bool moveQueued;
-        private int bonusSpaces;
-
-        public string Name => skillObj.SkillName;
-        public string ResolutionInfo => skillObj.SkillName;
-        public float DMGmult => 0f;
         public int ActionCost => 2;
         public int STMCost => 20;
+        public float BonusNegation => 0f;
+        public float DMGmult => 0f;
+        public FocusType ReactionType => FocusType.Dodge;
+        private bool moveQueued;
+        private int bonusSpaces;
+        public string Name => skillObj.SkillName;
+        public string ResolutionInfo => skillObj.SkillName;
+        private MoveAction dodgeMove;
         public GameObject Token => TokenManager.Instance.DodgeToken;
-
         public int spacesLeft => dodgeMove?.spacesLeft ?? 0;
         public Vector2Int Destination => dodgeMove?.Destination ?? Vector2Int.zero;
         public List<Vector2Int> path => dodgeMove?.path ?? new List<Vector2Int>();
@@ -47,7 +47,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
             int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
             if (reactor != null && reactor.DodgeFocus >= focusCost)
             {
-                reactor.ConsumeFocus(FocusType.Dodge, focusCost);
+                reactor.ConsumeFocus(ReactionType, focusCost);
                 reactor.ConsumeSTM(STMCost); 
 
                 bonusSpaces = bits != null ? bits.Count : 0;

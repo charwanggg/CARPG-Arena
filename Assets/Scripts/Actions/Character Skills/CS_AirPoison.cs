@@ -92,14 +92,20 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     private class AirPoison : IBuff, ITriggeredEvent
     {
         public GameObject Icon { get; }
-        public BuffType buffType => BuffType.Other;
+        public bool isType(BuffType t)
+        {
+            return false;
+        }
+        public float getModifierOfType(BuffType t)
+        {
+            return 0f;
+        }
         public bool IsBuff => false;
         private int roundsRemaining;
         private float maxHPdamage = 0.07f;
         private float STMConsumeDamage = 0.003f;
         private int duration;
         private ICharacter afflictedCharacter;
-        public float Modifier => maxHPdamage;
         private System.Action<int> STMDamageHandler;
         private System.Action<int> PoisonDamageHandler;
         public AirPoison(int dur)
