@@ -9,6 +9,7 @@ public interface IBoardEntity
     // bool IsObstacle {get; }
     bool IsObstacleTo(IBoardEntity entity);
     bool IsGhosted {get; }
+    bool canMove {get; }
     void Spawn(Vector2Int boardLoc);
     void MoveTo(Vector2Int boardLoc, out string info);
 }
@@ -17,5 +18,5 @@ public interface ITargetable : IBoardEntity
 {
     int HP {get ;}
     int MaxHealth { get; }
-    int HandleGetsHit(HitBit hb); // returns post-mit damage;
+    int HandleGetsHit(HitInfo hit); // returns post-mit damage;
 }

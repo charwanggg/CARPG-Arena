@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4134727362379524541}
   - component: {fileID: 4789237870194976123}
   - component: {fileID: 6377120059099790212}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: DamagePopUp
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 12
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b7a1f6585984b7e4d9d00ebe86dd39aa, type: 2}
-  m_sharedMaterial: {fileID: 3088346527896131904, guid: b7a1f6585984b7e4d9d00ebe86dd39aa, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 27662d8ed9a337543b652af700e81ecf, type: 2}
+  m_sharedMaterial: {fileID: 3167416448433802908, guid: 27662d8ed9a337543b652af700e81ecf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -99,11 +99,11 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: -5
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -171,8 +171,8 @@ MonoBehaviour:
       inWeight: 0.33333334
       outWeight: 0.13993017
     - serializedVersion: 3
-      time: 0.8459902
-      value: 0.99955416
+      time: 0.43217182
+      value: 1.0029912
       inSlope: 0.0038987189
       outSlope: 0.0038987189
       tangentMode: 0
@@ -182,8 +182,8 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 1.0047607
       value: 0.004699707
-      inSlope: -6.2659883
-      outSlope: -6.2659883
+      inSlope: -1.7434698
+      outSlope: -1.7434698
       tangentMode: 34
       weightedMode: 0
       inWeight: 0.33333334
@@ -204,14 +204,14 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0.07851627
     - serializedVersion: 3
-      time: 0.66
-      value: 0.66
-      inSlope: 0
-      outSlope: 0
+      time: 0.19652957
+      value: 0.7247278
+      inSlope: -0.29617172
+      outSlope: -0.29617172
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
+      outWeight: 0.072125085
     - serializedVersion: 3
       time: 1
       value: 0.66
@@ -229,21 +229,21 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
-      inSlope: 0.1
-      outSlope: 0.1
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
       tangentMode: 34
       weightedMode: 0
       inWeight: 0
-      outWeight: 0.33333334
+      outWeight: 0
     - serializedVersion: 3
       time: 1
-      value: 0.1
-      inSlope: 0.1
-      outSlope: 0.1
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
       tangentMode: 34
       weightedMode: 0
-      inWeight: 0.33333334
+      inWeight: 0
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2

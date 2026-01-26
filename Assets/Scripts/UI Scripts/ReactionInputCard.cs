@@ -31,12 +31,12 @@ public class ReactionInputCard : MonoBehaviour
         reactSquares = new List<GameObject>();
         foreach (IActionBit bit in action.Bits)
         {
-            if (bit is HitBit)
+            if (bit is IHitBit)
             {
                 GameObject g = Instantiate(emptyReactSquare, reactContainer);
                 reactSquares.Add(g);
                 int ind = i;
-                ((HitBit)bit).OnReactToHit += (a) => UpdateReactionInputBox(ind, a);
+                ((IHitBit)bit).OnReactToHit += (a) => UpdateReactionInputBox(ind, a);
                 i++;
             }
         }

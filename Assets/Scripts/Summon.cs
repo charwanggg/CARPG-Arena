@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 public abstract class Summon : MonoBehaviour, ITargetable
 {
@@ -7,6 +8,8 @@ public abstract class Summon : MonoBehaviour, ITargetable
     public int MaxHealth {get; protected set; }
     public Vector2Int BoardPosition {get; protected set; }
     public Transform ObjectTransform => this.transform;
+
+    public bool canMove {get; private set;}
 
     public virtual void Initialize(ICharacter o, int health)
     {
@@ -33,7 +36,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
         info = "success";
     }
 
-    public int HandleGetsHit(HitBit hb)
+    public int HandleGetsHit(HitInfo hit)
     {
         if (HP > 0)
         {
@@ -51,7 +54,6 @@ public abstract class Summon : MonoBehaviour, ITargetable
         }
         return damage;
     } 
-
     public void Destroy()
     {
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;

@@ -4,26 +4,23 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class HitBit : MonoBehaviour, IActionBit
+public class SingleTargetHit : MonoBehaviour, IHitBit
 {
     public ICharacter Actor { get; set; }
     public ITargetable Target { get; set; }
-    public float Damage { get; set; }
+    public float Damage { get; set; }    
+    public bool IsDeft { get; set; } = false;
+    public float NegationPen { get; set; } = 0f;
+    public float TrueStrike { get; set; } = 0f;
     public Vector2Int Range { get; set; }
     public IReaction Reaction { get; private set; }
     public event System.Action<IReaction> OnReactToHit;
 
-    public bool IsDeft { get; set; } = false;
-    public float NegationPen { get; set; } = 0f;
-
-    public bool IsTrueStrike { get; set; } = false;
-    public float TrueStrike { get; set; } = 0f;
-
-    public HitBit()
+    public SingleTargetHit()
     {
 
     }
-    public HitBit(ICharacter a, int d)
+    public SingleTargetHit(ICharacter a, int d)
     {
         Actor = a;
         Damage = d;
@@ -47,12 +44,12 @@ public class HitBit : MonoBehaviour, IActionBit
         {
             info = "hit"; 
             DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-            Target.HandleGetsHit(this);
+            Target.HandleGetsHit(MakeHitInfo());
             Actor.HandleOnHit(Target);
         }
         else
         {
-            Target.HandleGetsHit(this);
+            Target.HandleGetsHit(MakeHitInfo());
             if (Reaction != null)
             {
                 info = Reaction.ResolutionInfo;
@@ -65,6 +62,33 @@ public class HitBit : MonoBehaviour, IActionBit
             }
         }
     }
+    public HitInfo MakeHitInfo()
+    {
+        return new HitInfo
+        {
+            Reaction = this.Reaction,
+            Damage = (int) this.Damage,
+            TrueStrike = this.TrueStrike,
+            NegationPen = this.NegationPen,
+        };
+    }
+}
 
-    
+public interface IHitBit : IActionBit
+{
+    ICharacter Actor { get; }
+    float Damage { get; }
+    bool IsDeft { get;}
+    float NegationPen { get;}
+    float TrueStrike { get;}
+    public event System.Action<IReaction> OnReactToHit;
+    void SetReaction(IReaction r);
+}
+
+public struct HitInfo
+{
+    public IReaction Reaction;
+    public int Damage;
+    public float TrueStrike;
+    public float NegationPen;
 }

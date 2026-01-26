@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 public class BlockReaction : IReaction
 {
-    private Hero reactor;
+    public Hero Reactor {get; private set; }
     public string Name => "Block";
     public string ResolutionInfo => "Block";
     public int ActionCost => 1;
@@ -16,27 +16,29 @@ public class BlockReaction : IReaction
     public GameObject Token => TokenManager.Instance.BlockToken;
     public BlockReaction(Hero p, IWeapon w)
     {
-        reactor = p;
+        Reactor = p;
         _neg = w.BlockNegation;
     }
 
-    public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (reactor != null && reactor.BlockFocus >= focusCost)
+        if (Reactor != null && Reactor.BlockFocus >= focusCost)
         {
             currHB.SetReaction(this);
-            reactor.ConsumeFocus(ReactionType, focusCost);
+            Reactor.ConsumeFocus(ReactionType, focusCost);
+            return true;
         }
+        return false;
     }
     
     public IEnumerator ReactionResolveCoroutine
     {
         get
         {
-            reactor.HandleOnBlock();
-            reactor.CharAnimator.animator.SetTrigger("Block");
-            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
+            Reactor.HandleOnBlock();
+            Reactor.CharAnimator.animator.SetTrigger("Block");
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
         }
     }

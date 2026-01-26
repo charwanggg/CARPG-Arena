@@ -19,9 +19,9 @@ public class DamagePopUp : MonoBehaviour
     public void InitializeDamagePopUp(string damage, float d, Vector3 og)
     {
         transform.localScale = Vector3.one * scaleMult;
-        Vector3 random = new Vector3(Random.Range(-.5f, .5f), 0, Random.Range(-.5f, .5f));
+        Vector3 random = new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f));
         this.transform.position = og + random;
-        origin = og;
+        origin = og + random;
         text = this.gameObject.GetComponent<TextMeshProUGUI>();
         time = 0;
         text.text = damage;
@@ -35,9 +35,10 @@ public class DamagePopUp : MonoBehaviour
     {
         if (active)
         {
-            text.color = new Color(1, 1, 1, opacityCurve.Evaluate(time / dur));
+            this.transform.forward = GameObject.FindGameObjectWithTag("PlayerCamera").transform.forward;
+            text.color = new Color(text.color.r, text.color.g, text.color.b, opacityCurve.Evaluate(time / dur));
             transform.localScale = Vector3.one * scaleCurve.Evaluate(time / dur) * scaleMult;
-            transform.position = origin + new Vector3(0, 1 + yCurve.Evaluate(time / dur));
+            transform.position = origin + new Vector3(0, yCurve.Evaluate(time / dur) * 0.5f, 0);
             time += Time.deltaTime;
             if (time > dur)
             {

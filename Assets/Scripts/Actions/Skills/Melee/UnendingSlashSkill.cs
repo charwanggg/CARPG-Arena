@@ -92,7 +92,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             _bits.Clear();
             void AddHit(float mult, bool deft = false)
             {
-                HitBit hb = new HitBit()
+                SingleTargetHit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
                     Damage = AD * mult,
@@ -158,7 +158,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                     {
                         skillObj.HitVFX.enabled = true;
                         skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     }
                 }
 

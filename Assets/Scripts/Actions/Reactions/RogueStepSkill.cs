@@ -16,7 +16,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 
     private class RogueStepReaction : IReaction, IHandlesInput, Movement
     {
-        private readonly Hero reactor;
+        public Hero Reactor {get; private set; }
         private readonly RogueStepSkill skillObj;
         public int ActionCost => 2;
         public int STMCost => 20;
@@ -35,20 +35,20 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 
         public RogueStepReaction(Hero reactor, RogueStepSkill skillObj)
         {
-            this.reactor = reactor;
+            this.Reactor = reactor;
             this.skillObj = skillObj;
             dodgeMove = new MoveAction(reactor);
             moveQueued = false;
             bonusSpaces = 0;
         }
 
-        public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+        public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
             int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (reactor != null && reactor.DodgeFocus >= focusCost)
+            if (Reactor != null && Reactor.DodgeFocus >= focusCost)
             {
-                reactor.ConsumeFocus(ReactionType, focusCost);
-                reactor.ConsumeSTM(STMCost); 
+                Reactor.ConsumeFocus(ReactionType, focusCost);
+                Reactor.ConsumeSTM(STMCost); 
 
                 bonusSpaces = bits != null ? bits.Count : 0;
                 if (bonusSpaces > 0)
@@ -58,29 +58,31 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 
                 if (bits != null)
                 {
-                    foreach (HitBit hb in bits)
+                    foreach (IHitBit hb in bits)
                     {
                         hb.SetReaction(this);
                     }
                 }
 
-                reactor.ConsumeFocus(FocusType.Dodge, focusCost);
+                Reactor.ConsumeFocus(FocusType.Dodge, focusCost);
+                return true;
             }
+            return false;
         }
 
         public IEnumerator ReactionResolveCoroutine
         {
             get
             {
-                reactor.HandleOnDodge();
+                Reactor.HandleOnDodge();
                 int r = UnityEngine.Random.Range(0, 2);
                 if (r == 0)
                 {
-                    reactor.CharAnimator.animator.SetTrigger("DodgeL");
+                    Reactor.CharAnimator.animator.SetTrigger("DodgeL");
                 }
                 else
                 {
-                    reactor.CharAnimator.animator.SetTrigger("DodgeR");
+                    Reactor.CharAnimator.animator.SetTrigger("DodgeR");
                 }
 
                 if (!moveQueued)
@@ -89,7 +91,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
                     moveQueued = true;
                 }
 
-                ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
+                ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
                 yield return null;
             }
         }

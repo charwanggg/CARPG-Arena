@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -86,7 +87,7 @@ public class Beartrap : Summon
     public void TriggerTrap(IBoardEntity be)
     {
         if (be is ITargetable target)  {
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = owner,
                 Damage = damage ,
@@ -118,11 +119,13 @@ public class Beartrap : Summon
         }
         public bool IsBuff => false;
         private System.Action<IResolvable> OnEnd;
+        private ICharacter appliedChar;
         public ActionImmobilize()
         {
         }
         public void OnApply(ICharacter c)
         {
+            appliedChar = c;
             c.OnTurnStart += OnTrigger;
             OnEnd = (r) => {
                 if (r is IAction)
@@ -134,6 +137,7 @@ public class Beartrap : Summon
         }
         public void Remove()
         {
+            appliedChar.RemoveBuff(this);
             DuelManager.Instance.OnResolvable -= OnEnd;
         }
 

@@ -132,10 +132,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         public void OnApply(ICharacter c)
         {
             buffedCharacter = c;
-            c.ReceiveBuff(this);
-            c.OnTurnStart += OnTrigger;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
         public void Remove()
         {
@@ -146,7 +143,6 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
 
         public void OnTrigger()
         {
-            //DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }
         private void DurationTickDown()
         {

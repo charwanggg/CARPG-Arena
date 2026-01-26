@@ -22,5 +22,6 @@ public enum BuffType
     AttackRange,
     AttackActionReduction,
     Immobilize,
+    Ghost,
     Other,
 }

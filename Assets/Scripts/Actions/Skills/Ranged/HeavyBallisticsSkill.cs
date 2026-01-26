@@ -69,7 +69,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
             //NegationPenHitBit hb = new NegationPenHitBit(0.5f) // 50% penetration
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = damage,
@@ -101,7 +101,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                     {
                         skillObj.HitVFX.enabled = true;
                         skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     }
                     yield return new WaitForSeconds(0.1f);
                 }

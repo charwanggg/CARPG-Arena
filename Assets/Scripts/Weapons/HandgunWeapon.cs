@@ -168,7 +168,7 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = AD,
@@ -179,7 +179,7 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
             {
                 foreach (IActionBit a in _bits)
                 {
-                    ((HitBit)a).Target = this.Target;
+                    ((SingleTargetHit)a).Target = this.Target;
                 }
             }
         }

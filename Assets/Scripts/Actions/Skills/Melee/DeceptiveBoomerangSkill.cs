@@ -84,17 +84,16 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hbTrueDamage = new HitBit()
+            IHitBit hbTrueDamage = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = trueDamage,
-                IsTrueStrike = true,
                 TrueStrike = 1f,
                 Range = new Vector2Int(10000, 10000),
                 Target = Target
             };
 
-            HitBit hbHighDamage = new HitBit()
+            IHitBit hbHighDamage = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = highDamage,
@@ -168,7 +167,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             {
                                 skillObj.HitVFX.enabled = true;
                                 skillObj.HitVFX.Play();
-                                skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                                skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                             }
                         }
                     }
@@ -201,7 +200,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             {
                                 skillObj.HitVFX.enabled = true;
                                 skillObj.HitVFX.Play();
-                                skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                                skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                             }
                         }
                     }

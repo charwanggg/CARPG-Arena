@@ -60,13 +60,12 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = this.Actor,
                 Damage = damage,
                 Range = WeaponData.range,
                 Target = Target,
-                IsTrueStrike = true,
                 TrueStrike = 0.5f
             };
             _bits.Add(hb);
@@ -99,7 +98,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                     {
                         skillObj.HitVFX.enabled = true;
                         skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     }
                 }
 

@@ -106,7 +106,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
             foreach (ICharacter target in targets)
             {
-                HitBit hb = new HitBit
+                IHitBit hb = new SingleTargetHit
                 {
                     Actor = Actor,
                     Target = target,
@@ -154,16 +154,16 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 }
 
                 // resolve hits on passed enemies
-                foreach (IActionBit bit in Bits.Where(b => b is HitBit))
+                foreach (IActionBit bit in Bits.Where(b => b is IHitBit))
                 {
                     string info;
                     bit.Resolve(out info);
 
                     if (info == "hit" && skillObj.HitVFX != null)
                     {
-                        HitBit hb = (HitBit)bit;
+                        IHitBit hb = (IHitBit)bit;
                         skillObj.HitVFX.enabled = true;
-                        skillObj.HitVFX.transform.position = hb.Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        //skillObj.HitVFX.transform.position = hb.Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                         skillObj.HitVFX.Play();
                     }
                 }

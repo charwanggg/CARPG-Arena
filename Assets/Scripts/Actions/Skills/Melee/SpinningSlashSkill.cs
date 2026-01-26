@@ -85,7 +85,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = damage * (1f + 0.5f * skillObj.stacks),
@@ -120,12 +120,12 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
 
-                ((HitBit)bit).Damage = damage * (1f + 0.25f * skillObj.stacks);
+                ((SingleTargetHit)bit).Damage = damage * (1f + 0.25f * skillObj.stacks);
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
                     skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 }
             }
         }

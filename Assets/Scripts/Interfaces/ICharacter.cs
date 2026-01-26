@@ -11,13 +11,12 @@ public interface ICharacter : IBoardEntity, ITargetable
     int Poise { get; }
     int MaxPoise { get; }
     string Name { get; set; }
-    IReadOnlyList<IBuff> Buffs { get; }
-    void ReceiveBuff(IBuff b);
-    void RemoveBuff(IBuff b);
-    Transform ObjectTransform { get; }
     bool canReact { get; }
     CharacterAnimator CharAnimator { get; }
     IEnumerable<IAction> GetAvailableActions();
+    IReadOnlyList<IBuff> Buffs { get; }
+    void ReceiveBuff(IBuff b);
+    void RemoveBuff(IBuff b);
     void ReceiveHealing(int healAmount);
     void RestorePoise(int p);
     int TakeDamage(int damage);
@@ -32,7 +31,7 @@ public interface ICharacter : IBoardEntity, ITargetable
     void EndRound(int roundNum);
     void AssignDuelID(int id);
     void PromptTurn();
-    void PromptReaction(List<HitBit> toR, List<IAction> turn);
+    void PromptReaction(List<IHitBit> toR, List<IAction> turn);
     void RemoveAllDeclaredReactions();
     event System.Action<int, int, int> OnHealthChanged; // (current, prev, max)
     event System.Action<int> OnSTMChanged;

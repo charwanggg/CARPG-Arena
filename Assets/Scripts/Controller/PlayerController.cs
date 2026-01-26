@@ -46,15 +46,18 @@ public class PlayerController : MonoBehaviour
                 Movement m = (Movement)r;
                 List<Vector3> locations = new List<Vector3>();
                 locations.Add(BattleField.BoardToWorldSpace(m.Destination));
-                 IAction a = (IAction)r;
+                IAction a = (IAction)r;
                 locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
                 CameraManager.Instance.FocusCamera(playerCamera, locations);
             }
             else if (r is IAction)
             {
                 IAction a = (IAction)r;
-                CameraManager.Instance.FocusCamera(playerCamera.transform,
-                            BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+                List<Vector3> locations = new List<Vector3>
+                {
+                    BattleField.BoardToWorldSpace(a.Actor.BoardPosition)
+                };
+                CameraManager.Instance.FocusCamera(playerCamera, locations);
             }
             
         };

@@ -72,7 +72,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(1f);
 
                 WarCryBuff buff = new WarCryBuff();
-                buff.OnApply(Actor);
+                Actor.ReceiveBuff(buff);
 
                 yield return new WaitForSeconds(1f);
             }

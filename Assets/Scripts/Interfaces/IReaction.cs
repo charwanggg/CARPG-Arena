@@ -10,6 +10,7 @@ public interface IReaction
     float BonusNegation { get; }
     FocusType ReactionType { get; }
     GameObject Token { get; }
-    void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits);
+    Hero Reactor {get; }
+    bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits);
     IEnumerator ReactionResolveCoroutine { get; }
 }

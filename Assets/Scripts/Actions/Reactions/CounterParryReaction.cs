@@ -9,25 +9,23 @@ public class CounterParryReaction : ParryReaction
 {
     private CounterAttack ca;
     public CounterParryReaction(Hero p, IWeapon w) : base(p, w) {}
-    public override void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    public override bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
-        base.ActivateReaction(currHB, actions, bits);
+        
         ICharacter enemyTarget = currHB.Actor; 
-        ca = new CounterAttack(base.reactor, enemyTarget, base.weapon, base.reactor.Hands.ElementAt(1));
+        ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, base.Reactor.Hands.ElementAt(1));
+        return base.ActivateReaction(currHB, actions, bits);
     }
 
     public override IEnumerator ReactionResolveCoroutine 
     {
         get
         {
-            reactor.HandleOnParry();
-            reactor.ChangeActionCount(1);
-            reactor.CharAnimator.animator.SetTrigger("Parry");
-            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
-            if (base.reactor is Hero)
-            {
-                DuelManager.Instance.InsertActionFront(ca);
-            }
+            Reactor.HandleOnParry();
+            Reactor.ChangeActionCount(1);
+            Reactor.CharAnimator.animator.SetTrigger("Parry");
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            DuelManager.Instance.InsertActionFront(ca);
             yield return null;
         }
     }
@@ -37,7 +35,7 @@ public class CounterParryReaction : ParryReaction
         private ICharacter enemyTarget;
         private IWeapon primWeapon;
         private IWeapon secondaryWeapon;
-        private HitBit hb;
+        private IHitBit hb;
         public CounterAttack(Hero a, ICharacter e, IWeapon p, IWeapon s)
         {
             actor = a;
@@ -46,7 +44,7 @@ public class CounterParryReaction : ParryReaction
             secondaryWeapon = s;
             float counterdmg = 0.5f * primWeapon.ATK;
             if (secondaryWeapon != null) { counterdmg += 0.25f * secondaryWeapon.ATK; }
-            hb = new HitBit()
+            hb = new SingleTargetHit()
             {
                 Actor = actor,
                 Target = enemyTarget,

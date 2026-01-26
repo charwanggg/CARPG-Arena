@@ -61,7 +61,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = damage,
@@ -84,30 +84,20 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
-                // skillObj.SlashVFX.enabled = true;
-                // skillObj.SlashVFX.Play();
-                // skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
                 yield return new WaitForSeconds(0.8f);
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
 
-                ((HitBit)bit).Damage = damage;
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     if (Target is ICharacter tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);
                     }
                 }
-
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
             }
         }
 

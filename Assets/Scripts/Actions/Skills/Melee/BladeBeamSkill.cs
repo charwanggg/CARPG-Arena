@@ -62,7 +62,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
             for (int i = 0; i < 4; i++) {
-                HitBit hb = new HitBit()
+                IHitBit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
                     Damage = damagePerHit,
@@ -99,7 +99,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     if (info == "hit")
                     {
                         skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                     }
                     yield return new WaitForSeconds(0.25f);
                 }

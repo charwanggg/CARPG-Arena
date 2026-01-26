@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 public class DodgeReaction : IReaction, IHandlesInput, Movement
 {
-    private Hero reactor;
+    public Hero Reactor {get; private set; }
     public string Name => "Dodge";
     public string ResolutionInfo => "Dodge";
     public float DMGmult => 0;
@@ -21,7 +21,7 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
     private bool moveQueued;
     public DodgeReaction(Hero p)
     {
-        reactor = p;
+        Reactor = p;
         dodgeMove = new MoveAction(p);
         moveQueued = false;
     }
@@ -30,33 +30,31 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
     {
         get
         {
-            reactor.HandleOnDodge();
+            Reactor.HandleOnDodge();
             int r = UnityEngine.Random.Range(0, 1);
             if (r == 0)
-                reactor.CharAnimator.animator.SetTrigger("DodgeL");
+                Reactor.CharAnimator.animator.SetTrigger("DodgeL");
             else
-                reactor.CharAnimator.animator.SetTrigger("DodgeR");
+                Reactor.CharAnimator.animator.SetTrigger("DodgeR");
             if (!moveQueued) { DuelManager.Instance.InsertActionEnd(dodgeMove); moveQueued = true; }
-            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
         }
     }
 
-    public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (reactor != null && reactor.DodgeFocus >= focusCost)
+        if (Reactor != null && Reactor.DodgeFocus >= focusCost)
         {
-            foreach (HitBit hb in bits)
+            foreach (IHitBit hb in bits)
             {
                 hb.SetReaction(this);
             }
-            reactor.ConsumeFocus(ReactionType, focusCost);
+            Reactor.ConsumeFocus(ReactionType, focusCost);
+            return true;
         }
-        else
-        {
-            // insufficient focus -> cannot set dodge reaction
-        }
+        return false;
     }
     public bool isInputComplete => true;
     public void HandleInput(PlayerController pc)

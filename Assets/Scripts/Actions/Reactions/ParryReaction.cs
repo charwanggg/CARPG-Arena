@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 public class ParryReaction : IReaction
 {
-    protected Hero reactor;
+    public Hero Reactor {get; protected set; }
     public string Name => "Parry";
     public string ResolutionInfo => "Parry";
     public int ActionCost => 0;
@@ -17,30 +17,32 @@ public class ParryReaction : IReaction
     public GameObject Token => TokenManager.Instance.ParryToken;
     public ParryReaction(Hero p, IWeapon w)
     {
-        reactor = p;
+        Reactor = p;
         weapon = w;
         mult = 1 - w.ParryNegation;
     }
 
-    public virtual void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+    public virtual bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (reactor != null && reactor.ParryFocus >= focusCost)
+        if (Reactor != null && Reactor.ParryFocus >= focusCost)
         {
             currHB.SetReaction(this);
-            reactor.ConsumeFocus(ReactionType, focusCost);
+            Reactor.ConsumeFocus(ReactionType, focusCost);
+            return true;
         }
+        return false;
     }
 
     public virtual IEnumerator ReactionResolveCoroutine
     {
         get
         {
-            reactor.HandleOnParry();
-            reactor.ChangeActionCount(1);
-            reactor.CharAnimator.animator.SetTrigger("Parry");
-            ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
-            DuelManager.Instance.Rally(reactor);
+            Reactor.HandleOnParry();
+            Reactor.ChangeActionCount(1);
+            Reactor.CharAnimator.animator.SetTrigger("Parry");
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            DuelManager.Instance.Rally(Reactor);
             yield return null;
         }
     }

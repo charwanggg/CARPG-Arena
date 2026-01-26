@@ -15,7 +15,6 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     public string SkillName => "Jacks";
     void Awake()
     {
-        VFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {

@@ -22,7 +22,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
     private class RiposteReaction : IReaction
     {
-        private Hero reactor;
+        public Hero Reactor {get; private set; }
         public string Name => skillObj.SkillName;
         public string ResolutionInfo => "Block";
         public int ActionCost => 1;
@@ -35,7 +35,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         private ICharacter attacker;
         public RiposteReaction(Hero reactor, IWeapon weapon, RiposteSkill skillObj)
         {
-            this.reactor = reactor;
+            this.Reactor = reactor;
             this.weapon = weapon;
             this.skillObj = skillObj;
             absorbedDamage = 0f;
@@ -44,29 +44,31 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         public int STMCost => 15;
         public GameObject Token => TokenManager.Instance.BlockToken;
 
-        public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+        public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
             int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (reactor.BlockFocus >= focusCost)
+            if (Reactor.BlockFocus >= focusCost)
             {
                 currHB.SetReaction(this);
-                reactor.ConsumeFocus(ReactionType, focusCost);
-                reactor.ConsumeSTM(STMCost);
+                Reactor.ConsumeFocus(ReactionType, focusCost);
+                Reactor.ConsumeSTM(STMCost);
 
                 absorbedDamage = currHB.Damage;
                 attacker = currHB.Actor;
+                return true;
             }
+            return false;
         }
 
         public IEnumerator ReactionResolveCoroutine
         {
             get
             {
-                reactor.HandleOnBlock();
-                reactor.CharAnimator.animator.SetTrigger("Parry");
-                ReactionBangManager.Instance.CreateReactionBang(reactor.ObjectTransform.position, this);
+                Reactor.HandleOnBlock();
+                Reactor.CharAnimator.animator.SetTrigger("Parry");
+                ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
 
-                DuelManager.Instance.InsertActionFront(new RiposteResolvable(reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));
+                DuelManager.Instance.InsertActionFront(new RiposteResolvable(Reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));
                 yield return null;
             }
         }
@@ -97,7 +99,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
                 actor.CharAnimator.PlayAnim(clip);
                 yield return new WaitForSeconds(1f);
 
-                HitBit hb = new HitBit
+                IHitBit hb = new SingleTargetHit
                 {
                     Actor = actor,
                     Target = enemyTarget,

@@ -50,25 +50,11 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         {
             get
             {
-                if (_bits == null)
-                {
-                    CreateBits();
-                }
+                _bits = new List<IActionBit>();
                 return _bits;
             }
         }
-        private void CreateBits()
-        {
-            _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
-            {
-                Actor = Actor,
-                Damage = 0,
-                Range = WeaponData.range,
-                Target = buffTarget
-            };
-            _bits.Add(hb);
-        }
+
 
         internal BattleScream(IWeapon wObj, GameObject t, BattleScreamSKill skObj)
         {
@@ -87,7 +73,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
 
                 // apply buff
                 BattleScreamBuff buff = new BattleScreamBuff();
-                buff.OnApply(Actor);
+                Actor.ReceiveBuff(buff);
 
                 yield return new WaitForSeconds(1f);
             }
@@ -139,9 +125,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public void OnApply(ICharacter c) //WHat is the character that this is being applied to?
         {
             buffedCharacter = c;
-            // make sure character's buff list contains this
-            c.ReceiveBuff(this);
-
             // on each turn start, re-enable the first-move bonus
             buffedCharacter.OnTurnStart += ActivateThisTurn;
 

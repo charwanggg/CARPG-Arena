@@ -25,7 +25,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
 
     private class BluntEndStrike : IReaction
     {
-        private Hero reactor;
+        public Hero Reactor {get; private set; }
         public string Name => skillObj.SkillName;
         public string ResolutionInfo => "Parry";
         private BluntEndStrikeSkill skillObj;
@@ -48,16 +48,18 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private ICharacter enemyTarget;
         private BluntEndStrikeResolvable ba;
-        public void ActivateReaction(HitBit currHB, List<IAction> actions, List<HitBit> bits)
+        public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
             int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
             enemyTarget = currHB.Actor;
-            ba = new BluntEndStrikeResolvable(reactor, enemyTarget, weaponObj, skillObj);
-            if (reactor != null && reactor.ParryFocus >= focusCost)
+            ba = new BluntEndStrikeResolvable(Reactor, enemyTarget, weaponObj, skillObj);
+            if (Reactor != null && Reactor.ParryFocus >= focusCost)
             {
                 currHB.SetReaction(this);
-                reactor.ConsumeFocus(ReactionType, focusCost);
+                Reactor.ConsumeFocus(ReactionType, focusCost);
+                return true;
             }
+            return false;
         }
 
         public IEnumerator ReactionResolveCoroutine
@@ -70,7 +72,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         }
         internal BluntEndStrike(IWeapon wObj, GameObject t, BluntEndStrikeSkill skObj)
         {
-            reactor = wObj.Owner;
+            Reactor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
             mult = 1 - wObj.ParryNegation;

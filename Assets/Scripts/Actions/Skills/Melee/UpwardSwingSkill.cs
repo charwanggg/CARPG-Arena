@@ -60,7 +60,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = damage,
@@ -96,7 +96,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                 {
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                     if (Target is Hero) {
                         ((Hero)Target).Airborne();

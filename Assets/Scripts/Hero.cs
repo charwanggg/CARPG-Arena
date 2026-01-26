@@ -132,6 +132,20 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
     public bool canReact => true;
+    public bool canMove
+    {
+        get
+        {
+            foreach (IBuff b in Buffs)
+            {
+                if (b.isType(BuffType.Immobilize))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
     private DuelManager dm;
     public Ghost ghost { get; private set; }
     public void Awake()
@@ -200,7 +214,20 @@ public class Hero : MonoBehaviour, ICharacter
     {
         return true;
     }
-    public bool IsGhosted { get; private set; }
+    public bool IsGhosted
+    {
+        get
+        {
+            foreach (IBuff b in Buffs)
+            {
+                if (b.isType(BuffType.Ghost))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
     public void Spawn(Vector2Int boardLoc)
     {
         if (BoardPosition != null)
@@ -210,8 +237,6 @@ public class Hero : MonoBehaviour, ICharacter
         BoardPosition = boardLoc;
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
         this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
-
-        IsGhosted = false;
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
         ghost.UpdateGhost(this);
@@ -229,13 +254,10 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void MoveTo(Vector2Int boardLoc, out string info)
     {
-        foreach (IBuff b in Buffs)
+        if (!canMove)
         {
-            if (b.isType(BuffType.Immobilize))
-            {
-                info = "fail";
-                return;
-            }
+            info = "fail";
+            return;
         }
         if (BattleField.Instance.WithinBounds(boardLoc))
         {
@@ -342,7 +364,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void ReceiveHealing(int healAmount)
     {
         HP += healAmount;
-        DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1.5f, this.ObjectTransform.position + Vector3.up * 3f);
+        DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1f, this.ObjectTransform.position + Vector3.up * 3f);
     }
 
     public void RestorePoise(int p)
@@ -350,20 +372,20 @@ public class Hero : MonoBehaviour, ICharacter
         Poise += p;
     }
     
-    public int HandleGetsHit(HitBit hb)
+    public int HandleGetsHit(HitInfo hit)
     {
         float DMGMult;
-        if (hb.Reaction != null && hb.Reaction.DMGmult != 1) 
+        if (hit.Reaction != null && hit.Reaction.DMGmult != 1) 
         {
-            DMGMult = (hb.Reaction != null) ? hb.Reaction.DMGmult : 1f;
+            DMGMult = (hit.Reaction != null) ? hit.Reaction.DMGmult : 1f;
         } 
         else
         {
-            DMGMult = Mathf.Clamp(1 - ((hb.Reaction != null) ? hb.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
+            DMGMult = Mathf.Clamp(1 - ((hit.Reaction != null) ? hit.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
         }
         
-        float actualDMGMult = DMGMult * (1 - hb.NegationPen);
-        int finalDamage = (int) (hb.Damage * (1 - hb.TrueStrike) * actualDMGMult + hb.Damage * hb.TrueStrike);
+        float actualDMGMult = DMGMult * (1 - hit.NegationPen);
+        int finalDamage = (int) (hit.Damage * (1 - hit.TrueStrike) * actualDMGMult + hit.Damage * hit.TrueStrike);
 
         TakePoiseDamage(finalDamage);
         TakeDamage(finalDamage);
@@ -373,7 +395,7 @@ public class Hero : MonoBehaviour, ICharacter
     public int TakeDamage(int damage)
     {
         HP -= damage;
-        DamagePopUpManager.Instance.DisplayPopUp("-" + (int)damage, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, this.ObjectTransform.position + Vector3.up * 3f);
         return damage;
     }
 
@@ -382,7 +404,7 @@ public class Hero : MonoBehaviour, ICharacter
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
         HP -= (int)postMit;
-        DamagePopUpManager.Instance.DisplayPopUp("-" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        DamagePopUpManager.Instance.DisplayPopUp("" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
         
         return (int)postMit;
     }
@@ -402,7 +424,7 @@ public class Hero : MonoBehaviour, ICharacter
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
     public bool isReacting { get; private set; }
-    private List<HitBit> toReact;
+    private List<IHitBit> toReact;
     private List<IAction> toReactTurn;
     private List<IAction> declaredTurn;
     public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
@@ -580,7 +602,7 @@ public class Hero : MonoBehaviour, ICharacter
     }
 
     //REACTIONS
-    public void PromptReaction(List<HitBit> toR, List<IAction> turn)
+    public void PromptReaction(List<IHitBit> toR, List<IAction> turn)
     {
         OnReactionPrompt?.Invoke(turn);
         Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
@@ -600,10 +622,10 @@ public class Hero : MonoBehaviour, ICharacter
     {
         IReaction ret = GetReactionByID(ID);
         
-        HitBit currHB = toReact.ElementAt(currReacting);
-        ret.ActivateReaction(currHB, toReactTurn, toReact);
+        IHitBit currHB = toReact.ElementAt(currReacting);
+        bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
 
-        if (currHB.Reaction == ret)
+        if (success)
         {
             ghost.ActionCount -= ret.ActionCost;
             if (currReacting < toReact.Count)
@@ -619,7 +641,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    public int GetReactionFocusCost(HitBit currHB)
+    public int GetReactionFocusCost(IHitBit currHB)
     {
         int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
         return focusCost;
@@ -640,7 +662,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (toReact != null)
         {
-            foreach (HitBit hitBit in toReact)
+            foreach (IHitBit hitBit in toReact)
             {
                 hitBit.SetReaction(null);
             }

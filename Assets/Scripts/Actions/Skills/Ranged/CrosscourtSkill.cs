@@ -76,11 +76,11 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            HitBit hb = new HitBit()
+            IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = new Vector2Int(6767, 6767), 
+                Range = weaponObj.WeaponInfo.range,
                 Target = Target,
                 IsDeft = true
             };
@@ -109,7 +109,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                 {
                     skillObj.HitVFX.enabled = true;
                     skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((HitBit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 }
 
                 yield return new WaitForSeconds(1f);
