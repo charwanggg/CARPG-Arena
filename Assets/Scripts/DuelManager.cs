@@ -141,9 +141,29 @@ public class DuelManager : MonoBehaviour
                                 heroesToReact.Add(c, new List<IHitBit> { hbit });
                             }
                         }
+
+                        if (hbit is AOEHit aoeHit)
+                        {
+                            List<ITargetable> threatened = aoeHit.GetAllThreatenedTargets();
+                            foreach (ITargetable t in threatened)
+                            {
+                                if (t is ICharacter ch)
+                                {
+                                    if (heroesToReact.TryGetValue(ch, out toReact))
+                                    {
+                                        toReact.Add(hbit);
+                                    }
+                                    else 
+                                    {
+                                        heroesToReact.Add(ch, new List<IHitBit> { hbit });
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
+            heroesToReact.Remove(active);
             foreach (KeyValuePair<ICharacter, List<IHitBit>> kv in heroesToReact)
             {
                 if (kv.Key is Hero && kv.Key.canReact)

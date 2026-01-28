@@ -39,6 +39,11 @@ public interface FrontBackAim
     void TargetFrontBack(int dir);
 }
 
+public interface RectangleAOE
+{
+    Vector2Int Size {get; }
+}
+
 public interface EndsTurn
 {
     

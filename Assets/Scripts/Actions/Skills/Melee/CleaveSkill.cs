@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
@@ -15,20 +16,21 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     public string SkillName => "Cleave";
     void Awake()
     {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new Cleave(weaponObj, SkillToken, this);
     }
-    private class Cleave : IAction, CardinalAiming, Originate
+    private class Cleave : IAction, CardinalAiming, Originate, RectangleAOE
     {
         private CleaveSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => WeaponData.baActionCount;
         public int STMCost => 20;
+        private float damage => weaponObj.AD * 1.15f;
         public bool IsAttack => true;
+        public Vector2Int Size => new Vector2Int(WeaponData.range.x + 1, WeaponData.range.x * 2 + 1);
         public string Description
         {
             get
@@ -40,8 +42,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => WeaponData.baActionCount;
-        private float damage => weaponObj.AD * 1.15f;
         public ICharacter Actor { get; private set; }
         private Vector2Int targetDirection;
         private Vector2Int origin;
@@ -60,6 +60,13 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
+            AOEHit cleaveHit = new AOEHit()
+            {
+                Actor = this.Actor,
+                Damage = damage,
+            };
+            _bits.Add(cleaveHit);
+
             if (targetDirection.y != 0)
             {
                 //Debug.Log("Targeting Forward or Back");
@@ -70,22 +77,10 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     {
                         int y = origin.y + j * (int)Mathf.Sign(targetDirection.y);
                         // Debug.Log(new Vector2Int(x, y));
-                        if (BattleField.Instance.withinBounds(new Vector2Int(x, y)))
+                        Vector2Int coord =new Vector2Int(x, y);
+                        if (BattleField.Instance.withinBounds(coord))
                         {
-
-                            IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                            if (unit != null && unit is ITargetable && unit != Actor)
-                            {
-
-                                IHitBit hb = new SingleTargetHit()
-                                {
-                                    Actor = Actor,
-                                    Damage = damage,
-                                    Range = WeaponData.range,
-                                    Target = (ITargetable)unit
-                                };
-                                _bits.Add(hb);
-                            }
+                            cleaveHit.AddSpace(coord);                            
                         }
                     }
                 }
@@ -97,35 +92,16 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 {
                     int x = origin.x;
                     int y = origin.y + i;
+                    Vector2Int coord =new Vector2Int(x, y);
                     if (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
                     {
-                        IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                        if (unit != null && unit is ITargetable)
-                        {
-                            IHitBit hb = new SingleTargetHit()
-                            {
-                                Actor = Actor,
-                                Damage = damage,
-                                Range = WeaponData.range,
-                                Target = (ITargetable)unit,
-                            };
-                        }
+                        cleaveHit.AddSpace(coord);
                     }
                     x = Actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
+                    coord =new Vector2Int(x, y);
                     if (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
                     {
-                        IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                        if (unit != null && unit is ITargetable)
-                        {
-                            IHitBit hb = new SingleTargetHit()
-                            {
-                                Actor = Actor,
-                                Damage = damage,
-                                Range = WeaponData.range,
-                                Target = (ITargetable)unit,
-                            };
-                            _bits.Add(hb);
-                        }
+                        cleaveHit.AddSpace(coord);
                     }
                 }
             }
@@ -144,7 +120,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.83f);
-                skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
@@ -160,16 +135,20 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
 
                 yield return new WaitForSeconds(0.15f);
-                foreach (IActionBit bit in Bits)
-                {
-                    string info;
-                    bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    }
-                }
+
+                string info;
+                Bits.ElementAt(0).Resolve(out info);
+
+                // foreach (IActionBit bit in Bits)
+                // {
+                //     string info;
+                //     bit.Resolve(out info);
+                //     if (info == "hit")
+                //     {
+                //         skillObj.HitVFX.Play();
+                //         skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                //     }
+                // }
             }
         }
 

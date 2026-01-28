@@ -375,6 +375,8 @@ public class Hero : MonoBehaviour, ICharacter
     public int HandleGetsHit(HitInfo hit)
     {
         float DMGMult;
+        float TrueDamage = hit.Damage * hit.TrueStrike;
+        float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
         if (hit.Reaction != null && hit.Reaction.DMGmult != 1) 
         {
             DMGMult = (hit.Reaction != null) ? hit.Reaction.DMGmult : 1f;
@@ -385,7 +387,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
         
         float actualDMGMult = DMGMult * (1 - hit.NegationPen);
-        int finalDamage = (int) (hit.Damage * (1 - hit.TrueStrike) * actualDMGMult + hit.Damage * hit.TrueStrike);
+        int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
 
         TakePoiseDamage(finalDamage);
         TakeDamage(finalDamage);

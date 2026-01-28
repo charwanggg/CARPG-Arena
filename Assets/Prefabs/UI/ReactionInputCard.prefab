@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8265255931792705427}
   - component: {fileID: 2722201597610775057}
   - component: {fileID: 936030300632601176}
+  - component: {fileID: 6146171014096818117}
   m_Layer: 5
   m_Name: ReactionInputCard
   m_TagString: Untagged
@@ -62,6 +63,18 @@ MonoBehaviour:
   attackContainer: {fileID: 5991571076490119089}
   reactContainer: {fileID: 7951591920825864603}
   emptyReactSquare: {fileID: 7731587723856033189, guid: 8940641a154fe474f9286ee9664e4cfa, type: 3}
+--- !u!225 &6146171014096818117
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 796660693709645222}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4136662258799609610
 GameObject:
   m_ObjectHideFlags: 0

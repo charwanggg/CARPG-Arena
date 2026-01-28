@@ -20,7 +20,6 @@ public class ActionOrder : MonoBehaviour
     public void MakeNewRound(Round newRound)
     {
         currentRound = newRound;
-        Debug.Log("MADE NEW ROUND " + currentRound);
         UpdateTurnOrder();
     }
 

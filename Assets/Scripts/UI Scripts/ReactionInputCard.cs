@@ -11,7 +11,7 @@ public class ReactionInputCard : MonoBehaviour
     [Header("Prefabs")]
     [SerializeField] private GameObject emptyReactSquare;
     private IAction action;
-
+    private PlayerController pc;
     private List<GameObject> reactSquares;
     void Start()
     {
@@ -24,9 +24,10 @@ public class ReactionInputCard : MonoBehaviour
 
     }
 
-    public void InitializeReactionInput(IAction a)
+    public void InitializeReactionInput(IAction a, PlayerController p)
     {
         action = a;
+        pc = p;
         int i = 0;
         reactSquares = new List<GameObject>();
         foreach (IActionBit bit in action.Bits)
@@ -50,9 +51,10 @@ public class ReactionInputCard : MonoBehaviour
         {
             Destroy(reactSquares.ElementAt(ind).transform.GetChild(0).gameObject);
         }
-        else
+        else if (r.Reactor == pc.AssignedCharacter)
         {
-            Instantiate(r.Token, reactSquares.ElementAt(ind).transform);
+            GameObject g = Instantiate(r.Token, reactSquares.ElementAt(ind).transform);
+            g.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
         }
     }
 }

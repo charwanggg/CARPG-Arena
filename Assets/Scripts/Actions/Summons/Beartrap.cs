@@ -98,10 +98,6 @@ public class Beartrap : Summon
 
             string info;
             hb.Resolve(out info);
-            if (target is ICharacter c)
-            {
-                c.ReceiveBuff(im);
-            }
         }
         Destroy();
     }

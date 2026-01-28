@@ -43,7 +43,11 @@ public class SingleTargetHit : MonoBehaviour, IHitBit
         if (TrueStrike > 0f)
         {
             info = "hit"; 
-            DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+            if (Reaction != null)
+            {
+                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+            }
+           
             Target.HandleGetsHit(MakeHitInfo());
             Actor.HandleOnHit(Target);
         }

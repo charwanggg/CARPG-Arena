@@ -4,67 +4,136 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class AOEHit : MonoBehaviour, IHitBit
+public class AOEHit : IHitBit
 {
     public ICharacter Actor { get; set; }
-    public ITargetable Target { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
-    public IReaction Reaction { get; private set; }
     public event System.Action<IReaction> OnReactToHit;
-
+    public bool HitsAllies {get; set;} = false;
     public bool IsDeft { get; set; } = false;
     public float NegationPen { get; set; } = 0f;
 
     public bool IsTrueStrike { get; set; } = false;
     public float TrueStrike { get; set; } = 0f;
 
+    public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
+    private List<Vector2Int> _targetSpaces;
+    private Dictionary<Hero, IReaction> Reactions;
     public AOEHit()
     {
-
+        Reactions = new Dictionary<Hero, IReaction>();
+        _targetSpaces = new List<Vector2Int>();
     }
-    public AOEHit(ICharacter a, int d)
+
+    public bool Threatens(ITargetable t)
     {
-        Actor = a;
-        Damage = d;
+        return _targetSpaces.Contains(t.BoardPosition);
+    }
+
+    public List<ITargetable> GetAllThreatenedTargets()
+    {
+        List<ITargetable> ret = new List<ITargetable>();
+        foreach (Vector2Int coord in TargetSpaces)
+        {
+            IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
+            if (be is ITargetable t)
+            {
+                ret.Add(t);
+            }
+        }
+        return ret;
+    } 
+
+    public void AddSpaces(List<Vector2Int> space)
+    {
+        foreach (Vector2Int s in space)
+        {
+            if (!_targetSpaces.Contains(s))
+            {
+                _targetSpaces.Add(s);
+            }
+        }
+    }
+
+    public void AddSpace(Vector2Int s)
+    {
+        if (!_targetSpaces.Contains(s))
+        {
+            _targetSpaces.Add(s);
+        }
+    }
+
+    public IReaction GetReactionFor(Hero h)
+    {
+        return Reactions[h];
     }
     public void SetReaction(IReaction r)
     {
         OnReactToHit?.Invoke(r);
-        Reaction = r;
+        Reactions[r.Reactor] = r;
     }
-    public virtual void Resolve(out string info)
+    public void HitOn(Vector2Int coord, out string info)
     {
-        info = "";
-        if (!BattleField.InRange(Range, Actor.BoardPosition, Target.BoardPosition))
+        IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
+            
+        if (be != null && (be is ITargetable target))
         {
-            info = "miss";
-            DamagePopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
-            return;
-        }
-
-        if (TrueStrike > 0f)
-        {
-            info = "hit"; 
-            DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
-            //Target.HandleGetsHit(this);
-            Actor.HandleOnHit(Target);
-        }
-        else
-        {
-            //Target.HandleGetsHit(this);
-            if (Reaction != null)
+            if (target is ICharacter c && c.TeamID == Actor.TeamID)
             {
-                info = Reaction.ResolutionInfo;
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+                info = "same team";
+                return;
+            }
+            IReaction reaction = null;
+            if (be is Hero h && Reactions.ContainsKey(h))
+            {
+                reaction = Reactions[h];
+            } 
+            info = "";
+            if (TrueStrike > 0f)
+            {
+                info = "hit"; 
+                DuelManager.Instance.QueueTurnEvent(reaction.ReactionResolveCoroutine);
+                target.HandleGetsHit(MakeHitInfo(reaction));
+                Actor.HandleOnHit(target);
+                return;
             }
             else
             {
-                info = "hit";
-                Actor.HandleOnHit(Target);
+                target.HandleGetsHit(MakeHitInfo(reaction));
+                if (reaction != null)
+                {
+                    info = reaction.ResolutionInfo;
+                    DuelManager.Instance.QueueTurnEvent(reaction.ReactionResolveCoroutine);
+                }
+                else
+                {
+                    info = "hit";
+                    Actor.HandleOnHit(target);
+                }
+                return;
             }
+        }   
+        info = "no target";
+    }
+    public virtual void Resolve(out string info)
+    {
+        foreach (Vector2Int coord in TargetSpaces)
+        {
+            info = "";
+            HitOn(coord, out info);           
         }
+        info = "hmm";
     }
 
-    
+    public HitInfo MakeHitInfo(IReaction r)
+    {
+        return new HitInfo
+        {
+            Reaction = r,
+            Damage = (int) this.Damage,
+            TrueStrike = this.TrueStrike,
+            NegationPen = this.NegationPen,
+        };
+    }
 }

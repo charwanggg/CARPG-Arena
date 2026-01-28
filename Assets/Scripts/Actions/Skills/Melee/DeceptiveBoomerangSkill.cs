@@ -24,7 +24,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new DeceptiveBoomerang(weaponObj, SkillToken, this);
+        return new DeceptiveBoomerang(weaponObj, this);
     }
 
     public void OpenUI(Camera cam)
@@ -102,16 +102,16 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             };
             if (mode == 0)
             {
-                _bits.Add(hbTrueDamage);
                 _bits.Add(hbHighDamage);
+                _bits.Add(hbTrueDamage);
             }
             else
             {
-                _bits.Add(hbHighDamage);
                 _bits.Add(hbTrueDamage);
+                _bits.Add(hbHighDamage);
             }        
         }
-        internal DeceptiveBoomerang(IWeapon wObj, GameObject t, DeceptiveBoomerangSkill skObj)
+        internal DeceptiveBoomerang(IWeapon wObj, DeceptiveBoomerangSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -223,7 +223,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
 
         public IAction Copy()
         {
-            DeceptiveBoomerang ret = new DeceptiveBoomerang(weaponObj, Token, skillObj);
+            DeceptiveBoomerang ret = new DeceptiveBoomerang(weaponObj, skillObj);
             ret.TargetCharacter(Target);
             return ret;
         }
