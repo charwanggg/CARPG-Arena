@@ -103,14 +103,14 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         public GameObject Icon { get; }
         public bool isType(BuffType t)
         {
-            return t == BuffType.DamagePercent || t == BuffType.DamageNegation || t == BuffType.MoveSpeedPercent;
+            return t == BuffType.DamageBonus || t == BuffType.DamageNegation || t == BuffType.MoveSpeedPercent;
         }
 
         public float getModifierOfType(BuffType t)
         {
             return t switch
             {
-                BuffType.DamagePercent => DamagePercentModifier,
+                BuffType.DamageBonus => DamagePercentModifier,
                 BuffType.DamageNegation => DamageNegationModifier,
                 BuffType.MoveSpeedPercent => MoveSpeedPercentModifier,
                 _ => 0f,

@@ -12,11 +12,9 @@ public class AOEHit : IHitBit
     public event System.Action<IReaction> OnReactToHit;
     public bool HitsAllies {get; set;} = false;
     public bool IsDeft { get; set; } = false;
+    public float DamageBonus {get; set; } = 0f;
     public float NegationPen { get; set; } = 0f;
-
-    public bool IsTrueStrike { get; set; } = false;
     public float TrueStrike { get; set; } = 0f;
-
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
     private Dictionary<Hero, IReaction> Reactions;
@@ -28,6 +26,7 @@ public class AOEHit : IHitBit
 
     public bool Threatens(ITargetable t)
     {
+        Debug.Log(t + " " + t.BoardPosition);
         return _targetSpaces.Contains(t.BoardPosition);
     }
 
@@ -79,7 +78,12 @@ public class AOEHit : IHitBit
             
         if (be != null && (be is ITargetable target))
         {
-            if (target is ICharacter c && c.TeamID == Actor.TeamID)
+            if (target is ICharacter c && c.TeamID == Actor.TeamID && !HitsAllies)
+            {
+                info = "same team";
+                return;
+            }
+            if (target is Summon s && s.Owner.TeamID == Actor.TeamID && !HitsAllies)
             {
                 info = "same team";
                 return;
@@ -89,7 +93,7 @@ public class AOEHit : IHitBit
             {
                 reaction = Reactions[h];
             } 
-            info = "";
+
             if (TrueStrike > 0f)
             {
                 info = "hit"; 
@@ -128,12 +132,25 @@ public class AOEHit : IHitBit
 
     public HitInfo MakeHitInfo(IReaction r)
     {
+        float UniqueMultiplier = 1f;
+        float HitDamageBonus = 1f + this.DamageBonus;
+
+        foreach (IBuff b in Actor.Buffs)
+        {
+            HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
+            if (b.isType(BuffType.DamageMultiplier))
+            {
+                UniqueMultiplier *= b.getModifierOfType(BuffType.DamageMultiplier);
+            }
+        }
+        float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {
             Reaction = r,
-            Damage = (int) this.Damage,
+            Damage = (int) preMitDamage,
             TrueStrike = this.TrueStrike,
             NegationPen = this.NegationPen,
+            DamageBonus = this.DamageBonus,
         };
     }
 }

@@ -67,44 +67,21 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(cleaveHit);
 
-            if (targetDirection.y != 0)
+            
+            int range = WeaponData.range.x;
+
+            for (int dx = -range; dx <= range; dx++)
             {
-                //Debug.Log("Targeting Forward or Back");
-                for (int i = -1; i <= 1; i++)
+                for (int dy = -range; dy <= range; dy++)
                 {
-                    int x = origin.x + i;
-                    for (int j = 0; j <= WeaponData.range.y; j++)
-                    {
-                        int y = origin.y + j * (int)Mathf.Sign(targetDirection.y);
-                        // Debug.Log(new Vector2Int(x, y));
-                        Vector2Int coord =new Vector2Int(x, y);
-                        if (BattleField.Instance.withinBounds(coord))
-                        {
-                            cleaveHit.AddSpace(coord);                            
-                        }
-                    }
+                    Vector2Int p = origin + new Vector2Int(dx, dy);
+                    if (Vector2.Dot(p - origin, targetDirection) <= 0)
+                        continue;
+
+                    cleaveHit.AddSpace(p);
                 }
             }
-            else
-            {
-                int reach = WeaponData.range.y;
-                for (int i = -reach; i <= reach; i++)
-                {
-                    int x = origin.x;
-                    int y = origin.y + i;
-                    Vector2Int coord =new Vector2Int(x, y);
-                    if (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
-                    {
-                        cleaveHit.AddSpace(coord);
-                    }
-                    x = Actor.BoardPosition.x + 1 * (int)Mathf.Sign(targetDirection.y);
-                    coord =new Vector2Int(x, y);
-                    if (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
-                    {
-                        cleaveHit.AddSpace(coord);
-                    }
-                }
-            }
+            
         }
         internal Cleave(IWeapon wObj, GameObject t, CleaveSkill skObj)
         {
@@ -138,17 +115,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
 
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
-
-                // foreach (IActionBit bit in Bits)
-                // {
-                //     string info;
-                //     bit.Resolve(out info);
-                //     if (info == "hit")
-                //     {
-                //         skillObj.HitVFX.Play();
-                //         skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                //     }
-                // }
             }
         }
 

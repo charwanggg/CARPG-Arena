@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
@@ -9,39 +10,31 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public VisualEffect BeamVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Bullet Lance";
     void Awake()
     {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
+        
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new BulletLance(weaponObj, SkillToken, this);
     }
-    private class BulletLance : IAction, FrontBackAim, Originate
+    private class BulletLance : IAction, FrontBackAim, Originate, RectangleAOE
     {
         private BulletLanceSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public int STMCost
-        {
-            get
-            {
-                int extra = 0;
-                if (ActionCost == 1) extra = 5;
-                else if (ActionCost == 2) extra = 10;
-                else if (ActionCost == 3) extra = 20;
-                return 15 + extra;
-            }
-        }
+        public int ActionCost => WeaponData.baActionCount;
+        public int STMCost => 20;
+        private float damage => weaponObj.AD * 1.15f;
         public bool IsAttack => true;
+        public Vector2Int Size => new Vector2Int(20, 1);
         public string Description
         {
-            get
+            get 
             {
                 StringBuilder desc = new StringBuilder();
                 desc.AppendLine("");
@@ -50,10 +43,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => WeaponData.baActionCount;
-        private float damage => weaponObj.AD * 1.15f;
         public ICharacter Actor { get; private set; }
-        private Vector2Int targetDirection;
         private Vector2Int origin;
         private List<IActionBit> _bits;
 
@@ -72,29 +62,20 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            int playerDirection = direction;
-            float currentDamage = damage;
-            int laneY = origin.y;
-
-            int x = origin.x + direction;
-            int y = laneY;
-            float currDamage = damage;
+            int x = origin.x;
+            int y = origin.y + direction;
+            AOEHit aoeHit = new AOEHit()
+            {
+                Actor = this.Actor,
+                Damage = damage,
+            };
+            Debug.Log(Actor.BoardPosition);
+            _bits.Add(aoeHit);
             while (BattleField.Instance.withinBounds(new Vector2Int(x, y)))
             {
-                IBoardEntity unit = BattleField.Instance.Board[x, y].onThisSpace;
-                if (unit != null && unit is ICharacter && unit != Actor)
-                {
-                    IHitBit hb = new SingleTargetHit()
-                    {
-                        Actor = Actor,
-                        Damage = currDamage,
-                        Range = WeaponData.range,
-                        Target = (ICharacter)unit
-                    };
-                    _bits.Add(hb);
-                    currDamage *= 1.25f;
-                }
-                x += direction;
+                aoeHit.AddSpace(new Vector2Int(x, y));
+                Debug.Log(new Vector2Int(x, y) + " " + BattleField.Instance.Board[x, y].onThisSpace);
+                y += direction;
             }
 
         }
@@ -112,50 +93,49 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.83f);
+                skillObj.BeamVFX.Play();
+                skillObj.BeamVFX.transform.position = BattleField.BoardToWorldSpace(Actor.BoardPosition) + new Vector3(1.5f, 1.5f, 0f);
+                skillObj.BeamVFX.transform.rotation = direction > 0 ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.Euler(0f, 270f, 0f);
 
                 yield return new WaitForSeconds(0.15f);
-                foreach (IActionBit bit in Bits)
+
+                AOEHit aoeHit = (AOEHit) Bits.ElementAt(0);
+                Vector2Int curr = Actor.BoardPosition + new Vector2Int(0, direction);
+                while (BattleField.Instance.withinBounds(curr))
                 {
                     string info;
-                    bit.Resolve(out info);
-                    if (info == "hit")
+                    aoeHit.HitOn(curr, out info);
+                    if (info != "no target")
                     {
-                        skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        aoeHit.DamageBonus += 0.25f;
                     }
+                    curr.y += direction;
+                    Debug.Log(curr + " " + info);
                 }
-
             }
         }
-
-        public void TargetDirection(Vector2Int dir)
+        public void TargetFrontBack(int dir)
         {
-            targetDirection = dir;
+            direction = dir;
             CreateBits();
         }
 
         public void SetOrigin(Vector2Int og)
         {
             origin = og;
-            CreateBits();
         }
 
         public IAction Copy()
         {
             BulletLance ret = new BulletLance(weaponObj, Token, skillObj);
-            ret.TargetDirection(targetDirection);
+            ret.TargetFrontBack(direction);
             return ret;
         }
-        public bool isInputComplete => (targetDirection != null);
+        public bool isInputComplete => true;
         public void HandleInput(PlayerController pc)
         {
+            pc.HanldeOriginate(this);
             pc.HandleFrontBackAim(this);
-        }
-
-        public void TargetFrontBack(int dir)
-        {
-            direction = dir;
-            CreateBits();
         }
     }
 }

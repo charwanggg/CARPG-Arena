@@ -9,33 +9,28 @@ public class ReactionInputCard : MonoBehaviour
     [SerializeField] private Transform reactContainer;
 
     [Header("Prefabs")]
-    [SerializeField] private GameObject emptyReactSquare;
+    [SerializeField] private ReactionHitToken emptyReactSquare;
     private IAction action;
     private PlayerController pc;
-    private List<GameObject> reactSquares;
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
+    private List<ReactionHitToken> reactSquares;
     public void InitializeReactionInput(IAction a, PlayerController p)
     {
         action = a;
         pc = p;
         int i = 0;
-        reactSquares = new List<GameObject>();
+        reactSquares = new List<ReactionHitToken>();
         foreach (IActionBit bit in action.Bits)
         {
             if (bit is IHitBit)
             {
-                GameObject g = Instantiate(emptyReactSquare, reactContainer);
-                reactSquares.Add(g);
+                ReactionHitToken rht = Instantiate(emptyReactSquare, reactContainer);
+                
+                if (bit is AOEHit aoe && !aoe.Threatens(pc.AssignedCharacter))
+                {
+                    rht.isPhantom = true;
+                }
+
+                reactSquares.Add(rht);
                 int ind = i;
                 ((IHitBit)bit).OnReactToHit += (a) => UpdateReactionInputBox(ind, a);
                 i++;
@@ -46,15 +41,11 @@ public class ReactionInputCard : MonoBehaviour
 
     public void UpdateReactionInputBox(int ind, IReaction r)
     {
-        //Debug.Log("IND" + ind + " " + reactSquares.Count);
-        if (r == null)
-        {
-            Destroy(reactSquares.ElementAt(ind).transform.GetChild(0).gameObject);
-        }
-        else if (r.Reactor == pc.AssignedCharacter)
+        if (r.Reactor == pc.AssignedCharacter)
         {
             GameObject g = Instantiate(r.Token, reactSquares.ElementAt(ind).transform);
             g.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
+            reactSquares.ElementAt(ind).Insert(g);
         }
     }
 }

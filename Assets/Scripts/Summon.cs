@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public abstract class Summon : MonoBehaviour, ITargetable
 {
-    public ICharacter owner {get; protected set;}
+    public ICharacter Owner {get; protected set;}
     public int HP {get; protected set; }
     public int MaxHealth {get; protected set; }
     public Vector2Int BoardPosition {get; protected set; }
@@ -13,7 +13,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
 
     public virtual void Initialize(ICharacter o, int health)
     {
-        owner = o;
+        Owner = o;
         HP = health;
         MaxHealth = health;
     }

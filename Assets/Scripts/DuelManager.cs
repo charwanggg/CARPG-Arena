@@ -145,18 +145,16 @@ public class DuelManager : MonoBehaviour
                         if (hbit is AOEHit aoeHit)
                         {
                             List<ITargetable> threatened = aoeHit.GetAllThreatenedTargets();
-                            foreach (ITargetable t in threatened)
+                            foreach (Hero h in players)
                             {
-                                if (t is ICharacter ch)
+                                if (h.TeamID == active.TeamID) continue;
+                                if (heroesToReact.TryGetValue(h, out toReact))
                                 {
-                                    if (heroesToReact.TryGetValue(ch, out toReact))
-                                    {
-                                        toReact.Add(hbit);
-                                    }
-                                    else 
-                                    {
-                                        heroesToReact.Add(ch, new List<IHitBit> { hbit });
-                                    }
+                                    toReact.Add(hbit);
+                                }
+                                else 
+                                {
+                                    heroesToReact.Add(h, new List<IHitBit> { hbit });
                                 }
                             }
                         }

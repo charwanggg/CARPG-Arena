@@ -26,8 +26,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public float ParryNegation => weaponData.parryNeg; 
     void Start()
     {
-        hitVFX.enabled = false;
-        slashVFX.enabled = false;
     }
     public void AssignPlayer(Hero p)
     {

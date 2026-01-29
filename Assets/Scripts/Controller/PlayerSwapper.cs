@@ -34,7 +34,6 @@ public class PlayerSwapper : MonoBehaviour
                         playerControllers[j].SetEnabled(true);
                     }
                 }
-                Debug.Log("Switching to Character " + i);
             }
         }
     }

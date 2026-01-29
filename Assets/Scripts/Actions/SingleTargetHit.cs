@@ -12,6 +12,7 @@ public class SingleTargetHit : MonoBehaviour, IHitBit
     public bool IsDeft { get; set; } = false;
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
+    public float DamageBonus {get; set; } = 0f;
     public Vector2Int Range { get; set; }
     public IReaction Reaction { get; private set; }
     public event System.Action<IReaction> OnReactToHit;
@@ -40,20 +41,19 @@ public class SingleTargetHit : MonoBehaviour, IHitBit
             return;
         }
 
+
+        Target.HandleGetsHit(MakeHitInfo());
         if (TrueStrike > 0f)
         {
             info = "hit"; 
+            Actor.HandleOnHit(Target);
             if (Reaction != null)
             {
                 DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
             }
-           
-            Target.HandleGetsHit(MakeHitInfo());
-            Actor.HandleOnHit(Target);
         }
         else
         {
-            Target.HandleGetsHit(MakeHitInfo());
             if (Reaction != null)
             {
                 info = Reaction.ResolutionInfo;
@@ -68,12 +68,25 @@ public class SingleTargetHit : MonoBehaviour, IHitBit
     }
     public HitInfo MakeHitInfo()
     {
+        float UniqueMultiplier = 1f;
+        float HitDamageBonus = 1f + this.DamageBonus;
+
+        foreach (IBuff b in Actor.Buffs)
+        {
+            HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
+            if (b.isType(BuffType.DamageMultiplier))
+            {
+                UniqueMultiplier *= b.getModifierOfType(BuffType.DamageMultiplier);
+            }
+        }
+        float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {
             Reaction = this.Reaction,
-            Damage = (int) this.Damage,
+            Damage = (int) preMitDamage,
             TrueStrike = this.TrueStrike,
             NegationPen = this.NegationPen,
+            DamageBonus = this.DamageBonus,
         };
     }
 }
@@ -85,6 +98,7 @@ public interface IHitBit : IActionBit
     bool IsDeft { get;}
     float NegationPen { get;}
     float TrueStrike { get;}
+    float DamageBonus {get; }
     public event System.Action<IReaction> OnReactToHit;
     void SetReaction(IReaction r);
 }
@@ -95,4 +109,5 @@ public struct HitInfo
     public int Damage;
     public float TrueStrike;
     public float NegationPen;
+    public float DamageBonus;
 }

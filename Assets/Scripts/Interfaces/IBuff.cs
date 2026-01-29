@@ -15,7 +15,8 @@ public interface IBuff
 
 public enum BuffType
 {
-    DamagePercent,
+    DamageBonus,
+    DamageMultiplier,
     DamageNegation,
     MoveSpeedPercent,
     MoveSpeedInt,

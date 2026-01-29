@@ -120,7 +120,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
 
-                ((SingleTargetHit)bit).Damage = damage * (1f + 0.25f * skillObj.stacks);
+                ((SingleTargetHit)bit).DamageBonus = 0.25f * skillObj.stacks;
                 bit.Resolve(out info);
                 if (info == "hit")
                 {

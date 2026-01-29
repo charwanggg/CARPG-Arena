@@ -95,7 +95,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         {
             return t switch
             {
-                BuffType.DamagePercent => MoveSpeedInt,
+                BuffType.DamageBonus => MoveSpeedInt,
                 _ => 0f,
             };
         }

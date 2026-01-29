@@ -11,11 +11,11 @@ public class Beartrap : Summon
         if (entity is ICharacter c)
         {
             Debug.Log("NOT AN OBSTACLE");
-            return c.TeamID == owner.TeamID;
+            return c.TeamID == Owner.TeamID;
         } 
         else if (entity is Summon s)
         {
-            return s.owner.TeamID == owner.TeamID;
+            return s.Owner.TeamID == Owner.TeamID;
         }
         return true;
     }
@@ -30,8 +30,8 @@ public class Beartrap : Summon
     {
         BoardPosition = boardLoc;
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(owner.BoardPosition);
-        StartCoroutine(SpawnCoroutine(this.transform, owner.BoardPosition, boardLoc));
+        this.transform.position = BattleField.BoardToWorldSpace(Owner.BoardPosition);
+        StartCoroutine(SpawnCoroutine(this.transform, Owner.BoardPosition, boardLoc));
         TriggerAction = (be) => TriggerTrap(be);
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent += TriggerAction;
         
@@ -89,7 +89,7 @@ public class Beartrap : Summon
         if (be is ITargetable target)  {
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = owner,
+                Actor = Owner,
                 Damage = damage ,
                 Range = new Vector2Int(10000, 10000),
                 Target = target

@@ -227,18 +227,45 @@ public class PlayerController : MonoBehaviour
     public void HandleFrontBackAim(IHandlesInput input)
     {
         //TODO: Hover Indicator Display
-        if (LeftClicked())
-        {
-            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
-            Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
-            float distance;
+        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
+        float distance;
 
-            if (plane.Raycast(ray, out distance))
+        if (plane.Raycast(ray, out distance))
+        {
+            Vector3 playerPos = BattleField.BoardToWorldSpace(AssignedCharacter.ghost.boardPosition);
+            Vector3 worldDirection = ray.GetPoint(distance) - playerPos;
+
+            int sign = Mathf.Sign(worldDirection.x) > 0 ? 1 : -1;
+            
+            Vector2Int direction = new Vector2Int(sign, 0);
+
+            if (input is RectangleAOE rect)
             {
-                Vector3 worldDirection = ray.GetPoint(distance) - AssignedCharacter.ObjectTransform.position;
-                ((FrontBackAim) input).TargetFrontBack(Mathf.Sign(worldDirection.x) > 0 ? 1 : -1);
+                Vector2Int size = rect.Size;
+                Vector3 position = playerPos + Vector3.right * (size.x / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
+                ind.SquareResetRotation();
+                ind.IndicateSquare(position, new Vector3(size.x, 0, size.y));
+                // Quaternion targetRotation = Quaternion.LookRotation(new Vector3(direction.x, 0f, direction.y), Vector3.up)
+                //               * Quaternion.Euler(0f, -90f, 0f);
+                ind.Show(IndicatorType.Square);
+                ind.MoveSquare(position);
+                switch ((direction.x, direction.y))
+                {
+                    case (1, 0): ind.SquareRotateAround(playerPos, 0); break;
+                    case (0, 1): ind.SquareRotateAround(playerPos, 90);break;
+                    case (-1, 0): ind.SquareRotateAround(playerPos, 180); break;
+                    case (0, -1): ind.SquareRotateAround(playerPos, 270); break;
+                    default: break;
+                }
+            }
+            if (LeftClicked())
+            {
+                ind.LockSquare();
+                ((FrontBackAim) input).TargetFrontBack(sign);            
             }
         }
+        
     }
 
     public void HanldeOriginate(IHandlesInput input)

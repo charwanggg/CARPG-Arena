@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 936030300632601176}
   - component: {fileID: 6146171014096818117}
   m_Layer: 5
-  m_Name: ReactionInputCard
+  m_Name: Reaction Input
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62,7 +62,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attackContainer: {fileID: 5991571076490119089}
   reactContainer: {fileID: 7951591920825864603}
-  emptyReactSquare: {fileID: 7731587723856033189, guid: 8940641a154fe474f9286ee9664e4cfa, type: 3}
+  emptyReactSquare: {fileID: 7506560681478802529, guid: 8940641a154fe474f9286ee9664e4cfa, type: 3}
 --- !u!225 &6146171014096818117
 CanvasGroup:
   m_ObjectHideFlags: 0
