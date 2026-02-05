@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class ReactionInputCard : MonoBehaviour
@@ -21,7 +22,7 @@ public class ReactionInputCard : MonoBehaviour
         reactSquares = new List<ReactionHitToken>();
         foreach (IActionBit bit in action.Bits)
         {
-            if (bit is IHitBit)
+            if (bit is IHitBit hb)
             {
                 ReactionHitToken rht = Instantiate(emptyReactSquare, reactContainer);
                 
@@ -31,12 +32,22 @@ public class ReactionInputCard : MonoBehaviour
                 }
 
                 reactSquares.Add(rht);
+                rht.Initialize(p, hb);
+
                 int ind = i;
-                ((IHitBit)bit).OnReactToHit += (a) => UpdateReactionInputBox(ind, a);
+                hb.OnReactToHit += (a) => UpdateReactionInputBox(ind, a);
                 i++;
             }
         }
         Instantiate(action.Token, attackContainer);
+    }
+
+    public void SetFirstActive()
+    {
+        if (reactSquares.Count > 0)
+        {
+            //reactSquares.ElementAt(0).OnClick();
+        }
     }
 
     public void UpdateReactionInputBox(int ind, IReaction r)

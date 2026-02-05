@@ -5,13 +5,16 @@ using UnityEngine;
 
 public class CameraManager : MonoBehaviour
 {
-    [SerializeField] private Transform DefaultTransform;
-    [SerializeField] private Transform TopDownTransform;
+    [SerializeField] private Transform defaultTransform;
+    public Transform Default => defaultTransform;
+    [SerializeField] private Transform topDownTransform;
+    public Transform TopDown => topDownTransform;
+    [SerializeField] private Transform fakeCamera;
+    public Transform ResolveView => fakeCamera;
     public float minDistance = 3f;
     public float maxDistance = 30f;
     public int iterations = 20;
     private static CameraManager instance;
-    private Dictionary<Transform, Coroutine> activeCoroutines;
     public static CameraManager Instance
     {
         get
@@ -29,7 +32,6 @@ public class CameraManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
-        activeCoroutines = new Dictionary<Transform, Coroutine>();
     }
 
     public void FocusCamera(Transform camera, Vector3 location)
@@ -48,13 +50,12 @@ public class CameraManager : MonoBehaviour
         camera.LookAt(location + new Vector3(0, 2, 0));
     }
 
-    public void FocusCamera(Camera camera, List<Vector3> locations)
+    public void FocusCamera(List<Vector3> locations)
     {
         if (locations == null || locations.Count == 0)
         {
             return;
         }
-
         Vector3 centroid = Vector3.zero;
         foreach (var p in locations)
         {
@@ -68,8 +69,8 @@ public class CameraManager : MonoBehaviour
             maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
         }
 
-        float halfFovRad = camera.fieldOfView * 0.5f * Mathf.Deg2Rad;
-        float aspect = camera.aspect;
+        float halfFovRad = 60f * 0.5f * Mathf.Deg2Rad;
+        float aspect = 16f/9f;
 
         // Vertical
         float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);
@@ -89,54 +90,10 @@ public class CameraManager : MonoBehaviour
 
         float yAngleDeg = Random.Range(20, 90) * Mathf.Deg2Rad;
         float y = Mathf.Sin(yAngleDeg) * radius;
-        Vector3 dir = Vector3.Normalize(new Vector3(x, y, z));
         Vector3 targetPos = new Vector3(x, y, z) + centroid;
         Quaternion targetRot = Quaternion.LookRotation(
             centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
-        StartCoroutine(LerpTransform(camera.transform, targetPos, targetRot, 0.35f));
-    }
-
-    public void SetCamera(Transform camera, CameraView camView)
-    {
-        if (activeCoroutines.TryGetValue(camera, out Coroutine routine) && routine != null)
-        {
-            StopCoroutine(routine);
-            activeCoroutines.Remove(camera);
-        } 
-        switch (camView)
-        {
-            case CameraView.Default: activeCoroutines[camera] = StartCoroutine(LerpTransform(camera.transform, DefaultTransform, 0.25f)); break;
-            case CameraView.TopDown: activeCoroutines[camera] = StartCoroutine(LerpTransform(camera.transform, TopDownTransform, 0.25f)); break;
-            default: StartCoroutine(LerpTransform(camera.transform, DefaultTransform, 0.25f)); break;
-        }
-    }
-
-    private void CameraFaceCharacter(IBoardEntity unit)
-    {
-        
-    }
-
-    private IEnumerator LerpTransform(Transform camera, Transform target, float duration)
-    {
-        Vector3 startPos = camera.position;
-        Quaternion startRot = camera.rotation;
-
-        float t = 0f;
-        float t1 = t;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / duration;
-            t1 = Mathf.SmoothStep(0f, 1f, t);
-
-            camera.position = Vector3.Lerp(startPos, target.position, t1);
-            camera.rotation = Quaternion.Slerp(startRot, target.rotation, t1);
-
-            yield return null;
-        }
-
-        // Snap exactly at the end
-        camera.position = target.position;
-        camera.rotation = target.rotation;
+        StartCoroutine(LerpTransform(fakeCamera.transform, targetPos, targetRot, 0.35f));
     }
 
     private IEnumerator LerpTransform(Transform camera, Vector3 targetPos, Quaternion targetRot, float duration)
@@ -161,10 +118,4 @@ public class CameraManager : MonoBehaviour
         camera.position = targetPos;
         camera.rotation = targetRot;
     }
-}
-
-public enum CameraView
-{
-    Default,
-    TopDown,
 }

@@ -17,8 +17,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private bool isEnabled;
     private IAction currAction;
     private IReaction currReaction;
+    private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
-    [SerializeField] private Camera playerCamera;
+    [SerializeField] private CameraWrapper playerCamera;
     [SerializeField] private Camera UIcamera;
     [SerializeField] private GameObject abilityConfirmCanvas;
     [SerializeField] private Indicator ind;
@@ -27,45 +28,9 @@ public class PlayerController : MonoBehaviour
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
+        playerCamera.Initialize(AssignedCharacter);
         ind.HideAll();
         ghost = AssignedCharacter.ghost;
-
-        DuelManager.Instance.OnResolvable += (r) =>
-        {
-            if (r is SingleTarget)
-            {
-                SingleTarget st = (SingleTarget)r;
-                List<Vector3> locations = new List<Vector3>();
-                locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
-                IAction a = (IAction)r;
-                locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-                CameraManager.Instance.FocusCamera(playerCamera, locations);
-            }
-            else if (r is Movement)
-            {
-                Movement m = (Movement)r;
-                List<Vector3> locations = new List<Vector3>();
-                locations.Add(BattleField.BoardToWorldSpace(m.Destination));
-                IAction a = (IAction)r;
-                locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-                CameraManager.Instance.FocusCamera(playerCamera, locations);
-            }
-            else if (r is IAction)
-            {
-                IAction a = (IAction)r;
-                List<Vector3> locations = new List<Vector3>
-                {
-                    BattleField.BoardToWorldSpace(a.Actor.BoardPosition)
-                };
-                CameraManager.Instance.FocusCamera(playerCamera, locations);
-            }
-            
-        };
-        DuelManager.Instance.OnResolutionEnded += (c) =>
-        {
-            CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
-        };
-        CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
     }
     // Update is called once per frame
     void Update()
@@ -85,7 +50,7 @@ public class PlayerController : MonoBehaviour
 
             if (LeftClicked())
             {
-                Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+                Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
                 RaycastHit hit;
                 if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
                 {
@@ -119,7 +84,7 @@ public class PlayerController : MonoBehaviour
         }
         if (Input.GetMouseButtonDown(0))
         {
-            Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+            Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
             RaycastHit hit;
             if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
             {
@@ -149,7 +114,7 @@ public class PlayerController : MonoBehaviour
 
     public void HandleMovementInput(IHandlesInput input)
     {
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         Space s;
         ind.Show(IndicatorType.Square);
@@ -177,14 +142,14 @@ public class PlayerController : MonoBehaviour
 
     public void HandleCardinalDirectionAim(IHandlesInput input)
     {
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
         float distance;
         
 
         if (plane.Raycast(ray, out distance))
         {
-            Vector3 playerPos = BattleField.BoardToWorldSpace(AssignedCharacter.ghost.boardPosition);
+            Vector3 playerPos = BattleField.BoardToWorldSpace(AssignedCharacter.ghost.BoardPosition);
             Vector3 worldDirection = ray.GetPoint(distance) - playerPos;
             
             Vector2Int direction = ToCardinalDirection(new Vector2(worldDirection.x, worldDirection.z));
@@ -227,13 +192,13 @@ public class PlayerController : MonoBehaviour
     public void HandleFrontBackAim(IHandlesInput input)
     {
         //TODO: Hover Indicator Display
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
         float distance;
 
         if (plane.Raycast(ray, out distance))
         {
-            Vector3 playerPos = BattleField.BoardToWorldSpace(AssignedCharacter.ghost.boardPosition);
+            Vector3 playerPos = BattleField.BoardToWorldSpace(AssignedCharacter.ghost.BoardPosition);
             Vector3 worldDirection = ray.GetPoint(distance) - playerPos;
 
             int sign = Mathf.Sign(worldDirection.x) > 0 ? 1 : -1;
@@ -270,30 +235,37 @@ public class PlayerController : MonoBehaviour
 
     public void HanldeOriginate(IHandlesInput input)
     {
-        ((Originate)input).SetOrigin(ghost.boardPosition);
+        ((Originate)input).SetOrigin(ghost.BoardPosition);
     }
 
     public void HandleSingleTarget(IHandlesInput input)
     {
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
+            
             if (t != null && LeftClicked())
             {
-                currTarget = t;
-                ((SingleTarget)input).TargetCharacter(t);
+                ind.UnlockSquare();
             }
             ind.Show(IndicatorType.Square);
             ind.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
+
+            if (t != null && LeftClicked())
+            {   
+                currTarget = t;
+                ((SingleTarget)input).TargetCharacter(t);
+                ind.LockSquare();
+            }
         }
     }
 
     public void HandleSingleTargetAlly(IHandlesInput input)
     {
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
@@ -314,7 +286,7 @@ public class PlayerController : MonoBehaviour
 
     public void HandleSpaceSelection(IHandlesInput input)
     {
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         ind.Show(IndicatorType.Square);
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
@@ -344,8 +316,8 @@ public class PlayerController : MonoBehaviour
         isEnabled = b;
         playerCanvas.GetComponent<Canvas>().enabled = b;
         //playerCanvas.gameObject.SetActive(b);
-        playerCamera.gameObject.SetActive(b);
-        UIcamera.gameObject.SetActive(b);
+        playerCamera.main.gameObject.SetActive(b);
+        //UIcamera.gameObject.SetActive(b);
     }
 
     public void OnAbilityPressed(int id)
@@ -357,19 +329,27 @@ public class PlayerController : MonoBehaviour
             abilityConfirmCanvas.SetActive(true);
             if (currAction is ICustomUI)
             {
-                ((ICustomUI)currAction).OnOpenUI(playerCamera);
+                ((ICustomUI)currAction).OnOpenUI(playerCamera.main);
             }
             if (currAction is Movement)
             {
                 ghost.SetMovement((Movement)currAction);
-                CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.TopDown);
+                playerCamera.GoToView(CameraView.TopDown);
+            }
+            else
+            {
+                playerCamera.GoToView(CameraView.TopSide);
             }
         }
     }
 
+    public void SetCurrReactingTo(IHitBit hb)
+    {
+        currReactingTo = hb;
+    }
     public void OnReactionPressed(int id)
     {
-        currReaction = AssignedCharacter.DeclareReaction(id);
+        currReaction = AssignedCharacter.DeclareReaction(currReactingTo, id);
         if (currReaction is IHandlesInput)
         {
             playerCanvas.rightHand.Hide();
@@ -377,7 +357,7 @@ public class PlayerController : MonoBehaviour
             if (currReaction is Movement)
             {
                 ghost.SetMovement((Movement)currAction);
-                CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.TopDown);
+                playerCamera.GoToView(CameraView.TopDown);
             }
         }
     }
@@ -406,7 +386,7 @@ public class PlayerController : MonoBehaviour
         playerCanvas.rightHand.Hide();
         abilityConfirmCanvas.SetActive(true);
     }
-    public void OnLockIn()
+    public void OnEndsTurn()
     {
         if (AssignedCharacter.DeclaredTurn.Count > 0)
         {
@@ -414,6 +394,7 @@ public class PlayerController : MonoBehaviour
             AssignedCharacter.SendTurnToDM();
             ind.HideAll();
             playerCanvas.rightHand.ToggleTo(-1);
+            playerCamera.Reset();
         }
         else
         {
@@ -423,10 +404,9 @@ public class PlayerController : MonoBehaviour
 
     public void CancelHoveredAction()
     {
-        // AssignedCharacter.UnhoverAction();
         PlayerLocksInHovered();
         AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
-        CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
+        playerCamera.BackToPrev();
     }
 
     public void PlayerLocksInHovered()
@@ -440,7 +420,7 @@ public class PlayerController : MonoBehaviour
                 abilityConfirmCanvas.SetActive(false);
                 if (currAction is ICustomUI)
                 {
-                    ((ICustomUI)currAction).OnCloseUI(playerCamera);
+                    ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
                 }
                 currAction = null;
                 ghost.EndAction();
@@ -455,13 +435,13 @@ public class PlayerController : MonoBehaviour
                 abilityConfirmCanvas.SetActive(false);
                 if (currAction is ICustomUI)
                 {
-                    ((ICustomUI)currAction).OnCloseUI(playerCamera);
+                    ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
                 }
                 currReaction = null;
                 ghost.EndAction();
             }
         }
-        CameraManager.Instance.SetCamera(playerCamera.transform, CameraView.Default);
+        playerCamera.BackToPrev();
         ind.HideAll();
         ind.ResetAll();
     }
@@ -481,6 +461,5 @@ public class PlayerController : MonoBehaviour
         playerCanvas.gameObject.SetActive(b);
         playerUIopen = b;
     }
-
 }
    

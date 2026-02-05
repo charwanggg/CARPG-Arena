@@ -93,23 +93,37 @@ public class ReactionCanvas : MonoBehaviour
         // Snap exactly to final
         AttackerHalf.anchoredPosition = attackerEnd;
         ReactorHalf.anchoredPosition = reactorEnd;
-        Debug.Log("REACTOR END" + reactorEnd);
 
+        bool isFirst = true;
+        ReactionInputCard first;
         foreach (IAction action in turn)
         {
-            if (action.IsAttack)
+            bool needToReact = false;
+            foreach (IActionBit b in action.Bits)
             {
+                if (b is AOEHit) {needToReact = true; break;}
+                if (b is SingleTargetHit st) {needToReact = st.Target == pc.AssignedCharacter; break; }
+            }
+            if (action.IsAttack && needToReact)
+            {  
                 GameObject g = Instantiate(reactionCard, container);
                 g.GetComponent<ReactionInputCard>().InitializeReactionInput(action, pc);
                 StartCoroutine(FloatIn(g.GetComponent<CanvasGroup>(), g.GetComponent<RectTransform>()));
+                if (isFirst)
+                {
+                    g.GetComponent<ReactionInputCard>().SetFirstActive();
+                    isFirst = false;
+                }
             }
             yield return new WaitForSecondsRealtime(0.1f);
         }
+
         StartCoroutine(FloatIn(lockInButton.GetComponent<CanvasGroup>(), lockInButton.GetComponent<RectTransform>()));
     }
 
     private IEnumerator FloatIn(CanvasGroup cg, RectTransform rect)
     {
+        yield return null;
         Vector2 startPos = rect.anchoredPosition;
         Vector2 offsetPos = startPos - Vector2.up * 50f;
 

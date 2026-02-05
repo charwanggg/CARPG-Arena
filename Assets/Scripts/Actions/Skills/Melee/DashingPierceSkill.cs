@@ -186,7 +186,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public Vector2Int PathTo(Vector2Int v)
         {
-            Vector2Int start = ((Hero)Actor).ghost.boardPosition;
+            Vector2Int start = ((Hero)Actor).ghost.BoardPosition;
             Vector2Int delta = v - start;
 
             // must be straight line

@@ -127,7 +127,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int boardSpace)
         {
-            if (BattleField.InRange(2, Actor.ghost.boardPosition, boardSpace))
+            if (BattleField.InRange(2, Actor.ghost.BoardPosition, boardSpace))
             {
                 targetLocation = boardSpace;
                 inputState = 2;

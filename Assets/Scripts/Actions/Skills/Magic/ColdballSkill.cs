@@ -14,11 +14,6 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Coldball";
-    void Awake()
-    {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
-    }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new Coldball(weaponObj, SkillToken, this);

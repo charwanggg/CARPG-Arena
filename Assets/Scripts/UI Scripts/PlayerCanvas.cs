@@ -308,3 +308,13 @@ public class PlayerCanvas : MonoBehaviour
         }
     }
 }
+
+public enum CanvasMenuState
+{
+    Main,
+    Basic,
+    Weapon,
+    SoulFlare,
+    Bag,
+    Reaction, 
+}

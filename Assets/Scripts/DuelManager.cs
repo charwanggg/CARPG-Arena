@@ -1,8 +1,6 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class DuelManager : MonoBehaviour
@@ -166,7 +164,6 @@ public class DuelManager : MonoBehaviour
             {
                 if (kv.Key is Hero && kv.Key.canReact)
                 {
-                    Debug.Log(kv.Key + " is reacting");
                     ((Hero)kv.Key).PromptReaction(kv.Value, declaredActions);
                     currState = State.Reaction;
                 }
@@ -202,11 +199,58 @@ public class DuelManager : MonoBehaviour
         for (int i = 0; i < resolveQueue.Count; i++)
         {
             currIndex = i;
-            OnResolvable?.Invoke(resolveQueue.ElementAt(i));
-            yield return StartCoroutine(resolveQueue.ElementAt(i).ResolveCoroutine);
+            IResolvable curr = resolveQueue.ElementAt(i);
+            HandleCameraWork(curr);
+            OnResolvable?.Invoke(curr);
+            
+            yield return StartCoroutine(curr.ResolveCoroutine);
+
+            if (i < resolveQueue.Count - 1)
+            {
+                IResolvable next = resolveQueue.ElementAt(i + 1);
+                if (next is IAction a && a.IsAttack)
+                {
+                    yield return new WaitForSeconds(0.2f);
+                } 
+                else
+                {
+                    yield return new WaitForSeconds(1f);
+                }
+            }
         }
+        yield return new WaitForSeconds(1.5f);
         OnResolutionEnded?.Invoke(active);
         EndCurrentTurn();
+    }
+
+    void HandleCameraWork(IResolvable r)
+    {
+        if (r is SingleTarget st)
+        {
+            List<Vector3> locations = new List<Vector3>();
+            locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
+            IAction a = (IAction)r;
+            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+            CameraManager.Instance.FocusCamera(locations);
+        }
+        else if (r is Movement)
+        {
+            Movement m = (Movement)r;
+            List<Vector3> locations = new List<Vector3>();
+            locations.Add(BattleField.BoardToWorldSpace(m.Destination));
+            IAction a = (IAction)r;
+            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+            CameraManager.Instance.FocusCamera(locations);
+        }
+        else if (r is IAction)
+        {
+            IAction a = (IAction)r;
+            List<Vector3> locations = new List<Vector3>
+            {
+                BattleField.BoardToWorldSpace(a.Actor.BoardPosition)
+            };
+            CameraManager.Instance.FocusCamera(locations);
+        }
     }
 
     public void InsertActionFront(IResolvable a)

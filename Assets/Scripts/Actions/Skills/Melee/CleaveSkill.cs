@@ -75,8 +75,8 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 for (int dy = -range; dy <= range; dy++)
                 {
                     Vector2Int p = origin + new Vector2Int(dx, dy);
-                    if (Vector2.Dot(p - origin, targetDirection) <= 0)
-                        continue;
+                    if (!BattleField.Instance.WithinBounds(p)) continue;
+                    if (Vector2.Dot(p - origin, targetDirection) <= 0) continue;
 
                     cleaveHit.AddSpace(p);
                 }

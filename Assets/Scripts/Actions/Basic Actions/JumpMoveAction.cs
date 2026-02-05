@@ -37,8 +37,8 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
         spacesLeft = a.MoveSpeed;
-        Starting = Actor.ghost.boardPosition;
-        Destination = Actor.ghost.boardPosition;
+        Starting = Actor.ghost.BoardPosition;
+        Destination = Actor.ghost.BoardPosition;
     }
 
     public List<IActionBit> Bits
@@ -91,7 +91,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
 
     public void TargetSpace(Vector2Int boardSpace)
     {
-        if (BattleField.InStepRange(spacesLeft, Actor.ghost.boardPosition, boardSpace))
+        if (BattleField.InStepRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {

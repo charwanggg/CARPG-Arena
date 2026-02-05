@@ -112,7 +112,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         public void TargetSpace(Vector2Int coords)
         {
             if (!spawnLocations.Contains(coords) && currState < 2
-            && BattleField.InRange(Range, Actor.ghost.boardPosition, coords))
+            && BattleField.InRange(Range, Actor.ghost.BoardPosition, coords))
             {
                 spawnLocations.Add(coords);
                 currState++;

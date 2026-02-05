@@ -91,7 +91,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public bool IsBuff => true;
         public bool isType(BuffType t)
         {
-            return t == BuffType.AttackActionReduction;
+            return t == BuffType.Other;
         }
         public float getModifierOfType(BuffType t)
         {
@@ -167,6 +167,61 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 Remove();
             }
         }
+    }
 
+    private class WarCryInstanceBuff : IBuff
+    {
+        public GameObject Icon { get; }
+        public bool IsBuff => true;
+        public bool isType(BuffType t)
+        {
+            return t == BuffType.Other;
+        }
+        public float getModifierOfType(BuffType t)
+        {
+            if (t == BuffType.AttackActionReduction)
+            {
+                return 1f;
+            }
+            return 0f;
+        }
+        private int duration = 2; //Rounds
+        private ICharacter buffedCharacter;
+        private bool isActive = false;
+        private IAction buffedAction;
+        private Action<IAction> buffHandler;
+        private Action<IAction> buffResetHandler;
+        public WarCryInstanceBuff()
+        {
+            
+        }
+        public void OnApply(ICharacter c)
+        {
+            buffedCharacter = c;
+            buffHandler = (a) => onBuffAction(a);
+
+            ((Hero)c).OnAddAction += buffHandler;
+            ((Hero)c).OnRemoveAction += buffResetHandler;
+
+            //Debug.Log("Bleed Applied");
+        }
+        public void Remove()
+        {
+            buffedCharacter.RemoveBuff(this);
+
+            ((Hero)buffedCharacter).OnAddAction -= buffHandler;
+            ((Hero)buffedCharacter).OnRemoveAction -= buffResetHandler;
+        }
+        private void onBuffAction(IAction a)
+        {
+            isActive = false;
+            buffedAction = a;
+            Remove();
+        }
+
+        public void OnTrigger()
+        {
+            
+        }
     }
 }

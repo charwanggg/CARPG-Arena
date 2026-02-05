@@ -26,7 +26,6 @@ public class AOEHit : IHitBit
 
     public bool Threatens(ITargetable t)
     {
-        Debug.Log(t + " " + t.BoardPosition);
         return _targetSpaces.Contains(t.BoardPosition);
     }
 
@@ -141,6 +140,10 @@ public class AOEHit : IHitBit
             if (b.isType(BuffType.DamageMultiplier))
             {
                 UniqueMultiplier *= b.getModifierOfType(BuffType.DamageMultiplier);
+            }
+            if (b.isType(BuffType.DamageMultiplier) || b.isType(BuffType.DamageMultiplier))
+            {
+                b.OnTrigger();
             }
         }
         float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;

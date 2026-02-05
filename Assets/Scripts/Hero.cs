@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -193,13 +192,11 @@ public class Hero : MonoBehaviour, ICharacter
             int flatMS = 0;
             foreach (IBuff b in Buffs)
             {
-                if (b.isType(BuffType.MoveSpeedPercent))
+                flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
+                msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
+                if (b.isType(BuffType.MoveSpeedPercent) || b.isType(BuffType.MoveSpeedInt))
                 {
-                    msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
-                }
-                if (b.isType(BuffType.MoveSpeedInt))
-                {
-                    flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
+                    b.OnTrigger();
                 }
             }
 
@@ -236,7 +233,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
         BoardPosition = boardLoc;
         BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        ObjectTransform.transform.position = BattleField.BoardToWorldSpace(boardLoc);
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
         ghost.UpdateGhost(this);
@@ -364,7 +361,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void ReceiveHealing(int healAmount)
     {
         HP += healAmount;
-        DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1f, this.ObjectTransform.position + Vector3.up * 3f);
+        DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 
     public void RestorePoise(int p)
@@ -397,7 +394,7 @@ public class Hero : MonoBehaviour, ICharacter
     public int TakeDamage(int damage)
     {
         HP -= damage;
-        DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
         return damage;
     }
 
@@ -406,7 +403,7 @@ public class Hero : MonoBehaviour, ICharacter
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
         HP -= (int)postMit;
-        DamagePopUpManager.Instance.DisplayPopUp("" + (int)postMit, 2f, this.ObjectTransform.position + Vector3.up * 3f);
+        DamagePopUpManager.Instance.DisplayPopUp("" + (int)postMit, 2f, ObjectTransform.position + Vector3.up * 3f);
         
         return (int)postMit;
     }
@@ -480,27 +477,39 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (CurrState == PCState.Acting)
         {
-            int actualActionCost = hoveredAction.ActionCost;
-            if (hoveredAction.IsAttack)
-            {
-                foreach (IBuff b in Buffs)
-                {
-                    if (b.isType(BuffType.AttackActionReduction))
-                    {
-                        actualActionCost = Mathf.Max(0, actualActionCost - (int)b.getModifierOfType(BuffType.AttackActionReduction));
-                        b.OnTrigger();
-                    }
-                }   
-            }   
-            if (hoveredAction.ActionCost <= ghost.ActionCount && hoveredAction.STMCost <= ghost.STM)
-            {
-                ghost.STM -= hoveredAction.STMCost;
-                ghost.ActionCount -= hoveredAction.ActionCost;
+            // int actualActionCost = hoveredAction.ActionCost;
+            // if (hoveredAction.IsAttack)
+            // {
+            //     foreach (IBuff b in Buffs)
+            //     {
+            //         if (b.isType(BuffType.AttackActionReduction))
+            //         {
+            //             actualActionCost = Mathf.Max(0, actualActionCost - (int)b.getModifierOfType(BuffType.AttackActionReduction));
+            //             b.OnTrigger();
+            //         }
+            //     }   
+            // }   
+            // if (hoveredAction.ActionCost <= ghost.ActionCount && hoveredAction.STMCost <= ghost.STM)
+            // {
+            //     ghost.STM -= hoveredAction.STMCost;
+            //     ghost.ActionCount -= hoveredAction.ActionCost;
 
+            //     OnAddAction?.Invoke(hoveredAction);
+            //     declaredTurn.Add(hoveredAction);
+            //     hoveredAction = null;
+            // }
+            // else
+            // {
+            //     Debug.Log("Action Count or STM insufficient");
+            // }
+
+            bool success = ghost.TryPerformAction(hoveredAction);
+            if (success)
+            {
                 OnAddAction?.Invoke(hoveredAction);
                 declaredTurn.Add(hoveredAction);
                 hoveredAction = null;
-            }
+            } 
             else
             {
                 Debug.Log("Action Count or STM insufficient");
@@ -607,7 +616,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void PromptReaction(List<IHitBit> toR, List<IAction> turn)
     {
         OnReactionPrompt?.Invoke(turn);
-        Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
+        // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         toReactTurn = turn;
         isReacting = true;
@@ -620,6 +629,26 @@ public class Hero : MonoBehaviour, ICharacter
     {
         currReacting += delta;
     }
+    public IReaction DeclareReaction(IHitBit currHB, int ID)
+    {
+        IReaction ret = GetReactionByID(ID);
+        bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
+        if (success)
+        {
+            ghost.ActionCount -= ret.ActionCost;
+            if (currReacting < toReact.Count)
+            {
+                currReacting++;
+            }
+            return ret;
+        }
+        else
+        {
+            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
+            return null;
+        }
+    }
+    
     public IReaction DeclareReaction(int ID)
     {
         IReaction ret = GetReactionByID(ID);

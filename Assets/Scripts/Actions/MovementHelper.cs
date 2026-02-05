@@ -19,8 +19,8 @@ public class MovementHelper
         moves = new List<MoveBit>();
         MaxSpaces = spaces;
         SpacesLeft = spaces;
-        Starting = a.ghost.boardPosition;
-        Destination = a.ghost.boardPosition;
+        Starting = a.ghost.BoardPosition;
+        Destination = a.ghost.BoardPosition;
     }
     public bool Add(MoveBit m)
     {
