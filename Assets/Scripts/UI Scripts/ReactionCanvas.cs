@@ -27,10 +27,10 @@ public class ReactionCanvas : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyUp(KeyCode.K))
-        {
-            InitiailzeReactionCanvas(currTurn);
-        }
+        // if (Input.GetKeyUp(KeyCode.K))
+        // {
+        //     InitiailzeReactionCanvas(currTurn);
+        // }
     }
 
     public void InitiailzeReactionCanvas(List<IAction> turn)

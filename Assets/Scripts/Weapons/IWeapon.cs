@@ -10,6 +10,7 @@ public interface IWeapon
     int BD { get; }
     Hero Owner { get; }
     WeaponData WeaponInfo { get; }
+    WeaponAttack BasicAttack {get; }
     float ScalingFactor { get; }
     Stat ScalingStat { get; }
     int AD { get; }
@@ -17,8 +18,7 @@ public interface IWeapon
     float BlockNegation { get; }
     float ParryNegation { get; }
     VisualEffect HitVFX { get; }
-    VisualEffect SlashVFX { get; }
-    AnimationClip BasicAttackAnimation { get; }
+    Transform ObjectTransform {get; }
     void AssignPlayer(Hero p);
     List<ISkillObj> GetSkillObjects();
     List<IReactionSkillObj> GetReactionSkillObjects();

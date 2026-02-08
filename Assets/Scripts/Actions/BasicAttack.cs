@@ -26,8 +26,7 @@ public class BasicAttack : IAction, SingleTarget
     public ICharacter Actor { get; private set; }
     public ITargetable Target { get; private set; }
     private int AD;
-    private VisualEffect hitVFX;
-    private AnimationClip AttackAnimation;
+    private WeaponAttack weaponAttack;
     private List<IActionBit> _bits;
     private IWeapon weaponObj;
     public List<IActionBit> Bits
@@ -41,15 +40,14 @@ public class BasicAttack : IAction, SingleTarget
             return _bits;
         }
     }
-    public BasicAttack(ICharacter a, IWeapon weapon, GameObject t)
+    public BasicAttack(ICharacter a, IWeapon weapon, WeaponAttack wa, GameObject t)
     {
         Actor = a;
         weaponObj = weapon;
         weaponData = weapon.WeaponInfo;
         AD = weapon.AD;
-        hitVFX = weapon.HitVFX;
-        AttackAnimation = weapon.BasicAttackAnimation;
         Token = t;
+        weaponAttack = wa;
     }
     private void CreateBits()
     {
@@ -59,44 +57,12 @@ public class BasicAttack : IAction, SingleTarget
             Actor = Actor,
             Damage = AD,
             Range = weaponData.range,
+            Target = this.Target,
         };
         _bits.Add(hb);
-        if (Target != null)
-        {
-            foreach (IActionBit a in _bits)
-            {
-                ((SingleTargetHit)a).Target = this.Target;
-            }
-        }
     }
 
-    public IEnumerator ResolveCoroutine
-    {
-        get
-        {
-            //Debug.Log(Actor.CharAnimator);
-            
-            Actor.CharAnimator.PlayAnim(AttackAnimation);
-            yield return new WaitForSeconds(1.0f);
-            weaponObj.SlashVFX.enabled = true;
-            // weaponObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-            weaponObj.SlashVFX.Play();
-            string info = "";
-            Bits.ElementAt(0).Resolve(out info);
-            //yield return new WaitForSeconds(0.1f);
-            if (info == "hit")
-            {
-                hitVFX.enabled = true;
-                hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                hitVFX.Play();
-            }
-            
-            yield return new WaitForSeconds(1f);
-            hitVFX.Stop();
-            weaponObj.SlashVFX.Stop();
-        }
-    }
-
+    public IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(weaponObj, Bits);
     public void TargetCharacter(ITargetable t)
     {
         Target = t;
@@ -104,7 +70,7 @@ public class BasicAttack : IAction, SingleTarget
 
     public IAction Copy()
     {
-        return new BasicAttack(Actor, weaponObj, Token);
+        return new BasicAttack(Actor, weaponObj, weaponAttack, Token);
     }
 
     public bool isInputComplete => (Target != null);

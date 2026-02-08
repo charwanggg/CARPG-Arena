@@ -84,6 +84,7 @@ public class Ghost : MonoBehaviour
         stateStack.Push(iniState);
         stateStack.Push(firstActionState);
         ghostObj.transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        ghostObj.transform.rotation = c.ObjectTransform.rotation;
         // positionStack = new Stack<Vector2Int>();
         // positionStack.Push(boardPosition);
     }

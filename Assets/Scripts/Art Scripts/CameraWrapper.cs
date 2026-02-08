@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
-using UnityEditor.Rendering.LookDev;
 using UnityEngine;
 
 public class CameraWrapper : MonoBehaviour
@@ -16,6 +15,7 @@ public class CameraWrapper : MonoBehaviour
     public float transitionDur = 0.35f;
     public float minDistance = 3f;
     public float maxDistance = 30f;
+    public float orbitSpeed = 180f;
     [Header("Drift Settings")]
     public float driftAmplitude = 0.1f;   // How far the camera drifts
     public float driftSpeed = 0.5f;        // How fast it drifts
@@ -24,12 +24,13 @@ public class CameraWrapper : MonoBehaviour
     private IBoardEntity assignedUnit;
     private Stack<CameraView> stateStack;
     private Coroutine active;
-    private bool isDrifting;
-    private bool isResolving;    
-    Vector3 startLocalPos;
+    private bool isDrifting = true;
+    private bool isResolving = false; 
+    private bool isFreeControl = false;
     float seedX;
     float seedY;
-
+    private float CameraChangeCD = 2.5f;
+    private float lastCameraChange = 0f;
     public void Initialize(IBoardEntity au)
     {
         assignedUnit = au;
@@ -38,14 +39,21 @@ public class CameraWrapper : MonoBehaviour
         DuelManager.Instance.OnResolvable += (r) =>
         {
             isResolving = true;
-            HandleCameraWork(r);
+            if (Time.time > lastCameraChange + CameraChangeCD && this.gameObject.activeSelf)
+            {
+                HandleCameraWork(r);
+                lastCameraChange = Time.time;
+            }
         };
         DuelManager.Instance.OnResolutionEnded += (c) =>
         {
             isResolving = false;
             Reset();
         };
-        GoToView(CameraView.Default);
+        seedX = Random.Range(0f, 1000f);
+        seedY = Random.Range(0f, 1000f);
+        
+        //Temporary
     }
 
     public void Reset()
@@ -79,7 +87,7 @@ public class CameraWrapper : MonoBehaviour
 
     public void GoToView(CameraView cv)
     {
-        if (!isResolving)
+        if (!isResolving && gameObject.activeSelf)
         {
             stateStack.Push(cv);
             SetCameraViewTo(cv);
@@ -95,26 +103,31 @@ public class CameraWrapper : MonoBehaviour
         switch (cv)
         {
             case CameraView.Default: CameraBehindCharacterCenter(); break;
-            case CameraView.TopDown: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.TopDown.position, CameraManager.Instance.TopDown.rotation, 0.35f)); break;
-            case CameraView.TopSide: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.Default.position, CameraManager.Instance.Default.rotation, 0.35f)); break;
+            case CameraView.TopDown: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.TopDown.position, CameraManager.Instance.TopDown.rotation, 0.35f, false)); break;
+            case CameraView.TopSide: CameraBehindAndUp(); break;
             case CameraView.BehindCharLeft: CameraBehindCharacterLeft(); break;
             case CameraView.BehindCharRight: CameraBehindCharacterRight(); break;
             case CameraView.InFrontChar: CameraInFrontOfCharacter(); break;
-            case CameraView.CombatResolution: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.TopDown.position, CameraManager.Instance.TopDown.rotation, 0.35f)); break;
+            case CameraView.CombatResolution: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.TopDown.position, CameraManager.Instance.TopDown.rotation, 0.35f, false)); break;
         }
     }
     
     void Start()
     {
-        startLocalPos = transform.localPosition;
-
-        seedX = Random.Range(0f, 1000f);
-        seedY = Random.Range(0f, 1000f);
+        
     }
 
     // Update is called once per frame
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.K))
+        {
+            Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+            targetRot *= Quaternion.Euler(21f, 90f, 0f);
+            Vector3 localPos = new Vector3(-9f, 5f, 0f);
+            this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
+            this.transform.rotation = targetRot;
+        }
         if (isDrifting)
         {
             float t = Time.time * driftSpeed;
@@ -128,15 +141,36 @@ public class CameraWrapper : MonoBehaviour
                 0f
             );
 
-            CameraTransform.localPosition = startLocalPos + driftOffset;
+            CameraTransform.localPosition = driftOffset;
+        }
+
+        if (isFreeControl)
+        {
+            if (Input.GetMouseButton(0))
+            {
+                float mouseX = Input.GetAxis("Mouse X");
+
+                float angle = mouseX * orbitSpeed * Time.deltaTime;
+
+                // Rotate camera around center on world Y axis
+                transform.RotateAround(assignedUnit.ObjectTransform.position, Vector3.up, angle);
+            }
         }
     }
 
-    public void Recenter()
+    private void CameraBehindAndUp()
     {
-        
+        if (active != null)
+        {
+            StopCoroutine(active);
+            active = null;
+        } 
+        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+        targetRot *= Quaternion.Euler(40f, 67f, 0f);
+        Vector3 localPos = new Vector3(-6.4f, 9f, -1.56f);
+        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
+                            , targetRot, transitionDur, true));
     }
-
     
     private void CameraBehindCharacterRight()
     {
@@ -149,7 +183,7 @@ public class CameraWrapper : MonoBehaviour
         targetRot *= Quaternion.Euler(8f, 67f, 0f);
         Vector3 localPos = new Vector3(-3.84f, 3.14f, -1.56f);
         active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur));
+                            , targetRot, transitionDur, false));
     }
 
     private void CameraBehindCharacterCenter()
@@ -163,7 +197,7 @@ public class CameraWrapper : MonoBehaviour
         targetRot *= Quaternion.Euler(21f, 90f, 0f);
         Vector3 localPos = new Vector3(-9f, 5f, 0f);
         active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur));
+                            , targetRot, transitionDur, false));
     }
 
     private void CameraBehindCharacterLeft()
@@ -177,7 +211,7 @@ public class CameraWrapper : MonoBehaviour
         targetRot *= Quaternion.Euler(8f, 114f, 0f);
         Vector3 localPos = new Vector3(-3.84f, 3.14f, 1.56f);
         active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur));
+                            , targetRot, transitionDur, false));
     }
 
     private void CameraInFrontOfCharacter()
@@ -191,10 +225,10 @@ public class CameraWrapper : MonoBehaviour
         targetRot *= Quaternion.Euler(10f, -60f, 0f);
         Vector3 localPos = new Vector3(4f, 2.42f, -1.45f);
         active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur));
+                            , targetRot, transitionDur, false));
     }
 
-    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
+    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration, bool b)
     {
         Vector3 startPos = moved.position;
         Quaternion startRot = moved.rotation;
@@ -223,6 +257,7 @@ public class CameraWrapper : MonoBehaviour
         // Snap exactly at the end
         moved.position = targetPos;
         moved.rotation = targetRot;
+        isFreeControl = b;
     }
 
     public void FocusCamera(List<Vector3> locations)
@@ -268,7 +303,7 @@ public class CameraWrapper : MonoBehaviour
         Vector3 targetPos = new Vector3(x, y, z) + centroid;
         Quaternion targetRot = Quaternion.LookRotation(
             centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
-        StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, 0.35f));
+        StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, 0.35f, false));
     }
 
     void HandleCameraWork(IResolvable r)

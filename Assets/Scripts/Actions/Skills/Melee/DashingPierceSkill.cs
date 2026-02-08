@@ -122,8 +122,8 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weaponObj.BasicAttackAnimation;
-                Actor.CharAnimator.PlayAnim(clip);
+                //AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weaponObj.BasicAttackAnimation;
+                //Actor.CharAnimator.PlayAnim(clip);
 
                 // move to destination
                 if (path.Count > 1)

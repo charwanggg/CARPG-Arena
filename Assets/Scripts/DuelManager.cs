@@ -27,13 +27,12 @@ public class DuelManager : MonoBehaviour
         }
     }
     [SerializeField] private Hero[] players;
-
+    public IReadOnlyList<Hero> Heroes => players;
     [SerializeField] private int teamCount;
     public LayerMask Units;
     public LayerMask Ground;
     private ICharacter active;
     private Round round;
-    private int currID;
     private Dictionary<ICharacter, List<IHitBit>> heroesToReact;
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
@@ -98,6 +97,11 @@ public class DuelManager : MonoBehaviour
         initialOrder[1].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 + 1));
         initialOrder[2].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 - 2));
         initialOrder[3].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 + 1));
+
+        foreach (Hero h in players)
+        {
+            h.FaceClosestEnemy();
+        }
 
         NextTurn();
         RoundNumber = 1;

@@ -315,9 +315,7 @@ public class PlayerController : MonoBehaviour
     {
         isEnabled = b;
         playerCanvas.GetComponent<Canvas>().enabled = b;
-        //playerCanvas.gameObject.SetActive(b);
-        playerCamera.main.gameObject.SetActive(b);
-        //UIcamera.gameObject.SetActive(b);
+        playerCamera.gameObject.SetActive(b);
     }
 
     public void OnAbilityPressed(int id)
@@ -416,8 +414,6 @@ public class PlayerController : MonoBehaviour
             if (currAction.isInputComplete)
             {
                 AssignedCharacter.LockInHoveredAction();
-                playerCanvas.rightHand.Reopen();
-                abilityConfirmCanvas.SetActive(false);
                 if (currAction is ICustomUI)
                 {
                     ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
@@ -425,6 +421,8 @@ public class PlayerController : MonoBehaviour
                 currAction = null;
                 ghost.EndAction();
             }
+            playerCanvas.rightHand.Reopen();
+            abilityConfirmCanvas.SetActive(false);
         }
         else if (AssignedCharacter.CurrState == PCState.Reacting)
         {
@@ -442,6 +440,7 @@ public class PlayerController : MonoBehaviour
             }
         }
         playerCamera.BackToPrev();
+        ind.UnlockSquare();
         ind.HideAll();
         ind.ResetAll();
     }

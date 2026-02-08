@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class SingleTargetHit : MonoBehaviour, IHitBit
+public class SingleTargetHit : IHitBit
 {
     public ICharacter Actor { get; set; }
     public ITargetable Target { get; set; }

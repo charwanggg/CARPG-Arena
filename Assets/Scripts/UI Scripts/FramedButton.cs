@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using TMPro;
 using System.Collections;
 
-[RequireComponent(typeof(Button))]
 public class FramedButton : MonoBehaviour,
     IPointerEnterHandler,
     IPointerExitHandler,
@@ -26,6 +26,7 @@ public class FramedButton : MonoBehaviour,
     public float cornerClickInset = 10f;
     public float clickTextScale = 0.85f;
     public float clickAnimTime = 0.1f;
+    public UnityEvent OnClickEvent;
 
     [Header("Animation")]
     public float moveSpeed = 12f;
@@ -91,7 +92,6 @@ public class FramedButton : MonoBehaviour,
     public void OnPointerExit(PointerEventData eventData) => hovered = false;
     public void OnSelect(BaseEventData eventData) => hovered = true;
     public void OnDeselect(BaseEventData eventData) => hovered = false;
-
     public void OnPointerClick(PointerEventData eventData)
     {
         if (clickRoutine != null)
@@ -133,5 +133,6 @@ public class FramedButton : MonoBehaviour,
         }
 
         clickRoutine = null;
+        OnClickEvent.Invoke();
     }
 }

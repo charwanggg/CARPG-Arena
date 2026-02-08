@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -247,6 +248,17 @@ public class Hero : MonoBehaviour, ICharacter
         };
         
         if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
+        //FaceClosestEnemy();
+
+        DuelManager.Instance.OnResolvable += (a) =>
+        {
+            FaceClosestEnemy();
+        };
+
+        DuelManager.Instance.OnResolutionEnded += (a) =>
+        {
+            FaceClosestEnemy();
+        };
     }
 
     public void MoveTo(Vector2Int boardLoc, out string info)
@@ -477,32 +489,6 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (CurrState == PCState.Acting)
         {
-            // int actualActionCost = hoveredAction.ActionCost;
-            // if (hoveredAction.IsAttack)
-            // {
-            //     foreach (IBuff b in Buffs)
-            //     {
-            //         if (b.isType(BuffType.AttackActionReduction))
-            //         {
-            //             actualActionCost = Mathf.Max(0, actualActionCost - (int)b.getModifierOfType(BuffType.AttackActionReduction));
-            //             b.OnTrigger();
-            //         }
-            //     }   
-            // }   
-            // if (hoveredAction.ActionCost <= ghost.ActionCount && hoveredAction.STMCost <= ghost.STM)
-            // {
-            //     ghost.STM -= hoveredAction.STMCost;
-            //     ghost.ActionCount -= hoveredAction.ActionCost;
-
-            //     OnAddAction?.Invoke(hoveredAction);
-            //     declaredTurn.Add(hoveredAction);
-            //     hoveredAction = null;
-            // }
-            // else
-            // {
-            //     Debug.Log("Action Count or STM insufficient");
-            // }
-
             bool success = ghost.TryPerformAction(hoveredAction);
             if (success)
             {
@@ -759,20 +745,88 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void HandleOnBlock()
     {
-        //reactor.BlockFocus = Mathf.Max(0, reactor.BlockFocus - focusCost);
         OnBlock?.Invoke();
     }
 
     public void HandleOnDodge()
     {
-        //reactor.DodgeFocus = Mathf.Max(0, reactor.DodgeFocus - focusCost);
         OnDodge?.Invoke();
     }
 
     public void HandleOnParry()
     {
-        //reactor.ParryFocus = Mathf.Max(0, reactor.ParryFocus - focusCost);
         OnParry?.Invoke();
+    }
+    public void FaceClosestEnemy()
+    {
+        Hero closest = null;
+        float minDistSq = float.MaxValue;
+
+        foreach (Hero h in DuelManager.Instance.PlayerArray())
+        {
+            if (h.TeamID != TeamID)
+            {
+                float distSq = (h.ObjectTransform.position - this.ObjectTransform.position).sqrMagnitude;
+                if (distSq < minDistSq)
+                {
+                    minDistSq = distSq;
+                    closest = h;
+                }
+            }
+        }
+        StartCoroutine(RotateTowardsDirection(GetClosestCardinalDirection(closest.ObjectTransform.position)));
+    }
+
+    private float rotateSpeed = 360f;
+    private Vector3 GetClosestCardinalDirection(Vector3 targetPos)
+    {
+        Vector3 toTarget = targetPos - ObjectTransform.position;
+        toTarget.y = 0f;
+
+        if (toTarget.sqrMagnitude < 0.001f)
+            return ObjectTransform.forward;
+
+        toTarget.Normalize();
+
+        Vector3[] cardinals =
+        {
+            Vector3.forward,  // +Z
+            Vector3.back,     // -Z
+            Vector3.right,    // +X
+            Vector3.left      // -X
+        };
+
+        Vector3 bestDir = Vector3.forward;
+        float bestDot = float.NegativeInfinity;
+
+        foreach (var dir in cardinals)
+        {
+            float dot = Vector3.Dot(toTarget, dir);
+            if (dot > bestDot)
+            {
+                bestDot = dot;
+                bestDir = dir;
+            }
+        }
+        return bestDir;
+    }
+
+    private IEnumerator RotateTowardsDirection(Vector3 direction)
+    {
+        Quaternion targetRot = Quaternion.LookRotation(direction) * Quaternion.Euler(0, -90f, 0);
+
+        while (Quaternion.Angle(ObjectTransform.rotation, targetRot) > 0.1f)
+        {
+            ObjectTransform.rotation = Quaternion.RotateTowards(
+                ObjectTransform.rotation,
+                targetRot,
+                rotateSpeed * Time.deltaTime
+            );
+
+            yield return null;
+        }
+
+        ObjectTransform.rotation = targetRot;
     }
 
 }

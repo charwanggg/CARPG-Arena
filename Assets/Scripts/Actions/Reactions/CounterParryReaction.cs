@@ -56,7 +56,7 @@ public class CounterParryReaction : ParryReaction
         {
             get
             {
-                actor.CharAnimator.PlayAnim(primWeapon.BasicAttackAnimation);
+                actor.CharAnimator.PlayAnim(primWeapon.BasicAttack.AttackAnimation);
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);

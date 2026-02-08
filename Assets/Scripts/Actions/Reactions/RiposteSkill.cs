@@ -95,8 +95,8 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         {
             get
             {
-                AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weapon.BasicAttackAnimation;
-                actor.CharAnimator.PlayAnim(clip);
+                // AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weapon.BasicAttackAnimation;
+                // actor.CharAnimator.PlayAnim(clip);
                 yield return new WaitForSeconds(1f);
 
                 IHitBit hb = new SingleTargetHit

@@ -47,7 +47,7 @@ public class WorldSpaceHealthBar : MonoBehaviour
             }            
         } 
         this.transform.position = AssignedCharacter.ObjectTransform.position + Vector3.up * 2.8f;
-        this.transform.forward = currCamera.transform.forward;
+        this.transform.forward = currCamera.transform.GetChild(0).forward;
     }
 
     private Coroutine whiteBarCoroutine;

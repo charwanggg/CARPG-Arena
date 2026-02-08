@@ -8,25 +8,21 @@ using UnityEngine.VFX;
 
 public class BasicWeapon : MonoBehaviour, IWeapon
 {
-    [SerializeField] private string _name;
     public Hero Owner { get; private set; }
     [SerializeField] private WeaponData weaponData;
     public WeaponData WeaponInfo => weaponData;
-    public float ScalingFactor => weaponData.scalingFactor;
-    public Stat ScalingStat => weaponData.scalingStat;
     [SerializeField] private VisualEffect hitVFX;
     public VisualEffect HitVFX => hitVFX;
-    [SerializeField] private VisualEffect slashVFX;
-    public VisualEffect SlashVFX => slashVFX;
-    [SerializeField] private AnimationClip basicAttackAnim;
+    [SerializeField] private WeaponAttack basicAttack;
+    public WeaponAttack BasicAttack => basicAttack;
     [SerializeField] private List<GameObject> skillObjects;
     [SerializeField] private List<GameObject> reactionSkillObjects;
-    public AnimationClip BasicAttackAnimation => basicAttackAnim;
+    [SerializeField] private Transform objectTransform;
+    public float ScalingFactor => weaponData.scalingFactor;
+    public Stat ScalingStat => weaponData.scalingStat;
     public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
     public float ParryNegation => weaponData.parryNeg; 
-    void Start()
-    {
-    }
+    public Transform ObjectTransform => objectTransform;
     public void AssignPlayer(Hero p)
     {
         Owner = p;
@@ -50,7 +46,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
 
-    public string WeaponName => _name;
+    public string WeaponName => weaponData.name;
     public List<ISkillObj> GetSkillObjects()
     {
         List<ISkillObj> skillObjList = new List<ISkillObj>();
@@ -75,7 +71,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         if (i == 0)
         {
-            return new BasicAttack(Owner, this, weaponData.basicAttackToken);
+            return new BasicAttack(Owner, this, basicAttack, weaponData.basicAttackToken);
         }
         else
         {

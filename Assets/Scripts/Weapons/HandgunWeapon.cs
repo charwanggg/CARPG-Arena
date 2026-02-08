@@ -22,9 +22,13 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
     [SerializeField] private AnimationClip basicAttackAnim;
     [SerializeField] private List<GameObject> skillObjects;
     [SerializeField] private List<GameObject> reactionSkillObjects;
+    [SerializeField] private WeaponAttack basicAttack;
+    public WeaponAttack BasicAttack => basicAttack;
     public AnimationClip BasicAttackAnimation => basicAttackAnim;
     public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
     public float ParryNegation => weaponData.parryNeg; 
+    [SerializeField] private Transform objectTransform;
+    public Transform ObjectTransform => objectTransform;
     void Start()
     {
         hitVFX.enabled = false;
@@ -162,7 +166,7 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
             weaponData = weapon.WeaponInfo;
             AD = weapon.AD;
             hitVFX = weapon.HitVFX;
-            AttackAnimation = weapon.BasicAttackAnimation;
+            //AttackAnimation = weapon.BasicAttackAnimation;
             Token = t;
         }
         private void CreateBits()
@@ -188,26 +192,27 @@ public class HandgunWeapon : MonoBehaviour, IWeapon
         {
             get
             {
-                //Debug.Log(Actor.CharAnimator);
-                Actor.CharAnimator.PlayAnim(AttackAnimation);
-                yield return new WaitForSeconds(0.8f);
-                weaponObj.SlashVFX.enabled = true;
-                // weaponObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                weaponObj.SlashVFX.Play();
-                yield return new WaitForSeconds(0.1f);
-                string info = "";
-                Bits.ElementAt(0).Resolve(out info);
+                yield return null;
+                // //Debug.Log(Actor.CharAnimator);
+                // Actor.CharAnimator.PlayAnim(AttackAnimation);
+                // yield return new WaitForSeconds(0.8f);
+                // weaponObj.SlashVFX.enabled = true;
+                // // weaponObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                // weaponObj.SlashVFX.Play();
+                // yield return new WaitForSeconds(0.1f);
+                // string info = "";
+                // Bits.ElementAt(0).Resolve(out info);
 
-                if (info == "hit")
-                {
-                    hitVFX.enabled = true;
-                    hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    hitVFX.Play();
-                }
+                // if (info == "hit")
+                // {
+                //     hitVFX.enabled = true;
+                //     hitVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                //     hitVFX.Play();
+                // }
                 
-                yield return new WaitForSeconds(1f);
-                hitVFX.Stop();
-                weaponObj.SlashVFX.Stop();
+                // yield return new WaitForSeconds(1f);
+                // hitVFX.Stop();
+                // weaponObj.SlashVFX.Stop();
             }
         }
 
