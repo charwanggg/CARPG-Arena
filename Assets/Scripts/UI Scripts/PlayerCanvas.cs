@@ -17,10 +17,6 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private PlayerAlerts playerAlerts;
     [SerializeField] private ActionCountContainer actionCountContainer;
     [SerializeField] private SkillCard SkillCardPrefab;
-
-    [Header("Right Hand Menu")]
-    [SerializeField] private GameObject buttons;
-    [SerializeField] private GameObject[] screens;
     public CanvasToggler rightHand;
 
     [Header("Weapon Canvas")]
@@ -121,7 +117,7 @@ public class PlayerCanvas : MonoBehaviour
             playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
-            rightHand.ToggleTo(3);
+            rightHand.ToggleTo(4);
         };
         AssignedCharacter.OnDeclareTurn += (a) =>
         {

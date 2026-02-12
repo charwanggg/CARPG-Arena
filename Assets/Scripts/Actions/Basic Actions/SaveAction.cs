@@ -10,6 +10,7 @@ public class SaveAction : IAction, EndsTurn
     public string Description { get; private set; }
     public int ActionCost => 0;
     public int STMCost => 0;
+    public int TargetRange => 0;
     public bool IsAttack => false;
     public ICharacter Actor { get; private set; }
     public GameObject Token => TokenManager.Instance.MoveToken;

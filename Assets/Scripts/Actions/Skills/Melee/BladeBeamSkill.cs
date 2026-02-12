@@ -31,6 +31,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 5;
         public int STMCost => 25;
         private float damagePerHit => weaponObj.AD * 0.7f;
+        public int TargetRange => 9;
         public bool IsAttack => true;
         public string Description
         {
@@ -41,12 +42,9 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        
         public List<IActionBit> Bits
         {
             get

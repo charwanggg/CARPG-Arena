@@ -15,7 +15,7 @@ public class PlayerController : MonoBehaviour
     private ITargetable currTarget;
     [SerializeField] private PlayerCanvas playerCanvas;
     [SerializeField] private bool isEnabled;
-    private IAction currAction;
+    private IAction currAction => AssignedCharacter.HoveredAction;
     private IReaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
@@ -320,7 +320,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnAbilityPressed(int id)
     {
-        currAction = AssignedCharacter.HoverAction(id);
+        AssignedCharacter.HoverAction(id);
         if (currAction != null)
         {
             playerCanvas.rightHand.Hide();
@@ -329,14 +329,16 @@ public class PlayerController : MonoBehaviour
             {
                 ((ICustomUI)currAction).OnOpenUI(playerCamera.main);
             }
-            if (currAction is Movement)
+            if (currAction is Movement m)
             {
-                ghost.SetMovement((Movement)currAction);
-                playerCamera.GoToView(CameraView.TopDown);
+                playerCamera.SetRange(m.spacesLeft);
+                playerCamera.GoToView(CameraView.TopLeft);
             }
             else
             {
-                playerCamera.GoToView(CameraView.TopSide);
+                playerCamera.SetRange(currAction.TargetRange);
+                playerCamera.GoToView(CameraView.TopRight);
+                //playerCamera.SetRange(currAction)
             }
         }
     }
@@ -354,8 +356,8 @@ public class PlayerController : MonoBehaviour
             abilityConfirmCanvas.SetActive(true);
             if (currReaction is Movement)
             {
-                ghost.SetMovement((Movement)currAction);
-                playerCamera.GoToView(CameraView.TopDown);
+                ghost.SetMovement((Movement)currReaction);
+                playerCamera.GoToView(CameraView.TopLeft);
             }
         }
     }
@@ -370,21 +372,7 @@ public class PlayerController : MonoBehaviour
         OnAbilityPressed(1);
     }
 
-    public void OnSavePressed()
-    {
-        currAction = AssignedCharacter.HoverAction(5);
-        playerCanvas.rightHand.Hide();
-        abilityConfirmCanvas.SetActive(true);
-    }
-
-
-    public void OnJumpPressed()
-    {
-        currAction = AssignedCharacter.HoverAction(2); //2 is Jump
-        playerCanvas.rightHand.Hide();
-        abilityConfirmCanvas.SetActive(true);
-    }
-    public void OnEndsTurn()
+    public void EndTurn()
     {
         if (AssignedCharacter.DeclaredTurn.Count > 0)
         {
@@ -392,6 +380,7 @@ public class PlayerController : MonoBehaviour
             AssignedCharacter.SendTurnToDM();
             ind.HideAll();
             playerCanvas.rightHand.ToggleTo(-1);
+            abilityConfirmCanvas.SetActive(false);
             playerCamera.Reset();
         }
         else
@@ -402,9 +391,17 @@ public class PlayerController : MonoBehaviour
 
     public void CancelHoveredAction()
     {
-        PlayerLocksInHovered();
-        AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
         playerCamera.BackToPrev();
+        ind.UnlockSquare(); 
+        AssignedCharacter.CancelHoverAction();
+        playerCanvas.rightHand.Reopen();
+        abilityConfirmCanvas.SetActive(false);
+        if (currAction is ICustomUI)
+        {
+            ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
+        }
+        ind.HideAll();
+        ind.ResetAll();
     }
 
     public void PlayerLocksInHovered()
@@ -414,15 +411,8 @@ public class PlayerController : MonoBehaviour
             if (currAction.isInputComplete)
             {
                 AssignedCharacter.LockInHoveredAction();
-                if (currAction is ICustomUI)
-                {
-                    ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
-                }
-                currAction = null;
                 ghost.EndAction();
             }
-            playerCanvas.rightHand.Reopen();
-            abilityConfirmCanvas.SetActive(false);
         }
         else if (AssignedCharacter.CurrState == PCState.Reacting)
         {
@@ -439,10 +429,6 @@ public class PlayerController : MonoBehaviour
                 ghost.EndAction();
             }
         }
-        playerCamera.BackToPrev();
-        ind.UnlockSquare();
-        ind.HideAll();
-        ind.ResetAll();
     }
 
     private bool LeftClicked()

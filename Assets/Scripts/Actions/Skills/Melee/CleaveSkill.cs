@@ -19,18 +19,19 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new Cleave(weaponObj, SkillToken, this);
+        return new Cleave(weaponObj, this);
     }
     private class Cleave : IAction, CardinalAiming, Originate, RectangleAOE
     {
         private CleaveSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => WeaponData.baActionCount;
+        public int ActionCost => weaponData.baActionCount;
         public int STMCost => 20;
         private float damage => weaponObj.AD * 1.15f;
+        public int TargetRange => weaponData.Range;
         public bool IsAttack => true;
-        public Vector2Int Size => new Vector2Int(WeaponData.range.x + 1, WeaponData.range.x * 2 + 1);
+        public Vector2Int Size => new Vector2Int(weaponData.Range + 1, weaponData.Range * 2 + 1);
         public string Description
         {
             get
@@ -41,7 +42,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
+        private WeaponData weaponData => weaponObj.WeaponInfo;
         public ICharacter Actor { get; private set; }
         private Vector2Int targetDirection;
         private Vector2Int origin;
@@ -68,7 +69,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             _bits.Add(cleaveHit);
 
             
-            int range = WeaponData.range.x;
+            int range = weaponData.Range;
 
             for (int dx = -range; dx <= range; dx++)
             {
@@ -83,7 +84,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             }
             
         }
-        internal Cleave(IWeapon wObj, GameObject t, CleaveSkill skObj)
+        internal Cleave(IWeapon wObj, CleaveSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -132,8 +133,9 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
 
         public IAction Copy()
         {
-            Cleave ret = new Cleave(weaponObj, Token, skillObj);
+            Cleave ret = new Cleave(weaponObj, skillObj);
             ret.TargetDirection(targetDirection);
+            ret.SetOrigin(this.origin);
             return ret;
         }
         public bool isInputComplete => (targetDirection != null);

@@ -27,9 +27,10 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         private HeavyBallisticsSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 2;
         public int STMCost => 25;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
-        // Make sure to later implement thius cannot be used on shuriken or cannon.
         public string Description
         {
             get
@@ -42,13 +43,10 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 2;
-        private float damage => weaponObj.AD * 1.5f; // 150% AD
+        private float damage => weaponObj.AD * 1.5f;
         public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
         public ITargetable Target { get; private set; }
-        
-
+        private List<IActionBit> _bits;
         public HeavyBallistics(IWeapon wObj, GameObject t, HeavyBallisticsSkill skObj)
         {
             Actor = wObj.Owner;
@@ -73,7 +71,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target,
                 NegationPen = 0.5f
             };

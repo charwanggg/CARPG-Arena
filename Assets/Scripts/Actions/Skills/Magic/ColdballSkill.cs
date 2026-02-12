@@ -24,7 +24,10 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         private ColdballSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 25;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
+        private float damage => 1.2f * weaponObj.AD; 
         public bool IsAttack => true;
         public string Description
         {
@@ -36,9 +39,6 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
-        private float damage => ((Hero)Actor).STR; 
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -60,7 +60,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = weaponObj.WeaponInfo.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

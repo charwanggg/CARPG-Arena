@@ -11,6 +11,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     public string Description { get; private set; }
     public int ActionCost => 2;
     public int STMCost => 0;
+    public int TargetRange {get; private set;}
     public bool IsAttack => false;
     public int spacesLeft {get; private set; }
     public ICharacter Actor { get; private set; }
@@ -37,6 +38,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
         spacesLeft = a.MoveSpeed;
+        TargetRange = a.MoveSpeed;
         Starting = Actor.ghost.BoardPosition;
         Destination = Actor.ghost.BoardPosition;
     }

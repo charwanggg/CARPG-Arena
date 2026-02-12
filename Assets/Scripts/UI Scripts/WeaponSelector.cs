@@ -32,18 +32,18 @@ public class WeaponSelector : MonoBehaviour
         {
             WeaponCard g = Instantiate(weaponCardPrefab, weaponCardContainer);
             g.InitializeWeaponCard(pc, weapon, i + 1);
-            UnderlineButton newButton = Instantiate(buttonPrefab, this.transform);
 
             canvasToggler.canvases[i] = g.GetComponent<SlidingCanvas>();
-            canvasToggler.canvases[i].SetCloseDeltaPos(new Vector2(0, -300));
+            canvasToggler.canvases[i].SetCloseDeltaPos(new Vector2(400, 0));
             canvasToggler.canvases[i].SetCloseScale(1f);
-            weaponButtons[i] = newButton; 
 
-            newButton.SetText(weapon.WeaponInfo.name);
-            int d = i;
-            newButton.OnClickEvent.AddListener(() => {
-                canvasToggler.ToggleTo(d);
-            });
+            // UnderlineButton newButton = Instantiate(buttonPrefab, this.transform);
+            // weaponButtons[i] = newButton; 
+            // newButton.SetText(weapon.WeaponInfo.name);
+            // int d = i;
+            // newButton.OnClickEvent.AddListener(() => {
+            //     canvasToggler.ToggleTo(d);
+            // });
             
             i++;
         }
@@ -88,16 +88,5 @@ public class WeaponSelector : MonoBehaviour
         }
         canvasToggler.mainMenu = canvasToggler.canvases[0];
         canvasToggler.ToggleTo(0);
-    }
-    
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

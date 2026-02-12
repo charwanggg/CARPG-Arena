@@ -12,6 +12,7 @@ public class SprintAction : IAction, Movement, MovementAim
     public string Description { get; private set; }
     public int ActionCost => 1;
     public int STMCost => 10;
+    public int TargetRange => 0;
     public bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
     public ICharacter Actor { get; private set; }

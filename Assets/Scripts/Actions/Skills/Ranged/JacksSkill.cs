@@ -26,6 +26,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         private JacksSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int TargetRange => ((Hero)Actor).MoveSpeed;
         public int ActionCost => 1;
         public int STMCost => 15;
         public bool IsAttack => true;

@@ -29,7 +29,9 @@ public class KickSkill : MonoBehaviour, ISkillObj
         private KickSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 1;
         public int STMCost => 10;
+        public int TargetRange => WeaponData.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -42,7 +44,6 @@ public class KickSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         private float damage => ((Hero)Actor).STR; 
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
@@ -65,7 +66,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = new Vector2Int(1, 1),
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

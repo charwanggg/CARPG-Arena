@@ -11,6 +11,7 @@ public class JumpSprintAction : IAction, Movement, SpaceTarget
     public string Description { get; private set; }
     public int ActionCost => 2;
     public int STMCost => 10;
+    public int TargetRange => 0;
     public bool IsAttack => false;
     public int spacesLeft {get; private set; }
     public ICharacter Actor { get; private set; }

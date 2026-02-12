@@ -30,6 +30,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
         public int STMCost => 25;
+        public int TargetRange => 0;
         public bool IsAttack => false;
         public string Description
         {
@@ -41,7 +42,6 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
         public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits

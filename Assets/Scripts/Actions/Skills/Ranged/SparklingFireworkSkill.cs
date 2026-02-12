@@ -28,7 +28,9 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         private SparklingFireworkSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 2;
         public int STMCost => 15;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -41,12 +43,10 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         private float damage => weaponObj.ATK;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        
+        private List<IActionBit> _bits;        
         public List<IActionBit> Bits
         {
             get
@@ -65,7 +65,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

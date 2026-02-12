@@ -100,7 +100,6 @@ public class Hero : MonoBehaviour, ICharacter
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
     public Transform ObjectTransform { get => ModelObject; }
-    
     private int _df;    
     public int DodgeFocus
     {
@@ -181,7 +180,6 @@ public class Hero : MonoBehaviour, ICharacter
 
         worldSpaceHealthBar.Initialize(this);
     }
-
     private List<IBuff> _buffs;
     public IReadOnlyList<IBuff> Buffs => _buffs;
     public int MoveSpeed
@@ -400,6 +398,7 @@ public class Hero : MonoBehaviour, ICharacter
 
         TakePoiseDamage(finalDamage);
         TakeDamage(finalDamage);
+        charAnimator.animator.SetTrigger("HitLight");
         return finalDamage;
     }
 
@@ -440,7 +439,7 @@ public class Hero : MonoBehaviour, ICharacter
     private List<IAction> declaredTurn;
     public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
     private int currReacting;
-    private IAction hoveredAction;
+    public IAction HoveredAction {get; private set;}
     public void PromptTurn()
     {
         StartTurn();
@@ -451,6 +450,7 @@ public class Hero : MonoBehaviour, ICharacter
         ghost.UpdateGhost(this);
         Debug.Log(Name + " is Acting");
     }
+    private int lastHoveredActionID;
     public IAction HoverAction(int ID)
     {
         IAction a = GetActionByID(ID);
@@ -476,30 +476,54 @@ public class Hero : MonoBehaviour, ICharacter
         }
         else
         {
-            hoveredAction = a;
-            return hoveredAction;
+            if (a is Movement ma) 
+            {
+                ghost.SetMovement(ma);
+            }
+            HoveredAction = a;
+            lastHoveredActionID = ID;
+            return HoveredAction;
         }
     }
 
-    public void UnhoverAction()
+    public void CancelHoverAction()
     {
-        hoveredAction = null;
+        HoveredAction = null;
     }
     public void LockInHoveredAction()
     {
         if (CurrState == PCState.Acting)
         {
-            bool success = ghost.TryPerformAction(hoveredAction);
+            
+            bool needsReHover = false;
+            IAction performed;
+            if (HoveredAction is Movement ma)
+            {
+                performed = HoveredAction;
+                needsReHover = true;
+            } 
+            else
+            {
+                performed = HoveredAction.Copy();
+            }
+
+            bool success = ghost.TryPerformAction(performed);
+
             if (success)
             {
-                OnAddAction?.Invoke(hoveredAction);
-                declaredTurn.Add(hoveredAction);
-                hoveredAction = null;
+                OnAddAction?.Invoke(performed);
+                declaredTurn.Add(performed);
+                //hoveredAction = null;
+                if (needsReHover)
+                {
+                    HoverAction(lastHoveredActionID);
+                } 
             } 
             else
             {
                 Debug.Log("Action Count or STM insufficient");
             }
+
         }
         else
         {
@@ -595,7 +619,6 @@ public class Hero : MonoBehaviour, ICharacter
         EndDeclaration(sentTurn);
 
         ghost.SetGhostActive(false);
-        Debug.Log(_name + "is Reacting");
     }
 
     //REACTIONS
@@ -788,27 +811,21 @@ public class Hero : MonoBehaviour, ICharacter
 
         toTarget.Normalize();
 
-        Vector3[] cardinals =
-        {
-            Vector3.forward,  // +Z
-            Vector3.back,     // -Z
-            Vector3.right,    // +X
-            Vector3.left      // -X
-        };
+        // How "straight" the target must be to count as Z
+        const float zAlignmentThreshold = 0.85f;
 
-        Vector3 bestDir = Vector3.forward;
-        float bestDot = float.NegativeInfinity;
+        float dotZ = Vector3.Dot(toTarget, Vector3.forward);
+        float absDotZ = Mathf.Abs(dotZ);
 
-        foreach (var dir in cardinals)
+        // If very aligned with +Z or -Z, allow Z
+        if (absDotZ > zAlignmentThreshold)
         {
-            float dot = Vector3.Dot(toTarget, dir);
-            if (dot > bestDot)
-            {
-                bestDot = dot;
-                bestDir = dir;
-            }
+            return dotZ > 0f ? Vector3.forward : Vector3.back;
         }
-        return bestDir;
+
+        // Otherwise, default to X direction
+        float dotX = Vector3.Dot(toTarget, Vector3.right);
+        return dotX > 0f ? Vector3.right : Vector3.left;
     }
 
     private IEnumerator RotateTowardsDirection(Vector3 direction)

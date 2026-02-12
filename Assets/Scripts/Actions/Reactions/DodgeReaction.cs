@@ -62,4 +62,9 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
         pc.HandleMovementInput(dodgeMove);
     }
 
+    public void Reset()
+    {
+        
+    }
+
 }

@@ -51,7 +51,9 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         private UnendingSlashSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 10;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -63,8 +65,6 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         private float AD => weaponObj.ATK;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
@@ -96,7 +96,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                 {
                     Actor = Actor,
                     Damage = AD * mult,
-                    Range = WeaponData.range,
+                    Range = new Vector2Int(TargetRange, TargetRange),
                     Target = Target,
                 };
                 if (deft) hb.IsDeft = true;

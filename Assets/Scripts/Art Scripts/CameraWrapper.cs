@@ -29,8 +29,9 @@ public class CameraWrapper : MonoBehaviour
     private bool isFreeControl = false;
     float seedX;
     float seedY;
-    private float CameraChangeCD = 2.5f;
+    private float CameraChangeCD = 2f;
     private float lastCameraChange = 0f;
+    private float range = 1f;
     public void Initialize(IBoardEntity au)
     {
         assignedUnit = au;
@@ -93,6 +94,11 @@ public class CameraWrapper : MonoBehaviour
             SetCameraViewTo(cv);
         }
     }
+
+    public void SetRange(float r)
+    {
+        range = Mathf.Clamp(r, 0, 5);
+    }
     private void SetCameraViewTo(CameraView cv)
     {
         if (active != null)
@@ -103,8 +109,8 @@ public class CameraWrapper : MonoBehaviour
         switch (cv)
         {
             case CameraView.Default: CameraBehindCharacterCenter(); break;
-            case CameraView.TopDown: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.TopDown.position, CameraManager.Instance.TopDown.rotation, 0.35f, false)); break;
-            case CameraView.TopSide: CameraBehindAndUp(); break;
+            case CameraView.TopLeft: CameraBehindLeftAndUp(); break;
+            case CameraView.TopRight: CameraBehindRightAndUp(); break;
             case CameraView.BehindCharLeft: CameraBehindCharacterLeft(); break;
             case CameraView.BehindCharRight: CameraBehindCharacterRight(); break;
             case CameraView.InFrontChar: CameraInFrontOfCharacter(); break;
@@ -157,8 +163,21 @@ public class CameraWrapper : MonoBehaviour
             }
         }
     }
-
-    private void CameraBehindAndUp()
+    private void CameraBehindLeftAndUp()
+    {
+        if (active != null)
+        {
+            StopCoroutine(active);
+            active = null;
+        }
+        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+        targetRot *= Quaternion.Euler(40f, 114f, 0f);
+        Vector3 localPos = new Vector3(-6.4f, 9f, 1.56f) + new Vector3(-2.2f, 2f, 1f) * range;;
+        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
+                            , targetRot, transitionDur, true));
+        range = 1f;
+    }
+    private void CameraBehindRightAndUp()
     {
         if (active != null)
         {
@@ -167,9 +186,10 @@ public class CameraWrapper : MonoBehaviour
         } 
         Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
         targetRot *= Quaternion.Euler(40f, 67f, 0f);
-        Vector3 localPos = new Vector3(-6.4f, 9f, -1.56f);
+        Vector3 localPos = new Vector3(-6.4f, 9f, -1.56f)  + new Vector3(-2.2f, 2f, -1f) * range;
         active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
                             , targetRot, transitionDur, true));
+        range = 1f;
     }
     
     private void CameraBehindCharacterRight()
@@ -308,19 +328,21 @@ public class CameraWrapper : MonoBehaviour
 
     void HandleCameraWork(IResolvable r)
     {
-        if (r is SingleTarget st)
-        {
-            List<Vector3> locations = new List<Vector3>();
-            locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
-            IAction a = (IAction)r;
-            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-            FocusCamera(locations);
-        }
-        else if (r is Movement)
+
+        if (r is Movement)
         {
             Movement m = (Movement)r;
             List<Vector3> locations = new List<Vector3>();
             locations.Add(BattleField.BoardToWorldSpace(m.Destination));
+            IAction a = (IAction)r;
+            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+            FocusCamera(locations);
+        }
+        else 
+        if (r is SingleTarget st)
+        {
+            List<Vector3> locations = new List<Vector3>();
+            locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
             IAction a = (IAction)r;
             locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
             FocusCamera(locations);
@@ -341,8 +363,8 @@ public class CameraWrapper : MonoBehaviour
 public enum CameraView
 {
     Default,
-    TopDown,
-    TopSide,
+    TopLeft,
+    TopRight,
     BehindCharLeft,
     BehindCharRight,
     InFrontChar,

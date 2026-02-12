@@ -98,6 +98,8 @@ public class Indicator : MonoBehaviour
 
     public void UnlockSquare()
     {
+        Material mat = squareIndicator.GetComponentInChildren<Renderer>().material;
+        mat.SetColor("_Color", baseColor);
         Locked = false;
     }
 

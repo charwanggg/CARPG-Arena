@@ -17,10 +17,10 @@ MonoBehaviour:
   BD: 7
   weaponType: 0
   scalingStat: 2
+  baActionCount: 2
   scalingFactor: 1
   blockNeg: 0.7
   parryNeg: 0.35
-  range: {x: 1, y: 1}
-  baActionCount: 2
-  WeaponAttributes: 02000000
+  Range: 1
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  WeaponAttributes: 02000000

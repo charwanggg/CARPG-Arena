@@ -29,9 +29,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private GashingSteelSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 3;
         private float damage => weaponObj.ATK * 1.5f;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public int STMCost => 20;
         public bool IsAttack => true;
         public string Description
@@ -65,7 +65,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

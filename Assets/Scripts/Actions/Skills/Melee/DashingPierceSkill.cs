@@ -30,16 +30,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     {
         private readonly DashingPierceSkill skillObj;
         private readonly IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        private List<Vector2Int> _path;
-        private List<IActionBit> _bits;
-        private int dashRange;
-
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 3;
         public int STMCost => 25;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -50,7 +46,6 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-
         public int spacesLeft
         {
             get
@@ -59,6 +54,10 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 return Mathf.Max(0, dashRange - used);
             }
         }
+        public ICharacter Actor { get; private set; }
+        private List<Vector2Int> _path;
+        private List<IActionBit> _bits;
+        private int dashRange;
         public Vector2Int Destination => path.Last();
         public List<Vector2Int> path => _path ?? new List<Vector2Int> { Actor.BoardPosition };
 

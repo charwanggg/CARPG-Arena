@@ -329,6 +329,7 @@ public class DuelManager : MonoBehaviour
             c.StartRound(RoundNumber);
         }
         OnNewRound?.Invoke(round);
+        EndRoundQueue = new Queue<ICharacter>();
         NextTurn();
     }
     public Hero[] PlayerArray()
@@ -340,17 +341,15 @@ public class DuelManager : MonoBehaviour
     {
         events.Enqueue(coroutine);
         StartCoroutine(RunEvents());
-        Debug.Log("Started Running Coroutine");
     }
 
     private IEnumerator RunEvents()
     {
         // State oldstate = currState;
         // currState = State.Event;
-        Debug.Log(events.Count + "COUNT ");
+
         while (events.Count > 0)
         {
-            Debug.Log("Started Dequeuing");
             yield return StartCoroutine(events.Dequeue());
         }
         yield return null;

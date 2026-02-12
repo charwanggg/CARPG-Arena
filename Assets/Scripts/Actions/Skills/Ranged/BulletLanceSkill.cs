@@ -29,6 +29,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => WeaponData.baActionCount;
         public int STMCost => 20;
+        public int TargetRange => 20;
         private float damage => weaponObj.AD * 1.15f;
         public bool IsAttack => true;
         public Vector2Int Size => new Vector2Int(20, 1);

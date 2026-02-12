@@ -28,7 +28,9 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         private SlashOfGraceSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 25;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -39,10 +41,8 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         private float damage => weaponObj.AD * 1.0f;
+        private IWeapon weaponObj;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -64,7 +64,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             {
                 Actor = this.Actor,
                 Damage = damage,
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target,
                 TrueStrike = 0.5f
             };

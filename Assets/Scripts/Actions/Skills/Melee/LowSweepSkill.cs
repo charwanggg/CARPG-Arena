@@ -30,8 +30,9 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
-        private float damage => weaponObj.ATK * 1.3f;
         public int STMCost => 20;
+        private float damage => weaponObj.ATK * 1.3f;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -43,7 +44,6 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -65,7 +65,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

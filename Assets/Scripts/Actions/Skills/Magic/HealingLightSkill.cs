@@ -47,7 +47,9 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         private HealingLightSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 3;
         public int STMCost => 25;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => false;
         public string Description
         {
@@ -59,8 +61,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 3;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -99,7 +99,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                 skillObj.HealVFX.Play();
                 skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
 
-                if (BattleField.InRange(weaponObj.WeaponInfo.range, Actor.BoardPosition, Target.BoardPosition))
+                if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
                 {
                     float heal = ((Hero)Actor).MAG * 2;
                     if (skillObj.isUsedLastRound || skillObj.isUsedThisRound)

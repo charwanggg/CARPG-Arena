@@ -31,7 +31,9 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         private WarCrySkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 2;
         public int STMCost => 25;
+        public int TargetRange => 0;
         public bool IsAttack => false;
         public string Description
         {
@@ -44,11 +46,9 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 2;
+        public WeaponData WeaponData => weaponObj.WeaponInfo;        
         public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
-        private ICharacter enemyTarget;
         public List<IActionBit> Bits
         {
             get

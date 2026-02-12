@@ -30,8 +30,9 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
-        private float damage => weaponObj.ATK * 0.6f;
         public int STMCost => 20;
+        public int TargetRange => 1;
+        private float damage => weaponObj.ATK * 0.6f;
         public bool IsAttack => false;
         public string Description
         {

@@ -27,7 +27,9 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         private BattleScreamSKill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 1;
         public int STMCost => 25;
+        public int TargetRange => 0;
         public bool IsAttack => false;
         public string Description
         {
@@ -40,11 +42,8 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         public ICharacter Actor { get; private set; }
         private ICharacter buffTarget => Actor;
-
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -54,8 +53,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-
-
         internal BattleScream(IWeapon wObj, GameObject t, BattleScreamSKill skObj)
         {
             Actor = wObj.Owner;
@@ -107,7 +104,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             }
             return 0f;
         }
-
         private int duration = 2; //Rounds
         private int roundsRemaining;        
         private ICharacter buffedCharacter;

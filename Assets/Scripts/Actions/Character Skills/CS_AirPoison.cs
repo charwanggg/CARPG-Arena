@@ -32,7 +32,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         public int ActionCost => 2;
         public int STMCost => 20;
         public bool IsAttack => false;
-        public int Range => 3;
+        public int TargetRange => 3;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
         public GameObject Token => charSkillObj.Token;

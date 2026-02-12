@@ -15,6 +15,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public VisualEffect HitVFX => hitVFX;
     [SerializeField] private WeaponAttack basicAttack;
     public WeaponAttack BasicAttack => basicAttack;
+    public TrailRenderer weaponTrail;
     [SerializeField] private List<GameObject> skillObjects;
     [SerializeField] private List<GameObject> reactionSkillObjects;
     [SerializeField] private Transform objectTransform;

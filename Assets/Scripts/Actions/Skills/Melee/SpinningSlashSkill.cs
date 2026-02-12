@@ -52,6 +52,8 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         private SpinningSlashSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int ActionCost => 1;
         public int STMCost => 10;
         public bool IsAttack => true;
         public string Description
@@ -64,8 +66,6 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         private float damage => weaponObj.ATK * 0.5f;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
@@ -89,7 +89,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage * (1f + 0.5f * skillObj.stacks),
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

@@ -29,8 +29,8 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 1;
         public int STMCost => 25;
+        public int TargetRange => 3;
         public bool IsAttack => true;
-        public int Range => 3;
         public string Description
         {
             get
@@ -41,11 +41,9 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
         private int health => 1;
         private int damage => weaponObj.ATK; 
         public ICharacter Actor { get; private set; }
-
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -55,19 +53,6 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-
-        // private void CreateBits()
-        // {
-        //     _bits = new List<IActionBit>();
-        //     foreach (Vector2Int spawnLocation in spawnLocations)
-        //     {
-        //        SpawnBit sb = new SpawnBit(Actor, skillObj.BeartrapPrefab, spawnLocation)
-        //        {
-        //            Range = new Vector2Int(this.Range, this.Range),
-        //        };
-        //        _bits.Add(sb);
-        //     }
-        // }
         internal BeartrapAction(IWeapon wObj, GameObject t, BeartrapSkill skObj)
         {
             Actor = wObj.Owner;
@@ -93,7 +78,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         private void SpawnBeartraps(Vector2Int location)
         {
             IBoardEntity onSpace = BattleField.Instance.SpaceAt(location).onThisSpace;
-            if (onSpace == null && BattleField.InRange(Range, Actor.BoardPosition, location))
+            if (onSpace == null && BattleField.InRange(TargetRange, Actor.BoardPosition, location))
             {
                 GameObject g = SpawnManager.Instance.InstantiatePrefab(skillObj.BeartrapPrefab);
                 Beartrap b = g.GetComponent<Beartrap>();
@@ -112,7 +97,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         public void TargetSpace(Vector2Int coords)
         {
             if (!spawnLocations.Contains(coords) && currState < 2
-            && BattleField.InRange(Range, Actor.ghost.BoardPosition, coords))
+            && BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords))
             {
                 spawnLocations.Add(coords);
                 currState++;

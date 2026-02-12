@@ -98,7 +98,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
             {
                 actor.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(1.0f);
-                if (BattleField.InRange(primWeapon.WeaponInfo.range, actor.BoardPosition, enemyTarget.BoardPosition))
+                if (BattleField.InRange(primWeapon.WeaponInfo.Range, actor.BoardPosition, enemyTarget.BoardPosition))
                 {
                     enemyTarget.TakePoiseDamage(10);
                     if (enemyTarget is Hero)

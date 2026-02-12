@@ -28,7 +28,9 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         private StunningStrikeSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 1;
         public int STMCost => 20;
+        public int TargetRange => 0;
         public bool IsAttack => false;
         public string Description
         {
@@ -41,7 +43,6 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         public ICharacter Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits

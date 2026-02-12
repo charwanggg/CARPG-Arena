@@ -28,7 +28,9 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         private UpwardSwingSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 1;
         public int STMCost => 25;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -40,8 +42,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         private float damage => weaponObj.ATK * 0.7f;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }
@@ -64,7 +64,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = WeaponData.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target
             };
             _bits.Add(hb);

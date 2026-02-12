@@ -29,7 +29,9 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         private ShotVolleySkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 3;
         public int STMCost => 25;
+        public int TargetRange => 3;
         public bool IsAttack => true;
         public string Description
         {
@@ -43,7 +45,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 3;
         private float damage => weaponObj.ATK * 0.3f;
         public ICharacter Actor { get; private set; }
         public ITargetable Target { get; private set; }

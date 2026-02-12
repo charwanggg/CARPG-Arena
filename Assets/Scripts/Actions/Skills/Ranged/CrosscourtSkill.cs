@@ -30,6 +30,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => true;
+        public int TargetRange => weaponObj.WeaponInfo.Range;
         public string Description
         {
             get
@@ -40,10 +41,8 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 2;
         private float damage => weaponObj.ATK * 1.3f;
-
         private bool IsValidTarget(ITargetable target)
         {
             if (target == null || Actor == null) return false;
@@ -80,7 +79,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = weaponObj.WeaponInfo.range,
+                Range = new Vector2Int(TargetRange, TargetRange),
                 Target = Target,
                 IsDeft = true
             };

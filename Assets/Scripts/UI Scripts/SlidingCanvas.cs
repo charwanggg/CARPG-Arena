@@ -8,7 +8,7 @@ public class SlidingCanvas : MonoBehaviour
     private Vector2 openPosition;
     private Vector2 closePosition;
     public Vector2 closeDeltaPos = new Vector2(300, 0);
-    public CanvasGroup cg;
+    private CanvasGroup cg;
     public float closeScale = 0.8f;
     public float animDuration = 0.2f;
     public AnimationCurve animCurve;
@@ -65,12 +65,14 @@ public class SlidingCanvas : MonoBehaviour
     public void Open()
     {
         gameObject.SetActive(true);
+        cg.blocksRaycasts = true;
         isOpen = true;
     }
 
     public void Close()
     {
         lastOpenTime = Time.time;
+        cg.blocksRaycasts = false;
         isOpen = false;
     }
 }

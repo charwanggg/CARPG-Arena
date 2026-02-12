@@ -12,6 +12,7 @@ public class MoveAction : IAction, Movement, MovementAim
     public string Description { get; private set; }
     public int ActionCost => 1;
     public int STMCost => 0;
+    public int TargetRange => 0;
     public bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
     public ICharacter Actor { get; private set; }
@@ -42,7 +43,6 @@ public class MoveAction : IAction, Movement, MovementAim
         moves = new List<MoveBit>();
         mhelper = new MovementHelper(a, a.MoveSpeed);
     }
-
     public List<IActionBit> Bits
     {
         get
@@ -59,7 +59,12 @@ public class MoveAction : IAction, Movement, MovementAim
     private List<MoveBit> moves;
     public IAction Copy()
     {
-        return null;
+        MoveAction copy = new MoveAction((Hero) Actor);
+        foreach (IActionBit b in Bits)
+        {
+            copy.PathTo(((MoveBit)b).destination);
+        }
+        return copy;
     }
 
     public bool isInputComplete => true;
@@ -77,6 +82,13 @@ public class MoveAction : IAction, Movement, MovementAim
     {
         mhelper.Reset();
         return mhelper.Starting;
+    }
+
+    public void Reset()
+    {
+        moves = new List<MoveBit>();
+        Hero h = (Hero) Actor;
+        mhelper = new MovementHelper(h, h.MoveSpeed);
     }
 
     public void AddBonusSpaces(int bonus)

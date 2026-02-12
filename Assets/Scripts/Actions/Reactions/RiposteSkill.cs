@@ -104,7 +104,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
                     Actor = actor,
                     Target = enemyTarget,
                     Damage = counterDamage + weapon.ATK * 0.5f,
-                    Range = weapon.WeaponInfo.range
+                    Range = new Vector2Int(weapon.WeaponInfo.Range, weapon.WeaponInfo.Range)
                 };
 
                 string info = "";

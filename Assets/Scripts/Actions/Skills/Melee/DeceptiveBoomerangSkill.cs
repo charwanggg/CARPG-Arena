@@ -50,7 +50,9 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         private DeceptiveBoomerangSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public int STMCost => 10;
+        public int ActionCost => 2;
+        public int STMCost => 25;
+        public int TargetRange => WeaponData.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -63,7 +65,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 2;
         private float highDamage => weaponObj.AD * 1.25f;
         private float trueDamage => weaponObj.AD * 0.5f; 
         public ICharacter Actor { get; private set; }

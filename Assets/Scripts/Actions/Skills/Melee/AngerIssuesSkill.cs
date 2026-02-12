@@ -22,7 +22,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new AngerIssues(weaponObj, SkillToken, this);
+        return new AngerIssues(weaponObj, this);
     }
 
     private class AngerIssues : IAction
@@ -30,7 +30,9 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         private AngerIssuesSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
+        public int ActionCost => 1;
         public int STMCost => 25;
+        public int TargetRange => 0;
         public bool IsAttack => false;
         public string Description
         {
@@ -42,10 +44,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 1;
         public ICharacter Actor { get; private set; }
-        private ICharacter buffTarget => Actor; //Can i just do this here??????? Do i need to initialize this properly?
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -55,7 +54,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-        internal AngerIssues(IWeapon wObj, GameObject t, AngerIssuesSkill skObj)
+        internal AngerIssues(IWeapon wObj, AngerIssuesSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -70,26 +69,20 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
+                Actor.ReceiveBuff(new AngerIssuesBuff(7, 2));
 
                 yield return new WaitForSeconds(1f);
             }
         }
-        /*
-        public void TargetCharacter(ICharacter character)
-        {
-            buffTarget = character;
-            CreateBits();
-        }
-        */
         public IAction Copy()
         {
-            AngerIssues ret = new AngerIssues(weaponObj, Token, skillObj);
+            AngerIssues ret = new AngerIssues(weaponObj, skillObj);
             return ret;
         }
-        public bool isInputComplete => (buffTarget != null);
+        public bool isInputComplete => true;
         public void HandleInput(PlayerController pc)
         {
-            //pc.HandleSingleTarget(this); Do we need this because it is self buff?
+
         }
     }
     private class AngerIssuesBuff : IBuff
@@ -130,7 +123,6 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             };
             c.OnHit += OnHitEffect;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
         public void Remove()
         {

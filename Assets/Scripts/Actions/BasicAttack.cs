@@ -22,6 +22,7 @@ public class BasicAttack : IAction, SingleTarget
     }
     public int ActionCost => weaponData.baActionCount;
     public int STMCost => 0;
+    public int TargetRange => weaponData.Range;
     public bool IsAttack => true;
     public ICharacter Actor { get; private set; }
     public ITargetable Target { get; private set; }
@@ -56,7 +57,7 @@ public class BasicAttack : IAction, SingleTarget
         {
             Actor = Actor,
             Damage = AD,
-            Range = weaponData.range,
+            Range = new Vector2Int(TargetRange, TargetRange),
             Target = this.Target,
         };
         _bits.Add(hb);
@@ -70,7 +71,9 @@ public class BasicAttack : IAction, SingleTarget
 
     public IAction Copy()
     {
-        return new BasicAttack(Actor, weaponObj, weaponAttack, Token);
+        BasicAttack baCopy = new BasicAttack(Actor, weaponObj, weaponAttack, Token);
+        baCopy.TargetCharacter(this.Target);
+        return baCopy;
     }
 
     public bool isInputComplete => (Target != null);
