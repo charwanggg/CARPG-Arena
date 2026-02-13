@@ -20527,6 +20527,54 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2426151026805991915, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   m_PrefabInstance: {fileID: 684768774017822807}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &786992914
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 786992916}
+  - component: {fileID: 786992915}
+  m_Layer: 0
+  m_Name: GrandArc
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &786992915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786992914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da320529f9cb1e24db83dd21e3ade020, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animClip: {fileID: -1881745211483973649, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  SlashVFX: {fileID: 0}
+  HitVFX: {fileID: 539648173}
+  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+--- !u!4 &786992916
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786992914}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 793023096}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &791062807
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20673,6 +20721,7 @@ Transform:
   - {fileID: 1456850808}
   - {fileID: 456328508}
   - {fileID: 1531447299}
+  - {fileID: 786992916}
   - {fileID: 1023079339}
   m_Father: {fileID: 2021256819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -20695,7 +20744,7 @@ MonoBehaviour:
   skillObjects:
   - {fileID: 1456850807}
   - {fileID: 1531447298}
-  - {fileID: 1023079338}
+  - {fileID: 786992914}
   reactionSkillObjects: []
   objectTransform: {fileID: 142348315}
 --- !u!1 &798467559

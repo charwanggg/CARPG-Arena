@@ -41,7 +41,6 @@ public class SingleTargetHit : IHitBit
             return;
         }
 
-
         Target.HandleGetsHit(MakeHitInfo());
         if (TrueStrike > 0f)
         {

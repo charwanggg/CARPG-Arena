@@ -17,7 +17,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     public float stacks { get; private set; }
     void Awake()
     {
-        //SlashVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
