@@ -785,6 +785,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 1197883634}
   basicAttack: {fileID: 11400000, guid: 2c192228a3771ef4b82379462a3281ad, type: 2}
+  weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 1014293354}
   - {fileID: 1895002467}
@@ -824,6 +825,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 1515580069}
   basicAttack: {fileID: 11400000, guid: 2c192228a3771ef4b82379462a3281ad, type: 2}
+  weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 1050914069}
   - {fileID: 1928635196}
@@ -20280,6 +20282,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
   hitVFX: {fileID: 857578487}
   basicAttack: {fileID: 0}
+  weaponTrail: {fileID: 0}
   skillObjects: []
   reactionSkillObjects: []
   objectTransform: {fileID: 2063233073}
@@ -20620,6 +20623,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9920331d538685e4694eabedecbdd602, type: 2}
   hitVFX: {fileID: 539648173}
   basicAttack: {fileID: 11400000, guid: 109336116bcfea14d9ee88b9f0850f77, type: 2}
+  weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 1456850807}
   - {fileID: 1531447298}
@@ -20973,6 +20977,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 8f3de5cf24122f646a4ece0ad370fab7, type: 2}
   hitVFX: {fileID: 1630900863}
   basicAttack: {fileID: 11400000, guid: 109336116bcfea14d9ee88b9f0850f77, type: 2}
+  weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 1145932294}
   - {fileID: 1973437731}
@@ -21822,6 +21827,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 1127805909}
   basicAttack: {fileID: 11400000, guid: 2c192228a3771ef4b82379462a3281ad, type: 2}
+  weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 163905991}
   - {fileID: 1965031221}
@@ -21843,6 +21849,7 @@ MonoBehaviour:
   weaponData: {fileID: 0}
   hitVFX: {fileID: 0}
   basicAttack: {fileID: 0}
+  weaponTrail: {fileID: 0}
   skillObjects: []
   reactionSkillObjects: []
   objectTransform: {fileID: 0}
@@ -23725,6 +23732,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
   hitVFX: {fileID: 849590543}
   basicAttack: {fileID: 0}
+  weaponTrail: {fileID: 0}
   skillObjects: []
   reactionSkillObjects: []
   objectTransform: {fileID: 0}
@@ -35234,6 +35242,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
   hitVFX: {fileID: 782095824}
   basicAttack: {fileID: 11400000, guid: aadd91030e6f07e44ab8adaac367e1e3, type: 2}
+  weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 1981406222}
   - {fileID: 62381748}
