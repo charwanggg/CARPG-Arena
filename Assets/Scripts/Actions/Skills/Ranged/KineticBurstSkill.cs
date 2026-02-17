@@ -53,9 +53,26 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             {
                 if(_bits == null)
                 {
-                    _bits = new List<IActionBit>();
+                    CreateBits();
                 }
                 return _bits;
+            }
+        }
+        private void CreateBits()
+        {
+            _bits = new List<IActionBit>();
+            AOEHit hb = new AOEHit()
+            {
+                Actor = this.Actor,
+                Damage = damage,
+            };
+            _bits.Add(hb);
+            Vector2Int start = new Vector2Int(TargetedSpace.x, TargetedSpace.y - 2);
+            for (int i = 0; i < Size.y; i++)
+            {
+                Vector2Int pos = new Vector2Int(start.x, start.y + i);
+                if (!BattleField.Instance.WithinBounds(pos)) continue;
+                hb.AddSpace(pos);
             }
         }
 
@@ -74,42 +91,26 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
-                weaponObj.HitVFX.Play();
+                // weaponObj.HitVFX.Play();
             }
         }
 
         public IAction Copy()
         {
             KineticBurstAction ret = new KineticBurstAction(weaponObj, skillObj);
+            ret.TargetSpace(TargetedSpace);
             return ret;
         }
 
+        private Vector2Int TargetedSpace;
         public void TargetSpace(Vector2Int coords)
         {
             if (BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords)
                 && BattleField.Instance.WithinBounds(coords))
             {
-                createBits(coords);
+                TargetedSpace = coords;
+                CreateBits();
             }
-        }
-
-        private void createBits(Vector2Int coords)
-        {
-            _bits = new List<IActionBit>();
-            AOEHit hb = new AOEHit()
-            {
-                Actor = this.Actor,
-                Damage = damage,
-            };
-            _bits.Add(hb);
-            Vector2Int start = new Vector2Int(coords.x, coords.y - 2);
-            for (int i = 0; i < Size.y; i++)
-            {
-                Vector2Int pos = new Vector2Int(start.x, start.y + i);
-                if (!BattleField.Instance.WithinBounds(pos)) continue;
-                hb.AddSpace(pos);
-            }
-
         }
         public bool isInputComplete => true;
         public void HandleInput(PlayerController pc)

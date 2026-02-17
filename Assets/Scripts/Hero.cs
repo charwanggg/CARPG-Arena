@@ -382,12 +382,11 @@ public class Hero : MonoBehaviour, ICharacter
 
         healingMultiplier = Mathf.Max(0f, healingMultiplier);
         int finalHeal = Mathf.RoundToInt(healAmount * healingMultiplier);
-        if (finalHeal <= 0)
+        if (finalHeal > 0)
         {
-            return;
+            HP += finalHeal;
         }
 
-        HP += finalHeal;
         DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 

@@ -50,6 +50,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public string WeaponName => weaponData.name;
     public List<ISkillObj> GetSkillObjects()
     {
+        Debug.Log(name);
         List<ISkillObj> skillObjList = new List<ISkillObj>();
         foreach (GameObject g in skillObjects)
         {
