@@ -116,6 +116,6 @@ public class Client : MonoBehaviour
 
     private void OnKeepAlive(NetMessage nm)
     {
-        SendToServer(nm)
+        SendToServer(nm);
     }
 }

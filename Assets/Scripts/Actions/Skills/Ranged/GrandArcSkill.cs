@@ -122,6 +122,11 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
+
         public void TargetCharacter(ITargetable target)
         {
             Target = target;
