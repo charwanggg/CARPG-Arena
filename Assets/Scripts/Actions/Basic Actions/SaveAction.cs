@@ -38,7 +38,10 @@ public class SaveAction : IAction, EndsTurn
 
     public void HandleInput(PlayerController pc)
     {
-        return;
+    }
+    public void InitializeInput(PlayerController pc)
+    {
+        
     }
 
     public IEnumerator ResolveCoroutine

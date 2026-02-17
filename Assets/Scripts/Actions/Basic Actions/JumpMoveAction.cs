@@ -64,6 +64,11 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         pc.HandleSpaceSelection(this);
     }
 
+    public void InitializeInput(PlayerController pc)
+    {
+        
+    }
+
     public IEnumerator ResolveCoroutine
     {
         get

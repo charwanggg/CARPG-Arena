@@ -67,6 +67,10 @@ public class SprintAction : IAction, Movement, MovementAim
     {
         pc.HandleMovementInput(this);
     }
+    public void InitializeInput(PlayerController pc)
+    {
+        
+    }
 
     public Vector2Int PathTo(Vector2Int v)
     {

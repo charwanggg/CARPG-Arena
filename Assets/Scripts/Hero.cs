@@ -163,7 +163,6 @@ public class Hero : MonoBehaviour, ICharacter
         ParryFocus = (int)(RES / 5);
 
         DMGnegation = DFS * 0.01f;
-        OnRoundStart += (a) => ResetActionCount();
 
         CurrState = PCState.Waiting;
 
@@ -244,6 +243,8 @@ public class Hero : MonoBehaviour, ICharacter
                 dm.PlayerEndsRound(this);
             }
         };
+        
+        OnRoundStart += (a) => ResetActionCount();
         
         if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
         //FaceClosestEnemy();
@@ -751,6 +752,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void ResetActionCount()
     {
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
+        ghost.UpdateGhost(this);
     }
 
     public void SaveActionCount()

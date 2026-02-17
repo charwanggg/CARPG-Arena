@@ -80,6 +80,10 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public void HandleInput(PlayerController pc)
         {
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
     
     private class GalestepBuff : IBuff

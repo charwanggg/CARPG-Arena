@@ -114,6 +114,10 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         {
             pc.HandleSingleTarget(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
 
         public IAction Copy()
         {

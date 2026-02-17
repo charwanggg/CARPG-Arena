@@ -82,6 +82,10 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         {
             pc.HandleSingleTarget(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
         
         public IAction Copy()
         {

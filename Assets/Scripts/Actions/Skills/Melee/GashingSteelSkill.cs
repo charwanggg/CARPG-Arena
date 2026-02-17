@@ -127,6 +127,10 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         {
             pc.HandleSingleTarget(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
     private class Bleed : IBuff, ITriggeredEvent
     {

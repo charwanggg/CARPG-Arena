@@ -144,5 +144,9 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             pc.HanldeOriginate(this);
             pc.HandleCardinalDirectionAim(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
 }

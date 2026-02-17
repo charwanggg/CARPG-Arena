@@ -13,15 +13,9 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Almighty Shove";
-    public float stacks { get; private set; }
-    void Awake()
-    {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
-    }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new AlmightyShove(weaponObj, SkillToken, this);
+        return new AlmightyShove(weaponObj, this);
     }
 
     private class AlmightyShove : IAction, SingleTarget, SpaceTarget
@@ -67,7 +61,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             _bits.Add(mb);
 
         }
-        internal AlmightyShove(IWeapon wObj, GameObject t, AlmightyShoveSkill skObj)
+        internal AlmightyShove(IWeapon wObj, AlmightyShoveSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -143,12 +137,17 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         
         public IAction Copy()
         {
-            AlmightyShove ret = new AlmightyShove(weaponObj, Token, skillObj);
+            AlmightyShove ret = new AlmightyShove(weaponObj, skillObj);
             //ret.TargetCharacter(enemyTarget);
             // ret.TargetSpace(targetLocation);
             return ret;
         }
         public bool isInputComplete => (inputState == 2);
+
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
         public void HandleInput(PlayerController pc)
         {
             if (Input.GetKeyUp(KeyCode.Backspace))

@@ -82,6 +82,10 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         }
         public bool isInputComplete => true;
         public void HandleInput(PlayerController pc) { }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
 
     private class BattleScreamBuff : IBuff
@@ -107,8 +111,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         private int duration = 2; //Rounds
         private int roundsRemaining;        
         private ICharacter buffedCharacter;
-
-
         private bool isActive = false;
         private IAction buffedAction;
         private Action<IAction> addHandler;

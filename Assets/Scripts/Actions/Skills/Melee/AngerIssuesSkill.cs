@@ -82,7 +82,11 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public void HandleInput(PlayerController pc)
         {
-
+            
+        }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
         }
     }
     private class AngerIssuesBuff : IBuff
