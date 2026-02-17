@@ -371,8 +371,24 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void ReceiveHealing(int healAmount)
     {
-        HP += healAmount;
-        DamagePopUpManager.Instance.DisplayPopUp("+" + (int)healAmount, 1f, ObjectTransform.position + Vector3.up * 3f);
+        float healingMultiplier = 1f;
+        foreach (IBuff b in Buffs)
+        {
+            if (b.isType(BuffType.HealingModifier))
+            {
+                healingMultiplier += b.getModifierOfType(BuffType.HealingModifier);
+            }
+        }
+
+        healingMultiplier = Mathf.Max(0f, healingMultiplier);
+        int finalHeal = Mathf.RoundToInt(healAmount * healingMultiplier);
+        if (finalHeal <= 0)
+        {
+            return;
+        }
+
+        HP += finalHeal;
+        DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 
     public void RestorePoise(int p)

@@ -1,4 +1,4 @@
-using UnityEngine;
+ using UnityEngine;
 
 public interface IBuff
 {
@@ -18,6 +18,7 @@ public enum BuffType
     DamageBonus,
     DamageMultiplier,
     DamageNegation,
+    HealingModifier,
     MoveSpeedPercent,
     MoveSpeedInt,
     AttackRange,
