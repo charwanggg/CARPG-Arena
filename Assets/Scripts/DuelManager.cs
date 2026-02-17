@@ -229,7 +229,7 @@ public class DuelManager : MonoBehaviour
                 }
             }
         }
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(0.5f);
         OnResolutionEnded?.Invoke(active);
         EndCurrentTurn();
     }

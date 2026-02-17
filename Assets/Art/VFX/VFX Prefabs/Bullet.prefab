@@ -4880,7 +4880,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c2e533fb7422ea4cb58112f6913efca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DestroyAfter: 4
+  DestroyAfter: 2
 --- !u!1 &4757203494469016970
 GameObject:
   m_ObjectHideFlags: 0

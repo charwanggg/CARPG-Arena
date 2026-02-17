@@ -138,8 +138,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             AlmightyShove ret = new AlmightyShove(weaponObj, skillObj);
-            //ret.TargetCharacter(enemyTarget);
-            // ret.TargetSpace(targetLocation);
+            ret.TargetCharacter(Target);
+            ret.TargetSpace(targetLocation);
             return ret;
         }
         public bool isInputComplete => (inputState == 2);

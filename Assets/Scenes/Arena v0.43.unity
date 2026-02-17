@@ -119,6 +119,73 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &16724894
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 933639054}
+    m_Modifications:
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8684876416697520087, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+      propertyPath: m_Name
+      value: AlmightyShove
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+--- !u!4 &16724895 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5632607249036878247, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+  m_PrefabInstance: {fileID: 16724894}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &16724896 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8684876416697520087, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+  m_PrefabInstance: {fileID: 16724894}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &32137520
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20445,7 +20512,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animClip: {fileID: -1881745211483973649, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
-  SlashVFX: {fileID: 0}
+  ArrowPrefab: {fileID: 2555107781136641847, guid: 834176d3cc79a85439e10c28a9d58997, type: 3}
+  EmpoweredArrowPrefab: {fileID: 2555107781136641847, guid: a7db335a6bba3174781916ba05751224, type: 3}
   HitVFX: {fileID: 539648173}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!4 &786992916
@@ -21821,6 +21889,7 @@ Transform:
   - {fileID: 1965031222}
   - {fileID: 757528085}
   - {fileID: 1401909757}
+  - {fileID: 16724895}
   m_Father: {fileID: 2021256819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &933639055
@@ -21841,7 +21910,7 @@ MonoBehaviour:
   weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 163905991}
-  - {fileID: 1965031221}
+  - {fileID: 16724896}
   - {fileID: 757528086}
   reactionSkillObjects:
   - {fileID: 1401909758}
@@ -45035,11 +45104,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 287aff38f0d706f45bc9e1f137f8d446, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1 &1965031221 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8409786942303738771, guid: a49d9e4701baba44488490c0eddc777c, type: 3}
-  m_PrefabInstance: {fileID: 3899435801854788620}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1965031222 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2187961325854153304, guid: a49d9e4701baba44488490c0eddc777c, type: 3}

@@ -273,7 +273,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
 
-        SquareIndicator TargetIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
+        SquareIndicator TargetIndicator = (SquareIndicator) im.GetIndicatorOfType("SingleTarget", IndicatorType.Square);
         
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
@@ -334,6 +334,7 @@ public class PlayerController : MonoBehaviour
             if (LeftClicked())
             {
                 ((SpaceTarget)input).TargetSpace(hitObject.GetComponent<Space>().boardPosition);
+                SpaceIndicator.LockSquare();
             }
         }
     }
