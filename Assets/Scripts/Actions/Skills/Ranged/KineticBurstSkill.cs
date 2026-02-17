@@ -84,10 +84,10 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             return ret;
         }
 
-        private List<Vector2Int> spawnLocations;
         public void TargetSpace(Vector2Int coords)
         {
-            if (BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords))
+            if (BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords)
+                && BattleField.Instance.WithinBounds(coords))
             {
                 createBits(coords);
             }
