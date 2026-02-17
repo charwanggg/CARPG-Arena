@@ -182,6 +182,10 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         {
             pc.HandleMovementInput(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
 
         public Vector2Int PathTo(Vector2Int v)
         {

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class DuelManager : MonoBehaviour
 {
@@ -59,7 +60,6 @@ public class DuelManager : MonoBehaviour
         foreach (Hero p in players)
         {
             p.AssignDuelID(currID);
-            p.ResetActionCount();
             currID++;
         }
 
@@ -101,8 +101,8 @@ public class DuelManager : MonoBehaviour
         foreach (Hero h in players)
         {
             h.FaceClosestEnemy();
+            h.StartRound(1);
         }
-
         NextTurn();
         RoundNumber = 1;
     }
@@ -212,9 +212,16 @@ public class DuelManager : MonoBehaviour
             if (i < resolveQueue.Count - 1)
             {
                 IResolvable next = resolveQueue.ElementAt(i + 1);
-                if (next is IAction a && a.IsAttack)
+                if (next is IAction a)
                 {
-                    yield return new WaitForSeconds(0.2f);
+                    if (a.IsAttack)
+                    {
+                        yield return new WaitForSeconds(0.2f);
+                    } 
+                    else if (a is Movement)
+                    {
+                        
+                    } 
                 } 
                 else
                 {
@@ -288,6 +295,7 @@ public class DuelManager : MonoBehaviour
         {
             round.EndRound(c);
         }
+        EndRoundQueue = new Queue<ICharacter>();   
         NextTurn();
     }
 
@@ -315,6 +323,7 @@ public class DuelManager : MonoBehaviour
     public void PlayerEndsRound(ICharacter c)
     {
         OnActionOrderChanged?.Invoke(null);
+        Debug.Log(c.Name + " has ended their Round");
         EndRoundQueue.Enqueue(c);
     }
 

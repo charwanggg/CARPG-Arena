@@ -155,7 +155,6 @@ public class CameraWrapper : MonoBehaviour
             if (Input.GetMouseButton(0))
             {
                 float mouseX = Input.GetAxis("Mouse X");
-
                 float angle = mouseX * orbitSpeed * Time.deltaTime;
 
                 // Rotate camera around center on world Y axis

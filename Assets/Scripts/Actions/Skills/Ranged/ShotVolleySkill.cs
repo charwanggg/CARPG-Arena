@@ -139,5 +139,9 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         {
             pc.HandleSingleTarget(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
 }

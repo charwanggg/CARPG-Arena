@@ -126,5 +126,9 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         {
             pc.HandleSingleTarget(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
 }

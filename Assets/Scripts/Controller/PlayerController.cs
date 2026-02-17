@@ -22,14 +22,14 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private CameraWrapper playerCamera;
     [SerializeField] private Camera UIcamera;
     [SerializeField] private GameObject abilityConfirmCanvas;
-    [SerializeField] private Indicator ind;
+    public IndicatorManager im;
     public Ghost ghost { get; private set; }
 
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
         playerCamera.Initialize(AssignedCharacter);
-        ind.HideAll();
+        im.HideAll();
         ghost = AssignedCharacter.ghost;
     }
     // Update is called once per frame
@@ -48,6 +48,14 @@ public class PlayerController : MonoBehaviour
                 else HandleReactionInput();
             }
 
+            if (Input.GetKeyDown(KeyCode.W))
+            {
+                OnAbilityPressed(0);
+            }
+            if (Input.GetKeyUp(KeyCode.W))
+            {
+                CancelHoveredAction();
+            }
             if (LeftClicked())
             {
                 Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
@@ -71,7 +79,7 @@ public class PlayerController : MonoBehaviour
             SetPlayerUIActive(!playerUIopen);
         }
 
-        if (Input.GetKeyUp(KeyCode.R))
+        if (Input.GetKeyUp(KeyCode.L))
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
@@ -97,6 +105,16 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
+
+    public void DefaultInitializeInput(IAction action)
+    {
+        SquareIndicator RangeIndicator = (SquareIndicator) im.GetIndicatorOfType("Range", IndicatorType.Square);
+
+        RangeIndicator.IndicateSquare(BattleField.BoardToWorldSpace(ghost.BoardPosition), new Vector3(currAction.TargetRange * 2 + 1, 0, currAction.TargetRange * 2 + 1));
+        RangeIndicator.SetColor(IndicatorColor.Orange);
+        RangeIndicator.gameObject.GetComponentInChildren<Renderer>().material.SetFloat("_FadeStart", 0.3f);
+        RangeIndicator.Show();
+    }
     void HandleReactionInput()
     {
         if (Input.GetKeyUp(KeyCode.Return))
@@ -110,6 +128,8 @@ public class PlayerController : MonoBehaviour
     {
         DuelManager.Instance.LockInReaction(AssignedCharacter);
         AssignedCharacter.EndReactionDeclaration();
+        im.HideAll();
+        im.ResetAll();
     }
 
     public void HandleMovementInput(IHandlesInput input)
@@ -117,7 +137,9 @@ public class PlayerController : MonoBehaviour
         Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
         Space s;
-        ind.Show(IndicatorType.Square);
+
+        SquareIndicator spaceIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
+        LineIndicator pathIndicator = (LineIndicator) im.GetIndicatorOfType("Line", IndicatorType.Line);
 
         if (Input.GetKeyUp(KeyCode.Backspace))
         {
@@ -129,13 +151,19 @@ public class PlayerController : MonoBehaviour
         {
             s = hit.collider.GetComponent<Space>();
             GameObject hitObject = hit.collider.gameObject;
-            ind.IndicateSquare(hitObject.transform.position, 1f);
-            if (LeftClicked())
+            spaceIndicator.IndicateSquare(hitObject.transform.position, 1f);
+            if (Input.GetMouseButtonUp(1))
             {
                 Vector2Int a = ((MovementAim)input).PathTo(s.boardPosition);
                 ghost.MoveTo(a);
-                ind.Show(IndicatorType.Line);
-                ind.SetLineRenderer((Movement)input);
+                PlayerLocksInHovered();
+            }
+            if (LeftClicked())
+            {
+                Vector2Int a = ((MovementAim)input).PathTo(s.boardPosition);
+                
+                pathIndicator.SetLineRenderer((Movement)input);
+                pathIndicator.Show();
             }
         }
     }
@@ -146,6 +174,7 @@ public class PlayerController : MonoBehaviour
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
         float distance;
         
+        SquareIndicator AOEIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
 
         if (plane.Raycast(ray, out distance))
         {
@@ -153,36 +182,34 @@ public class PlayerController : MonoBehaviour
             Vector3 worldDirection = ray.GetPoint(distance) - playerPos;
             
             Vector2Int direction = ToCardinalDirection(new Vector2(worldDirection.x, worldDirection.z));
-            //Debug.Log(direction);
 
             if (LeftClicked())
             {
-                ind.UnlockSquare();
+                AOEIndicator.UnlockSquare();
             }
             if (input is RectangleAOE rect)
             {
                 Vector2Int size = rect.Size;
                 Vector3 position = playerPos + Vector3.right * (size.x / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
-                ind.SquareResetRotation();
-                ind.IndicateSquare(position, new Vector3(size.x, 0, size.y));
+                AOEIndicator.SquareResetRotation();
+                AOEIndicator.IndicateSquare(position, new Vector3(size.x, 0, size.y));
                 Quaternion targetRotation = Quaternion.LookRotation(new Vector3(direction.x, 0f, direction.y), Vector3.up)
                               * Quaternion.Euler(0f, -90f, 0f);
-                ind.Show(IndicatorType.Square);
-                ind.MoveSquare(position);
+                AOEIndicator.Show();
+                AOEIndicator.MoveSquare(position);
                 switch ((direction.x, direction.y))
                 {
-                    case (1, 0): ind.SquareRotateAround(playerPos, -90); break;
-                    case (0, 1): ind.SquareRotateAround(playerPos, 0);break;
-                    case (-1, 0): ind.SquareRotateAround(playerPos, 90); break;
-                    case (0, -1): ind.SquareRotateAround(playerPos, 180); break;
+                    case (1, 0): AOEIndicator.SquareRotateAround(playerPos, -90); break;
+                    case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 0);break;
+                    case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 90); break;
+                    case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 180); break;
                     default: break;
                 }
-                //ind.RotateSquare(targetRotation);
 
             }
             if (LeftClicked())
             {
-                ind.LockSquare();
+                AOEIndicator.LockSquare();
                 ((CardinalAiming)input).TargetDirection(direction);
             }
         }
@@ -195,6 +222,9 @@ public class PlayerController : MonoBehaviour
         Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
         float distance;
+
+        SquareIndicator AOEIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
+
 
         if (plane.Raycast(ray, out distance))
         {
@@ -209,24 +239,24 @@ public class PlayerController : MonoBehaviour
             {
                 Vector2Int size = rect.Size;
                 Vector3 position = playerPos + Vector3.right * (size.x / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
-                ind.SquareResetRotation();
-                ind.IndicateSquare(position, new Vector3(size.x, 0, size.y));
+                AOEIndicator.SquareResetRotation();
+                AOEIndicator.IndicateSquare(position, new Vector3(size.x, 0, size.y));
                 // Quaternion targetRotation = Quaternion.LookRotation(new Vector3(direction.x, 0f, direction.y), Vector3.up)
                 //               * Quaternion.Euler(0f, -90f, 0f);
-                ind.Show(IndicatorType.Square);
-                ind.MoveSquare(position);
+                AOEIndicator.Show();
+                AOEIndicator.MoveSquare(position);
                 switch ((direction.x, direction.y))
                 {
-                    case (1, 0): ind.SquareRotateAround(playerPos, 0); break;
-                    case (0, 1): ind.SquareRotateAround(playerPos, 90);break;
-                    case (-1, 0): ind.SquareRotateAround(playerPos, 180); break;
-                    case (0, -1): ind.SquareRotateAround(playerPos, 270); break;
+                    case (1, 0): AOEIndicator.SquareRotateAround(playerPos, 0); break;
+                    case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 90);break;
+                    case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 180); break;
+                    case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 270); break;
                     default: break;
                 }
             }
             if (LeftClicked())
             {
-                ind.LockSquare();
+                AOEIndicator.LockSquare();
                 ((FrontBackAim) input).TargetFrontBack(sign);            
             }
         }
@@ -242,6 +272,9 @@ public class PlayerController : MonoBehaviour
     {
         Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
+
+        SquareIndicator TargetIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
+        
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
             GameObject hitObject = hit.collider.gameObject;
@@ -249,16 +282,16 @@ public class PlayerController : MonoBehaviour
             
             if (t != null && LeftClicked())
             {
-                ind.UnlockSquare();
+                TargetIndicator.UnlockSquare();
             }
-            ind.Show(IndicatorType.Square);
-            ind.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
+            TargetIndicator.Show();
+            TargetIndicator.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
 
             if (t != null && LeftClicked())
             {   
                 currTarget = t;
                 ((SingleTarget)input).TargetCharacter(t);
-                ind.LockSquare();
+                TargetIndicator.LockSquare();
             }
         }
     }
@@ -267,6 +300,9 @@ public class PlayerController : MonoBehaviour
     {
         Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
+
+        SquareIndicator TargetIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
+
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
         {
             GameObject hitObject = hit.collider.gameObject;
@@ -278,8 +314,8 @@ public class PlayerController : MonoBehaviour
                     currTarget = c;
                     ((SingleTarget)input).TargetCharacter(c);
                 }
-                ind.Show(IndicatorType.Square);
-                ind.IndicateSquare(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
+                TargetIndicator.Show();
+                TargetIndicator.IndicateSquare(BattleField.BoardToWorldSpace(c.BoardPosition), 0.6f);
             }
         }
     }
@@ -288,11 +324,13 @@ public class PlayerController : MonoBehaviour
     {
         Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
         RaycastHit hit;
-        ind.Show(IndicatorType.Square);
+        SquareIndicator SpaceIndicator = (SquareIndicator) im.GetIndicatorOfType("Square", IndicatorType.Square);
+
+        SpaceIndicator.Show();
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
         {
             GameObject hitObject = hit.collider.gameObject;
-            ind.IndicateSquare(hitObject.transform.position, 1f);
+            SpaceIndicator.IndicateSquare(hitObject.transform.position, 1f);
             if (LeftClicked())
             {
                 ((SpaceTarget)input).TargetSpace(hitObject.GetComponent<Space>().boardPosition);
@@ -340,6 +378,7 @@ public class PlayerController : MonoBehaviour
                 playerCamera.GoToView(CameraView.TopRight);
                 //playerCamera.SetRange(currAction)
             }
+            currAction.InitializeInput(this);
         }
     }
 
@@ -354,9 +393,10 @@ public class PlayerController : MonoBehaviour
         {
             playerCanvas.rightHand.Hide();
             abilityConfirmCanvas.SetActive(true);
-            if (currReaction is Movement)
+            if (currReaction is Movement m)
             {
                 ghost.SetMovement((Movement)currReaction);
+                playerCamera.SetRange(m.spacesLeft);
                 playerCamera.GoToView(CameraView.TopLeft);
             }
         }
@@ -378,7 +418,7 @@ public class PlayerController : MonoBehaviour
         {
             playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
-            ind.HideAll();
+            im.HideAll();
             playerCanvas.rightHand.ToggleTo(-1);
             abilityConfirmCanvas.SetActive(false);
             playerCamera.Reset();
@@ -392,7 +432,6 @@ public class PlayerController : MonoBehaviour
     public void CancelHoveredAction()
     {
         playerCamera.BackToPrev();
-        ind.UnlockSquare(); 
         AssignedCharacter.CancelHoverAction();
         playerCanvas.rightHand.Reopen();
         abilityConfirmCanvas.SetActive(false);
@@ -400,8 +439,8 @@ public class PlayerController : MonoBehaviour
         {
             ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
         }
-        ind.HideAll();
-        ind.ResetAll();
+        im.HideAll();
+        im.ResetAll();
     }
 
     public void PlayerLocksInHovered()

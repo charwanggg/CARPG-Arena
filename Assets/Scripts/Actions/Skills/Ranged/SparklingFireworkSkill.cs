@@ -124,5 +124,9 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         {
             pc.HandleSingleTarget(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
 }

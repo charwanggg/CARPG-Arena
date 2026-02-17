@@ -38,7 +38,11 @@ public class JumpAction : IAction
 
     public void HandleInput(PlayerController pc)
     {
-        return;
+
+    }
+    public void InitializeInput(PlayerController pc)
+    {
+        
     }
 
     public IEnumerator ResolveCoroutine

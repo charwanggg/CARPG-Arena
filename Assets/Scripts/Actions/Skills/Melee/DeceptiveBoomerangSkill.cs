@@ -52,7 +52,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
         public int STMCost => 25;
-        public int TargetRange => WeaponData.Range;
+        public int TargetRange => 7;
         public bool IsAttack => true;
         public string Description
         {
@@ -238,6 +238,10 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                 mode = skillObj.mode;
                 CreateBits();
             }   
+        }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
         }
 
         public void OnCloseUI(Camera cam)

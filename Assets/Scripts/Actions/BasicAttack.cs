@@ -81,4 +81,8 @@ public class BasicAttack : IAction, SingleTarget
     {
         pc.HandleSingleTarget(this);
     }
+    public void InitializeInput(PlayerController pc)
+    {
+        pc.DefaultInitializeInput(this);
+    }
 }

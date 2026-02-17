@@ -144,6 +144,10 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         {
             pc.HandleMovementInput(this);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            pc.DefaultInitializeInput(this);
+        }
     }
 
     internal class JacksField : IFieldCondition

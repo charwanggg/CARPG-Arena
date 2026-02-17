@@ -102,5 +102,9 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         {
             pc.HandleMovementInput(dodgeMove);
         }
+        public void InitializeInput(PlayerController pc)
+        {
+            
+        }
     }
 }
