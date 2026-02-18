@@ -23,7 +23,7 @@ public class CounterParryReaction : ParryReaction
         {
             Reactor.HandleOnParry();
             Reactor.ChangeActionCount(1);
-            Reactor.CharAnimator.animator.SetTrigger("Parry");
+            Reactor.CharAnimator.Animator.SetTrigger("Parry");
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.InsertActionFront(ca);
             yield return null;

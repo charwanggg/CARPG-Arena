@@ -26,7 +26,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         private bool moveQueued;
         private int bonusSpaces;
         public string Name => skillObj.SkillName;
-        public string ResolutionInfo => skillObj.SkillName;
+        public string ResolutionInfo => "dodge";
         private MoveAction dodgeMove;
         public GameObject Token => TokenManager.Instance.DodgeToken;
         public int spacesLeft => dodgeMove?.spacesLeft ?? 0;
@@ -78,11 +78,11 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
                 int r = UnityEngine.Random.Range(0, 2);
                 if (r == 0)
                 {
-                    Reactor.CharAnimator.animator.SetTrigger("DodgeL");
+                    Reactor.CharAnimator.Animator.SetTrigger("DodgeL");
                 }
                 else
                 {
-                    Reactor.CharAnimator.animator.SetTrigger("DodgeR");
+                    Reactor.CharAnimator.Animator.SetTrigger("DodgeR");
                 }
 
                 if (!moveQueued)

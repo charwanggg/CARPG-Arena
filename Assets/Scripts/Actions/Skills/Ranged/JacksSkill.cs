@@ -97,7 +97,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(0.25f);
-                Actor.CharAnimator.animator.SetBool("isSprinting", true);
+                Actor.CharAnimator.Animator.SetBool("isSprinting", true);
                 yield return new WaitForSeconds(0.15f);
                 
                 foreach (IActionBit bit in Bits)
@@ -127,7 +127,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                         new JacksField(skillObj, 5, 2)
                     );
                 }
-                Actor.CharAnimator.animator.SetBool("isSprinting", false);
+                Actor.CharAnimator.Animator.SetBool("isSprinting", false);
                 yield return new WaitForSeconds(0.3f);
             }
         }

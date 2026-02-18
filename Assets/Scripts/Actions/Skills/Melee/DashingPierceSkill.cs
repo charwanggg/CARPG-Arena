@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -23,10 +24,10 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new DashingPierce(weaponObj, SkillToken, this);
+        return new DashingPierce(weaponObj, this);
     }
 
-    private class DashingPierce : IAction, Movement, MovementAim
+    private class DashingPierce : IAction, CardinalAiming, SpaceTarget, RectangleAOE, Movement
     {
         private readonly DashingPierceSkill skillObj;
         private readonly IWeapon weaponObj;
@@ -37,6 +38,8 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public int STMCost => 25;
         public int TargetRange => weaponObj.WeaponInfo.Range;
         public bool IsAttack => true;
+        public Vector2Int Size => new Vector2Int(1, ((Hero)Actor).MoveSpeed * 2);
+        private int damage => weaponObj.ATK + ((Hero)Actor).SPD;
         public string Description
         {
             get
@@ -58,10 +61,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         private List<Vector2Int> _path;
         private List<IActionBit> _bits;
         private int dashRange;
-        public Vector2Int Destination => path.Last();
+        private Vector2Int targetDirection;
+        private Vector2Int targetSpace;
+        public Vector2Int Destination => targetSpace;
         public List<Vector2Int> path => _path ?? new List<Vector2Int> { Actor.BoardPosition };
 
-        internal DashingPierce(IWeapon wObj, GameObject t, DashingPierceSkill skObj)
+        internal DashingPierce(IWeapon wObj, DashingPierceSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -86,54 +91,70 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
 
-            // Move to destination
-            if (path.Count > 1)
+            Vector2Int location = Actor.ghost.BoardPosition;
+            AOEHit hb = new AOEHit()
             {
-                _bits.Add(new MoveBit(Actor, Destination));
-            }
+                Actor = Actor,
+                Damage = damage,
+            };
+            _bits.Add(hb);
 
-            HashSet<ICharacter> targets = new HashSet<ICharacter>();
-            for (int i = 1; i < path.Count; i++)
+            while (location != targetSpace)
             {
-                Vector2Int pos = path[i];
-                IBoardEntity occupant = BattleField.Instance.Board[pos.x, pos.y].onThisSpace;
-                if (occupant != null && occupant is ICharacter c && c.TeamID != ((Hero)Actor).TeamID)
-                {
-                    targets.Add(c);
-                }
-            }
-
-            foreach (ICharacter target in targets)
-            {
-                IHitBit hb = new SingleTargetHit
-                {
-                    Actor = Actor,
-                    Target = target,
-                    Damage = weaponObj.ATK,
-                    Range = new Vector2Int(99, 99)
-                };
-                _bits.Add(hb);
+                location += targetDirection;
+                _bits.Add(new MoveBit(Actor, location));
+                hb.AddSpace(location);
             }
         }
 
+        public void TargetDirection(Vector2Int dir)
+        {
+            targetDirection = dir;
+            // CreateBits();
+        }
+
+        public void TargetSpace(Vector2Int coords)
+        {
+            Vector2 dir = (coords - Actor.BoardPosition);
+            int dist = Mathf.RoundToInt(dir.magnitude);
+            dir.Normalize();
+            if (Mathf.RoundToInt(dir.x) == targetDirection.x && Mathf.RoundToInt(dir.y) == targetDirection.y)
+            {
+                targetSpace = coords;
+                CreateBits();
+                pc.ghost.MoveTo(targetSpace);
+            }
+        }
         public IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
+                IgnoreUnits buff = new IgnoreUnits();
+                Actor.ReceiveBuff(buff);
+                yield return new WaitForSeconds(0.8f);
                 //AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weaponObj.BasicAttackAnimation;
                 //Actor.CharAnimator.PlayAnim(clip);
 
                 // move to destination
-                if (path.Count > 1)
+                AOEHit hb = (AOEHit) Bits[0];
+                Debug.Log("Movebits" + Bits.Count);
+                for (int i = 1; i < Bits.Count; i++)
                 {
-                    MoveBit moveBit = new MoveBit(Actor, Destination);
+                    MoveBit moveBit = (MoveBit) Bits[i];
                     string info;
-                    moveBit.Resolve(out info);
 
+                    Vector2Int startLoc = Actor.BoardPosition;
                     Vector3 start = Actor.ObjectTransform.position;
-                    Vector3 end = BattleField.BoardToWorldSpace(Destination);
-                    float duration = 0.25f;
+                    Vector3 end = BattleField.BoardToWorldSpace(moveBit.destination);
+
+                    moveBit.Resolve(out info);
+                    if (info == "fail")
+                    {
+                        yield break;
+                    }
+
+                    float duration = 0.05f;
                     float elapsed = 0f;
                     while (elapsed < duration)
                     {
@@ -142,102 +163,71 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                         elapsed += Time.deltaTime;
                         yield return null;
                     }
+                    hb.HitOn(startLoc, out info);
+                    Debug.Log(info + startLoc);
                     Actor.ObjectTransform.position = end;
                 }
-
-                if (skillObj.SlashVFX != null)
-                {
-                    skillObj.SlashVFX.enabled = true;
-                    skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    skillObj.SlashVFX.Play();
-                }
-
-                // resolve hits on passed enemies
-                foreach (IActionBit bit in Bits.Where(b => b is IHitBit))
-                {
-                    string info;
-                    bit.Resolve(out info);
-
-                    if (info == "hit" && skillObj.HitVFX != null)
-                    {
-                        IHitBit hb = (IHitBit)bit;
-                        skillObj.HitVFX.enabled = true;
-                        //skillObj.HitVFX.transform.position = hb.Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                        skillObj.HitVFX.Play();
-                    }
-                }
+                Actor.RemoveBuff(buff);
             }
         }
 
         public IAction Copy()
         {
-            DashingPierce ret = new DashingPierce(weaponObj, Token, skillObj);
-            ret.PathTo(Destination);
+            DashingPierce ret = new DashingPierce(weaponObj, skillObj);
+            ret.TargetDirection(targetDirection);
+            ret.TargetSpace(targetSpace);
             return ret;
         }
 
-        public bool isInputComplete => Destination != Actor.BoardPosition;
-
+        public bool isInputComplete => targetSpace != null;
+        private PlayerController pc;
         public void HandleInput(PlayerController pc)
         {
-            pc.HandleMovementInput(this);
+            this.pc = pc;
+            pc.HandleCardinalDirectionAim(this);
+            pc.HandleSpaceSelection(this);            
         }
         public void InitializeInput(PlayerController pc)
         {
-            pc.DefaultInitializeInput(this);
+            //pc.DefaultInitializeInput(this);
+        }
+    }
+
+     private class IgnoreUnits : IBuff
+    {
+        public GameObject Icon { get; }
+        public bool IsBuff => true;
+        private ICharacter afflictedCharacter;
+        System.Action<object> buffRemover;
+        public IgnoreUnits()
+        {
         }
 
-        public Vector2Int PathTo(Vector2Int v)
+        public bool isType(BuffType t)
         {
-            Vector2Int start = ((Hero)Actor).ghost.BoardPosition;
-            Vector2Int delta = v - start;
-
-            // must be straight line
-            if (delta.x != 0 && delta.y != 0)
-            {
-                _path = new List<Vector2Int> { start };
-                _bits = null;
-                return start;
-            }
-
-            int stepX = System.Math.Sign(delta.x);
-            int stepY = System.Math.Sign(delta.y);
-            int dist = Mathf.Abs(delta.x) + Mathf.Abs(delta.y);
-            int limit = Mathf.Min(dist, dashRange);
-
-            List<Vector2Int> newPath = new List<Vector2Int> { start };
-            Vector2Int lastValid = start;
-            for (int i = 1; i <= limit; i++)
-            {
-                Vector2Int pos = start + new Vector2Int(stepX * i, stepY * i);
-                if (!BattleField.Instance.withinBounds(pos))
-                {
-                    break;
-                }
-                newPath.Add(pos);
-                if (BattleField.Instance.WithinBounds(pos))
-                {
-                    lastValid = pos;
-                }
-            }
-
-            // truncate path to last valid landing space
-            int lastIndex = newPath.IndexOf(lastValid);
-            if (lastIndex >= 0)
-            {
-                newPath = newPath.Take(lastIndex + 1).ToList();
-            }
-
-            _path = newPath;
-            _bits = null;
-            return lastValid;
+            return t == BuffType.Ghost;
         }
 
-        public Vector2Int Clear()
+        public float getModifierOfType(BuffType t)
         {
-            _path = new List<Vector2Int> { Actor.BoardPosition };
-            _bits = null;
-            return Actor.BoardPosition;
+            if (t == BuffType.Ghost)
+            {
+                return -10f;
+            }
+            return 0f;
+        }
+
+        public void OnApply(ICharacter c)
+        {
+            afflictedCharacter = c;
+        }
+
+        public void OnTrigger()
+        {
+        }
+
+        public void OnRemove()
+        {
         }
     }
 }

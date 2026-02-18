@@ -74,7 +74,7 @@ public class AOEHit : IHitBit
     public void HitOn(Vector2Int coord, out string info)
     {
         IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
-            
+        Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {
             if (target is ICharacter c && c.TeamID == Actor.TeamID && !HitsAllies)

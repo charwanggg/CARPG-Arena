@@ -138,7 +138,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= OnTrigger;
@@ -154,7 +154,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             Debug.Log("Battle Ready Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
                 Debug.Log("Battle Ready Removed");
             }
         }

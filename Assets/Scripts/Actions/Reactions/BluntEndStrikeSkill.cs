@@ -27,7 +27,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     {
         public Hero Reactor {get; private set; }
         public string Name => skillObj.SkillName;
-        public string ResolutionInfo => "Parry";
+        public string ResolutionInfo => "parry";
         private BluntEndStrikeSkill skillObj;
         public int ActionCost => 0;
         public int STMCost => 20;

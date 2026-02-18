@@ -12,6 +12,8 @@ public class BattleField : MonoBehaviour
     public float meter;
     public int laneCount;
     [SerializeField] private GameObject tile;
+
+    //Board[x, y] means on the xth lane and y spaces down the lane.
     private Space[,] board;
     public Space[,] Board => board;
     void Awake()

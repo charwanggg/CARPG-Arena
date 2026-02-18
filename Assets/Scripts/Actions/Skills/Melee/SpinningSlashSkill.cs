@@ -110,8 +110,8 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 
-                Debug.Log(skillObj.stacks + "Stacks");
-                yield return new WaitForSeconds(1.0f);
+                //Debug.Log(skillObj.stacks + "Stacks");
+                yield return new WaitForSeconds(0.7f);
 
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
@@ -127,6 +127,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                     skillObj.HitVFX.Play();
                     skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 }
+                yield return new WaitForSeconds(0.25f);
             }
         }
 

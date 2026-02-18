@@ -24,7 +24,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
     {
         public Hero Reactor {get; private set; }
         public string Name => skillObj.SkillName;
-        public string ResolutionInfo => "Block";
+        public string ResolutionInfo => "block";
         public int ActionCost => 1;
         public float BonusNegation => 1f;
         public float DMGmult => 1f; 
@@ -47,7 +47,9 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
             int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (Reactor.BlockFocus >= focusCost)
+            if (Reactor.BlockFocus >= focusCost 
+            && Reactor.ghost.ActionCount >= ActionCost
+            && Reactor.ghost.STM >=  STMCost)
             {
                 currHB.SetReaction(this);
                 Reactor.ConsumeFocus(ReactionType, focusCost);
@@ -65,7 +67,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
             get
             {
                 Reactor.HandleOnBlock();
-                Reactor.CharAnimator.animator.SetTrigger("Parry");
+                Reactor.CharAnimator.Animator.SetTrigger("Parry");
                 ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
 
                 DuelManager.Instance.InsertActionFront(new RiposteResolvable(Reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));

@@ -128,7 +128,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
         }
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             afflictedCharacter.OnRoundStart -= PoisonDamageHandler;
@@ -152,7 +152,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             Debug.Log("Air Poison Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                Remove();
+                afflictedCharacter.RemoveBuff(this);
                 Debug.Log("Debuff Removed");
             }
         }

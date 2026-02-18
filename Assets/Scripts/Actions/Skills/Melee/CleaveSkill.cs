@@ -31,7 +31,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         private float damage => weaponObj.AD * 1.15f;
         public int TargetRange => weaponData.Range;
         public bool IsAttack => true;
-        public Vector2Int Size => new Vector2Int(weaponData.Range + 1, weaponData.Range * 2 + 1);
+        public Vector2Int Size => new Vector2Int(weaponData.Range * 2 + 1, weaponData.Range + 1);
         public string Description
         {
             get

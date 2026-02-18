@@ -130,7 +130,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             //Debug.Log("Bleed Applied");
         }
-        public void Remove()
+        public void OnRemove()
         {
             buffedCharacter.RemoveBuff(this);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
@@ -168,7 +168,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             Debug.Log("War Cry ticks down");
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
             }
         }
     }
@@ -209,7 +209,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 
             //Debug.Log("Bleed Applied");
         }
-        public void Remove()
+        public void OnRemove()
         {
             buffedCharacter.RemoveBuff(this);
 
@@ -220,7 +220,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             isActive = false;
             buffedAction = a;
-            Remove();
+            OnRemove();
         }
 
         public void OnTrigger()

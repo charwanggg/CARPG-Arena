@@ -9,7 +9,7 @@ public interface IBuff
     bool IsBuff { get; }
     void OnApply(ICharacter c);
     void OnTrigger();
-    void Remove();
+    void OnRemove();
     // float Modifier{ get; }
 }
 

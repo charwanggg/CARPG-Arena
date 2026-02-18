@@ -161,7 +161,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
         }
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             afflictedCharacter.OnTurnStart -= OnTrigger;
@@ -177,7 +177,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             Debug.Log("Bleed Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
                 Debug.Log("Bleed Removed");
             }
         }

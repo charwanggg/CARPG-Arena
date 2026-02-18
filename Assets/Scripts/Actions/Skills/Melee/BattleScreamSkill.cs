@@ -135,7 +135,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Scream applied. Rounds: " + roundsRemaining);
         }
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             if (buffedCharacter != null)
@@ -181,7 +181,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             Debug.Log("Battle Scream tick down. Remaining: " + roundsRemaining);
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
             }
         }
 

@@ -120,7 +120,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.RemoveBuff(this);
@@ -133,7 +133,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             roundsRemaining--;
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
             }
         }
     }

@@ -128,7 +128,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             c.OnHit += OnHitEffect;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             if (buffedCharacter != null)
@@ -149,7 +149,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             Debug.Log("Battle Ready Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
                 Debug.Log("Battle Ready Removed");
             }
         }

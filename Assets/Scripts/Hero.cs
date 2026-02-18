@@ -269,9 +269,15 @@ public class Hero : MonoBehaviour, ICharacter
         }
         if (BattleField.Instance.WithinBounds(boardLoc))
         {
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == this)
+            {
+                BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            }
             BoardPosition = boardLoc;
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+            if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == null)
+            {
+                BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+            }
             info = "success";
             return;
         }
@@ -418,10 +424,11 @@ public class Hero : MonoBehaviour, ICharacter
         float percentMaxHPTaken = (float) finalDamage / MaxHealth;
         if (finalDamage > 0.25f)
         {
-            charAnimator.animator.SetTrigger("HitLight");
-        } else if (finalDamage > 0.01f)
+            charAnimator.Animator.SetTrigger("HitLight");
+        } 
+        else if (finalDamage > 0.01f)
         {
-            charAnimator.animator.SetTrigger("HitHeavy");
+            charAnimator.Animator.SetTrigger("HitHeavy");
         }
         return finalDamage;
     }

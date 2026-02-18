@@ -105,7 +105,7 @@ public class MoveAction : IAction, Movement, MovementAim
         get
         {
             yield return new WaitForSeconds(0.25f);
-            Actor.CharAnimator.animator.SetBool("isSprinting", true);
+            Actor.CharAnimator.Animator.SetBool("isSprinting", true);
             yield return new WaitForSeconds(0.15f);
             foreach (IActionBit bit in Bits)
             {
@@ -114,7 +114,7 @@ public class MoveAction : IAction, Movement, MovementAim
                 bit.Resolve(out info);
                 if (info == "fail")
                 {
-                    Actor.CharAnimator.animator.SetBool("isSprinting", false);
+                    Actor.CharAnimator.Animator.SetBool("isSprinting", false);
                     yield break;
                 }
                 float ResolveDuration = 0.2f;
@@ -141,7 +141,7 @@ public class MoveAction : IAction, Movement, MovementAim
                 //     yield break;
                 // }
             }
-            Actor.CharAnimator.animator.SetBool("isSprinting", false);
+            Actor.CharAnimator.Animator.SetBool("isSprinting", false);
             yield return new WaitForSeconds(0.3f);
         }
     }

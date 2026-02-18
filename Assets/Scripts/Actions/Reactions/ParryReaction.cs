@@ -8,7 +8,7 @@ public class ParryReaction : IReaction
 {
     public Hero Reactor {get; protected set; }
     public string Name => "Parry";
-    public string ResolutionInfo => "Parry";
+    public string ResolutionInfo => "parry";
     public int ActionCost => 0;
     public float BonusNegation => 0f;
     public FocusType ReactionType => FocusType.Parry;
@@ -40,7 +40,7 @@ public class ParryReaction : IReaction
         {
             Reactor.HandleOnParry();
             Reactor.ChangeActionCount(1);
-            Reactor.CharAnimator.animator.SetTrigger("Parry");
+            Reactor.CharAnimator.Animator.SetTrigger("Parry");
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
             yield return null;

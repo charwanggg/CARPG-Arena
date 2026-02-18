@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 217531abda30e804383e3d8da5cf7c92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: 976300519819884222, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  animClip: {fileID: 976300519819884222, guid: dc0d0879dbc791d48bfe8ed243b55d06, type: 3}
   SlashVFX: {fileID: 4225228085619510148}
   HitVFX: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

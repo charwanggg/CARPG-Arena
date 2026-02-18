@@ -172,7 +172,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         {
         }
 
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             if (afflictedCharacter != null)
@@ -186,7 +186,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             roundsRemaining--;
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
             }
         }
     }

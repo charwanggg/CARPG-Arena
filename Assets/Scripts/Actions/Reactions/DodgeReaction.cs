@@ -33,9 +33,9 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
             Reactor.HandleOnDodge();
             int r = UnityEngine.Random.Range(0, 1);
             if (r == 0)
-                Reactor.CharAnimator.animator.SetTrigger("DodgeL");
+                Reactor.CharAnimator.Animator.SetTrigger("DodgeL");
             else
-                Reactor.CharAnimator.animator.SetTrigger("DodgeR");
+                Reactor.CharAnimator.Animator.SetTrigger("DodgeR");
             if (!moveQueued) { DuelManager.Instance.InsertActionEnd(dodgeMove); moveQueued = true; }
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;

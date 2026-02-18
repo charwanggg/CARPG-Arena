@@ -8,7 +8,7 @@ public class BlockReaction : IReaction
 {
     public Hero Reactor {get; private set; }
     public string Name => "Block";
-    public string ResolutionInfo => "Block";
+    public string ResolutionInfo => "block";
     public int ActionCost => 1;
     public float DMGmult => 1;
     public float BonusNegation => _neg; private float _neg;    
@@ -37,7 +37,7 @@ public class BlockReaction : IReaction
         get
         {
             Reactor.HandleOnBlock();
-            Reactor.CharAnimator.animator.SetTrigger("Block");
+            Reactor.CharAnimator.Animator.SetTrigger("Block");
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
         }

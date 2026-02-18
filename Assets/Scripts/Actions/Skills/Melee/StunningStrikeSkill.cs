@@ -128,17 +128,17 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
                 {
                     targetHero.Stun(stunAmount);
                 }
-                Remove();
+                OnRemove();
             };
             c.OnHit += OnTriggerEffect;
         }
 
         public void OnTrigger()
         {
-            Remove();
+            OnRemove();
         }
 
-        public void Remove()
+        public void OnRemove()
         {
             if (buffedCharacter != null)
             {

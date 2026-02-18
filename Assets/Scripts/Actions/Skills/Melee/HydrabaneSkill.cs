@@ -191,7 +191,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         {
         }
 
-        public void Remove()
+        public void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             afflictedCharacter.RemoveBuff(this);
@@ -202,7 +202,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             roundsRemaining--;
             if (roundsRemaining <= 0)
             {
-                Remove();
+                OnRemove();
             }
         }
     }

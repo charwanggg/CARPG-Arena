@@ -126,12 +126,12 @@ public class Beartrap : Summon
             OnEnd = (r) => {
                 if (r is IAction)
                 {
-                    Remove();
+                    OnRemove();
                 }
             };
             DuelManager.Instance.OnResolvable += OnEnd;
         }
-        public void Remove()
+        public void OnRemove()
         {
             appliedChar.RemoveBuff(this);
             DuelManager.Instance.OnResolvable -= OnEnd;

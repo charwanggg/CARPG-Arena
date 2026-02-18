@@ -32,8 +32,6 @@ public class MoveBit : IActionBit
 
                 BattleField.Instance.Board[destination.x, destination.y].OnEntityEnter(
                     actingEntity, BattleField.Instance.Board[start.x, start.y]);
-
-                
             }
             else
             {
