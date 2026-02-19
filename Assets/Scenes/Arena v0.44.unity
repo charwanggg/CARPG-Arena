@@ -19724,6 +19724,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 793023096}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &567777988
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 567777990}
+  - component: {fileID: 567777989}
+  m_Layer: 0
+  m_Name: Stellar Blitz
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &567777989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 567777988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5206c3c784e291b48ac19ae63df004a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animClip: {fileID: -3773528098017054933, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  SlashVFX: {fileID: 5690831002535007290}
+  HitVFX: {fileID: 1630900863}
+  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+--- !u!4 &567777990
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 567777988}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 933639054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &571199564
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20943,8 +20991,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d327dc01cce59f840aef5a4961a9db6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animation: {fileID: 534256049}
-  animator: {fileID: 534256050}
+  Animator: {fileID: 534256050}
 --- !u!1 &840979960
 GameObject:
   m_ObjectHideFlags: 0
@@ -21811,6 +21858,7 @@ Transform:
   - {fileID: 1965031222}
   - {fileID: 1401909757}
   - {fileID: 1201043165}
+  - {fileID: 567777990}
   m_Father: {fileID: 2021256819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &933639055
@@ -21833,6 +21881,7 @@ MonoBehaviour:
   - {fileID: 163905991}
   - {fileID: 1965031221}
   - {fileID: 1201043163}
+  - {fileID: 567777988}
   reactionSkillObjects:
   - {fileID: 1401909758}
   objectTransform: {fileID: 0}
@@ -22406,8 +22455,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d327dc01cce59f840aef5a4961a9db6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animation: {fileID: 149558477}
-  animator: {fileID: 149558478}
+  Animator: {fileID: 149558478}
 --- !u!4 &1086761118 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2810008700577032149, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
@@ -33951,8 +33999,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d327dc01cce59f840aef5a4961a9db6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animation: {fileID: 1934820349}
-  animator: {fileID: 1934820350}
+  Animator: {fileID: 1934820350}
 --- !u!1 &1571305500
 GameObject:
   m_ObjectHideFlags: 0
@@ -45457,8 +45504,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d327dc01cce59f840aef5a4961a9db6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animation: {fileID: 1378185743}
-  animator: {fileID: 1378185744}
+  Animator: {fileID: 1378185744}
 --- !u!1 &2051859311
 GameObject:
   m_ObjectHideFlags: 0
@@ -46788,6 +46834,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
+--- !u!2083052967 &5690831002535007290 stripped
+VisualEffect:
+  m_CorrespondingSourceObject: {fileID: 3580776031329641483, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
+  m_PrefabInstance: {fileID: 5690831002535007289}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5715930005792020924
 GameObject:
   m_ObjectHideFlags: 0
