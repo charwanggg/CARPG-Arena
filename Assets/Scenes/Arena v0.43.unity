@@ -714,7 +714,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 2c192228a3771ef4b82379462a3281ad, type: 2}
   weaponTrail: {fileID: 0}
   skillObjects:
@@ -754,7 +754,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 2c192228a3771ef4b82379462a3281ad, type: 2}
   weaponTrail: {fileID: 0}
   skillObjects:
@@ -20256,7 +20256,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 0}
   weaponTrail: {fileID: 0}
   skillObjects: []
@@ -20746,7 +20746,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 9920331d538685e4694eabedecbdd602, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 109336116bcfea14d9ee88b9f0850f77, type: 2}
   weaponTrail: {fileID: 0}
   skillObjects:
@@ -21101,7 +21101,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 8f3de5cf24122f646a4ece0ad370fab7, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 109336116bcfea14d9ee88b9f0850f77, type: 2}
   weaponTrail: {fileID: 0}
   skillObjects:
@@ -21880,7 +21880,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: aadd91030e6f07e44ab8adaac367e1e3, type: 2}
   weaponTrail: {fileID: 0}
   skillObjects:
@@ -24036,7 +24036,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 0}
   weaponTrail: {fileID: 0}
   skillObjects: []
@@ -33451,7 +33451,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animData: {fileID: 0}
   SlashVFX: {fileID: 0}
-  HitVFX: {fileID: 539648173}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &1482506638
 GameObject:
@@ -35755,7 +35754,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 9ff24829902f9a24ebc9d68cd2832dd0, type: 2}
-  HitVFXPrefab: {fileID: 0}
+  HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: aadd91030e6f07e44ab8adaac367e1e3, type: 2}
   weaponTrail: {fileID: 0}
   skillObjects:
@@ -45611,7 +45610,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animData: {fileID: 0}
   SlashVFX: {fileID: 0}
-  HitVFX: {fileID: 539648173}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!4 &1973437733
 Transform:
