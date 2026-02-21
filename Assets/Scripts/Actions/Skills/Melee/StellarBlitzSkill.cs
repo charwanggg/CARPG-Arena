@@ -10,7 +10,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Stellar Blitz";
     private bool subscribed;
@@ -19,8 +18,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
         subscribed = false;
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
@@ -138,8 +135,8 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
-                _bits = new List<IActionBit>();
-                LoadStageBits(stage);
+                // _bits = new List<IActionBit>();
+                // LoadStageBits(stage);
                 for (int i = 0; i < _bits.Count; i++)
                 {
                     yield return new WaitForSeconds(0.25f);
@@ -148,16 +145,9 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        skillObj.HitVFX.enabled = true;
-                        skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
-
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
-
                 int next = (stage % 2) + 1; 
                 skillObj.empowermentTurnsLeft = 1;
                 skillObj.nextStage = next;

@@ -5,7 +5,7 @@ using UnityEngine;
 
 public abstract class WeaponAttack : ScriptableObject
 {
-    public AnimationClip AttackAnimation;
+    public AnimationData AttackAnimation;
     public abstract IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits);
 }
 

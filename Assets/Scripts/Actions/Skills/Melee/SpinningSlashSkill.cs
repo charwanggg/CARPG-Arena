@@ -9,9 +9,8 @@ using UnityEngine.VFX;
 public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Spinning Slash";
     public bool isUsedThisRound;
@@ -29,7 +28,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             weaponObj.Owner.OnRoundEnd += (d) => ResetStacks(weaponObj);
             subscribed = true;
         }
-        return new SpinningSlash(weaponObj, SkillToken, this);
+        return new SpinningSlash(weaponObj, this);
     }
 
     public void ResetStacks(IWeapon weaponObj)
@@ -52,7 +51,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         private SpinningSlashSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public int ActionCost => 1;
         public int STMCost => 10;
         public bool IsAttack => true;
@@ -94,7 +93,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(hb);
         }
-        internal SpinningSlash(IWeapon wObj, GameObject t, SpinningSlashSkill skObj)
+        internal SpinningSlash(IWeapon wObj, SpinningSlashSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -106,7 +105,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 
@@ -124,10 +123,9 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
-                yield return new WaitForSeconds(0.25f);
+                //yield return new WaitForSeconds(0.25f);
             }
         }
 
@@ -139,7 +137,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         
         public IAction Copy()
         {
-            SpinningSlash ret = new SpinningSlash(weaponObj, Token, skillObj);
+            SpinningSlash ret = new SpinningSlash(weaponObj, skillObj);
             ret.TargetCharacter(Target);
             return ret;
         }

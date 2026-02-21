@@ -9,19 +9,11 @@ using UnityEngine.VFX;
 
 public class DashingPierceSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Dashing Pierce";
     public float stacks { get; private set; }
-
-    private void Awake()
-    {
-        if (SlashVFX != null) { SlashVFX.enabled = false; }
-        if (HitVFX != null) { HitVFX.enabled = false; }
-    }
-
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new DashingPierce(weaponObj, this);
@@ -36,7 +28,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         public int ActionCost => 3;
         public int STMCost => 25;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
         public Vector2Int Size => new Vector2Int(1, ((Hero)Actor).MoveSpeed * 2);
         private int damage => weaponObj.ATK + ((Hero)Actor).SPD;
@@ -133,7 +125,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 IgnoreUnits buff = new IgnoreUnits();
                 Actor.ReceiveBuff(buff);
                 yield return new WaitForSeconds(0.8f);
-                //AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weaponObj.BasicAttackAnimation;
+                //AnimationClip clip = skillObj.animData != null ? skillObj.animData : weaponObj.BasicAttackAnimation;
                 //Actor.CharAnimator.PlayAnim(clip);
 
                 // move to destination
@@ -164,6 +156,10 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                         yield return null;
                     }
                     hb.HitOn(startLoc, out info);
+                    if (info == "hit")
+                    {
+                        weaponObj.TriggerHitVFX(BattleField.BoardToWorldSpace(startLoc) + new Vector3(0, 1.4f, 0));
+                    }
                     Debug.Log(info + startLoc);
                     Actor.ObjectTransform.position = end;
                 }
@@ -193,22 +189,22 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         }
     }
 
-     private class IgnoreUnits : IBuff
+     private class IgnoreUnits : Buff
     {
         public GameObject Icon { get; }
-        public bool IsBuff => true;
+        public override bool IsBuff => true;
         private ICharacter afflictedCharacter;
         System.Action<object> buffRemover;
         public IgnoreUnits()
         {
         }
 
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.Ghost;
         }
 
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             if (t == BuffType.Ghost)
             {
@@ -217,16 +213,16 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             afflictedCharacter = c;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
         }
 
-        public void OnRemove()
+        public override void OnRemove()
         {
         }
     }

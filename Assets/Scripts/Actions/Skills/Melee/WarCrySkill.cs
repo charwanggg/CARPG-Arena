@@ -12,9 +12,8 @@ using UnityEngine.VFX;
 public class WarCrySkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "WarCry";
     void Awake()
@@ -89,15 +88,15 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             pc.DefaultInitializeInput(this);
         }
     }
-    private class WarCryBuff : IBuff
+    private class WarCryBuff : Buff
     {
         public GameObject Icon { get; }
-        public bool IsBuff => true;
-        public bool isType(BuffType t)
+        public override bool IsBuff => true;
+        public override bool isType(BuffType t)
         {
             return t == BuffType.Other;
         }
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             if (isActive)
             {
@@ -116,7 +115,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             roundsRemaining = duration;
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
@@ -130,7 +129,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             //Debug.Log("Bleed Applied");
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             buffedCharacter.RemoveBuff(this);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
@@ -159,7 +158,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
         }
         private void DurationTickDown()
@@ -173,15 +172,15 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class WarCryInstanceBuff : IBuff
+    private class WarCryInstanceBuff : Buff
     {
         public GameObject Icon { get; }
-        public bool IsBuff => true;
-        public bool isType(BuffType t)
+        public override bool IsBuff => true;
+        public override bool isType(BuffType t)
         {
             return t == BuffType.Other;
         }
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             if (t == BuffType.AttackActionReduction)
             {
@@ -199,7 +198,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
             buffHandler = (a) => onBuffAction(a);
@@ -209,7 +208,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 
             //Debug.Log("Bleed Applied");
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             buffedCharacter.RemoveBuff(this);
 
@@ -223,7 +222,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             OnRemove();
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
             
         }

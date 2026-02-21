@@ -28,6 +28,7 @@ public class DuelManager : MonoBehaviour
         }
     }
     [SerializeField] private Hero[] players;
+    public PlayerController[] playerControllers;
     public IReadOnlyList<Hero> Heroes => players;
     [SerializeField] private int teamCount;
     public LayerMask Units;
@@ -68,7 +69,6 @@ public class DuelManager : MonoBehaviour
         {
             teams[i] = new Queue<ICharacter>();
         }
-
         foreach (var p in players)
         {
             teams[p.TeamID].Enqueue(p);
@@ -100,21 +100,44 @@ public class DuelManager : MonoBehaviour
 
         foreach (Hero h in players)
         {
-            h.FaceClosestEnemy();
+            h.FaceClosestEnemyInstant();
             h.StartRound(1);
         }
+
+        foreach (PlayerController p in playerControllers)
+        {
+            p.InitializeController();
+        }
+        foreach (PlayerController pc in playerControllers)
+        {
+            pc.SetEnabled(false);
+        }    
+
         NextTurn();
         RoundNumber = 1;
+    }
+
+    void Update()
+    {
+        for (int i = 0; i < PlayerArray().Length; i++)
+        {
+            if (Input.GetKeyUp(KeyCode.Alpha1 + i))
+            {
+                for (int j = 0; j < PlayerArray().Length; j++) 
+                {
+                    if (i != j) {
+                        playerControllers[j].SetEnabled(false);
+                    } else {
+                        playerControllers[j].SetEnabled(true);
+                    }
+                }
+            }
+        }
     }
 
     public void InitSetUpActionOrder(ActionOrder ao)
     {
         ao.MakeNewRound(round);
-    }
-
-    void Update()
-    {
-
     }
 
     public void LockInTurn(List<IAction> actions, int declaredCharID) //replace with encrypted Token?

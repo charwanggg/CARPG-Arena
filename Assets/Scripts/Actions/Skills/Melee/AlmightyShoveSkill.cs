@@ -8,9 +8,8 @@ using UnityEngine.VFX;
 public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Almighty Shove";
     public IAction GetSkillAction(IWeapon weaponObj)

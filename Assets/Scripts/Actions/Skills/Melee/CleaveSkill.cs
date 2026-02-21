@@ -9,9 +9,8 @@ using UnityEngine.VFX;
 public class CleaveSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Cleave";
     void Awake()
@@ -26,12 +25,12 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         private CleaveSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => weaponData.baActionCount;
+        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 20;
         private float damage => weaponObj.AD * 1.15f;
-        public int TargetRange => weaponData.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
-        public Vector2Int Size => new Vector2Int(weaponData.Range * 2 + 1, weaponData.Range + 1);
+        public Vector2Int Size => new Vector2Int(weaponObj.Range * 2 + 1, weaponObj.Range + 1);
         public string Description
         {
             get
@@ -42,7 +41,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        private WeaponData weaponData => weaponObj.WeaponInfo;
         public ICharacter Actor { get; private set; }
         private Vector2Int targetDirection;
         private Vector2Int origin;
@@ -68,12 +66,9 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(cleaveHit);
 
-            
-            int range = weaponData.Range;
-
-            for (int dx = -range; dx <= range; dx++)
+            for (int dx = -TargetRange; dx <= TargetRange; dx++)
             {
-                for (int dy = -range; dy <= range; dy++)
+                for (int dy = -TargetRange; dy <= TargetRange; dy++)
                 {
                     Vector2Int p = origin + new Vector2Int(dx, dy);
                     if (!BattleField.Instance.WithinBounds(p)) continue;
@@ -96,11 +91,11 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(0.83f);
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
+                skillObj.SlashVFX.transform.localScale = new Vector3(TargetRange, TargetRange, TargetRange);
                 float rot = 0f;
                 if (targetDirection == new Vector2Int(0, 1))
                     rot = 90f;
@@ -110,12 +105,30 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     rot = 270f;
                 else if (targetDirection == new Vector2Int(-1, 0))
                     rot = 180f;
-                skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
+                
+                if (weaponObj.InHand == 0)
+                {
+                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
+                }
+                else
+                {
+                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 180f);
+                }
+                
 
                 yield return new WaitForSeconds(0.15f);
 
                 string info;
-                Bits.ElementAt(0).Resolve(out info);
+                AOEHit hb = (AOEHit) Bits.ElementAt(0);
+                foreach (Vector2Int s in hb.TargetSpaces)
+                {
+                    hb.HitOn(s, out info);
+                    if (info == "hit")
+                    {
+                        weaponObj.TriggerHitVFX(BattleField.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
+                    }
+                }
+                //Bits.ElementAt(0).Resolve(out info);
             }
         }
 

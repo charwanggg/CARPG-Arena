@@ -7,13 +7,12 @@ using UnityEngine;
 public class ProjectileAttack : WeaponAttack
 {
     public GameObject Bullet;
-    public GameObject hitVFX;
     public float BulletSpeed;
     public float windup = 1f;
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
         ICharacter Actor = weapon.Owner;
-        Actor.CharAnimator.PlayAnim(AttackAnimation);
+        Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 
         GameObject bullet = Instantiate(Bullet, Actor.ObjectTransform);
@@ -46,8 +45,7 @@ public class ProjectileAttack : WeaponAttack
         hb.Resolve(out info);
         if (info == "hit")
         {
-            Vector3 pos = bullet.transform.position;
-            Instantiate(hitVFX, pos, Quaternion.identity);
+            weapon.TriggerHitVFX(end + new Vector3(0, 1.4f, 0));
         }
         Destroy(bullet);
 

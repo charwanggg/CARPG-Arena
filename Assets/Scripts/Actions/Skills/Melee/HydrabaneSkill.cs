@@ -8,9 +8,8 @@ using UnityEngine.VFX;
 public class HydrabaneSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Hydrabane";
     public IAction GetSkillAction(IWeapon weaponObj)
@@ -25,7 +24,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 2;
         public int STMCost => 20;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -86,7 +85,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 
                 yield return new WaitForSeconds(1f);
 
@@ -104,8 +103,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(new HealingPrevention(1));
                     }
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = targetPos + new Vector3(0, 1.4f, 0);
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
 
                 yield return new WaitForSeconds(0.5f);
@@ -117,8 +115,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 secondHit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = targetPos + new Vector3(0, 1.4f, 0);
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
             }
         }
@@ -155,10 +152,10 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class HealingPrevention : IBuff
+    private class HealingPrevention : Buff
     {
         public GameObject Icon { get; }
-        public bool IsBuff => false;
+        public override bool IsBuff => false;
         private int roundsRemaining;
         private ICharacter afflictedCharacter;
 
@@ -167,12 +164,12 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             roundsRemaining = duration;
         }
 
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.HealingModifier;
         }
 
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             if (t == BuffType.HealingModifier)
             {
@@ -181,17 +178,17 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             afflictedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
         }
 
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             afflictedCharacter.RemoveBuff(this);

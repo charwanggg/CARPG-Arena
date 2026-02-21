@@ -11,9 +11,8 @@ using UnityEngine.VFX;
 public class BattleScreamSKill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Battle Scream";
     void Awake() { }
@@ -64,7 +63,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -88,19 +87,19 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class BattleScreamBuff : IBuff
+    private class BattleScreamBuff : Buff
     {
         public GameObject Icon { get; }
-        public bool IsBuff => true;
+        public override bool IsBuff => true;
         public BuffType buffType => BuffType.MoveSpeedInt;
         
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.MoveSpeedInt;
         }
         
         private float modifier;
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             if (t == BuffType.MoveSpeedInt && isActive)
             {
@@ -120,7 +119,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             this.roundsRemaining = this.duration;
         }
 
-        public void OnApply(ICharacter c) //WHat is the character that this is being applied to?
+        public override void OnApply(ICharacter c) //WHat is the character that this is being applied to?
         {
             buffedCharacter = c;
             // on each turn start, re-enable the first-move bonus
@@ -135,7 +134,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Scream applied. Rounds: " + roundsRemaining);
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             if (buffedCharacter != null)
@@ -185,7 +184,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void OnTrigger() { }
+        public override void OnTrigger() { }
 
     }
 }

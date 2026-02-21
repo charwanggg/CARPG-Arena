@@ -28,6 +28,5 @@ public class WeaponFollow : MonoBehaviour
             transform.position = target.TransformPoint(offset);
             transform.rotation = target.rotation * rotationOffset;  
         }
-            
     }
 }

@@ -7,7 +7,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: rig_002|Block
+  m_Name: Block
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -21,7 +21,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 6295046462414430125, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  m_Motion: {fileID: 7400000, guid: 34cdcbd2ff99b3d4182357c669fab6fe, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -163,7 +163,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: rig_002|Idle
+  m_Name: Idle
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -178,7 +178,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: -2525335104579921638, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  m_Motion: {fileID: 7400000, guid: fe07bbbb64bfe3c47997000aa2086bdd, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -235,7 +235,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: rig_002| DodgeR
+  m_Name: DodgeR
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -249,7 +249,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 6117304574963047244, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  m_Motion: {fileID: 7400000, guid: c40469bc87b51414ca275f4d9431683f, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -435,16 +435,16 @@ AnimatorStateMachine:
   m_ChildStates:
   - serializedVersion: 1
     m_State: {fileID: 6435122487790223227}
-    m_Position: {x: 500, y: 180, z: 0}
+    m_Position: {x: 500, y: 230, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -5288245748101913984}
     m_Position: {x: 430, y: 330, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -6304479891645359741}
-    m_Position: {x: 90, y: 400, z: 0}
+    m_Position: {x: 120, y: 410, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -9109882910597514580}
-    m_Position: {x: 420, y: 440, z: 0}
+    m_Position: {x: 440, y: 440, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 9131970742651178994}
     m_Position: {x: 420, y: 540, z: 0}
@@ -706,7 +706,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: rig_002| DodgeL
+  m_Name: DodgeL
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions:
@@ -720,7 +720,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-  m_Motion: {fileID: 6657257378198413051, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  m_Motion: {fileID: 7400000, guid: c4e1178515a8ce145ad1bdd5a5ee3b23, type: 2}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 

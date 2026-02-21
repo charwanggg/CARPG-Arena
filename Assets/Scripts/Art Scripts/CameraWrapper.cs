@@ -53,6 +53,12 @@ public class CameraWrapper : MonoBehaviour
         };
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
+
+        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+        targetRot *= Quaternion.Euler(21f, 90f, 0f);
+        Vector3 localPos = new Vector3(-9f, 5f, 0f);
+        this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
+        this.transform.rotation = targetRot;
         
         //Temporary
     }
@@ -126,14 +132,6 @@ public class CameraWrapper : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.K))
-        {
-            Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-            targetRot *= Quaternion.Euler(21f, 90f, 0f);
-            Vector3 localPos = new Vector3(-9f, 5f, 0f);
-            this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
-            this.transform.rotation = targetRot;
-        }
         if (isDrifting)
         {
             float t = Time.time * driftSpeed;
@@ -299,7 +297,8 @@ public class CameraWrapper : MonoBehaviour
         }
 
         float halfFovRad = 60f * 0.5f * Mathf.Deg2Rad;
-        float aspect = 16f/9f;
+        Debug.Log(mainCamera.aspect);
+        float aspect = mainCamera.aspect;
 
         // Vertical
         float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);

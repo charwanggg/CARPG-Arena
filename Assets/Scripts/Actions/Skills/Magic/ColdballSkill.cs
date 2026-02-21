@@ -9,9 +9,8 @@ using UnityEngine.VFX;
 public class ColdballSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Coldball";
     public IAction GetSkillAction(IWeapon weaponObj)
@@ -26,7 +25,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 25;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         private float damage => 1.2f * weaponObj.AD; 
         public bool IsAttack => true;
         public string Description
@@ -77,7 +76,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 yield return new WaitForSeconds(0.8f);
                 string info = "";
@@ -86,8 +85,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is ICharacter tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);

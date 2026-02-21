@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da320529f9cb1e24db83dd21e3ade020, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: -1881745211483973649, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  animData: {fileID: 11400000, guid: 1f545581ea6c8044788afed419d5e21e, type: 2}
   ArrowPrefab: {fileID: 2555107781136641847, guid: 834176d3cc79a85439e10c28a9d58997, type: 3}
   EmpoweredArrowPrefab: {fileID: 2555107781136641847, guid: a7db335a6bba3174781916ba05751224, type: 3}
   HitVFX: {fileID: 0}

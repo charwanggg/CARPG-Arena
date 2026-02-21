@@ -315,9 +315,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a967e96478dcd9340bb6be9228f9082a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: 3227938169083472331, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
+  animData: {fileID: 11400000, guid: 733b7d1db3948ed4f884ee9a2bdb0ae1, type: 2}
   SlashVFX: {fileID: 1146048914588593149}
-  HitVFX: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
   CustomUICanvas: {fileID: 1165484952661456036}
 --- !u!1 &8475536211354732863
@@ -634,8 +633,8 @@ VisualEffect:
   m_GameObject: {fileID: 9111058331033499723}
   m_Enabled: 1
   m_Asset: {fileID: 8926484042661614526, guid: 022e3bc4269283146adbf111467e3347, type: 3}
-  m_InitialEventName: OnPlay
-  m_InitialEventNameOverriden: 0
+  m_InitialEventName: 
+  m_InitialEventNameOverriden: 1
   m_StartSeed: 0
   m_ResetSeedOnPlay: 1
   m_AllowInstancing: 1

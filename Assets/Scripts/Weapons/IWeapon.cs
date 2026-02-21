@@ -15,9 +15,11 @@ public interface IWeapon
     Stat ScalingStat { get; }
     int AD { get; }
     int ATK { get; }
+    int Range {get; }
+    int InHand {get; } //0 Left, 1 Right, 2 Both, -1 Neither
     float BlockNegation { get; }
     float ParryNegation { get; }
-    VisualEffect HitVFX { get; }
+    void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
     void AssignPlayer(Hero p);
     List<ISkillObj> GetSkillObjects();

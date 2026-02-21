@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class GalestepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SpellVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Galestep";
@@ -64,7 +64,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 //NEED VFX
                 yield return new WaitForSeconds(0.25f);
                 Actor.ReceiveBuff(new GalestepBuff(2, 2));
@@ -86,16 +86,16 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
     }
     
-    private class GalestepBuff : IBuff
+    private class GalestepBuff : Buff
     {
         public float MoveSpeedInt { get; private set; }
         public GameObject Icon { get; }
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.Ghost || t == BuffType.MoveSpeedInt;
         }
 
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return t switch
             {
@@ -104,7 +104,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             };
         }
 
-        public bool IsBuff => true;
+        public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration; //Rounds
         private ICharacter buffedCharacter;
@@ -114,18 +114,18 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = duration;
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.RemoveBuff(this);
         }
-        public void OnTrigger()
+        public override void OnTrigger()
         {
         }
         private void DurationTickDown()

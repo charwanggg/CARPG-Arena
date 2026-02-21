@@ -93,18 +93,18 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         }
     }
 
-    private class AirPoison : IBuff, ITriggeredEvent
+    private class AirPoison : Buff, ITriggeredEvent
     {
         public GameObject Icon { get; }
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return false;
         }
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return 0f;
         }
-        public bool IsBuff => false;
+        public override bool IsBuff => false;
         private int roundsRemaining;
         private float maxHPdamage = 0.07f;
         private float STMConsumeDamage = 0.003f;
@@ -119,7 +119,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             STMDamageHandler = (x) => OnSTMTrigger(x);
             PoisonDamageHandler = (x) => OnTrigger();
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             afflictedCharacter = c;
             c.OnRoundStart += PoisonDamageHandler;
@@ -128,14 +128,14 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             afflictedCharacter.OnRoundStart -= PoisonDamageHandler;
             afflictedCharacter.OnSTMChanged -= STMDamageHandler;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
             DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }

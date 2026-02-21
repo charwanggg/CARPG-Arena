@@ -9,9 +9,8 @@ using UnityEngine.VFX;
 public class CrosscourtSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Crosscourt";
     void Awake()
@@ -30,7 +29,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int STMCost => 25;
         public bool IsAttack => true;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public string Description
         {
             get
@@ -97,7 +96,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -106,13 +105,10 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.enabled = true;
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
 
                 yield return new WaitForSeconds(1f);
-                skillObj.HitVFX.Stop();
             }
         }
 

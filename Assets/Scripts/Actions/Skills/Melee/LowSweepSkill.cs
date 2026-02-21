@@ -8,17 +8,11 @@ using UnityEngine.VFX;
 public class LowSweepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Low Sweep";
     public float stacks { get; private set; }
-    void Awake()
-    {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
-    }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new LowSweep(weaponObj, SkillToken, this);
@@ -32,7 +26,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         public int ActionCost => 2;
         public int STMCost => 20;
         private float damage => weaponObj.ATK * 1.3f;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -82,7 +76,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(0.8f);
 
                 skillObj.SlashVFX.enabled = true;
@@ -96,19 +90,13 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.enabled = true;
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is ICharacter targetChar)
                     {
                         targetChar.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
                         DuelManager.Instance.Delay(targetChar, 1);
                     }
                 }
-
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
             }
         }
         public void TargetCharacter(ITargetable target)
@@ -137,10 +125,10 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class LowSweepSlowDebuff : IBuff
+    private class LowSweepSlowDebuff : Buff
     {
         public GameObject Icon { get; }
-        public bool IsBuff => false;
+        public override bool IsBuff => false;
 
         private readonly float slowPercent;
         private int roundsRemaining;
@@ -152,27 +140,27 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             roundsRemaining = duration;
         }
 
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             afflictedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
 
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.MoveSpeedPercent;
         }
 
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return t == BuffType.MoveSpeedPercent ? slowPercent : 0f;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
         }
 
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             if (afflictedCharacter != null)

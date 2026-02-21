@@ -22,7 +22,7 @@ public class BasicAttack : IAction, SingleTarget
     }
     public int ActionCost => weaponData.baActionCount;
     public int STMCost => 0;
-    public int TargetRange => weaponData.Range;
+    public int TargetRange => weaponObj.Range;
     public bool IsAttack => true;
     public ICharacter Actor { get; private set; }
     public ITargetable Target { get; private set; }
