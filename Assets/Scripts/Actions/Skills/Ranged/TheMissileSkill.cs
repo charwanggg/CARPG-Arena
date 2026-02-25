@@ -83,7 +83,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
                 {
                     Vector2Int pos = new Vector2Int(start.x + i, start.y + j);
                     if (!BattleField.Instance.WithinBounds(pos)) continue;
-                    if (pos == TargetedSpace) continue; // Skip center
+                    //if (pos == TargetedSpace) continue; // Skip center
                     surroundingHit.AddSpace(pos);
                 }
             }
@@ -104,6 +104,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
+                Bits.ElementAt(1).Resolve(out info);
             }
         }
 

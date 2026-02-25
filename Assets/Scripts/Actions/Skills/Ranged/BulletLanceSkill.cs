@@ -11,7 +11,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect BeamVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Bullet Lance";
     void Awake()
