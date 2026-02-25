@@ -89,8 +89,12 @@ public class CharacterAnimator : MonoBehaviour
     private AnimationClipPlayable _slot1Clip;
     private AnimationClipPlayable _slot2Clip;
     private Coroutine _blendRoutine;
-    public void PlayAnim(AnimationClip clip, float blendDuration = 0.15f)
+    public void PlayAnim(AnimationClip clip, float blendDuration = 0.15f, AnimationCurve blendCurve = null)
     {
+        if (blendCurve == null)
+        {
+            blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        }
         int targetSlot;
         if (_currentSlot == -1)
         {
@@ -118,17 +122,17 @@ public class CharacterAnimator : MonoBehaviour
             // Blend from controller (slot 0) → targetSlot
             _currentClipPlayable = newPlayable;
             _playingClip = true;
-            _blendRoutine = StartCoroutine(BlendFromController(targetSlot, newPlayable, blendDuration));
+            _blendRoutine = StartCoroutine(BlendFromController(targetSlot, newPlayable, blendDuration, blendCurve));
         }
         else
         {
             _currentClipPlayable = newPlayable;
             _playingClip = true;
-            _blendRoutine = StartCoroutine(BlendSlots(_currentSlot, targetSlot, newPlayable, blendDuration));
+            _blendRoutine = StartCoroutine(BlendSlots(_currentSlot, targetSlot, newPlayable, blendDuration, blendCurve));
         }
     }
 
-    private IEnumerator BlendFromController(int toSlot, AnimationClipPlayable newPlayable, float duration)
+    private IEnumerator BlendFromController(int toSlot, AnimationClipPlayable newPlayable, float duration, AnimationCurve blendCurve)
     {
         float time = 0f;
 
@@ -136,9 +140,10 @@ public class CharacterAnimator : MonoBehaviour
         {
             time += Time.deltaTime;
             float t = Mathf.Clamp01(time / duration);
+            float realT = blendCurve.Evaluate(t);
 
-            _mixer.SetInputWeight(0, 1f - t); // controller
-            _mixer.SetInputWeight(toSlot, t);
+            _mixer.SetInputWeight(0, 1f - realT); // controller
+            _mixer.SetInputWeight(toSlot, realT);
 
             yield return null;
         }
@@ -159,7 +164,8 @@ public class CharacterAnimator : MonoBehaviour
     int fromSlot,
     int toSlot,
     AnimationClipPlayable newPlayable,
-    float duration)
+    float duration,
+    AnimationCurve blendCurve)
     {
         float time = 0f;
 
@@ -167,9 +173,10 @@ public class CharacterAnimator : MonoBehaviour
         {
             time += Time.deltaTime;
             float t = Mathf.Clamp01(time / duration);
+            float realT = blendCurve.Evaluate(t);
 
-            _mixer.SetInputWeight(fromSlot, 1f - t);
-            _mixer.SetInputWeight(toSlot, t);
+            _mixer.SetInputWeight(fromSlot, 1f - realT);
+            _mixer.SetInputWeight(toSlot, realT);
 
             yield return null;
         }

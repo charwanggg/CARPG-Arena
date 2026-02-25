@@ -5,12 +5,16 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
+
 public class HydrabaneSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public AnimationData animData1;
+    [SerializeField] public AnimationData animData2;
+    [SerializeField] public VisualEffect AntiHealSlash;
+    [SerializeField] public VisualEffect MaxHPSlashVFX;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] public AnimationCurve blendCurve;
     public string SkillName => "Hydrabane";
     public IAction GetSkillAction(IWeapon weaponObj)
     {
@@ -85,12 +89,14 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, weaponObj));
                 
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.7f);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, weaponObj), 1f, skillObj.blendCurve);
+                yield return new WaitForSeconds(0.3f);
 
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.AntiHealSlash.Play();
+                skillObj.AntiHealSlash.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 string info;
                 SingleTargetHit firstHit = (SingleTargetHit) Bits[0];
@@ -106,7 +112,12 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                     weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
 
-                yield return new WaitForSeconds(0.5f);
+                // yield return new WaitForSeconds(0.0f);
+
+                yield return new WaitForSeconds(0.7f);
+
+                skillObj.MaxHPSlashVFX.Play();
+                skillObj.MaxHPSlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 float secondHitDamage = damage + GetBonusMaxHealthDamage();
                 SingleTargetHit secondHit = (SingleTargetHit) Bits[1];

@@ -4,6 +4,8 @@ using UnityEngine;
 public class WeaponFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
+    [SerializeField] private Vector3 initialPos;
+    [SerializeField] private Vector3 initialRotEuler;
     private Vector3 offset;
     private Quaternion rotationOffset;
     private bool init = false;
