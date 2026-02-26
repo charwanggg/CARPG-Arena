@@ -108,11 +108,11 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 
                 if (weaponObj.InHand == 0)
                 {
-                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
+                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 180f);
                 }
                 else
                 {
-                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 180f);
+                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
                 }
                 
 

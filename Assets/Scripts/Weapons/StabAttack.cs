@@ -12,7 +12,7 @@ public class StabAttack : WeaponAttack
     {
         ICharacter Actor = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits.ElementAt(0)).Target.ObjectTransform;
-        ((Hero)Actor).FaceEnemy(t);
+        ((Hero)Actor).FaceTransform(t);
         Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 

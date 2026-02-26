@@ -90,7 +90,8 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, weaponObj));
-                
+                ((Hero)Actor).FaceTransform(Target.ObjectTransform);
+                Debug.Log(Target + " " + Target.ObjectTransform.position);
                 yield return new WaitForSeconds(0.7f);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, weaponObj), 1f, skillObj.blendCurve);
                 yield return new WaitForSeconds(0.3f);

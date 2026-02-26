@@ -27,6 +27,11 @@ public abstract class Buff
     }
 }
 
+public abstract class ActionCountReductionBuff : Buff
+{
+    
+}
+
 public enum BuffType
 {
     DamageBonus,

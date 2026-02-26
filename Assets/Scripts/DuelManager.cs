@@ -227,7 +227,7 @@ public class DuelManager : MonoBehaviour
         {
             currIndex = i;
             IResolvable curr = resolveQueue.ElementAt(i);
-            HandleCameraWork(curr);
+            //HandleCameraWork(curr);
             OnResolvable?.Invoke(curr);
             
             yield return StartCoroutine(curr.ResolveCoroutine);
@@ -255,36 +255,6 @@ public class DuelManager : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
         OnResolutionEnded?.Invoke(active);
         EndCurrentTurn();
-    }
-
-    void HandleCameraWork(IResolvable r)
-    {
-        if (r is SingleTarget st)
-        {
-            List<Vector3> locations = new List<Vector3>();
-            locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
-            IAction a = (IAction)r;
-            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-            CameraManager.Instance.FocusCamera(locations);
-        }
-        else if (r is Movement)
-        {
-            Movement m = (Movement)r;
-            List<Vector3> locations = new List<Vector3>();
-            locations.Add(BattleField.BoardToWorldSpace(m.Destination));
-            IAction a = (IAction)r;
-            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-            CameraManager.Instance.FocusCamera(locations);
-        }
-        else if (r is IAction)
-        {
-            IAction a = (IAction)r;
-            List<Vector3> locations = new List<Vector3>
-            {
-                BattleField.BoardToWorldSpace(a.Actor.BoardPosition)
-            };
-            CameraManager.Instance.FocusCamera(locations);
-        }
     }
 
     public void InsertActionFront(IResolvable a)

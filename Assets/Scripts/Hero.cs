@@ -836,29 +836,38 @@ public class Hero : MonoBehaviour, ICharacter
                 }
             }
         }
-        Debug.Log(Name + " Closest Enemy: " + closest.Name);
+    
         Vector3 dir = closest.ObjectTransform.position - ObjectTransform.position;
         dir.y = 0f;
         return dir;
     }
+    private Coroutine currRotation;
     public void FaceClosestEnemy()
     {
         Vector3 dir = ClosestEnemyDir();
-        StartCoroutine(RotateTowardsDirection(dir));
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
+    public void FaceTransform(Transform t)
+    {
+        Vector3 dir = t.position - ObjectTransform.position;
+        dir.y = 0f;
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
     }
 
     public void FaceClosestEnemyInstant()
     {
         Vector3 dir = ClosestEnemyDir();
         ObjectTransform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0, -90f, 0);
-    }
-
-    public void FaceEnemy(Transform t)
-    {
-        Vector3 dir = t.position - ObjectTransform.position;
-        dir.y = 0f;
-        StartCoroutine(RotateTowardsDirection(dir));
-    }
+    }    
 
     private float rotateSpeed = 360f;
     private Vector3 GetClosestCardinalDirection(Vector3 targetPos)
