@@ -11,6 +11,11 @@ public class Ghost : MonoBehaviour
     [SerializeField] TextMeshProUGUI stepText;
     [SerializeField] GameObject ghostObj;
     public bool isJumped { get; set;}
+
+    //Current State [i] should represent the Husk's State after this action ends. 
+    public GhostState CurrentState;
+    public Vector2Int BoardPosition => CurrentState.BoardPosition;
+    private int _ac;
     public int ActionCount
     {
         get => CurrentState.ActionCount;
@@ -20,7 +25,9 @@ public class Ghost : MonoBehaviour
             CurrentState.ActionCount = value;
         }
     }
-    public int STM { get => CurrentState.STM;
+    private int _stm;
+    public int STM { 
+        get => CurrentState.STM;
         set
         {
             int newVal = Mathf.Clamp(value, 0, 1000);
@@ -28,12 +35,8 @@ public class Ghost : MonoBehaviour
             OnSTMChanged?.Invoke(newVal - CurrentState.STM);
         }
     }
-    private Stack<GhostState> stateStack;
-    public GhostState CurrentState;
-
-
-    public Vector2Int BoardPosition => CurrentState.BoardPosition;
     public List<Buff> Buffs => CurrentState.Buffs; 
+    private Stack<GhostState> stateStack;
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int, int> OnActionCountChanged;
     private ICharacter character;
@@ -70,23 +73,11 @@ public class Ghost : MonoBehaviour
             BoardPosition = c.BoardPosition,
             Buffs = c.Buffs.ToList<Buff>(),
         };
-
-        GhostState firstActionState = new GhostState()
-        {
-            STM = c.STM,
-            ActionCount = ((Hero)c).ActionCount,
-            BoardPosition = c.BoardPosition,
-            Buffs = c.Buffs.ToList<Buff>(),
-        };
-        
         character = c;
-        CurrentState = firstActionState;
-        stateStack.Push(iniState);
-        stateStack.Push(firstActionState);
+        // stateStack.Push(iniState);
+        CurrentState = iniState;
         ghostObj.transform.position = BattleField.BoardToWorldSpace(BoardPosition);
         ghostObj.transform.rotation = c.ObjectTransform.rotation;
-        // positionStack = new Stack<Vector2Int>();
-        // positionStack.Push(boardPosition);
     }
 
     public void SetMovement(Movement ma)
@@ -106,45 +97,76 @@ public class Ghost : MonoBehaviour
     public bool TryPerformAction(IAction hovered)
     {
         int actualActionCost = hovered.ActionCost;
-        if (hovered.IsAttack)
+        stateStack.Push(CurrentState);
+        GhostState statePostAction = Copy(CurrentState);
+        CurrentState = statePostAction; 
+
+        for (int i = Buffs.Count - 1; i >= 0; i--)
         {
-            foreach (Buff b in Buffs)
+            Buff b = Buffs[i];
+            if (b is ActionCountReductionBuff acrb)
             {
-                if (b.isType(BuffType.AttackActionReduction))
+                if (acrb.AffectsAction(hovered))
                 {
-                    actualActionCost = Mathf.Max(0, actualActionCost - (int)b.getModifierOfType(BuffType.AttackActionReduction));
-                    b.OnTrigger();
+                    actualActionCost = Mathf.Max(0, hovered.ActionCost - (int)b.getModifierOfType(BuffType.ActionCountReduction));
+                    acrb.OnTrigger();
                 }
-            }   
+            }
         }   
 
         //Debug.Log
-        if (hovered.ActionCost <= ActionCount && hovered.STMCost <= STM) {
+        if (actualActionCost <= ActionCount && hovered.STMCost <= STM) {
             STM -= hovered.STMCost;
-            ActionCount -= hovered.ActionCost;
-            //DO SOMETHING WITH BUFFS
+            ActionCount -= actualActionCost;
+            if (hovered is InstantResolution ir)
+            {
+                ir.InstantResolve();
+            }
+            if (hovered is Movement m)
+            {
+                MoveTo(m.Destination);
+            }
             return true;
         }
         return false;
     }
-    public void EndAction() //Creates a new state for the next action. Replaces current State.
+
+    public void ReceiveBuff(Buff b)
     {
-        currMove = null;
-        canvas.SetActive(false);
-        GhostState state = new GhostState()
-        {
-            STM = CurrentState.STM,
-            ActionCount = CurrentState.ActionCount,
-            BoardPosition = CurrentState.BoardPosition,
-            Buffs = CurrentState.Buffs.ToList(),
-        };
-        CurrentState = state;
-        stateStack.Push(state);
+        Buffs.Add(b);
+        b.OnApplyGhost(this);
+    }
+
+    public void RemoveBuff(Buff b)
+    {
+        Buffs.Remove(b);
     }
     public void RestoreToLast()
     {
-        stateStack.Pop();
-        MoveTo(stateStack.Peek().BoardPosition);
+        // Debug.Log("stack count: " + stateStack.Count());
+        // Debug.Log("Current AC: " + CurrentState.ActionCount);
+        // Debug.Log("CurrentState Hash: " + CurrentState.GetHashCode());  
+        // GhostState prev = stateStack.Pop();
+        // Debug.Log("Prev Hash: " + prev.GetHashCode());  
+        // Debug.Log("Prev AC: " + prev.ActionCount);
+        // Debug.Log("Peek Hash: " + stateStack.Peek().GetHashCode());
+        // Debug.Log("post pop stack count: " + stateStack.Count());
+        // Debug.Log("This should also be Current AC: " + prev.ActionCount);
+        // CurrentState = stateStack.Peek();
+        // Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
+        // // STM = CurrentState.STM;
+        // // ActionCount = CurrentState.ActionCount;
+        // MoveTo(CurrentState.BoardPosition);
+
+         Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
+        GhostState prev = stateStack.Pop();
+        CurrentState = prev;
+        Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
+        STM = CurrentState.STM;
+        ActionCount = CurrentState.ActionCount;
+        Debug.Log(CurrentState.BoardPosition + " " + character.BoardPosition);
+        Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
+        MoveTo(CurrentState.BoardPosition);
     }
 
     public void Move(Vector2Int v)
@@ -156,6 +178,18 @@ public class Ghost : MonoBehaviour
     {
         CurrentState.BoardPosition = v;
         ghostObj.transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+    }
+
+    public static GhostState Copy(GhostState original)
+    {
+        GhostState copy = new GhostState()
+        {
+            STM = original.STM,
+            ActionCount = original.ActionCount,
+            BoardPosition = original.BoardPosition,
+            Buffs = original.Buffs.ToList<Buff>(),
+        };
+        return copy;
     }
 }
 

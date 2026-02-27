@@ -6,16 +6,6 @@ using System.Collections.Generic;
 
 public class CharacterAnimator : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    // [SerializeField] Animation animation;
-    // public Animator animator;
-    // private PlayableGraph graph;
-    // private AnimationMixerPlayable mixer;
-    // private int activeInput = 0;
-    // private AnimationClipPlayable idlePlayable;
-    // private Dictionary<AnimationClip, int> animationIDs;
-    // private Coroutine active;
-    // ANIMATION REWORK
     public Animator Animator;  
     private AnimationMixerPlayable _mixer;
     private AnimationClipPlayable _clip;
@@ -49,6 +39,7 @@ public class CharacterAnimator : MonoBehaviour
         _mixer.ConnectInput(0, _controllerPlayable, 0);
         _mixer.SetInputWeight(0, 1f);
         _mixer.SetInputWeight(1, 0f);
+        _mixer.SetInputWeight(2, 0f);
 
         Animator.runtimeAnimatorController = null;
 
@@ -136,6 +127,8 @@ public class CharacterAnimator : MonoBehaviour
     {
         float time = 0f;
 
+        _mixer.SetInputWeight(toSlot == 1 ? 2 : 1, 0f);
+
         while (time < duration)
         {
             time += Time.deltaTime;
@@ -160,14 +153,11 @@ public class CharacterAnimator : MonoBehaviour
         _blendRoutine = null;
     }
 
-    private IEnumerator BlendSlots(
-    int fromSlot,
-    int toSlot,
-    AnimationClipPlayable newPlayable,
-    float duration,
-    AnimationCurve blendCurve)
+    private IEnumerator BlendSlots( int fromSlot, int toSlot, AnimationClipPlayable newPlayable, float duration, AnimationCurve blendCurve)
     {
         float time = 0f;
+
+        _mixer.SetInputWeight(0, 0f);
 
         while (time < duration)
         {

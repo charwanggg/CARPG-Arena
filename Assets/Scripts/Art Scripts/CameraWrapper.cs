@@ -376,7 +376,7 @@ public class CameraWrapper : MonoBehaviour
 
         bool needsChange = !AreAllPointsInView(locations);
 
-        if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
+        //if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
         if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
         {
             FocusCamera(locations);

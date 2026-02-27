@@ -66,6 +66,34 @@ public abstract class Summon : MonoBehaviour, ITargetable
         yield return new WaitForSeconds(1f);
         Destroy(this.gameObject);
     }
-
     
+    private Coroutine currRotation;
+    public void FaceTransform(Transform t)
+    {
+        Vector3 dir = t.position - ObjectTransform.position;
+        dir.y = 0f;
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }    
+    private float rotateSpeed = 360f;
+    private IEnumerator RotateTowardsDirection(Vector3 direction)
+    {
+        Quaternion targetRot = Quaternion.LookRotation(direction) * Quaternion.Euler(0, -90f, 0);
+
+        while (Quaternion.Angle(ObjectTransform.rotation, targetRot) > 0.1f)
+        {
+            ObjectTransform.rotation = Quaternion.RotateTowards(
+                ObjectTransform.rotation,
+                targetRot,
+                rotateSpeed * Time.deltaTime
+            );
+
+            yield return null;
+        }
+
+        ObjectTransform.rotation = targetRot;
+    }
 }

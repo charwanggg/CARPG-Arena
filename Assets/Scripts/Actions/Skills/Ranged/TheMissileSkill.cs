@@ -103,8 +103,8 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(0.7f);
                 string info;
-                Bits.ElementAt(0).Resolve(out info);
-                Bits.ElementAt(1).Resolve(out info);
+                Bits[0].Resolve(out info);
+                Bits[1].Resolve(out info);
             }
         }
 

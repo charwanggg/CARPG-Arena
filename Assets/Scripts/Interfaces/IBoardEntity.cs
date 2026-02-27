@@ -12,6 +12,7 @@ public interface IBoardEntity
     bool canMove {get; }
     void Spawn(Vector2Int boardLoc);
     void MoveTo(Vector2Int boardLoc, out string info);
+    void FaceTransform(Transform t);
 }
 
 public interface ITargetable : IBoardEntity

@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dfe843b3b27a7644ad43b76303a2f88, type: 3}
   m_Name: OutDown Slash
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 5397082240003904135, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  AttackAnimation: {fileID: 11400000, guid: 08b84a81cc8d4a648a844d6fc60e7ef0, type: 2}
   slashVFX: {fileID: 3310930110382708750, guid: 433674572d129f84e9b4271052690d0c, type: 3}
-  hitVFX: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   windup: 1

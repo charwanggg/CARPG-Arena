@@ -82,7 +82,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                ((Hero)Actor).FaceTransform(Target.ObjectTransform);
+                Actor.FaceTransform(Target.ObjectTransform);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(0.6f);
 

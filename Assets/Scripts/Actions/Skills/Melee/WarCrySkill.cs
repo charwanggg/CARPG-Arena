@@ -13,7 +13,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public VFXWrapper BuffVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "WarCry";
     void Awake()
@@ -25,7 +25,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         return new WarCry(weaponObj, SkillToken, this);
     }
 
-    private class WarCry : IAction
+    private class WarCry : IAction, InstantResolution
     {
         private WarCrySkill skillObj;
         public string Name => skillObj.SkillName;
@@ -68,13 +68,32 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(1f);
+
+                skillObj.BuffVFX.Play();
+                skillObj.BuffVFX.transform.position = Actor.ObjectTransform.position;
 
                 WarCryBuff buff = new WarCryBuff();
                 Actor.ReceiveBuff(buff);
-
                 yield return new WaitForSeconds(1f);
             }
+        }
+
+        private Buff InstantResolveBuff;
+        public void InstantResolve()
+        {
+            Debug.Log("Instant Resolve");
+            WarCryBuff buff = new WarCryBuff();
+            WarCryInstanceBuff wcib = new WarCryInstanceBuff();
+            InstantResolveBuff = buff;
+            Actor.ghost.ReceiveBuff(buff);
+            Actor.ghost.ReceiveBuff(wcib);
+        }
+        public void Undo()
+        {
+            Actor.ghost.RemoveBuff(InstantResolveBuff);
+            InstantResolveBuff = null;
         }
 
         public IAction Copy()
@@ -104,62 +123,32 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             }
             return 0f;
         }
-        private int duration = 2; //Rounds
         private int roundsRemaining;
         private ICharacter buffedCharacter;
         private bool isActive = false;
-        private IAction buffedAction;
-        private Action<IAction> buffHandler;
-        private Action<IAction> buffResetHandler;
         public WarCryBuff()
         {
-            roundsRemaining = duration;
+            roundsRemaining = 2;
         }
         public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
 
-            buffHandler = (a) => onBuffAction(a);
-            buffResetHandler = (a) => onRemoveBuffedAction(a);
-
-            ((Hero)c).OnAddAction += buffHandler;
-            ((Hero)c).OnRemoveAction += buffResetHandler;
-
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            //Debug.Log("Bleed Applied");
         }
         public override void OnRemove()
         {
             buffedCharacter.RemoveBuff(this);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= activateBuff;
-
-            ((Hero)buffedCharacter).OnAddAction -= buffHandler;
-            ((Hero)buffedCharacter).OnRemoveAction -= buffResetHandler;
         }
 
         private void activateBuff()
         {
-            isActive = true;
-        }
-        private void onBuffAction(IAction a)
-        {
-            isActive = false;
-            buffedAction = a;
-        }
-
-        private void onRemoveBuffedAction(IAction a)
-        {
-            if (a == buffedAction)
-            {
-                isActive = true;
-                buffedAction = null;
-            }
-        }
-
-        public override void OnTrigger()
-        {
+            Debug.Log("ActivateBuff");
+            WarCryInstanceBuff instance = new WarCryInstanceBuff();
+            buffedCharacter.ghost.ReceiveBuff(instance);
         }
         private void DurationTickDown()
         {
@@ -167,12 +156,12 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             Debug.Log("War Cry ticks down");
             if (roundsRemaining <= 0)
             {
-                OnRemove();
+                buffedCharacter.RemoveBuff(this);
             }
         }
     }
 
-    private class WarCryInstanceBuff : Buff
+    private class WarCryInstanceBuff : ActionCountReductionBuff
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;
@@ -182,49 +171,34 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         public override float getModifierOfType(BuffType t)
         {
-            if (t == BuffType.AttackActionReduction)
+            if (t == BuffType.ActionCountReduction)
             {
                 return 1f;
             }
             return 0f;
         }
-        private int duration = 2; //Rounds
-        private ICharacter buffedCharacter;
-        private bool isActive = false;
-        private IAction buffedAction;
-        private Action<IAction> buffHandler;
-        private Action<IAction> buffResetHandler;
+
+        public override bool AffectsAction(IAction a)
+        {
+            return a.IsAttack;
+        }
+        public Ghost buffedCharacterGhost;
         public WarCryInstanceBuff()
         {
             
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApplyGhost(Ghost g)
         {
-            buffedCharacter = c;
-            buffHandler = (a) => onBuffAction(a);
-
-            ((Hero)c).OnAddAction += buffHandler;
-            ((Hero)c).OnRemoveAction += buffResetHandler;
-
-            //Debug.Log("Bleed Applied");
+            buffedCharacterGhost = g;
         }
         public override void OnRemove()
         {
-            buffedCharacter.RemoveBuff(this);
-
-            ((Hero)buffedCharacter).OnAddAction -= buffHandler;
-            ((Hero)buffedCharacter).OnRemoveAction -= buffResetHandler;
-        }
-        private void onBuffAction(IAction a)
-        {
-            isActive = false;
-            buffedAction = a;
-            OnRemove();
+            
         }
 
         public override void OnTrigger()
         {
-            
+            buffedCharacterGhost.RemoveBuff(this);
         }
     }
 }

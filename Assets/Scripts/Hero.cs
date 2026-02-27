@@ -475,13 +475,14 @@ public class Hero : MonoBehaviour, ICharacter
     public IAction HoveredAction {get; private set;}
     public void PromptTurn()
     {
-        StartTurn();
+        
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
         declaredTurn = new List<IAction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
         Debug.Log(Name + " is Acting");
+        StartTurn();
     }
     private int lastHoveredActionID;
     public IAction HoverAction(int ID)
@@ -502,21 +503,13 @@ public class Hero : MonoBehaviour, ICharacter
             }   
         }
         
-        if (a.ActionCost > ActionCount)
+        if (a is Movement ma) 
         {
-            Debug.Log("Not enough Action Count");
-            return null;
+            ghost.SetMovement(ma);
         }
-        else
-        {
-            if (a is Movement ma) 
-            {
-                ghost.SetMovement(ma);
-            }
-            HoveredAction = a;
-            lastHoveredActionID = ID;
-            return HoveredAction;
-        }
+        HoveredAction = a;
+        lastHoveredActionID = ID;
+        return HoveredAction;
     }
 
     public void CancelHoverAction()
@@ -550,7 +543,7 @@ public class Hero : MonoBehaviour, ICharacter
                 if (needsReHover)
                 {
                     HoverAction(lastHoveredActionID);
-                } 
+                }
             } 
             else
             {
@@ -585,7 +578,7 @@ public class Hero : MonoBehaviour, ICharacter
             IAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
 
-            ghost.ActionCount += action.ActionCost;
+            // ghost.ActionCount += action.ActionCost;
             OnRemoveAction.Invoke(action);
             Debug.Log("Refunded " + action.Name);
             ghost.RestoreToLast();
@@ -726,13 +719,17 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void RemoveAllDeclaredReactions()
     {
-        if (toReact != null)
-            toReact = null;
-        if (toReactTurn != null)
-            toReactTurn = null;
-        currReacting = 0;
-        isReacting = false;
-        OnDeclareReaction?.Invoke(new List<IReaction>());
+        // if (toReact != null)
+        //     toReact = null;
+        // if (toReactTurn != null)
+        //     toReactTurn = null;
+        // currReacting = 0;
+        // isReacting = false;
+        // OnDeclareReaction?.Invoke(new List<IReaction>());
+        foreach (IHitBit hb in toReact)
+        {
+            
+        }
     }
 
     public void Airborne()
@@ -870,30 +867,6 @@ public class Hero : MonoBehaviour, ICharacter
     }    
 
     private float rotateSpeed = 360f;
-    private Vector3 GetClosestCardinalDirection(Vector3 targetPos)
-    {
-        Vector3 toTarget = targetPos - ObjectTransform.position;
-        toTarget.y = 0f;
-
-        if (toTarget.sqrMagnitude < 0.001f)
-            return ObjectTransform.forward;
-
-        toTarget.Normalize();
-
-        const float zAlignmentThreshold = 0.85f;
-
-        float dotZ = Vector3.Dot(toTarget, Vector3.forward);
-        float absDotZ = Mathf.Abs(dotZ);
-
-        if (absDotZ > zAlignmentThreshold)
-        {
-            return dotZ > 0f ? Vector3.forward : Vector3.back;
-        }
-
-        float dotX = Vector3.Dot(toTarget, Vector3.right);
-        return dotX > 0f ? Vector3.right : Vector3.left;
-    }
-
     private IEnumerator RotateTowardsDirection(Vector3 direction)
     {
         Quaternion targetRot = Quaternion.LookRotation(direction) * Quaternion.Euler(0, -90f, 0);

@@ -144,7 +144,6 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKeyUp(KeyCode.Backspace))
         {
             Vector2Int a = ((MoveAction)input).Clear();
-            ghost.MoveTo(a);
         }
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
@@ -155,7 +154,6 @@ public class PlayerController : MonoBehaviour
             if (Input.GetMouseButtonUp(1))
             {
                 Vector2Int a = ((MovementAim)input).PathTo(s.boardPosition);
-                ghost.MoveTo(a);
                 PlayerLocksInHovered();
             }
             if (LeftClicked())
@@ -449,7 +447,6 @@ public class PlayerController : MonoBehaviour
             if (currAction.isInputComplete)
             {
                 AssignedCharacter.LockInHoveredAction();
-                ghost.EndAction();
             }
         }
         else if (AssignedCharacter.CurrState == PCState.Reacting)
@@ -464,7 +461,6 @@ public class PlayerController : MonoBehaviour
                     ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
                 }
                 currReaction = null;
-                ghost.EndAction();
             }
         }
     }

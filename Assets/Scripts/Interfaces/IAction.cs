@@ -21,3 +21,9 @@ public interface IResolvable
 {
     IEnumerator ResolveCoroutine { get; }
 }
+
+public interface InstantResolution
+{
+    void InstantResolve();
+    void Undo();
+}

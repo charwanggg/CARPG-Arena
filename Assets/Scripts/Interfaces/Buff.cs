@@ -17,6 +17,10 @@ public abstract class Buff
     {
         
     }
+    public virtual void OnApplyGhost(Ghost g)
+    {
+        
+    }
     public virtual void OnTrigger()
     {
         
@@ -29,7 +33,7 @@ public abstract class Buff
 
 public abstract class ActionCountReductionBuff : Buff
 {
-    
+    public abstract bool AffectsAction(IAction a);
 }
 
 public enum BuffType
@@ -41,7 +45,7 @@ public enum BuffType
     MoveSpeedPercent,
     MoveSpeedInt,
     AttackRange,
-    AttackActionReduction,
+    ActionCountReduction,
     RangeInt,
     RangeSet,
     Immobilize,
