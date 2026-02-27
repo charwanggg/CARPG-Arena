@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class UnendingSlashSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    //[SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
@@ -193,7 +193,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                //Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();

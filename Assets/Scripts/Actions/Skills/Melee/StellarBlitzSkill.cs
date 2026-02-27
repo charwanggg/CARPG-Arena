@@ -204,9 +204,9 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
 
                 yield return new WaitForSeconds(1f);
                 skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
+                //skillObj.HitVFX.Stop();
 
-                int next = (stage % 2) + 1; 
+                int next = skillObj.NextStage(stage);
                 skillObj.empowermentTurnsLeft = 1;
                 skillObj.nextStage = next;
             }
