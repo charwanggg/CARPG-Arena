@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dfe843b3b27a7644ad43b76303a2f88, type: 3}
   m_Name: Blade
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: -2024281849206365011, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  AttackAnimation: {fileID: 11400000, guid: 342c26ab1d81c0441b4184b7eef3dffa, type: 2}
   slashVFX: {fileID: 3310930110382708750, guid: 0d805946643442d429b9871affdb41da, type: 3}
   hitVFX: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   windup: 0.8

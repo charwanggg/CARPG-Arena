@@ -70,7 +70,7 @@ public class SingleTargetHit : IHitBit
         float UniqueMultiplier = 1f;
         float HitDamageBonus = 1f + this.DamageBonus;
 
-        foreach (IBuff b in Actor.Buffs)
+        foreach (Buff b in Actor.Buffs)
         {
             HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
             if (b.isType(BuffType.DamageMultiplier))

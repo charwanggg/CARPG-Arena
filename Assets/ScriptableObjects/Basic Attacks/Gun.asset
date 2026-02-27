@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de70666e5197ee443843a1507d4f608e, type: 3}
   m_Name: Gun
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: -1881745211483973649, guid: 1db2572e2bdc5604b88f8ae82f608e09, type: 3}
+  AttackAnimation: {fileID: 11400000, guid: 1f545581ea6c8044788afed419d5e21e, type: 2}
   Bullet: {fileID: 2555107781136641847, guid: 1081360ddf53dca40bd3364c0b9ba162, type: 3}
   hitVFX: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   BulletSpeed: 40

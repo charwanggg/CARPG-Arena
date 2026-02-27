@@ -14,9 +14,9 @@ public interface ICharacter : IBoardEntity, ITargetable
     bool canReact { get; }
     CharacterAnimator CharAnimator { get; }
     IEnumerable<IAction> GetAvailableActions();
-    IReadOnlyList<IBuff> Buffs { get; }
-    void ReceiveBuff(IBuff b);
-    void RemoveBuff(IBuff b);
+    IReadOnlyList<Buff> Buffs { get; }
+    void ReceiveBuff(Buff b);
+    void RemoveBuff(Buff b);
     void ReceiveHealing(int healAmount);
     void RestorePoise(int p);
     int TakeDamage(int damage);

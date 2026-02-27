@@ -9,9 +9,8 @@ using UnityEngine.VFX;
 public class BladeBeamSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
+    [SerializeField] public AnimationData animData;
+    [SerializeField] public VisualEffect BeamVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Blade Beam";
     void Awake()
@@ -64,7 +63,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 {
                     Actor = Actor,
                     Damage = damagePerHit,
-                    Range = new Vector2Int(9, 9),
+                    Range = new Vector2Int(TargetRange, TargetRange),
                     Target = Target
                 };
                 _bits.Add(hb);
@@ -83,12 +82,17 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                ((Hero)Actor).FaceTransform(Target.ObjectTransform);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                yield return new WaitForSeconds(0.6f);
 
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.BeamVFX.Play();
+                Vector3 dir = (BattleField.BoardToWorldSpace(Target.BoardPosition) -  BattleField.BoardToWorldSpace(Actor.BoardPosition)).normalized;
 
-                yield return new WaitForSeconds(0.25f);
+                skillObj.BeamVFX.transform.rotation = Quaternion.LookRotation(dir);
+
+                skillObj.BeamVFX.transform.position = BattleField.BoardToWorldSpace(Actor.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
+               
 
                 foreach (IActionBit bit in Bits)
                 {
@@ -96,8 +100,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                     yield return new WaitForSeconds(0.25f);
                 }

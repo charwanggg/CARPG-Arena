@@ -10,9 +10,8 @@ using UnityEngine.VFX;
 public class BattleReadySkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Battle Ready";
     void Awake()
@@ -31,7 +30,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 4;
         public int STMCost => 30;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => false;
         public string Description
         {
@@ -66,7 +65,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 //NEED VFX
                 yield return new WaitForSeconds(0.25f);
                 ((ICharacter) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
@@ -98,19 +97,18 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             pc.DefaultInitializeInput(this);
         }
     }
-    private class BattleReadyBuff : IBuff, ITriggeredEvent
+    private class BattleReadyBuff : Buff, ITriggeredEvent
     {
-
         public float DamagePercentModifier { get; private set; }    
         public float DamageNegationModifier { get; private set; }   
         public float MoveSpeedPercentModifier { get; private set; }
         public GameObject Icon { get; }
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.DamageBonus || t == BuffType.DamageNegation || t == BuffType.MoveSpeedPercent;
         }
 
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return t switch
             {
@@ -120,8 +118,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 _ => 0f,
             };
         }
-
-        public bool IsBuff => true;
+        public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration = 2; //Rounds
         private ICharacter buffedCharacter;
@@ -133,20 +130,16 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = dur;
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= OnTrigger;
             buffedCharacter.RemoveBuff(this);
-        }
-
-        public void OnTrigger()
-        {
         }
         private void DurationTickDown()
         {

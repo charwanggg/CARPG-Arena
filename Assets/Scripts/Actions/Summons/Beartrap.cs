@@ -102,24 +102,24 @@ public class Beartrap : Summon
         Destroy();
     }
 
-    private class ActionImmobilize : IBuff
+    private class ActionImmobilize : Buff
     {
          public GameObject Icon { get; }
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return t == BuffType.Immobilize;
         }
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return 0f;
         }
-        public bool IsBuff => false;
+        public override bool IsBuff => false;
         private System.Action<IResolvable> OnEnd;
         private ICharacter appliedChar;
         public ActionImmobilize()
         {
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             appliedChar = c;
             c.OnTurnStart += OnTrigger;
@@ -131,13 +131,13 @@ public class Beartrap : Summon
             };
             DuelManager.Instance.OnResolvable += OnEnd;
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             appliedChar.RemoveBuff(this);
             DuelManager.Instance.OnResolvable -= OnEnd;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
             
         }

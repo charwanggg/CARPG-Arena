@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class UnendingSlashSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
@@ -102,7 +102,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 10;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -193,7 +193,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -209,18 +209,14 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        skillObj.HitVFX.enabled = true;
-                        skillObj.HitVFX.Play();
-                        skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
 
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
+                yield return new WaitForSeconds(0.25f);
 
-                int next = skillObj.NextStage(stage);
-                skillObj.empowermentTurnsLeft = 2;
+                int next = (stage % 5) + 1; 
+            skillObj.empowermentTurnsLeft = 2;
                 skillObj.nextStage = next;
             }
         }

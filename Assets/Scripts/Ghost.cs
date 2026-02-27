@@ -33,7 +33,7 @@ public class Ghost : MonoBehaviour
 
 
     public Vector2Int BoardPosition => CurrentState.BoardPosition;
-    public List<IBuff> Buffs => CurrentState.Buffs; 
+    public List<Buff> Buffs => CurrentState.Buffs; 
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int, int> OnActionCountChanged;
     private ICharacter character;
@@ -68,7 +68,7 @@ public class Ghost : MonoBehaviour
             STM = c.STM,
             ActionCount = ((Hero)c).ActionCount,
             BoardPosition = c.BoardPosition,
-            Buffs = c.Buffs.ToList<IBuff>(),
+            Buffs = c.Buffs.ToList<Buff>(),
         };
 
         GhostState firstActionState = new GhostState()
@@ -76,7 +76,7 @@ public class Ghost : MonoBehaviour
             STM = c.STM,
             ActionCount = ((Hero)c).ActionCount,
             BoardPosition = c.BoardPosition,
-            Buffs = c.Buffs.ToList<IBuff>(),
+            Buffs = c.Buffs.ToList<Buff>(),
         };
         
         character = c;
@@ -108,7 +108,7 @@ public class Ghost : MonoBehaviour
         int actualActionCost = hovered.ActionCost;
         if (hovered.IsAttack)
         {
-            foreach (IBuff b in Buffs)
+            foreach (Buff b in Buffs)
             {
                 if (b.isType(BuffType.AttackActionReduction))
                 {
@@ -164,5 +164,5 @@ public struct GhostState
     public int ActionCount;
     public int STM;
     public Vector2Int BoardPosition;
-    public List<IBuff> Buffs; 
+    public List<Buff> Buffs; 
 }

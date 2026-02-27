@@ -58,28 +58,11 @@ public class CharacterAnimator : MonoBehaviour
     private int currID;
     void Start()
     {
-        // animation.enabled = false;
-        // animator.enabled = true;
-        // animationIDs = new Dictionary<AnimationClip, int>();
+
     }
 
     void Update()
     {
-        if (_isBlending)
-        {
-            _blendTime += Time.deltaTime;
-            float t = Mathf.Clamp01(_blendTime / _blendDuration);
-
-            _mixer.SetInputWeight(0, 1f - t);
-            _mixer.SetInputWeight(_currentSlot, t);
-
-            if (t >= 1f)
-            {
-                _isBlending = false;
-                _playingClip = true;
-            }
-        }
-
         if (_playingClip && _currentClipPlayable.IsValid())
         {
             if (_currentClipPlayable.GetTime() >= _currentClipPlayable.GetDuration())
@@ -89,14 +72,30 @@ public class CharacterAnimator : MonoBehaviour
         }
     }
 
+    public static AnimationClip PickClip(AnimationData anim, IWeapon weapon)
+    {
+        if (weapon.InHand == 0)
+        {
+            return anim.Left;
+        } 
+        else
+        {
+            return anim.Right;
+        }
+
+    }
+
     private int _currentSlot = -1; // 1 or 2
     private AnimationClipPlayable _slot1Clip;
     private AnimationClipPlayable _slot2Clip;
     private Coroutine _blendRoutine;
-    public void PlayAnim(AnimationClip clip, float blendDuration = 0.15f)
+    public void PlayAnim(AnimationClip clip, float blendDuration = 0.15f, AnimationCurve blendCurve = null)
     {
+        if (blendCurve == null)
+        {
+            blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        }
         int targetSlot;
-
         if (_currentSlot == -1)
         {
             // No clip playing → blend from controller
@@ -121,16 +120,19 @@ public class CharacterAnimator : MonoBehaviour
         if (_currentSlot == -1)
         {
             // Blend from controller (slot 0) → targetSlot
-            _blendRoutine = StartCoroutine(BlendFromController(targetSlot, newPlayable, blendDuration));
+            _currentClipPlayable = newPlayable;
+            _playingClip = true;
+            _blendRoutine = StartCoroutine(BlendFromController(targetSlot, newPlayable, blendDuration, blendCurve));
         }
         else
         {
-            // Blend from currentSlot → targetSlot
-            _blendRoutine = StartCoroutine(BlendSlots(_currentSlot, targetSlot, newPlayable, blendDuration));
+            _currentClipPlayable = newPlayable;
+            _playingClip = true;
+            _blendRoutine = StartCoroutine(BlendSlots(_currentSlot, targetSlot, newPlayable, blendDuration, blendCurve));
         }
     }
 
-    private IEnumerator BlendFromController(int toSlot, AnimationClipPlayable newPlayable, float duration)
+    private IEnumerator BlendFromController(int toSlot, AnimationClipPlayable newPlayable, float duration, AnimationCurve blendCurve)
     {
         float time = 0f;
 
@@ -138,9 +140,10 @@ public class CharacterAnimator : MonoBehaviour
         {
             time += Time.deltaTime;
             float t = Mathf.Clamp01(time / duration);
+            float realT = blendCurve.Evaluate(t);
 
-            _mixer.SetInputWeight(0, 1f - t); // controller
-            _mixer.SetInputWeight(toSlot, t);
+            _mixer.SetInputWeight(0, 1f - realT); // controller
+            _mixer.SetInputWeight(toSlot, realT);
 
             yield return null;
         }
@@ -161,7 +164,8 @@ public class CharacterAnimator : MonoBehaviour
     int fromSlot,
     int toSlot,
     AnimationClipPlayable newPlayable,
-    float duration)
+    float duration,
+    AnimationCurve blendCurve)
     {
         float time = 0f;
 
@@ -169,9 +173,10 @@ public class CharacterAnimator : MonoBehaviour
         {
             time += Time.deltaTime;
             float t = Mathf.Clamp01(time / duration);
+            float realT = blendCurve.Evaluate(t);
 
-            _mixer.SetInputWeight(fromSlot, 1f - t);
-            _mixer.SetInputWeight(toSlot, t);
+            _mixer.SetInputWeight(fromSlot, 1f - realT);
+            _mixer.SetInputWeight(toSlot, realT);
 
             yield return null;
         }
@@ -248,35 +253,4 @@ public class CharacterAnimator : MonoBehaviour
         if (_graph.IsValid())
             _graph.Destroy();
     }
-
-    // public void PlayAnim(AnimationClip clip)
-    // {       
-    //     if (active != null) StopCoroutine(active);
-    //     if (animationIDs.TryGetValue(clip, out int ID))
-    //     {
-    //         Debug.Log("Playing Existing Clip " + ID);
-    //         active = StartCoroutine(PlayClipCoroutine("Anim" + ID));
-    //     } 
-    //     else
-    //     {
-    //         string id = "Anim" + currID;
-    //         clip.legacy = true;
-    //         animationIDs[clip] = currID;
-    //         animation.AddClip(clip, id);
-    //         currID++;
-    //         active = StartCoroutine(PlayClipCoroutine(id));
-    //     }  
-    // }
-
-    // private IEnumerator PlayClipCoroutine(string id)
-    // {
-    //     animation.enabled = true;
-    //     animator.enabled = false;
-    //     Debug.Log("Playing: " + id);
-    //     animation.Stop();
-    //     animation.Play(id);
-    //     yield return new WaitForSeconds(animation.GetClip(id).length);
-    //     animation.enabled = false;
-    //     animator.enabled = true;
-    // }
 }

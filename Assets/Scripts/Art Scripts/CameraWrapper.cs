@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CameraWrapper : MonoBehaviour
 {
@@ -40,11 +41,8 @@ public class CameraWrapper : MonoBehaviour
         DuelManager.Instance.OnResolvable += (r) =>
         {
             isResolving = true;
-            if (Time.time > lastCameraChange + CameraChangeCD && this.gameObject.activeSelf)
-            {
-                HandleCameraWork(r);
-                lastCameraChange = Time.time;
-            }
+            HandleCameraWork(r);
+            
         };
         DuelManager.Instance.OnResolutionEnded += (c) =>
         {
@@ -53,6 +51,12 @@ public class CameraWrapper : MonoBehaviour
         };
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
+
+        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+        targetRot *= Quaternion.Euler(21f, 90f, 0f);
+        Vector3 localPos = new Vector3(-9f, 5f, 0f);
+        this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
+        this.transform.rotation = targetRot;
         
         //Temporary
     }
@@ -126,14 +130,6 @@ public class CameraWrapper : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.K))
-        {
-            Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-            targetRot *= Quaternion.Euler(21f, 90f, 0f);
-            Vector3 localPos = new Vector3(-9f, 5f, 0f);
-            this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
-            this.transform.rotation = targetRot;
-        }
         if (isDrifting)
         {
             float t = Time.time * driftSpeed;
@@ -160,6 +156,12 @@ public class CameraWrapper : MonoBehaviour
                 // Rotate camera around center on world Y axis
                 transform.RotateAround(assignedUnit.ObjectTransform.position, Vector3.up, angle);
             }
+        }
+
+        if (Input.GetKeyDown(KeyCode.M) && mainCamera.gameObject.activeSelf)
+        {
+            List<Vector3> vs = new List<Vector3>() { BattleField.BoardToWorldSpace(assignedUnit.BoardPosition)};
+            Debug.Log(AreAllPointsInView(vs));
         }
     }
     private void CameraBehindLeftAndUp()
@@ -279,12 +281,37 @@ public class CameraWrapper : MonoBehaviour
         isFreeControl = b;
     }
 
+    private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
+    {
+        Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
+
+        foreach (Vector3 point in points)
+        {
+            if (!IsSphereInFrustum(planes, point, radius))
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsSphereInFrustum(Plane[] planes, Vector3 center, float radius)
+    {
+        foreach (Plane plane in planes)
+        {
+            // Distance from sphere center to plane
+            float distance = plane.GetDistanceToPoint(center);
+
+            // If sphere is completely outside this plane
+            if (distance < radius)
+                return false;
+        }
+
+        return true;
+    }
+
     public void FocusCamera(List<Vector3> locations)
     {
-        if (locations == null || locations.Count == 0)
-        {
-            return;
-        }
+        if (locations == null || locations.Count == 0) return;
         Vector3 centroid = Vector3.zero;
         foreach (var p in locations)
         {
@@ -299,7 +326,7 @@ public class CameraWrapper : MonoBehaviour
         }
 
         float halfFovRad = 60f * 0.5f * Mathf.Deg2Rad;
-        float aspect = 16f/9f;
+        float aspect = mainCamera.aspect;
 
         // Vertical
         float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);
@@ -327,33 +354,33 @@ public class CameraWrapper : MonoBehaviour
 
     void HandleCameraWork(IResolvable r)
     {
-
+        List<Vector3> locations = new List<Vector3>();
+        if (r is IAction)
+        {
+            IAction a = (IAction)r;
+            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+        }
         if (r is Movement)
         {
             Movement m = (Movement)r;
-            List<Vector3> locations = new List<Vector3>();
             locations.Add(BattleField.BoardToWorldSpace(m.Destination));
-            IAction a = (IAction)r;
-            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-            FocusCamera(locations);
         }
-        else 
         if (r is SingleTarget st)
         {
-            List<Vector3> locations = new List<Vector3>();
             locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
-            IAction a = (IAction)r;
-            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
-            FocusCamera(locations);
         }
-        else if (r is IAction)
+        if (r is RectangleAOE)
         {
-            IAction a = (IAction)r;
-            List<Vector3> locations = new List<Vector3>
-            {
-                BattleField.BoardToWorldSpace(a.Actor.BoardPosition)
-            };
+            
+        }
+
+        bool needsChange = !AreAllPointsInView(locations);
+
+        if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
+        if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
+        {
             FocusCamera(locations);
+            lastCameraChange = Time.time;
         }
     }
 }

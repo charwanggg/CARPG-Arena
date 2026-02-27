@@ -9,16 +9,10 @@ using UnityEngine.VFX;
 public class KickSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Kick";
-    void Awake()
-    {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
-    }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new Kick(weaponObj, SkillToken, this);
@@ -83,7 +77,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -97,18 +91,12 @@ public class KickSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    skillObj.HitVFX.enabled = true;
-                    skillObj.HitVFX.Play();
-                    skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                   weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is ICharacter c)
                     {
                         c.TakePoiseDamage(40);
                     }
                 }
-
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
-                skillObj.HitVFX.Stop();
             }
         }
 

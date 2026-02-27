@@ -36,6 +36,8 @@ public class Hero : MonoBehaviour, ICharacter
     private int maxPoise;
     [SerializeField] private GameObject _charSkill;
     public ICharacterSkill CharacterSkill;
+    [SerializeField] private Transform LeftHandTransform;
+    [SerializeField] private Transform RightHandTransform;
     [SerializeField] private GameObject[] gameObjectInventory;
     [Header("UI References")]
     public IWeapon[] Inventory { get; private set; }
@@ -135,7 +137,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         get
         {
-            foreach (IBuff b in Buffs)
+            foreach (Buff b in Buffs)
             {
                 if (b.isType(BuffType.Immobilize))
                 {
@@ -168,7 +170,7 @@ public class Hero : MonoBehaviour, ICharacter
 
         dm = DuelManager.Instance;
 
-        _buffs = new List<IBuff>();
+        _buffs = new List<Buff>();
 
         UpdateInventory();
         _hands = new List<IWeapon>
@@ -179,8 +181,8 @@ public class Hero : MonoBehaviour, ICharacter
 
         worldSpaceHealthBar.Initialize(this);
     }
-    private List<IBuff> _buffs;
-    public IReadOnlyList<IBuff> Buffs => _buffs;
+    private List<Buff> _buffs;
+    public IReadOnlyList<Buff> Buffs => _buffs;
     public int MoveSpeed
     {
         get
@@ -188,7 +190,7 @@ public class Hero : MonoBehaviour, ICharacter
             int baseMS = (int)(SPD / 5);
             float msPercent = 1f;
             int flatMS = 0;
-            foreach (IBuff b in Buffs)
+            foreach (Buff b in Buffs)
             {
                 flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
                 msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
@@ -213,7 +215,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         get
         {
-            foreach (IBuff b in Buffs)
+            foreach (Buff b in Buffs)
             {
                 if (b.isType(BuffType.Ghost))
                 {
@@ -247,7 +249,7 @@ public class Hero : MonoBehaviour, ICharacter
         OnRoundStart += (a) => ResetActionCount();
         
         if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
-        //FaceClosestEnemy();
+        ObjectTransform.rotation = Quaternion.LookRotation(ClosestEnemyDir()) * Quaternion.Euler(0, -90f, 0);
 
         DuelManager.Instance.OnResolvable += (a) =>
         {
@@ -378,7 +380,7 @@ public class Hero : MonoBehaviour, ICharacter
     public void ReceiveHealing(int healAmount)
     {
         float healingMultiplier = 1f;
-        foreach (IBuff b in Buffs)
+        foreach (Buff b in Buffs)
         {
             if (b.isType(BuffType.HealingModifier))
             {
@@ -562,15 +564,19 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    public void ReceiveBuff(IBuff b)
+    public void ReceiveBuff(Buff b)
     {
         _buffs.Add(b);
         b.OnApply(this);
     }
 
-    public void RemoveBuff(IBuff b)
+    public void RemoveBuff(Buff b)
     {
-        _buffs.Remove(b);
+        if (b.isRemoveable)
+        {
+            _buffs.Remove(b);
+            b.OnRemove();
+        }
     }
     public void RefundAction(int i)
     {
@@ -812,7 +818,8 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnParry?.Invoke();
     }
-    public void FaceClosestEnemy()
+
+    private Vector3 ClosestEnemyDir()
     {
         Hero closest = null;
         float minDistSq = float.MaxValue;
@@ -829,8 +836,38 @@ public class Hero : MonoBehaviour, ICharacter
                 }
             }
         }
-        StartCoroutine(RotateTowardsDirection(GetClosestCardinalDirection(closest.ObjectTransform.position)));
+    
+        Vector3 dir = closest.ObjectTransform.position - ObjectTransform.position;
+        dir.y = 0f;
+        return dir;
     }
+    private Coroutine currRotation;
+    public void FaceClosestEnemy()
+    {
+        Vector3 dir = ClosestEnemyDir();
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
+    public void FaceTransform(Transform t)
+    {
+        Vector3 dir = t.position - ObjectTransform.position;
+        dir.y = 0f;
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
+    public void FaceClosestEnemyInstant()
+    {
+        Vector3 dir = ClosestEnemyDir();
+        ObjectTransform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0, -90f, 0);
+    }    
 
     private float rotateSpeed = 360f;
     private Vector3 GetClosestCardinalDirection(Vector3 targetPos)
@@ -843,19 +880,16 @@ public class Hero : MonoBehaviour, ICharacter
 
         toTarget.Normalize();
 
-        // How "straight" the target must be to count as Z
         const float zAlignmentThreshold = 0.85f;
 
         float dotZ = Vector3.Dot(toTarget, Vector3.forward);
         float absDotZ = Mathf.Abs(dotZ);
 
-        // If very aligned with +Z or -Z, allow Z
         if (absDotZ > zAlignmentThreshold)
         {
             return dotZ > 0f ? Vector3.forward : Vector3.back;
         }
 
-        // Otherwise, default to X direction
         float dotX = Vector3.Dot(toTarget, Vector3.right);
         return dotX > 0f ? Vector3.right : Vector3.left;
     }

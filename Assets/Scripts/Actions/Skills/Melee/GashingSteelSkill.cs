@@ -9,9 +9,8 @@ using UnityEngine.VFX;
 public class GashingSteelSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Gashing Steel";
     public float stacks { get; private set; }
@@ -30,7 +29,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 3;
         private float damage => weaponObj.ATK * 1.5f;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public int STMCost => 20;
         public bool IsAttack => true;
         public string Description
@@ -81,7 +80,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
@@ -98,15 +97,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(b);
                     }
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     
                 }
-                skillObj.HitVFX.enabled = true;
-                skillObj.HitVFX.Play();
-                skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
-                // yield return new WaitForSeconds(1f);
-                // skillObj.SlashVFX.Stop();
-                // skillObj.HitVFX.Stop();
             }
         }
 
@@ -132,18 +125,18 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             pc.DefaultInitializeInput(this);
         }
     }
-    private class Bleed : IBuff, ITriggeredEvent
+    private class Bleed : Buff, ITriggeredEvent
     {
         public GameObject Icon { get; }
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return false;
         }
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return 0f;
         }
-        public bool IsBuff => false;
+        public override bool IsBuff => false;
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
@@ -154,20 +147,20 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = duration;
         }
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             afflictedCharacter = c;
             c.OnTurnStart += OnTrigger;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
         }
-        public void OnRemove()
+        public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             afflictedCharacter.OnTurnStart -= OnTrigger;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
             DuelManager.Instance.QueueTurnEvent(EventCoroutine);
         }

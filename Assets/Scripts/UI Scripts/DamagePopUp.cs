@@ -38,7 +38,7 @@ public class DamagePopUp : MonoBehaviour
             this.transform.forward = GameObject.FindGameObjectWithTag("PlayerCamera").transform.forward;
             text.color = new Color(text.color.r, text.color.g, text.color.b, opacityCurve.Evaluate(time / dur));
             transform.localScale = Vector3.one * scaleCurve.Evaluate(time / dur) * scaleMult;
-            transform.position = origin + new Vector3(0, yCurve.Evaluate(time / dur) * 0.5f, 0);
+            transform.position = origin + new Vector3(0, yCurve.Evaluate(time / dur) * 2f, 0);
             time += Time.deltaTime;
             if (time > dur)
             {

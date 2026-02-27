@@ -49,25 +49,21 @@ public class CounterParryReaction : ParryReaction
                 Actor = actor,
                 Target = enemyTarget,
                 Damage = counterdmg,
-                Range = new Vector2Int(primWeapon.WeaponInfo.Range, primWeapon.WeaponInfo.Range)
+                Range = new Vector2Int(primWeapon.Range, primWeapon.Range)
             };
         }
         public IEnumerator ResolveCoroutine
         {
             get
             {
-                actor.CharAnimator.PlayAnim(primWeapon.BasicAttack.AttackAnimation);
+                actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);
                 if (info == "hit")
                 {
-                    primWeapon.HitVFX.enabled = true;
-                    primWeapon.HitVFX.transform.position = enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                    primWeapon.HitVFX.Play();
+                    primWeapon.TriggerHitVFX(enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
-                yield return new WaitForSeconds(1f);
-                primWeapon.HitVFX.Stop();
             }
         }
     }

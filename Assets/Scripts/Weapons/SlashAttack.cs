@@ -6,13 +6,13 @@ using UnityEngine;
 public class SlashAttack : WeaponAttack
 {
     public GameObject slashVFX;
-    public GameObject hitVFX;
     public float windup = 1f;
 
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
         ICharacter Actor = weapon.Owner;
-        Actor.CharAnimator.PlayAnim(AttackAnimation);
+        Transform t = ((SingleTargetHit)Bits.ElementAt(0)).Target.ObjectTransform;
+        Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 
         Instantiate(slashVFX, Actor.ObjectTransform);
@@ -21,8 +21,7 @@ public class SlashAttack : WeaponAttack
         hb.Resolve(out info);
         if (info == "hit")
         {
-            Vector3 pos = hb.Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-            Instantiate(hitVFX, pos, Quaternion.identity);
+            weapon.TriggerHitVFX(t.position + new Vector3(0, 1.4f, 0));
         }
     }
 }

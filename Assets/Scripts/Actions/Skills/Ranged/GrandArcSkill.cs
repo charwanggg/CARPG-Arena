@@ -10,10 +10,9 @@ using UnityEngine.VFX;
 public class GrandArcSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public GameObject ArrowPrefab;
     [SerializeField] public GameObject EmpoweredArrowPrefab;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Grand Arc";
@@ -33,7 +32,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 20;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
         public string Description
         {
@@ -84,7 +83,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 
                 int minX = Mathf.Min(Actor.BoardPosition.x, Target.BoardPosition.x);
                 int maxX = Mathf.Max(Actor.BoardPosition.x, Target.BoardPosition.x);
@@ -103,18 +102,14 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                     }
                 }
 
-                if (inBetweenUnits == 3)
-                {
-                    ((SingleTargetHit) Bits.ElementAt(0)).TrueStrike = 0.2f;
-                }
-
-
+                bool empowered = inBetweenUnits == 3;
                 yield return new WaitForSeconds(0.7f);
 
                 GameObject arrowObj;
-                if (inBetweenUnits == 3)
+                if (empowered)
                 {
                     arrowObj = Instantiate(skillObj.EmpoweredArrowPrefab);
+                    ((SingleTargetHit) Bits.ElementAt(0)).TrueStrike = 0.2f;
                 } 
                 else
                 {
@@ -183,14 +178,15 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
                 Destroy(arrowObj);
-                weaponObj.HitVFX.Play();
-
+               
+                
                 if (info == "hit")
                 {
-                    if (Target is Hero h)
+                    if (Target is Hero h && empowered)
                     {
                         h.ChangeActionCount(-1);
                     } 
+                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
             }
         }

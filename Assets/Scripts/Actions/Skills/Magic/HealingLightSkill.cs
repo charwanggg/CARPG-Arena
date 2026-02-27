@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class HealingLightSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect HealVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Healing Light";
@@ -49,7 +49,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 3;
         public int STMCost => 25;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => false;
         public string Description
         {
@@ -91,7 +91,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                
                 yield return new WaitForSeconds(2.0f);

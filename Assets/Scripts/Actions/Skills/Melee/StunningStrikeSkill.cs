@@ -8,16 +8,10 @@ using UnityEngine.VFX;
 public class StunningStrikeSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Stunning Strike";
-    void Awake()
-    {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
-    }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new StunningStrike(weaponObj, SkillToken, this);
@@ -72,7 +66,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 yield return new WaitForSeconds(0.25f);
                 StunningStrikeBuff b = new StunningStrikeBuff(3);
@@ -99,18 +93,18 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class StunningStrikeBuff : IBuff
+    private class StunningStrikeBuff : Buff
     {
         public GameObject Icon { get; }
-        public bool isType(BuffType t)
+        public override bool isType(BuffType t)
         {
             return false;
         }
-        public float getModifierOfType(BuffType t)
+        public override float getModifierOfType(BuffType t)
         {
             return 0f;
         }
-        public bool IsBuff => true;
+        public override bool IsBuff => true;
         private int stunAmount;
         private ICharacter buffedCharacter;
         private System.Action<ITargetable> OnTriggerEffect;
@@ -119,7 +113,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             stunAmount = stunA;
         }
 
-        public void OnApply(ICharacter c)
+        public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
             OnTriggerEffect = (t) => 
@@ -133,12 +127,12 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             c.OnHit += OnTriggerEffect;
         }
 
-        public void OnTrigger()
+        public override void OnTrigger()
         {
             OnRemove();
         }
 
-        public void OnRemove()
+        public override void OnRemove()
         {
             if (buffedCharacter != null)
             {

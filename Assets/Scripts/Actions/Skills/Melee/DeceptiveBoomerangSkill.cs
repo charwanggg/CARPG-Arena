@@ -9,17 +9,14 @@ using UnityEngine.VFX;
 public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public Canvas CustomUICanvas;
     public string SkillName => "Deceptive Boomerang";
     private int mode;
     void Awake()
     {
-        HitVFX.enabled = false;
-        SlashVFX.enabled = false;
         CustomUICanvas.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
@@ -124,7 +121,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 yield return new WaitForSeconds(0.8f);
                 skillObj.SlashVFX.enabled = true;
@@ -166,9 +163,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             bit.Resolve(out info);
                             if (info == "hit")
                             {
-                                skillObj.HitVFX.enabled = true;
-                                skillObj.HitVFX.Play();
-                                skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                                weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                             }
                         }
                     }
@@ -199,9 +194,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             bit.Resolve(out info);
                             if (info == "hit")
                             {
-                                skillObj.HitVFX.enabled = true;
-                                skillObj.HitVFX.Play();
-                                skillObj.HitVFX.transform.position = ((SingleTargetHit)bit).Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                                weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                             }
                         }
                     }
@@ -209,10 +202,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                     prevPos = currentPos;
                     yield return null;
                 }
-
-                skillObj.SlashVFX.transform.position = startPos;
-                skillObj.SlashVFX.Stop();                
-                skillObj.HitVFX.Stop();
             }
         }
 

@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class KineticBurstSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect VFX;
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public GameObject KineticBurstPrefab;
@@ -31,7 +31,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => weaponObj.WeaponInfo.baActionCount;
         public int STMCost => 25;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
+        public int TargetRange => weaponObj.Range;
         public bool IsAttack => true;
         public Vector2Int Size => new Vector2Int(1, 5);
         public string Description
@@ -87,11 +87,10 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
-                // weaponObj.HitVFX.Play();
             }
         }
 
