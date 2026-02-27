@@ -22,6 +22,7 @@ public interface IWeapon
     void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
     void AssignPlayer(Hero p);
+    void EquipTo(Hero p, Transform Hand, int handID);
     List<ISkillObj> GetSkillObjects();
     List<IReactionSkillObj> GetReactionSkillObjects();
     IAction GetAction(int i);

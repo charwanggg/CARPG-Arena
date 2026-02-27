@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -29,6 +30,7 @@ public class DuelManager : MonoBehaviour
     }
     [SerializeField] private Hero[] players;
     public PlayerController[] playerControllers;
+    public List<GameObject> TempWeaponList;
     public IReadOnlyList<Hero> Heroes => players;
     [SerializeField] private int teamCount;
     public LayerMask Units;
@@ -91,6 +93,22 @@ public class DuelManager : MonoBehaviour
 
         ICharacter[] initialOrder = result.ToArray();
         round = new Round(initialOrder);
+
+        for (int i = TempWeaponList.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (TempWeaponList[i], TempWeaponList[j]) = (TempWeaponList[j], TempWeaponList[i]);
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            List<IWeapon> weapons = new List<IWeapon>();
+            for (int j = 0 ; j < 2; j++)
+            {
+                weapons.Add(TempWeaponList[i * 2 + j].GetComponent<IWeapon>());
+            }
+            players[i].InitializeInventory(weapons);
+        }
         
         BattleField.Instance.InitializeBattleField();
         initialOrder[0].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 - 2));

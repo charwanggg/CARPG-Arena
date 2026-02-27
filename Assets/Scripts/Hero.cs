@@ -9,6 +9,8 @@ public class Hero : MonoBehaviour, ICharacter
     /*
     Stats and Stat Set Up
     */
+
+    [Header("Information")]
     [SerializeField] private string _name;
     [SerializeField] private Sprite icon;
     [SerializeField] private WorldSpaceHealthBar worldSpaceHealthBar;
@@ -28,17 +30,21 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
     private int savedAC;
+    [Header("Details")]
     [SerializeField] private int currHP;
     private int maxHP;
     [SerializeField] private int currSTM;
     private int maxSTM;
     [SerializeField] private int currPoise;
     private int maxPoise;
+    public float DMGnegation;
+    public int BagSize => END / 5 + 2;
+    [Header("Gameplay References")]
     [SerializeField] private GameObject _charSkill;
     public ICharacterSkill CharacterSkill;
     [SerializeField] private Transform LeftHandTransform;
     [SerializeField] private Transform RightHandTransform;
-    [SerializeField] private GameObject[] gameObjectInventory;
+    [SerializeField] private GameObject[] GameObjectInventory;
     [Header("UI References")]
     public IWeapon[] Inventory { get; private set; }
     public List<IWeapon> _hands;
@@ -56,7 +62,6 @@ public class Hero : MonoBehaviour, ICharacter
         return stats.Get(s);
     }
     public int? DuelID { get; private set; }
-    public float DMGnegation;
     public string Name
     {
         get { return _name; }
@@ -172,13 +177,6 @@ public class Hero : MonoBehaviour, ICharacter
 
         _buffs = new List<Buff>();
 
-        UpdateInventory();
-        _hands = new List<IWeapon>
-        {
-            Inventory[0],
-            Inventory[1]
-        };
-
         worldSpaceHealthBar.Initialize(this);
     }
     private List<Buff> _buffs;
@@ -245,6 +243,7 @@ public class Hero : MonoBehaviour, ICharacter
                 dm.PlayerEndsRound(this);
             }
         };
+        
         
         OnRoundStart += (a) => ResetActionCount();
         
@@ -577,10 +576,7 @@ public class Hero : MonoBehaviour, ICharacter
         {
             IAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
-
-            // ghost.ActionCount += action.ActionCost;
             OnRemoveAction.Invoke(action);
-            Debug.Log("Refunded " + action.Name);
             ghost.RestoreToLast();
         }
         else
@@ -746,21 +742,57 @@ public class Hero : MonoBehaviour, ICharacter
         EndReactionDeclaration();
     }
 
-    private void UpdateInventory()
+    public void InitializeInventory(List<IWeapon> weapons)
     {
-        int maxInventorySpace = 2 + END / 5;
-        // if (gameObjectInventory.Length > maxInventorySpace)
-        // {
-        //     GameObject[] newWeaponGameObjects = new GameObject[maxInventorySpace];
-        //     Array.Copy(gameObjectInventory, newWeaponGameObjects, maxInventorySpace);
-        //     gameObjectInventory = newWeaponGameObjects;
-        // }
-        Inventory = new IWeapon[maxInventorySpace];
-        for (int i = 0; i < Mathf.Min(maxInventorySpace, gameObjectInventory.Length); i++)
+        Inventory = new IWeapon[BagSize];
+        for (int i = 0; i < Mathf.Min(BagSize, weapons.Count); i++)
         {
-            IWeapon w = gameObjectInventory[i].GetComponent<IWeapon>();
-            w.AssignPlayer(this);
-            Inventory[i] = w;
+            Inventory[i] = weapons[i];
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            IWeapon w = Inventory[i];
+            w.EquipTo(this, i == 0 ? LeftHandTransform : RightHandTransform, i);
+        }
+
+        _hands = new List<IWeapon>
+        {
+            Inventory[0],
+            Inventory[1]
+        };
+    }
+
+    // private void UpdateInventory()
+    // {
+    //     int maxInventorySpace = 2 + END / 5;
+    //     // if (gameObjectInventory.Length > maxInventorySpace)
+    //     // {
+    //     //     GameObject[] newWeaponGameObjects = new GameObject[maxInventorySpace];
+    //     //     Array.Copy(gameObjectInventory, newWeaponGameObjects, maxInventorySpace);
+    //     //     gameObjectInventory = newWeaponGameObjects;
+    //     // }
+    //     Inventory = new IWeapon[maxInventorySpace];
+    //     for (int i = 0; i < Mathf.Min(maxInventorySpace, GameObjectInventory.Length); i++)
+    //     {
+    //         IWeapon w = GameObjectInventory[i].GetComponent<IWeapon>();
+    //         w.AssignPlayer(this);
+    //         Inventory[i] = w;
+    //     }
+    //     for (int i = 0; i < 2; i++)
+    //     {
+    //         IWeapon w = GameObjectInventory[i].GetComponent<IWeapon>();
+    //         w.EquipTo(this, i == 0 ? RightHandTransform : LeftHandTransform);
+    //     }
+    // }
+
+    private void GainWeapon(IWeapon w)
+    {
+        for (int i = 0; i < Inventory.Length; i++)
+        {
+            if (Inventory[i] == null)
+            {
+                Inventory[i] = w;
+            }
         }
     }
 

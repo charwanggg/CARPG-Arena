@@ -146,7 +146,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 
         private void activateBuff()
         {
-            Debug.Log("ActivateBuff");
             WarCryInstanceBuff instance = new WarCryInstanceBuff();
             buffedCharacter.ghost.ReceiveBuff(instance);
         }

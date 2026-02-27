@@ -11,8 +11,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public Hero Owner { get; private set; }
     [SerializeField] private WeaponData weaponData;
     public WeaponData WeaponInfo => weaponData;
-    // [SerializeField] private VisualEffect hitVFX;
-    // public VisualEffect HitVFX => hitVFX;
     [SerializeField] private GameObject HitVFXPrefab;
     [SerializeField] private WeaponAttack basicAttack;
     public WeaponAttack BasicAttack => basicAttack;
@@ -20,6 +18,12 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     [SerializeField] private List<GameObject> skillObjects;
     [SerializeField] private List<GameObject> reactionSkillObjects;
     [SerializeField] private Transform objectTransform;
+    private WeaponFollow weaponFollow;
+
+    void Awake()
+    {
+        weaponFollow = GetComponentInChildren<WeaponFollow>();
+    }
     public int Range
     {
         get
@@ -99,17 +103,19 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
     public string WeaponName => weaponData.name;
+
+    public void EquipTo(Hero p, Transform Hand, int handID)
+    {
+        Debug.Log(p + " " + Hand + " " + handID);
+        weaponFollow.Initialize(p.ObjectTransform, Hand, handID);
+        Owner = p;
+        if (ContainsAttribute(Attribute.Light)) p.ReceiveBuff(new LightBuff(this));
+        if (ContainsAttribute(Attribute.Heavy)) p.ReceiveBuff(new HeavyBuff(this));
+    }
     public void AssignPlayer(Hero p)
     {
         Owner = p;
-        if (ContainsAttribute(Attribute.Light))
-        {
-            p.ReceiveBuff(new LightBuff(this));
-        }
-        if (ContainsAttribute(Attribute.Heavy))
-        {
-            p.ReceiveBuff(new HeavyBuff(this));
-        }
+        
     }
     public List<ISkillObj> GetSkillObjects()
     {
