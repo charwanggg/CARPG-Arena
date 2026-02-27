@@ -15,6 +15,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     private bool subscribed;
     private int? nextStage = null;
     private int empowermentTurnsLeft = 0;
+    private int declaredCountThisTurn = 0;
     void Awake()
     {
         subscribed = false;
@@ -26,10 +27,57 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             if (weaponObj.Owner is Hero h)
             {
                 h.OnTurnEnd += OnOwnerTurnEnd;
+                h.OnTurnStart += OnOwnerTurnStart;
+                h.OnDeclareTurn += OnOwnerDeclareTurn;
+                h.OnAddAction += OnOwnerAddAction;
+                h.OnRemoveAction += OnOwnerRemoveAction;
             }
             subscribed = true;
         }
-        return new StellarBlitz(weaponObj, SkillToken, this);
+        int lockedStage = GetCurrentDeclarationStage();
+        return new StellarBlitz(weaponObj, SkillToken, this, lockedStage);
+    }
+
+    private int GetCurrentDeclarationStage()
+    {
+        int stage = nextStage ?? 1;
+        int toggles = Mathf.Max(0, declaredCountThisTurn);
+        for (int i = 0; i < toggles; i++)
+        {
+            stage = NextStage(stage);
+        }
+        return stage;
+    }
+
+    private int NextStage(int stage)
+    {
+        return (stage % 2) + 1;
+    }
+
+    private void OnOwnerTurnStart()
+    {
+        declaredCountThisTurn = 0;
+    }
+
+    private void OnOwnerDeclareTurn(List<IAction> _)
+    {
+        declaredCountThisTurn = 0;
+    }
+
+    private void OnOwnerAddAction(IAction action)
+    {
+        if (action is StellarBlitz sb && sb.IsFromSkill(this))
+        {
+            declaredCountThisTurn++;
+        }
+    }
+
+    private void OnOwnerRemoveAction(IAction action)
+    {
+        if (action is StellarBlitz sb && sb.IsFromSkill(this))
+        {
+            declaredCountThisTurn = Mathf.Max(0, declaredCountThisTurn - 1);
+        }
     }
 
         private void OnOwnerTurnEnd()
@@ -46,6 +94,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     private class StellarBlitz : IAction, SingleTarget
     {
         private StellarBlitzSkill skillObj;
+        private int stage;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 1;
@@ -81,7 +130,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            int stage = skillObj.nextStage ?? 1;
             LoadStageBits(stage);
         }
         private void LoadStageBits(int stage)
@@ -116,11 +164,17 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                     break;
             }
         }
-        internal StellarBlitz(IWeapon wObj, GameObject t, StellarBlitzSkill skObj)
+        internal StellarBlitz(IWeapon wObj, GameObject t, StellarBlitzSkill skObj, int lockedStage)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
+            stage = lockedStage;
+        }
+
+        internal bool IsFromSkill(StellarBlitzSkill sk)
+        {
+            return ReferenceEquals(skillObj, sk);
         }
 
         public IEnumerator ResolveCoroutine
@@ -129,7 +183,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
-                int stage = skillObj.nextStage ?? 1;
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -148,7 +201,12 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                         weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
-                int next = (stage % 2) + 1; 
+
+                yield return new WaitForSeconds(1f);
+                skillObj.SlashVFX.Stop();
+                //skillObj.HitVFX.Stop();
+
+                int next = skillObj.NextStage(stage);
                 skillObj.empowermentTurnsLeft = 1;
                 skillObj.nextStage = next;
             }
@@ -162,7 +220,8 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         
         public IAction Copy()
         {
-            StellarBlitz ret = new StellarBlitz(weaponObj, Token, skillObj);
+            int lockedStage = skillObj.GetCurrentDeclarationStage();
+            StellarBlitz ret = new StellarBlitz(weaponObj, Token, skillObj, lockedStage);
             ret.TargetCharacter(Target);
             return ret;
         }

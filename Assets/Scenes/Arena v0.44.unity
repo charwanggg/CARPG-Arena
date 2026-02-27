@@ -793,6 +793,54 @@ MonoBehaviour:
   - {fileID: 1427554931}
   - {fileID: 2125123444}
   objectTransform: {fileID: 1905818015}
+--- !u!1 &80152532
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 80152534}
+  - component: {fileID: 80152533}
+  m_Layer: 0
+  m_Name: Unending Slash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &80152533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80152532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 805f3fcc903113e4ebeadbe21effcbcd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animClip: {fileID: -3773528098017054933, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
+  SlashVFX: {fileID: 1474524897}
+  HitVFX: {fileID: 1515580069}
+  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+--- !u!4 &80152534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80152532}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 933639054}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &82136183
 GameObject:
   m_ObjectHideFlags: 0
@@ -21859,6 +21907,7 @@ Transform:
   - {fileID: 1401909757}
   - {fileID: 1201043165}
   - {fileID: 567777990}
+  - {fileID: 80152534}
   m_Father: {fileID: 2021256819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &933639055
@@ -21879,9 +21928,9 @@ MonoBehaviour:
   weaponTrail: {fileID: 0}
   skillObjects:
   - {fileID: 163905991}
-  - {fileID: 1965031221}
   - {fileID: 1201043163}
   - {fileID: 567777988}
+  - {fileID: 80152532}
   reactionSkillObjects:
   - {fileID: 1401909758}
   objectTransform: {fileID: 0}
@@ -33096,6 +33145,11 @@ MonoBehaviour:
   SlashVFX: {fileID: 0}
   HitVFX: {fileID: 539648173}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+--- !u!2083052967 &1474524897 stripped
+VisualEffect:
+  m_CorrespondingSourceObject: {fileID: 757575415073585559, guid: 0ecf867e2298b544d8ee90704100192b, type: 3}
+  m_PrefabInstance: {fileID: 1895002465}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1482506638
 GameObject:
   m_ObjectHideFlags: 0
@@ -45036,11 +45090,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 287aff38f0d706f45bc9e1f137f8d446, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1 &1965031221 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8409786942303738771, guid: a49d9e4701baba44488490c0eddc777c, type: 3}
-  m_PrefabInstance: {fileID: 3899435801854788620}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1965031222 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2187961325854153304, guid: a49d9e4701baba44488490c0eddc777c, type: 3}
