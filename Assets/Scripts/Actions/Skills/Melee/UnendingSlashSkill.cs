@@ -15,7 +15,8 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
     public string SkillName => "Unending Slash";
     private bool subscribed;
     private int? nextStage = null;
-        private int empowermentTurnsLeft = 0;
+    private int empowermentTurnsLeft = 0;
+    private int declaredCountThisTurn = 0;
     void Awake()
     {
         subscribed = false;
@@ -28,27 +29,75 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         {
             if (weaponObj.Owner is Hero h)
             {
-                    h.OnTurnEnd += OnOwnerTurnEnd;
+                h.OnTurnEnd += OnOwnerTurnEnd;
+                h.OnTurnStart += OnOwnerTurnStart;
+                h.OnDeclareTurn += OnOwnerDeclareTurn;
+                h.OnAddAction += OnOwnerAddAction;
+                h.OnRemoveAction += OnOwnerRemoveAction;
             }
             subscribed = true;
         }
-        return new UnendingSlash(weaponObj, SkillToken, this);
+        int lockedStage = GetCurrentDeclarationStage();
+        return new UnendingSlash(weaponObj, SkillToken, this, lockedStage);
     }
 
-        private void OnOwnerTurnEnd()
+    private int GetCurrentDeclarationStage()
+    {
+        int stage = nextStage ?? 1;
+        int advances = Mathf.Max(0, declaredCountThisTurn);
+        for (int i = 0; i < advances; i++)
         {
-            if (empowermentTurnsLeft > 0)
+            stage = NextStage(stage);
+        }
+        return stage;
+    }
+
+    private int NextStage(int stage)
+    {
+        return (stage % 5) + 1;
+    }
+
+    private void OnOwnerTurnStart()
+    {
+        declaredCountThisTurn = 0;
+    }
+
+    private void OnOwnerDeclareTurn(List<IAction> _)
+    {
+        declaredCountThisTurn = 0;
+    }
+
+    private void OnOwnerAddAction(IAction action)
+    {
+        if (action is UnendingSlash us && us.IsFromSkill(this))
+        {
+            declaredCountThisTurn++;
+        }
+    }
+
+    private void OnOwnerRemoveAction(IAction action)
+    {
+        if (action is UnendingSlash us && us.IsFromSkill(this))
+        {
+            declaredCountThisTurn = Mathf.Max(0, declaredCountThisTurn - 1);
+        }
+    }
+
+    private void OnOwnerTurnEnd()
+    {
+        if (empowermentTurnsLeft > 0)
+        {
+            empowermentTurnsLeft--;
+            if (empowermentTurnsLeft <= 0)
             {
-                empowermentTurnsLeft--;
-                if (empowermentTurnsLeft <= 0)
-                {
-                    nextStage = null;
-                }
+                nextStage = null;
             }
         }
+    }
     private class UnendingSlash : IAction, SingleTarget
     {
         private UnendingSlashSkill skillObj;
+        private int stage;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => weaponObj.WeaponInfo.baActionCount;
@@ -84,7 +133,6 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            int stage = skillObj.nextStage ?? 1;
             LoadStageBits(stage);
         }
         private void LoadStageBits(int stage)
@@ -127,11 +175,17 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                     break;
             }
         }
-        internal UnendingSlash(IWeapon wObj, GameObject t, UnendingSlashSkill skObj)
+        internal UnendingSlash(IWeapon wObj, GameObject t, UnendingSlashSkill skObj, int lockedStage)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
+            stage = lockedStage;
+        }
+
+        internal bool IsFromSkill(UnendingSlashSkill sk)
+        {
+            return ReferenceEquals(skillObj, sk);
         }
 
         public IEnumerator ResolveCoroutine
@@ -140,7 +194,6 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
-                int stage = skillObj.nextStage ?? 1;
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -166,8 +219,8 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.Stop();
                 skillObj.HitVFX.Stop();
 
-                int next = (stage % 5) + 1; 
-            skillObj.empowermentTurnsLeft = 2;
+                int next = skillObj.NextStage(stage);
+                skillObj.empowermentTurnsLeft = 2;
                 skillObj.nextStage = next;
             }
         }
@@ -180,7 +233,8 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         
         public IAction Copy()
         {
-            UnendingSlash ret = new UnendingSlash(weaponObj, Token, skillObj);
+            int lockedStage = skillObj.GetCurrentDeclarationStage();
+            UnendingSlash ret = new UnendingSlash(weaponObj, Token, skillObj, lockedStage);
             ret.TargetCharacter(Target);
             return ret;
         }
