@@ -70,13 +70,13 @@ VisualEffect:
       m_Array: []
     m_Vector4f:
       m_Array:
-      - m_Value: {x: 0.5411765, y: 0.972549, z: 0.9607843, w: 0}
+      - m_Value: {x: 1, y: 0, z: 0.23063087, w: 0}
         m_Name: ShaderFront
         m_Overridden: 1
-      - m_Value: {x: 0.14901961, y: 0.2901961, z: 0.8039216, w: 0}
+      - m_Value: {x: 0.21495438, y: 0, z: 1, w: 0}
         m_Name: ShaderBack
         m_Overridden: 1
-      - m_Value: {x: 6.2910833, y: 13.922891, z: 19.698313, w: 0}
+      - m_Value: {x: 28.26542, y: 0, z: 0.8550715, w: 0}
         m_Name: BaseColor
         m_Overridden: 1
     m_Uint:
@@ -91,8 +91,8 @@ VisualEffect:
       m_Array:
       - m_Value:
           serializedVersion: 2
-          key0: {r: 0, g: 1.4775414, b: 6.883181, a: 0}
-          key1: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+          key0: {r: 6.8831816, g: 0, b: 0.022348205, a: 0}
+          key1: {r: 0.5, g: 0.5, b: 0.5, a: 0.5764706}
           key2: {r: 0, g: 0, b: 0, a: 0.9727092}
           key3: {r: 0, g: 0, b: 0, a: 0}
           key4: {r: 0, g: 0, b: 0, a: 0}
@@ -111,7 +111,7 @@ VisualEffect:
           atime1: 6554
           atime2: 27371
           atime3: 42919
-          atime4: 65535
+          atime4: 42919
           atime5: 0
           atime6: 0
           atime7: 0
@@ -123,7 +123,7 @@ VisualEffect:
         m_Overridden: 1
       - m_Value:
           serializedVersion: 2
-          key0: {r: 0, g: 0.5052389, b: 1.1115255, a: 0}
+          key0: {r: 1.1115255, g: 0.2701276, b: 0, a: 0}
           key1: {r: 0.5, g: 0.5, b: 0.5, a: 1}
           key2: {r: 0, g: 0, b: 0, a: 0.9727092}
           key3: {r: 0, g: 0, b: 0, a: 0}
@@ -308,7 +308,7 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 0, g: 0.56049156, b: 1, a: 0.7921569}
+      key0: {r: 1, g: 0, b: 0.39454842, a: 0.7921569}
       key1: {r: 0, g: 0.7851424, b: 1, a: 0}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}

@@ -33,6 +33,7 @@ public class DuelManager : MonoBehaviour
     public List<GameObject> TempWeaponList;
     public IReadOnlyList<Hero> Heroes => players;
     [SerializeField] private int teamCount;
+    [SerializeField] private SkillManager skillManager;
     public LayerMask Units;
     public LayerMask Ground;
     private ICharacter active;
@@ -105,6 +106,7 @@ public class DuelManager : MonoBehaviour
             List<IWeapon> weapons = new List<IWeapon>();
             for (int j = 0 ; j < 2; j++)
             {
+                skillManager.GiveWeaponSkills(TempWeaponList[i * 2 + j]);
                 weapons.Add(TempWeaponList[i * 2 + j].GetComponent<IWeapon>());
             }
             players[i].InitializeInventory(weapons);

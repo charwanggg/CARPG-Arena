@@ -30,7 +30,7 @@ public class WeaponCard : MonoBehaviour
         baInfoGameObject.GetComponent<BasicAttackCard>().InitializeCard(pc, weapon, weaponID);
 
         int counter = 1;
-        foreach (ISkillObj skillObj in weapon.GetSkillObjects())
+        foreach (ISkillObj skillObj in weapon.SkillObjs)
         {
             GameObject skillInfoGameObject = Instantiate(skillCardPrefab, container);
             int id = 10 * weaponID + counter;
@@ -55,7 +55,7 @@ public class WeaponCard : MonoBehaviour
         parryInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Parry", 10 * weaponID + 2, weapon.ParryNegation.ToString("P0"), 0);
 
         int counter = 3;
-        foreach (IReactionSkillObj skillObj in weapon.GetReactionSkillObjects())
+        foreach (IReactionSkillObj skillObj in weapon.ReactionSkillObjs)
         {
             int id = 10 * weaponID + counter;
             counter++;

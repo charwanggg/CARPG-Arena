@@ -14,15 +14,24 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     [SerializeField] private GameObject HitVFXPrefab;
     [SerializeField] private WeaponAttack basicAttack;
     public WeaponAttack BasicAttack => basicAttack;
-    public TrailRenderer weaponTrail;
-    [SerializeField] private List<GameObject> skillObjects;
-    [SerializeField] private List<GameObject> reactionSkillObjects;
+    // public TrailRenderer weaponTrail;
+    // [SerializeField] private List<GameObject> skillObjects;
+    // [SerializeField] private List<GameObject> reactionSkillObjects;
+    private List<ISkillObj> _skillObjs = new List<ISkillObj>();
+    public IReadOnlyList<ISkillObj> SkillObjs => _skillObjs;
+    private List<IReactionSkillObj> _reactionSkillObjs = new List<IReactionSkillObj>();
+    public IReadOnlyList<IReactionSkillObj> ReactionSkillObjs => _reactionSkillObjs;
     [SerializeField] private Transform objectTransform;
+    [SerializeField] private List<GameObject> ForceSkillList;
     private WeaponFollow weaponFollow;
 
     void Awake()
     {
         weaponFollow = GetComponentInChildren<WeaponFollow>();
+        foreach (GameObject g in ForceSkillList)
+        {
+            AddSkill(g);
+        }
     }
     public int Range
     {
@@ -115,26 +124,20 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public void AssignPlayer(Hero p)
     {
         Owner = p;
-        
     }
-    public List<ISkillObj> GetSkillObjects()
+    public void AddSkill(GameObject g)
     {
-        List<ISkillObj> skillObjList = new List<ISkillObj>();
-        foreach (GameObject g in skillObjects)
+        g.transform.parent = this.transform;
+        ISkillObj skObj;
+        IReactionSkillObj rskObj;
+        if (g.TryGetComponent<ISkillObj>(out skObj))
         {
-            skillObjList.Add(g.GetComponent<ISkillObj>());
-        }
-        return skillObjList;
-    }
-
-    public List<IReactionSkillObj> GetReactionSkillObjects()
-    {
-        List<IReactionSkillObj> reactionSkillObjList = new List<IReactionSkillObj>();
-        foreach (GameObject g in reactionSkillObjects)
+            _skillObjs.Add(skObj);
+        } 
+        else if (g.TryGetComponent<IReactionSkillObj>(out rskObj))
         {
-            reactionSkillObjList.Add(g.GetComponent<IReactionSkillObj>());
+            _reactionSkillObjs.Add(rskObj);
         }
-        return reactionSkillObjList;
     }
 
     public IAction GetAction(int i)
@@ -145,7 +148,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
         else
         {
-            return GetSkillObjects().ElementAt(i - 1).GetSkillAction(this);
+            return SkillObjs[i-1].GetSkillAction(this);
         }
     }
 
@@ -173,7 +176,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
         else
         {
-            return GetReactionSkillObjects().ElementAt(i - 3).GetSkillReaction(this);
+            return ReactionSkillObjs.ElementAt(i - 3).GetSkillReaction(this);
         }
     }
     
@@ -256,39 +259,4 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             }
         }   
     }
-
-    // private class ReachBuff : Buff
-    // {
-    //     public override bool IsBuff => false;
-    //     public override bool isType(BuffType t)
-    //     {
-    //         return t == BuffType.RangeInt;
-    //     }
-    //     public override float getModifierOfType(BuffType t)
-    //     {
-    //         if (t == BuffType.RangeInt)
-    //         {
-    //             return 1f;
-    //         }
-    //         else return 0f;
-    //     }
-    //     private ICharacter affectedCharacter;
-    //     private IWeapon sourceWeapon;
-    //     public ReachBuff(IWeapon weapon)
-    //     {
-    //         sourceWeapon = weapon;
-    //     }
-    //     public override void OnApply(ICharacter c)
-    //     {
-    //         affectedCharacter = c;
-    //     }
-    //     public override void OnRemove()
-    //     {
-    //         if (affectedCharacter is Hero h)
-    //         {
-    //             h.Hands.Contains(sourceWeapon);
-    //             affectedCharacter.ReceiveBuff(this);
-    //         }
-    //     }   
-    // }
 }

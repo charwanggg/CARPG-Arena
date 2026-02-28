@@ -10,7 +10,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject ColdballPrefab;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Coldball";
     public IAction GetSkillAction(IWeapon weaponObj)
@@ -79,8 +79,72 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
 
                 yield return new WaitForSeconds(0.8f);
-                string info = "";
                 IActionBit bit = Bits.ElementAt(0);
+
+                GameObject coldballObj = Instantiate(skillObj.ColdballPrefab);
+
+                Transform arrow = coldballObj.transform;
+                Vector3 start = weaponObj.ObjectTransform.position;
+                Vector3 end   = BattleField.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
+                float arcHeight = 0.5f;
+                float gravity = -35;
+                arrow.position = start;
+
+                // Determine the peak height relative to the higher point
+                float maxYy = Mathf.Max(start.y, end.y) + arcHeight;
+
+                // Solve vertical velocity needed to reach peak
+                float initialVy = Mathf.Sqrt(-2f * gravity * (maxYy - start.y));
+
+                // Time to reach peak
+                float timeToPeak = -initialVy / gravity;
+
+                // Time from peak to end
+                float timeFromPeakToEnd = Mathf.Sqrt(2f * (maxYy - end.y) / -gravity);
+
+                float totalTime = timeToPeak + timeFromPeakToEnd;
+
+                // Solve horizontal velocity (constant)
+                Vector3 horizontalDisplacement = new Vector3(
+                    end.x - start.x,
+                    0f,
+                    end.z - start.z
+                );
+
+                Vector3 horizontalVelocity = horizontalDisplacement / totalTime;
+
+                // Combine velocities
+                Vector3 velocity = new Vector3(
+                    horizontalVelocity.x,
+                    initialVy,
+                    horizontalVelocity.z
+                );
+
+                float elapsed = 0f;
+
+                while (elapsed < totalTime)
+                {
+                    float dt = Time.deltaTime;
+                    elapsed += dt;
+
+                    // Update position using kinematics
+                    velocity.y += gravity * dt;
+
+                    arrow.position += velocity * dt;
+
+                    // Rotate to align with velocity direction
+                    if (velocity.sqrMagnitude > 0.0001f)
+                    {
+                        arrow.rotation = Quaternion.LookRotation(velocity.normalized);
+                    }
+
+                    yield return null;
+                }
+
+                // Snap exactly to end position
+                arrow.position = end;
+                string info;
+                Destroy(coldballObj);
 
                 bit.Resolve(out info);
                 if (info == "hit")

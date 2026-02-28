@@ -19,12 +19,14 @@ public interface IWeapon
     int InHand {get; } //0 Left, 1 Right, 2 Both, -1 Neither
     float BlockNegation { get; }
     float ParryNegation { get; }
+    int SkillsKnown { get; }
     void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
     void AssignPlayer(Hero p);
     void EquipTo(Hero p, Transform Hand, int handID);
-    List<ISkillObj> GetSkillObjects();
-    List<IReactionSkillObj> GetReactionSkillObjects();
+    IReadOnlyList<ISkillObj> SkillObjs { get; }
+    IReadOnlyList<IReactionSkillObj> ReactionSkillObjs {get; }
+    public void AddSkill(GameObject g);
     IAction GetAction(int i);
     IReaction GetReaction(int i);
 }

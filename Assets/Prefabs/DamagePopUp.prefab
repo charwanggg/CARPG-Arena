@@ -158,6 +158,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   scaleMult: 0.1
+  text: {fileID: 0}
+  text2: {fileID: 0}
 --- !u!114 &4789237870194976123
 MonoBehaviour:
   m_ObjectHideFlags: 0

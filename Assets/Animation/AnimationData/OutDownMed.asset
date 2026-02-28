@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: OutDownMed
   m_EditorClassIdentifier: 
   Left: {fileID: 7400000, guid: 8e9f536bbb720854797004f53897d0dc, type: 2}
-  Right: {fileID: 7400000, guid: 8e9f536bbb720854797004f53897d0dc, type: 2}
+  Right: {fileID: 7400000, guid: 452b485632b0abc42b49f5741670e4b4, type: 2}

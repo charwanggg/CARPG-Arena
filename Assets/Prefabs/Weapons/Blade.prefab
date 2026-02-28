@@ -98,10 +98,8 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
   HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 2c192228a3771ef4b82379462a3281ad, type: 2}
-  weaponTrail: {fileID: 0}
-  skillObjects: []
-  reactionSkillObjects: []
-  objectTransform: {fileID: 3960280430362090794}
+  objectTransform: {fileID: 1637805945973374791}
+  ForceSkillList: []
 --- !u!1 &8787209642334781730
 GameObject:
   m_ObjectHideFlags: 0
