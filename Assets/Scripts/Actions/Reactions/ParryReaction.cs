@@ -40,7 +40,13 @@ public class ParryReaction : IReaction
         {
             Reactor.HandleOnParry();
             Reactor.ChangeActionCount(1);
-            Reactor.CharAnimator.Animator.SetTrigger("Parry");
+            if (weapon.InHand == 0)
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+            } else
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+            }
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
             yield return null;

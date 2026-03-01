@@ -128,7 +128,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                         weaponObj.TriggerHitVFX(BattleField.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
                     }
                 }
-                //Bits.ElementAt(0).Resolve(out info);
+                yield return new WaitForSeconds(0.5f);
             }
         }
 

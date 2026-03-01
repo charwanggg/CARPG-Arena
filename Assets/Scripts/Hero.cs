@@ -423,13 +423,16 @@ public class Hero : MonoBehaviour, ICharacter
         TakeDamage(finalDamage);
 
         float percentMaxHPTaken = (float) finalDamage / MaxHealth;
-        if (finalDamage > 0.25f)
+        if (hit.Reaction == null)
         {
-            charAnimator.Animator.SetTrigger("HitLight");
-        } 
-        else if (finalDamage > 0.01f)
-        {
-            charAnimator.Animator.SetTrigger("HitHeavy");
+            if (finalDamage > 0.25f)
+            {
+                charAnimator.Animator.SetTrigger("HitLight");
+            } 
+            else if (finalDamage > 0.01f)
+            {
+                charAnimator.Animator.SetTrigger("HitHeavy");
+            }
         }
         return finalDamage;
     }

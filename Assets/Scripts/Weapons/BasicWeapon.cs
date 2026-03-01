@@ -38,10 +38,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         get
         {
             int bonusRange = 0;
-            if (Owner != null)
-            {
-                //Implement Range Buffs
-            }
             if (ContainsAttribute(Attribute.Reach))
             {
                 bonusRange += 1;
@@ -53,7 +49,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public Stat ScalingStat => weaponData.scalingStat;
     public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
     public float ParryNegation => weaponData.parryNeg; 
-    public int SkillsKnown
+    public int MaxSkillsKnown
     {
         get
         {
@@ -69,6 +65,8 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             return baseCount;
         }
     }
+
+    public int SkillsKnown => _skillObjs.Count + _reactionSkillObjs.Count;
     public int InHand
     {
         get
@@ -115,7 +113,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
 
     public void EquipTo(Hero p, Transform Hand, int handID)
     {
-        Debug.Log(p + " " + Hand + " " + handID);
         weaponFollow.Initialize(p.ObjectTransform, Hand, handID);
         Owner = p;
         if (ContainsAttribute(Attribute.Light)) p.ReceiveBuff(new LightBuff(this));
@@ -127,6 +124,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     public void AddSkill(GameObject g)
     {
+        if (SkillsKnown >= MaxSkillsKnown) return;
         g.transform.parent = this.transform;
         ISkillObj skObj;
         IReactionSkillObj rskObj;

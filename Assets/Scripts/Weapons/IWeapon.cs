@@ -19,7 +19,7 @@ public interface IWeapon
     int InHand {get; } //0 Left, 1 Right, 2 Both, -1 Neither
     float BlockNegation { get; }
     float ParryNegation { get; }
-    int SkillsKnown { get; }
+    int MaxSkillsKnown { get; }
     void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
     void AssignPlayer(Hero p);

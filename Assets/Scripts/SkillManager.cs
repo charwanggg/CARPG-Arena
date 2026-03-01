@@ -30,8 +30,7 @@ public class SkillManager : MonoBehaviour
     private void GiveWeaponSkillsFromList(IWeapon w, List<GameObject> skills)
     {
         var shuffled = skills.OrderBy(_ => Random.value).ToList();
-        Debug.Log(w + " " + w.SkillsKnown);
-        for (int i = 0; i < Mathf.Min(w.SkillsKnown, shuffled.Count); i++)
+        for (int i = 0; i < Mathf.Min(w.MaxSkillsKnown, shuffled.Count); i++)
         {
             GameObject g = Instantiate(shuffled[i]);
             w.AddSkill(g);

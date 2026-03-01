@@ -14,9 +14,11 @@ public class BlockReaction : IReaction
     public float BonusNegation => _neg; private float _neg;    
     public FocusType ReactionType => FocusType.Block;
     public GameObject Token => TokenManager.Instance.BlockToken;
+    private IWeapon weapon;
     public BlockReaction(Hero p, IWeapon w)
     {
         Reactor = p;
+        weapon = w;
         _neg = w.BlockNegation;
     }
 
@@ -37,7 +39,13 @@ public class BlockReaction : IReaction
         get
         {
             Reactor.HandleOnBlock();
-            Reactor.CharAnimator.Animator.SetTrigger("Block");
+            if (weapon.InHand == 0)
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Block L");
+            } else
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Block R");
+            }
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
         }

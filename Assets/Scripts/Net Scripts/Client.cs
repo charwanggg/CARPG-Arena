@@ -2,7 +2,6 @@ using System;
 using System.Runtime.InteropServices;
 using Unity.Collections;
 using Unity.Networking.Transport;
-using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 public class Client : MonoBehaviour
