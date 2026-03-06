@@ -193,19 +193,7 @@ public class CameraWrapper : MonoBehaviour
         range = 1f;
     }
     
-    private void CameraBehindCharacterRight()
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        } 
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(8f, 67f, 0f);
-        Vector3 localPos = new Vector3(-3.84f, 3.14f, -1.56f);
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, false));
-    }
+    
 
     private void CameraBehindCharacterCenter()
     {
@@ -229,8 +217,22 @@ public class CameraWrapper : MonoBehaviour
             active = null;
         } 
         Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(8f, 114f, 0f);
-        Vector3 localPos = new Vector3(-3.84f, 3.14f, 1.56f);
+        targetRot *= Quaternion.Euler(5f, 114f, 0f);
+        Vector3 localPos = new Vector3(-3.84f, 3f, 1.56f);
+        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
+                            , targetRot, transitionDur, false));
+    }
+
+    private void CameraBehindCharacterRight()
+    {
+        if (active != null)
+        {
+            StopCoroutine(active);
+            active = null;
+        } 
+        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+        targetRot *= Quaternion.Euler(5f, 67f, 0f);
+        Vector3 localPos = new Vector3(-3.84f, 3f, -1.56f);
         active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
                             , targetRot, transitionDur, false));
     }

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5811413764638012744}
   - component: {fileID: 4534527278478244953}
   m_Layer: 0
-  m_Name: Beartrap
+  m_Name: BeartrapSkill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

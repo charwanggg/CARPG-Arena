@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8161624079294589701}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -46,7 +46,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2550014693057231940}
   - component: {fileID: 1393065101796047223}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: HP White Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -133,7 +133,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8043393731186984729}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -171,7 +171,7 @@ GameObject:
   - component: {fileID: 3474509999545044399}
   - component: {fileID: 3448167505976888984}
   - component: {fileID: 6410637153478612866}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -248,7 +248,7 @@ GameObject:
   - component: {fileID: 9121384472623117539}
   - component: {fileID: 3936351402347298945}
   - component: {fileID: 7333730096231845396}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: WorldSpaceHealthBar
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -365,7 +365,7 @@ GameObject:
   - component: {fileID: 5510503827507434084}
   - component: {fileID: 7888675198965602405}
   - component: {fileID: 2543306469035000893}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -438,7 +438,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 924303800123826448}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Container
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -478,7 +478,7 @@ GameObject:
   - component: {fileID: 6483378266444065494}
   - component: {fileID: 6229915514496948387}
   - component: {fileID: 3716792003353397852}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -552,7 +552,7 @@ GameObject:
   m_Component:
   - component: {fileID: 444028812500904218}
   - component: {fileID: 5005292351959492260}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Poise Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -642,7 +642,7 @@ GameObject:
   - component: {fileID: 655383441040733139}
   - component: {fileID: 893736158884397736}
   - component: {fileID: 7779479111169887438}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -715,7 +715,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2284166006708432417}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -753,7 +753,7 @@ GameObject:
   - component: {fileID: 6240341172333828414}
   - component: {fileID: 2508778140545309847}
   - component: {fileID: 4054248740907733408}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -827,7 +827,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4175743907599398594}
   - component: {fileID: 8003021550606730553}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: HP Red Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -918,7 +918,7 @@ GameObject:
   - component: {fileID: 3318368984765839309}
   - component: {fileID: 2189378272155820000}
   - component: {fileID: 665622472478785705}
-  m_Layer: 5
+  m_Layer: 0
   m_Name: Image
   m_TagString: Untagged
   m_Icon: {fileID: 0}
