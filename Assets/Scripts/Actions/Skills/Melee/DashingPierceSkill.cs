@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class DashingPierceSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public DashParticles dashParticles;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Dashing Pierce";
     public float stacks { get; private set; }
@@ -124,11 +124,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 IgnoreUnits buff = new IgnoreUnits();
                 Actor.ReceiveBuff(buff);
-                yield return new WaitForSeconds(0.8f);
-                //AnimationClip clip = skillObj.animData != null ? skillObj.animData : weaponObj.BasicAttackAnimation;
-                //Actor.CharAnimator.PlayAnim(clip);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                yield return new WaitForSeconds(0.45f);
+               
 
                 // move to destination
+                skillObj.dashParticles.StartPlaying(Actor.ObjectTransform);
                 AOEHit hb = (AOEHit) Bits[0];
                 Debug.Log("Movebits" + Bits.Count);
                 for (int i = 1; i < Bits.Count; i++)
@@ -164,6 +165,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                     Actor.ObjectTransform.position = end;
                 }
                 Actor.RemoveBuff(buff);
+                skillObj.dashParticles.StopPlaying();
             }
         }
 

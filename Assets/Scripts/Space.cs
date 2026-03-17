@@ -25,11 +25,11 @@ public class Space : MonoBehaviour
         if ((boardPosition.y % 2 == 0 && boardPosition.x % 2 == 0) ||
         (boardPosition.y % 2 == 1 && boardPosition.x % 2 == 1))
         {
-            this.GetComponent<MeshRenderer>().materials = new Material[] { mat1 };
+            this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat1 };
         }
         else
         {
-            this.GetComponent<MeshRenderer>().materials = new Material[] { mat2 };
+            this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat2 };
         }
     }
 
