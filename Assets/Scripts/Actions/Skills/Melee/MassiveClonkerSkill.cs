@@ -78,9 +78,8 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
                 yield return new WaitForSeconds(0.8f);
 
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                //skillObj.SlashVFX.Play();
+                //skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);

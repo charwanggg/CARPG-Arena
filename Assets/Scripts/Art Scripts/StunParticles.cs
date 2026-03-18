@@ -9,6 +9,7 @@ public class StunParticles : MonoBehaviour
     public float speed = 2f;
     public float starSpinSpeed = 2f;
     float angle;
+    public float nextStopTime;
     void Start()
     {
         
@@ -17,6 +18,10 @@ public class StunParticles : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Time.time > nextStopTime)
+        {
+            this.gameObject.SetActive(false);
+        }
         angle += speed * Time.deltaTime;
 
         Vector3 posA = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
@@ -38,8 +43,9 @@ public class StunParticles : MonoBehaviour
         Star2.transform.GetChild(0).rotation = finalRotation;
     }
 
-    public void Play()
+    public void PlayFor(float f)
     {
-        
+        this.gameObject.SetActive(true);
+        nextStopTime = Time.time + f;
     }
 }

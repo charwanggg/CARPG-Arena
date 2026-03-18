@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Mathematics;
 using UnityEngine;
 
 
@@ -203,6 +204,10 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
+    //COSMETIC
+
+    private StunParticles stunParticles;
+
     /*BOARD*/
     public Vector2Int BoardPosition { get; private set; }
     public bool IsObstacleTo(IBoardEntity b)
@@ -244,6 +249,9 @@ public class Hero : MonoBehaviour, ICharacter
             }
         };
         
+        stunParticles = Instantiate(TokenManager.Instance.StunVFX, this.ObjectTransform);
+        stunParticles.transform.position = this.ObjectTransform.position + new Vector3(0, 3, 0);
+        stunParticles.gameObject.SetActive(false);
         
         OnRoundStart += (a) => ResetActionCount();
         
@@ -808,7 +816,11 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    public void Stun(int a) { ActionCount -= a; }
+    public void Stun(int a) { 
+        stunParticles.PlayFor(a);
+        ChangeActionCount(-a);
+    }
+    
     public void ResetActionCount()
     {
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
