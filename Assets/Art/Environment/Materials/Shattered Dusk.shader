@@ -289,7 +289,7 @@ Shader "Custom/URP/SimpleGradientSkybox"
                 else 
                 {
                     float t1 = (worldDir.x - border + thickness)/thickness/2;
-                    t1 = clamp(0.0, 1.0, pow(t1, 1.7));
+                    t1 = pow(clamp(0.0, 1.0, t1), 1.7);
                     skyCol = lerp(nightCol, dayCol, t1);
                 }
 

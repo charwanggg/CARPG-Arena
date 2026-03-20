@@ -205,8 +205,8 @@ public class Hero : MonoBehaviour, ICharacter
     }
 
     //COSMETIC
-
     private StunParticles stunParticles;
+    private DashParticles dashParticles;
 
     /*BOARD*/
     public Vector2Int BoardPosition { get; private set; }
