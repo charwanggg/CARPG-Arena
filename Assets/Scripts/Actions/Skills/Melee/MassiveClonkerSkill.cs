@@ -99,7 +99,8 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         }
         public void TargetCharacter(ITargetable target)
         {
-            if (target is ICharacter targetCharacter && targetCharacter.TeamID != Actor.TeamID)
+            if (target is ICharacter targetCharacter && targetCharacter.TeamID != Actor.TeamID
+                && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
             {
                 Target = target;
                 CreateBits();
