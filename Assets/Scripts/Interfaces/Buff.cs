@@ -50,5 +50,6 @@ public enum BuffType
     RangeSet,
     Immobilize,
     Ghost,
+    Dazed,
     Other,
 }
