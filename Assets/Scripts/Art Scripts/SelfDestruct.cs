@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class SelfDestruct : MonoBehaviour
 {
-    [SerializeField] private float DestroyAfter = 2f;
+    public float DestroyAfter = 2f;
     private float startTime;
     void Start()
     {

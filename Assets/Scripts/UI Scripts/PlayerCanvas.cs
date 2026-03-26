@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Mathematics;
 using Unity.VisualScripting;
+using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -35,8 +37,12 @@ public class PlayerCanvas : MonoBehaviour
 
     [Header("Turn Declaration")]
     [SerializeField] private Transform turnDeclarationContent;
+    [SerializeField] private CustomHorizontalLayout chl;
     [SerializeField] private GameObject turnDeclaration;
     [SerializeField] private ReactionCanvas reactionCanvas;
+    [SerializeField] private Camera thisCamera;
+    [SerializeField] private GameObject addTrail;
+    [SerializeField] private GameObject removalBurst;
     private Hero AssignedCharacter;
     private Hero[] players;
     private UINameCard[] nameCards;
@@ -102,7 +108,7 @@ public class PlayerCanvas : MonoBehaviour
         }
  
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
-        AssignedCharacter.OnRemoveAction += (a) => UpdateTurnDeclaration();
+        AssignedCharacter.OnRemoveAction += (a) => RemoveTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
 
         AssignedCharacter.OnTurnPrompt += () =>
@@ -138,6 +144,8 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
         rightHand.ToggleTo(-1);
         ToggleNameCardTo(-1);
+
+        tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
     }
     void Update()
     {
@@ -269,6 +277,7 @@ public class PlayerCanvas : MonoBehaviour
         whiteBarCoroutine[playerID] = null;
     }
 
+    Dictionary<GameObject, AddTokenTrail> tokenToTrail;
     public void AddTurnDeclaration(IAction a)
     {
         if (a.Token == null)
@@ -277,16 +286,64 @@ public class PlayerCanvas : MonoBehaviour
         }
         else
         {
-            Instantiate(a.Token, turnDeclarationContent);
+            GameObject token = Instantiate(a.Token, turnDeclarationContent);
+            chl.Add(token);
+            GameObject trail = Instantiate(addTrail, this.transform);
+            AddTokenTrail att = trail.GetComponent<AddTokenTrail>();
+            tokenToTrail[token] = att;
+
+            RectTransform rect = this.GetComponent<RectTransform>();
+            Vector2 start;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                rect,
+                Input.mousePosition,
+                thisCamera,
+                out start
+            );
+
+            Vector2 end;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                rect,
+                RectTransformUtility.WorldToScreenPoint(null, token.transform.position),
+                null,
+                out end
+            );
+            // Vector2 end = token.GetComponent<RectTransform>().position;
+            Debug.Log(start + " "  + end);
+            att.Init(start, end, token);
+            token.SetActive(false);
         }
     }
-
     public void UpdateTurnDeclaration()
     {
         ClearTurnDeclaration();
         foreach (IAction a in AssignedCharacter.DeclaredTurn)
         {
             AddTurnDeclaration(a);
+        }
+    }
+
+    public void RemoveTurnDeclaration()
+    {
+        if (turnDeclarationContent.childCount > 0)
+        {
+            GameObject toRemove = turnDeclarationContent.GetChild(turnDeclarationContent.childCount - 1).gameObject;
+            GameObject removalParticles = Instantiate(removalBurst, this.transform);
+            if (tokenToTrail[toRemove] != null)
+            {
+                removalParticles.transform.position = tokenToTrail[toRemove].transform.position;
+            } 
+            else
+            {
+                removalParticles.transform.position = toRemove.transform.position;
+            }
+
+            if (tokenToTrail.ContainsKey(toRemove))
+            {
+                tokenToTrail.Remove(toRemove);
+            }
+
+            chl.RemoveLast();
         }
     }
 
