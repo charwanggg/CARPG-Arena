@@ -65,13 +65,22 @@ public class Server : MonoBehaviour
         if (!isActive)
             return;
 
-        //KeepAlive();
+        KeepAlive();
 
         driver.ScheduleUpdate().Complete();
 
         CleanupConnections();
         AcceptNewConnections();
         UpdateMessagePump();
+    }
+
+    private void KeepAlive()
+    {
+        if (Time.time - lastKeepAlive > 1.0f / keepAliveTickRate)
+        {
+            lastKeepAlive = Time.time;
+            Broadcast(new NetKeepAlive());
+        }
     }
 
     private void CleanupConnections()
@@ -134,7 +143,7 @@ public class Server : MonoBehaviour
     {
         DataStreamWriter writer;
         driver.BeginSend(connection, out writer);
-        // msg.Serialize(ref writer);
+        msg.Serialize(ref writer);
         driver.EndSend(writer);
     }
 }

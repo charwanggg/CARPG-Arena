@@ -12,7 +12,7 @@ public enum OpCode : byte
 
 public class NetMessage
 {
-    public OpCode Code { get; private set; }
+    public OpCode Code { get; protected set; }
 
     public virtual void Serialize(ref DataStreamWriter writer)
     {

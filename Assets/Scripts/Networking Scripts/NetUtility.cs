@@ -1,21 +1,11 @@
 using System;
-using System.Diagnostics;
 using System.Net.Security;
 using Unity.Networking.Transport;
 using UnityEngine;
 
-public enum OpCode : byte
-{ 
-    KEEP_ALIVE = 1,
-    WELCOME = 2,
-    START_GAME = 3,
-    MAKE_MOVE = 4,
-    REMATCH = 5
-}
-
 public static class NetUtility
 {
-    public static void OnData(DataStreamReader stream, NetworkConnection cnn, Server server = null)
+    public static void OnData(Unity.Collections.DataStreamReader stream, NetworkConnection cnn, Server server = null)
     {
         NetMessage msg = null;
         var opCode = (OpCode)stream.ReadByte();
