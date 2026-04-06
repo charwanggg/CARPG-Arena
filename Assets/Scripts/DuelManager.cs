@@ -1,7 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Security;
 using Unity.VisualScripting;
+using Unity.Networking.Transport;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -406,4 +408,59 @@ public class DuelManager : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.25f);
         Time.timeScale = 1f;
     }
-} 
+
+    //Networking stuff
+
+    private int playerCount = -1;
+    private int currentTeam = -1;
+
+    private void RegisterEvents()
+    {
+        NetUtility.S_WELCOME += OnWelcomeServer;
+
+        NetUtility.C_WELCOME += OnWelcomeClient;
+        NetUtility.C_START_GAME += OnStartGameClient;
+    }
+    private void UnRegisterEvents()
+    {
+        
+    }
+
+    //Server
+    private void OnWelcomeServer(NetMessage msg, NetworkConnection cnn)
+    {
+        //Client connected
+        NetWelcome nw = msg as NetWelcome;
+
+        //Assign team
+        nw.assignedTeam = ++playerCount;
+
+        //Return back to client with assigned team
+        Server.Instance.SendToClient(cnn, nw);
+
+        if (playerCount == 1)
+        {
+            Server.Instance.Broadcast(new NetStartGame());
+        }
+    }
+
+    //Client
+    private void OnWelcomeClient(NetMessage msg)
+    {
+        //Receive connection message
+        NetWelcome nw = msg as NetWelcome;
+
+        //Assign team
+        currentTeam = nw.assignedTeam;
+
+        Debug.Log("Connected to server. Assigned team: " + currentTeam);
+    }
+
+    private void OnStartGameClient(NetMessage msg)
+    {
+        //Receive start game message
+        Debug.Log("Received start game message from server. Starting game...");
+        //Load arena scene and start game
+        //Set players properly based on assigned team
+    }
+}
