@@ -9,10 +9,10 @@ public class BasicAttackCard : MonoBehaviour
     [SerializeField] private TextMeshProUGUI BasicAttack;
     [SerializeField] private TextMeshProUGUI ActionCount;
     [SerializeField] private TextMeshProUGUI damage;
-    [SerializeField] private UnderlineButton underlineButton;
+    [SerializeField] private UnderlineSelectButton underlineButton;
     private IWeapon weapon;
     private PlayerController playerController;
-    public void InitializeCard(PlayerController pc, IWeapon w, int weaponID)
+    public void InitializeCard(PlayerController pc, IWeapon w, WeaponCard wc)
     {
         playerController = pc;
         weapon = w;
@@ -20,8 +20,11 @@ public class BasicAttackCard : MonoBehaviour
         ActionCount.text = w.WeaponInfo.baActionCount + "A";
         damage.text = w.AD + "";
 
-        int abilityID = 10 * weaponID;
-
-        underlineButton.OnClickEvent.AddListener(() => playerController.OnAbilityPressed(abilityID));
+        //int abilityID = 10 * weaponID;
+        IAction a = w.GetAction(0);
+        underlineButton.OnClickEvent.AddListener(() => {
+            playerController.OnAbilityPressed(a);
+            wc.SetActiveButton(this.underlineButton);
+            });
     }
 }

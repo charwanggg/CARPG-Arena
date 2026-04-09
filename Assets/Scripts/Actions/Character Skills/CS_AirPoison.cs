@@ -68,7 +68,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             }
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             if (target is ICharacter c)
             {
@@ -77,7 +77,10 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         }
 
         public bool isInputComplete => Target != null;
-
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

@@ -184,7 +184,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(skillObj.animClip);
 
-                skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
@@ -212,7 +211,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             Target = target;
             CreateBits();
@@ -222,11 +221,15 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             StellarBlitz ret = new StellarBlitz(weaponObj, Token, skillObj, lockedStage);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             return ret;
         }
         public bool isInputComplete => (Target != null);
 
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

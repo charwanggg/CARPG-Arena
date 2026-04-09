@@ -225,7 +225,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             Target = target;
             CreateBits();
@@ -235,12 +235,15 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             WildBarrage ret = new WildBarrage(weaponObj, Token, skillObj, lockedStage, ActionCost, STMCost);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             return ret;
         }
 
         public bool isInputComplete => (Target != null);
-
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

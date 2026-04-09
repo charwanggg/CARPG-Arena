@@ -97,7 +97,10 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         }
 
         public bool isInputComplete => true;
-
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleMovementInput(dodgeMove);

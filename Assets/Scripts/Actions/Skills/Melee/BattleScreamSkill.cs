@@ -80,6 +80,11 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             return new BattleScream(weaponObj, Token, skillObj);
         }
         public bool isInputComplete => true;
+
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc) { }
         public void InitializeInput(PlayerController pc)
         {

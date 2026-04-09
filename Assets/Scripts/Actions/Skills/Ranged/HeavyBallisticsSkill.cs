@@ -102,7 +102,10 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                 }
             }
         }
-
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);
@@ -117,7 +120,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             return new HeavyBallistics(weaponObj, Token, skillObj);
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             Target = target;
             CreateBits();

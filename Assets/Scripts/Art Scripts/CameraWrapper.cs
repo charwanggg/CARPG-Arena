@@ -280,7 +280,7 @@ public class CameraWrapper : MonoBehaviour
         // Snap exactly at the end
         moved.position = targetPos;
         moved.rotation = targetRot;
-        isFreeControl = b;
+        isFreeControl = false;
     }
 
     private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)

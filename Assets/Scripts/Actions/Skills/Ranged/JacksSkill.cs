@@ -18,7 +18,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new Jacks(weaponObj, SkillToken, this);
+        return new Jacks(weaponObj, this);
     }
 
     private class Jacks : IAction, Movement, MovementAim
@@ -83,7 +83,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
             return mhelper.Starting;
         }
         private float AmimationMoveSpeed;
-        internal Jacks(IWeapon wObj, GameObject t, JacksSkill skObj)
+        internal Jacks(IWeapon wObj, JacksSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -135,11 +135,15 @@ public class JacksSkill : MonoBehaviour, ISkillObj
 
         public IAction Copy()
         {
-            Jacks ret = new Jacks(weaponObj, Token, skillObj);
+            Jacks ret = new Jacks(weaponObj, skillObj);
             return ret;
         }
 
         public bool isInputComplete => true;
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleMovementInput(this);

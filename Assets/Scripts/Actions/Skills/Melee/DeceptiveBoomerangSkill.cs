@@ -205,7 +205,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             Target = target;
             CreateBits();
@@ -214,11 +214,15 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             DeceptiveBoomerang ret = new DeceptiveBoomerang(weaponObj, skillObj);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             return ret;
         }
 
         public bool isInputComplete => (Target != null);
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

@@ -95,7 +95,6 @@ public class SquareIndicator : Indicator
         
         float iniVal = 0.6f;
         float dip = 0.3f;
-        float elapsed = 0f;
         float duration = 0.2f;
         float t = 0f;
         float value = iniVal;

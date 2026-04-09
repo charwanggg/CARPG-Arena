@@ -126,6 +126,10 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             }
         }
         public bool isInputComplete => true;
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSpaceSelection(this);

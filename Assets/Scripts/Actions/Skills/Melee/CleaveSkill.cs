@@ -152,6 +152,10 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => (targetDirection != null);
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HanldeOriginate(this);

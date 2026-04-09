@@ -57,6 +57,10 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
         return false;
     }
     public bool isInputComplete => true;
+    public IInputHandler GetInputHandler()
+    {
+        return null;
+    }
     public void HandleInput(PlayerController pc)
     {
         pc.HandleMovementInput(dodgeMove);

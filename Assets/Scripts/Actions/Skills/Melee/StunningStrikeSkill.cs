@@ -84,6 +84,10 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => true;
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
         }

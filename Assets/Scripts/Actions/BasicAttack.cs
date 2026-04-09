@@ -64,7 +64,7 @@ public class BasicAttack : IAction, SingleTarget
     }
 
     public IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(weaponObj, Bits);
-    public void TargetCharacter(ITargetable t)
+    public void TargetTargetable(ITargetable t)
     {
         Target = t;
     }
@@ -72,11 +72,15 @@ public class BasicAttack : IAction, SingleTarget
     public IAction Copy()
     {
         BasicAttack baCopy = new BasicAttack(Actor, weaponObj, weaponAttack, Token);
-        baCopy.TargetCharacter(this.Target);
+        baCopy.TargetTargetable(this.Target);
         return baCopy;
     }
 
     public bool isInputComplete => (Target != null);
+    public IInputHandler GetInputHandler()
+    {
+        return new SingleTargetInput(this);
+    }
     public void HandleInput(PlayerController pc)
     {
         pc.HandleSingleTarget(this);

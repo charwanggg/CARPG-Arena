@@ -1,8 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using UnityEngine;
 
 public class JumpAction : IAction
 {
@@ -35,6 +33,11 @@ public class JumpAction : IAction
     }
 
     public bool isInputComplete => true;
+
+    public IInputHandler GetInputHandler()
+    {
+        return null;
+    }
 
     public void HandleInput(PlayerController pc)
     {

@@ -59,6 +59,10 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     }
 
     public bool isInputComplete => true;
+    public IInputHandler GetInputHandler()
+    {
+        return null;
+    }
     public void HandleInput(PlayerController pc)
     {
         pc.HandleSpaceSelection(this);

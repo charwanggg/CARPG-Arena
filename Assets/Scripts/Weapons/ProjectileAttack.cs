@@ -12,6 +12,8 @@ public class ProjectileAttack : WeaponAttack
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
         ICharacter Actor = weapon.Owner;
+        Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
+        Actor.FaceTransform(t);
         Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 
@@ -20,7 +22,7 @@ public class ProjectileAttack : WeaponAttack
         SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 
         Vector3 start = weapon.ObjectTransform.position - new Vector3(0, 0.45f, 0);
-        Vector3 end = hb.Target.ObjectTransform.position;
+        Vector3 end = t.position;
         end.y = start.y;
 
         bullet.transform.position = start;

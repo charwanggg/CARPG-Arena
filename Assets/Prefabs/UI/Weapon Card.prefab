@@ -135,6 +135,7 @@ MonoBehaviour:
   skillCardPrefab: {fileID: 2437617308255940950, guid: 05486b8883186ea47be446cc2b86bfb8, type: 3}
   reactionCardPrefab: {fileID: 8313367477650466621, guid: ece46ad03076686469b9cd1acc9c80a5, type: 3}
   container: {fileID: 7787525631871567227}
+  slidingCanvas: {fileID: 4863870961970497415}
 --- !u!114 &4863870961970497415
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -148,7 +149,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   closeDeltaPos: {x: 300, y: 0}
-  cg: {fileID: 0}
   closeScale: 0.8
   animDuration: 0.2
   animCurve:

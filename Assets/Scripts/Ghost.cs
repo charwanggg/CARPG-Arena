@@ -97,10 +97,9 @@ public class Ghost : MonoBehaviour
     public bool TryPerformAction(IAction hovered)
     {
         int actualActionCost = hovered.ActionCost;
-        stateStack.Push(CurrentState);
+        
         GhostState statePostAction = Copy(CurrentState);
-        CurrentState = statePostAction; 
-
+        
         for (int i = Buffs.Count - 1; i >= 0; i--)
         {
             Buff b = Buffs[i];
@@ -116,6 +115,9 @@ public class Ghost : MonoBehaviour
 
         //Debug.Log
         if (actualActionCost <= ActionCount && hovered.STMCost <= STM) {
+            stateStack.Push(CurrentState);
+            CurrentState = statePostAction; 
+            
             STM -= hovered.STMCost;
             ActionCount -= actualActionCost;
             if (hovered is InstantResolution ir)
@@ -125,7 +127,8 @@ public class Ghost : MonoBehaviour
             if (hovered is Movement m)
             {
                 MoveTo(m.Destination);
-            }
+            }           
+            
             return true;
         }
         return false;
@@ -158,14 +161,14 @@ public class Ghost : MonoBehaviour
         // // ActionCount = CurrentState.ActionCount;
         // MoveTo(CurrentState.BoardPosition);
 
-         Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
+        //Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
         GhostState prev = stateStack.Pop();
         CurrentState = prev;
-        Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
+        //Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
         STM = CurrentState.STM;
         ActionCount = CurrentState.ActionCount;
-        Debug.Log(CurrentState.BoardPosition + " " + character.BoardPosition);
-        Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
+        // Debug.Log(CurrentState.BoardPosition + " " + character.BoardPosition);
+        // Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
         MoveTo(CurrentState.BoardPosition);
     }
 

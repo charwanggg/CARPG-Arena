@@ -8,18 +8,19 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 {
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI actionCountAndStamina;
-    [SerializeField] private UnderlineButton button;
+    [SerializeField] private UnderlineSelectButton button;
 
     private bool isAction;
     private IAction skillAction;
     private IReaction skillReaction;
     private PlayerController playerController;
     private int ID;
-    public void InitializeCard(PlayerController pc, int id)
+    public void InitializeCard(PlayerController pc, IWeapon w, WeaponCard wc, int id)
     {
         playerController = pc;
         ID = id;
-        skillAction = playerController.AssignedCharacter.GetActionByID(id);
+        //skillAction = playerController.AssignedCharacter.GetActionByID(id);
+        skillAction = w.GetAction(id);
         skillName.text = skillAction.Name.ToUpper();
         actionCountAndStamina.text = skillAction.ActionCost + "A "
             + skillAction.STMCost + "STM";
@@ -30,7 +31,8 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         {
             usedThisHover = true;
             playerController.ghost.STM += skillAction.STMCost;
-            playerController.OnAbilityPressed(id);
+            playerController.OnAbilityPressed(skillAction);
+            wc.SetActiveButton(button);
         });
         isAction = true;
     }

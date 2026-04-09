@@ -172,13 +172,18 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             DashingPierce ret = new DashingPierce(weaponObj, skillObj);
-            ret.TargetDirection(targetDirection);
-            ret.TargetSpace(targetSpace);
+            // ret.TargetDirection(targetDirection);
+            // ret.TargetSpace(targetSpace);
             return ret;
         }
 
         public bool isInputComplete => targetSpace != null;
         private PlayerController pc;
+
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             this.pc = pc;
@@ -191,7 +196,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         }
     }
 
-     private class IgnoreUnits : Buff
+    private class IgnoreUnits : Buff
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;

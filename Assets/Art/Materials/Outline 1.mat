@@ -41,7 +41,7 @@ Material:
     - _Fresnel_Power: 0
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Size: 0.02
+    - _Size: 0
     m_Colors:
     - _Color: {r: 1, g: 0.021418704, b: 0, a: 0}
   m_BuildTextureStacks: []

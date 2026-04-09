@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class WeaponSelector : MonoBehaviour
+public class WeaponCanvas : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     Hero AssignedCharacter;
@@ -12,14 +12,15 @@ public class WeaponSelector : MonoBehaviour
 
     [Header("Prefabs")]
     [SerializeField] WeaponCard weaponCardPrefab;
+    [SerializeField] WeaponCardContainer weaponCardContainerPrefab;
     [SerializeField] UnderlineButton buttonPrefab;
     UnderlineButton[] weaponButtons;
-    private Dictionary<IWeapon, WeaponCard> weaponsInBag;
+    private Dictionary<IWeapon, WeaponCardContainer> weaponsInBag;
 
     public void InitializeWeaponSelector(Hero character, PlayerController pc)
     {
         AssignedCharacter = character;
-        weaponsInBag = new Dictionary<IWeapon, WeaponCard>();
+        weaponsInBag = new Dictionary<IWeapon, WeaponCardContainer>();
         InstantiateWeaponCards(pc);
         UpdateWeaponSelector(pc);
     }
@@ -31,8 +32,8 @@ public class WeaponSelector : MonoBehaviour
         {
             if (weapon != null)
             {
-                WeaponCard g = Instantiate(weaponCardPrefab, weaponsInBagLayout);
-                g.InitializeWeaponCard(pc, weapon, i + 1);
+                WeaponCardContainer g = Instantiate(weaponCardContainerPrefab, weaponsInBagLayout);
+                g.Initialize(weapon, pc);
                 weaponsInBag[weapon] = g;
                 i++;
             }
@@ -41,18 +42,9 @@ public class WeaponSelector : MonoBehaviour
     public void UpdateWeaponSelector(PlayerController pc)
     {
         int i = 0;
-        // for (i = transform.childCount - 1; i >= 0; i--)
-        // {
-        //     Destroy(transform.GetChild(i).gameObject);
-        // }
-
-        // i = 0;
-        // // canvasToggler.canvases = new SlidingCanvas[AssignedCharacter.Hands.Count];
-        // // weaponButtons = new UnderlineButton[AssignedCharacter.Hands.Count];
-
         foreach (IWeapon weapon in AssignedCharacter.Hands)
         {
-            weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout);
+            weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
             i++;
         }
     }

@@ -132,6 +132,10 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => true;
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HanldeOriginate(this);

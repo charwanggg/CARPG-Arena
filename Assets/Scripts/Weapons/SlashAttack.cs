@@ -12,6 +12,7 @@ public class SlashAttack : WeaponAttack
     {
         ICharacter Actor = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
+        Actor.FaceTransform(t);
         Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 

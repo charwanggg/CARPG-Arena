@@ -9,7 +9,7 @@ public interface CardinalAiming
 public interface SingleTarget
 {
     ITargetable Target {get;}
-    void TargetCharacter(ITargetable target);
+    void TargetTargetable(ITargetable target);
 }
 
 public interface Originate

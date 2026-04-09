@@ -63,6 +63,11 @@ public class SprintAction : IAction, Movement, MovementAim
     }
 
     public bool isInputComplete => true;
+
+    public IInputHandler GetInputHandler()
+    {
+        return new MovementInput(this);
+    }
     public void HandleInput(PlayerController pc)
     {
         pc.HandleMovementInput(this);

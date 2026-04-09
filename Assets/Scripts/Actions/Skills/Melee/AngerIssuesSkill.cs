@@ -87,6 +87,11 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         {
             pc.DefaultInitializeInput(this);
         }
+
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
     }
     private class AngerIssuesBuff : Buff
     {

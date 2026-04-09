@@ -87,17 +87,20 @@ public class AddTokenTrail : MonoBehaviour
 
     void Update()
     {
-        distanceTravelled += speed * Time.deltaTime;
-
-        float targetDist = Mathf.Min(distanceTravelled, totalLength);
-
-        float t = GetTFromDistance(targetDist);
-
-        rt.anchoredPosition = QuadraticBezier(start, control, end, t);
-
-        if (distanceTravelled >= totalLength && !Arrived)
+        if (!Arrived)
         {
-            OnArrive();
+            distanceTravelled += speed * Time.deltaTime;
+
+            float targetDist = Mathf.Min(distanceTravelled, totalLength);
+
+            float t = GetTFromDistance(targetDist);
+
+            rt.anchoredPosition = QuadraticBezier(start, control, end, t);
+
+            if (distanceTravelled >= totalLength && !Arrived)
+            {
+                OnArrive();
+            }
         }
     }
 
@@ -127,16 +130,25 @@ public class AddTokenTrail : MonoBehaviour
                Mathf.Pow(t, 2) * c;
     }
 
+    public void Stop()
+    {
+        Arrived = true;
+        StartCoroutine(DestroyCoroutine());
+    }
+
     void OnArrive()
     {
         Arrived = true;
+        if (token != null)
+        {
+            Instantiate(AddPopRing, token.transform);
+            token.SetActive(true);
+        }
         StartCoroutine(DestroyCoroutine());
     }
     
     private IEnumerator DestroyCoroutine()
     {
-        Instantiate(AddPopRing, token.transform);
-        token.SetActive(true);
         yield return new WaitForSeconds(0.3f);
         Destroy(this.gameObject);
     }

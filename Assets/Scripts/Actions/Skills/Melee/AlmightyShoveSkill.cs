@@ -109,7 +109,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             }
         }
         private int inputState;
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             if (target != null)
             {
@@ -137,12 +137,16 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             AlmightyShove ret = new AlmightyShove(weaponObj, skillObj);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             ret.TargetSpace(targetLocation);
             return ret;
         }
         public bool isInputComplete => (inputState == 2);
 
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

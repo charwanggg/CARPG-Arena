@@ -106,6 +106,10 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
 
         private int currState = 0;
         public bool isInputComplete => currState == 2;
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSpaceSelection(this);

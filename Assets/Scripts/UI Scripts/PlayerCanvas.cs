@@ -22,8 +22,8 @@ public class PlayerCanvas : MonoBehaviour
     public CanvasToggler rightHand;
 
     [Header("Weapon Canvas")]
-    [SerializeField] private WeaponSelector weaponSelector;
-    [SerializeField] private WeaponSelector weaponSelectorForReactions;
+    [SerializeField] private WeaponCanvas weaponCanvas;
+    [SerializeField] private WeaponCanvas weaponSelectorForReactions;
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
@@ -93,7 +93,7 @@ public class PlayerCanvas : MonoBehaviour
             nameCards[i].ResetSliders(players[i]);
         }
 
-        weaponSelector.InitializeWeaponSelector(AssignedCharacter, pc);
+        weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
         weaponSelectorForReactions.InitializeWeaponSelectorForReactions(AssignedCharacter, pc);
 
         if (AssignedCharacter.CharacterSkill != null)
@@ -102,7 +102,7 @@ public class PlayerCanvas : MonoBehaviour
             {
                 int skillID = i + 100;
                 SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
-                charSkillCard.InitializeCard(pc, skillID);
+                //charSkillCard.InitializeCard(pc, skillID);
             }
             soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
         }
@@ -309,7 +309,7 @@ public class PlayerCanvas : MonoBehaviour
                 out end
             );
             // Vector2 end = token.GetComponent<RectTransform>().position;
-            Debug.Log(start + " "  + end);
+            //Debug.Log(start + " "  + end);
             att.Init(start, end, token);
             token.SetActive(false);
         }
@@ -332,6 +332,7 @@ public class PlayerCanvas : MonoBehaviour
             if (tokenToTrail[toRemove] != null)
             {
                 removalParticles.transform.position = tokenToTrail[toRemove].transform.position;
+                tokenToTrail[toRemove].Stop();
             } 
             else
             {

@@ -77,6 +77,10 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => true;
+        public IInputHandler GetInputHandler()
+        {
+            return null;
+        }
         public void HandleInput(PlayerController pc)
         {
         }
@@ -84,6 +88,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         {
             pc.DefaultInitializeInput(this);
         }
+        
     }
     
     private class GalestepBuff : Buff

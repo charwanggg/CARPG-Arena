@@ -8,6 +8,7 @@ public class IndicatorManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private GameObject squareIndicatorPrefab;
     [SerializeField] private GameObject lineIndicatorPrefab;
+    [SerializeField] private GameObject cylinderIndicatorPrefab;
     public Dictionary<string, Indicator> indicators = new Dictionary<string, Indicator>();
     void Awake()
     {
@@ -35,6 +36,10 @@ public class IndicatorManager : MonoBehaviour
                 g = TryGetIndicatorFromPool(indType);
                 indicators.Add(name, g.GetComponent<Indicator>());
                 break;
+            case IndicatorType.Cylinder:
+                g = TryGetIndicatorFromPool(indType);
+                indicators.Add(name, g.GetComponent<Indicator>());
+                break;
             default: break;
         }
     }
@@ -59,6 +64,13 @@ public class IndicatorManager : MonoBehaviour
                         return ind.gameObject;
                     }
                     break;
+                case IndicatorType.Cylinder:
+                    if (ind is CylinderIndicator)
+                    {
+                        indicatorPool.Remove(ind);
+                        return ind.gameObject;
+                    }
+                    break;
                 default: break;
             }
         }
@@ -69,6 +81,8 @@ public class IndicatorManager : MonoBehaviour
                 return Instantiate(squareIndicatorPrefab, transform);
             case IndicatorType.Line:
                 return Instantiate(lineIndicatorPrefab, transform);
+            case IndicatorType.Cylinder:
+                return Instantiate(cylinderIndicatorPrefab, transform);
             default: return null;
         }
     }
@@ -148,4 +162,5 @@ public enum IndicatorType
 {
     Square,
     Line,
+    Cylinder,
 }

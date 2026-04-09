@@ -60,14 +60,18 @@ public class MoveAction : IAction, Movement, MovementAim
     public IAction Copy()
     {
         MoveAction copy = new MoveAction((Hero) Actor);
-        foreach (IActionBit b in Bits)
-        {
-            copy.PathTo(((MoveBit)b).destination);
-        }
+        // foreach (IActionBit b in Bits)
+        // {
+        //     copy.PathTo(((MoveBit)b).destination);
+        // }
         return copy;
     }
 
     public bool isInputComplete => true;
+    public IInputHandler GetInputHandler()
+    {
+        return new MovementInput(this);
+    }
     public void HandleInput(PlayerController pc)
     {
         pc.HandleMovementInput(this);

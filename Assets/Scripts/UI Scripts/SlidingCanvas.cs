@@ -17,6 +17,7 @@ public class SlidingCanvas : MonoBehaviour
     private float t = 1;
     private Vector3 closeScaleV; 
     private float lastOpenTime;
+    public event System.Action OnOpen; 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
@@ -67,6 +68,7 @@ public class SlidingCanvas : MonoBehaviour
         gameObject.SetActive(true);
         cg.blocksRaycasts = true;
         isOpen = true;
+        OnOpen?.Invoke();
     }
 
     public void Close()

@@ -104,7 +104,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             Target = target;
             CreateBits();
@@ -113,10 +113,15 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             SparklingFirework ret = new SparklingFirework(weaponObj, Token, skillObj);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             return ret;
         }
         public bool isInputComplete => (Target != null);
+
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
         public void HandleInput(PlayerController pc)
         {
             pc.HandleSingleTarget(this);

@@ -73,7 +73,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ITargetable t)
+        public void TargetTargetable(ITargetable t)
         {
             if (t is ICharacter tc)
             {
@@ -84,7 +84,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             BattleReady ret = new BattleReady(weaponObj, Token, skillObj);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             return ret;
         }
         public bool isInputComplete => (Target != null);
@@ -96,8 +96,13 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
         {
             pc.DefaultInitializeInput(this);
         }
+
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
     }
-    private class BattleReadyBuff : Buff, ITriggeredEvent
+    private class BattleReadyBuff : Buff
     {
         public float DamagePercentModifier { get; private set; }    
         public float DamageNegationModifier { get; private set; }   
@@ -151,18 +156,5 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 Debug.Log("Battle Ready Removed");
             }
         }
-        
-        public IEnumerator EventCoroutine
-        {
-            get
-            {
-                yield return new WaitForSeconds(0.5f);
-                Debug.Log("EVENT: Battle Ready");
-                //apply buffs to buffedCharacter.
-                yield return new WaitForSeconds(0.5f);
-            }
-        }
-
-        public float Modifier => throw new System.NotImplementedException();
     }
 }

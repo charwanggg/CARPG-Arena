@@ -351,6 +351,7 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action<List<IAction>> OnReactionPrompt;
     public event System.Action<IAction> OnAddAction;
     public event System.Action<IAction> OnRemoveAction;
+    public event System.Action<IAction> OnHoverAction;
     public void StartTurn()
     {
         OnTurnStart?.Invoke();
@@ -485,19 +486,17 @@ public class Hero : MonoBehaviour, ICharacter
     public IAction HoveredAction {get; private set;}
     public void PromptTurn()
     {
-        
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
         declaredTurn = new List<IAction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
+        
         Debug.Log(Name + " is Acting");
         StartTurn();
     }
-    private int lastHoveredActionID;
-    public IAction HoverAction(int ID)
+    public IAction HoverAction(IAction a)
     {
-        IAction a = GetActionByID(ID);
         int i = DeclaredTurn.Count - 1;
         if (i >= 0)
         {
@@ -508,8 +507,8 @@ public class Hero : MonoBehaviour, ICharacter
             }
             if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
             {
-                if (ID == 0) {RefundAction(i); return HoverAction(3);}
-                if (ID == 1) {RefundAction(i); return HoverAction(4);}   
+                // if (ID == 0) {RefundAction(i); return HoverAction(3);}
+                // if (ID == 1) {RefundAction(i); return HoverAction(4);}   
             }   
         }
         
@@ -518,8 +517,35 @@ public class Hero : MonoBehaviour, ICharacter
             ghost.SetMovement(ma);
         }
         HoveredAction = a;
-        lastHoveredActionID = ID;
+        OnHoverAction?.Invoke(a);
         return HoveredAction;
+    }
+    public IAction HoverAction(int ID)
+    {
+        // IAction a = GetActionByID(ID);
+        // int i = DeclaredTurn.Count - 1;
+        // if (i >= 0)
+        // {
+        //     if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
+        //     {
+        //         Debug.Log("Previous Action forces Turn End");
+        //         return null;
+        //     }
+        //     if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
+        //     {
+        //         if (ID == 0) {RefundAction(i); return HoverAction(3);}
+        //         if (ID == 1) {RefundAction(i); return HoverAction(4);}   
+        //     }   
+        // }
+        
+        // if (a is Movement ma) 
+        // {
+        //     ghost.SetMovement(ma);
+        // }
+        // HoveredAction = a;
+        // lastHoveredActionID = ID;
+        // return HoveredAction;
+        return null;
     }
 
     public void CancelHoverAction()
@@ -530,36 +556,25 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (CurrState == PCState.Acting)
         {
-            
-            bool needsReHover = false;
-            IAction performed;
-            if (HoveredAction is Movement ma)
-            {
-                performed = HoveredAction;
-                needsReHover = true;
-            } 
-            else
-            {
-                performed = HoveredAction.Copy();
-            }
-
-            bool success = ghost.TryPerformAction(performed);
+            bool success = ghost.TryPerformAction(HoveredAction);
 
             if (success)
             {
-                OnAddAction?.Invoke(performed);
-                declaredTurn.Add(performed);
-                //hoveredAction = null;
-                if (needsReHover)
+                OnAddAction?.Invoke(HoveredAction);
+                declaredTurn.Add(HoveredAction);
+                HoverAction(HoveredAction.Copy());
+                if (HoveredAction is Movement m)
                 {
-                    HoverAction(lastHoveredActionID);
+                    foreach (Vector2Int v in m.path)
+                    {
+                        Debug.Log("NEW ACTION path: " + v); 
+                    }
                 }
             } 
             else
             {
                 Debug.Log("Action Count or STM insufficient");
             }
-
         }
         else
         {
@@ -589,6 +604,7 @@ public class Hero : MonoBehaviour, ICharacter
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
+            HoverAction(HoveredAction.Copy());
         }
         else
         {
@@ -596,20 +612,20 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    public IAction GetActionByID(int ID)
-    {
-        int skillID = ID % 10;
-        int weapon = ID / 10 - 1;
-        if (weapon == -1)
-        {
-            return GetBasicAction(skillID);
-        }
-        if (weapon == 9)
-        {
-            return GetCharacterSkillAction(skillID);
-        }
-        return Inventory[weapon].GetAction(skillID);
-    }
+    // public IAction GetActionByID(int ID)
+    // {
+    //     int skillID = ID % 10;
+    //     int weapon = ID / 10 - 1;
+    //     if (weapon == -1)
+    //     {
+    //         return GetBasicAction(skillID);
+    //     }
+    //     if (weapon == 9)
+    //     {
+    //         return GetCharacterSkillAction(skillID);
+    //     }
+    //     return Inventory[weapon].GetAction(skillID);
+    // }
 
     public IAction GetCharacterSkillAction(int ID)
     {
@@ -634,7 +650,7 @@ public class Hero : MonoBehaviour, ICharacter
             case 3: ret = new JumpMoveAction(this); break;
             case 4: ret = new JumpSprintAction(this); break;
             case 5: ret = new SaveAction(this); break; 
-            default: ret = new MoveAction(this); break;
+            default: ret = new SaveAction(this); break;
         }
         return ret;
     }

@@ -1,0 +1,69 @@
+using System.Collections;
+using UnityEngine;
+public class CardinalDirectionInput : IInputHandler
+{
+    private CardinalAiming action;
+    private PlayerController pc;
+    private int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
+    private SquareIndicator TargetIndicator;
+
+    public CardinalDirectionInput(CardinalAiming action)
+    {
+        this.action = action;
+    }
+
+    public void SetController(PlayerController c)
+    {
+        pc = c;
+        TargetIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Square);
+        TargetIndicator.Show();
+    }
+
+    public virtual void OnMouseDown(Vector2 pos)
+    {
+        TargetIndicator.Show(); 
+        ITargetable t = TargetBasedOnMode(pos);
+        if (t != null)
+        {
+            TargetIndicator.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
+        }
+    }
+
+    public virtual void OnMouseUp(Vector2 pos)
+    {   
+        ITargetable t = TargetBasedOnMode(pos);
+        //action.TargetDirection();
+        pc.PlayerLocksInHovered();
+        TargetIndicator.Hide();
+    }
+    public virtual void OnMouseMove(Vector2 pos)
+    {
+        //Try Hover
+    }
+
+    public virtual void OnAltUp(Vector2 pos)
+    {
+        
+    }
+
+
+    public virtual void OnAltDown(Vector2 pos)
+    {
+        
+    }
+
+    private ITargetable TargetBasedOnMode(Vector2 pos)
+    {
+        ITargetable t = null;
+        switch (TargetType) {
+            case 0: t = pc.RaycastTargetable(pos); break;
+            case 1: t = pc.RaycastEnemy(pos); break;
+            case 2: t = pc.RaycastAlly(pos); break;
+            default: t = pc.RaycastTargetable(pos); break;
+        }
+        return t;
+    }
+
+    public void Enter() {}
+    public void Exit() {}
+}

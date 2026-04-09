@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class WeaponCard : MonoBehaviour
@@ -8,35 +9,52 @@ public class WeaponCard : MonoBehaviour
     [SerializeField] private GameObject skillCardPrefab;
     [SerializeField] private GameObject reactionCardPrefab;
     [SerializeField] private Transform container;
+    [SerializeField] private SlidingCanvas slidingCanvas;
 
+
+    private List<UnderlineSelectButton> underlineSelectButtons;
 
     private PlayerController pc;
+    private bool initialized = false;
     void Start()
     {
-
+        
     }
 
     // Update is called once per frame
+    private bool activeBefore;
     void Update()
     {
-
     }
-    public void InitializeWeaponCard(PlayerController pc, IWeapon weapon, int weaponID)
+
+    void OnEnable()
     {
+        if (initialized)
+        {
+            SetActiveButton(underlineSelectButtons[0]);
+            underlineSelectButtons[0].OnClickEvent.Invoke();
+        }
+    }
+    public void InitializeWeaponCard(PlayerController pc, IWeapon weapon)
+    {
+        initialized = true;
         GameObject winfoGameObject = Instantiate(weaponInfoPrefab, container);
         winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
 
         GameObject baInfoGameObject = Instantiate(basicAttackPrefab, container);
-        baInfoGameObject.GetComponent<BasicAttackCard>().InitializeCard(pc, weapon, weaponID);
+        baInfoGameObject.GetComponent<BasicAttackCard>().InitializeCard(pc, weapon, this);
 
-        int counter = 1;
+        underlineSelectButtons = new List<UnderlineSelectButton>();
+        underlineSelectButtons.Add(baInfoGameObject.GetComponent<UnderlineSelectButton>());
+        
+        int i = 1;
         foreach (ISkillObj skillObj in weapon.SkillObjs)
         {
             GameObject skillInfoGameObject = Instantiate(skillCardPrefab, container);
-            int id = 10 * weaponID + counter;
-            counter++;
-            skillInfoGameObject.GetComponent<SkillCard>().InitializeCard(pc, id);
-        }
+            skillInfoGameObject.GetComponent<SkillCard>().InitializeCard(pc, weapon, this, i);
+            underlineSelectButtons.Add(skillInfoGameObject.GetComponent<UnderlineSelectButton>());
+            i++;
+        }        
     }
 
     public void InitializeWeaponCardForReactions(PlayerController pc, IWeapon weapon, int weaponID)
@@ -64,5 +82,19 @@ public class WeaponCard : MonoBehaviour
         }
     }
     
+
+    public void SetActiveButton(UnderlineSelectButton un)
+    {
+        foreach (UnderlineSelectButton b in underlineSelectButtons)
+        {
+            if (b != un)
+            {
+                b.selected = false;
+            } else
+            {
+                b.selected = true;
+            }
+        }
+    }
 
 }
