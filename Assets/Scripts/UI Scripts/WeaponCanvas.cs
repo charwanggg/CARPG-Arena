@@ -85,6 +85,6 @@ public class WeaponCanvas : MonoBehaviour
             i++;
         }
         canvasToggler.mainMenu = canvasToggler.canvases[0];
-        canvasToggler.ToggleTo(0);
+        //canvasToggler.ToggleTo(0);
     }
 }

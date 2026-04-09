@@ -52,12 +52,17 @@ public class CameraWrapper : MonoBehaviour
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
 
+        // Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
+        // targetRot *= Quaternion.Euler(21f, 90f, 0f);
+        // Vector3 localPos = new Vector3(-9f, 5f, 0f);
+        // this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
+        // this.transform.rotation = targetRot;
+        range = 2f;
         Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(21f, 90f, 0f);
-        Vector3 localPos = new Vector3(-9f, 5f, 0f);
+        targetRot *= Quaternion.Euler(40f, 67f, 0f);
+        Vector3 localPos = new Vector3(-6.4f, 9f, -1.56f)  + new Vector3(-2.2f, 2f, -1f) * range;
         this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
         this.transform.rotation = targetRot;
-        
         //Temporary
     }
 
@@ -112,7 +117,7 @@ public class CameraWrapper : MonoBehaviour
         }
         switch (cv)
         {
-            case CameraView.Default: CameraBehindCharacterCenter(); break;
+            case CameraView.Default: CameraBehindRightAndUp(); break; //CameraBehindCharacterCenter(); break;
             case CameraView.TopLeft: CameraBehindLeftAndUp(); break;
             case CameraView.TopRight: CameraBehindRightAndUp(); break;
             case CameraView.BehindCharLeft: CameraBehindCharacterLeft(); break;

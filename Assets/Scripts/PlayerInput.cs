@@ -147,9 +147,27 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""Soul Flare"",
+                    ""name"": ""Basic"",
                     ""type"": ""Button"",
                     ""id"": ""bd2c3b7f-a0d5-4fc7-adbb-0033ac201cef"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Soul Flare"",
+                    ""type"": ""Button"",
+                    ""id"": ""fe63c391-c642-447f-bc4d-d2915a79b3ba"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Bag"",
+                    ""type"": ""Button"",
+                    ""id"": ""5c84d586-f17c-4e13-92f5-7979fd954d25"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -219,7 +237,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""Soul Flare"",
+                    ""action"": ""Basic"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -231,6 +249,28 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Alt Click"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ec9a704b-10e3-4ddc-907e-b0b01e816fb0"",
+                    ""path"": ""<Keyboard>/r"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Soul Flare"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4590b018-c0c9-418f-b8c0-fdb6f132b85a"",
+                    ""path"": ""<Keyboard>/t"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Bag"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -247,7 +287,9 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         m_Player_X = m_Player.FindAction("X", throwIfNotFound: true);
         m_Player_Weapon1 = m_Player.FindAction("Weapon 1", throwIfNotFound: true);
         m_Player_Weapon2 = m_Player.FindAction("Weapon 2", throwIfNotFound: true);
+        m_Player_Basic = m_Player.FindAction("Basic", throwIfNotFound: true);
         m_Player_SoulFlare = m_Player.FindAction("Soul Flare", throwIfNotFound: true);
+        m_Player_Bag = m_Player.FindAction("Bag", throwIfNotFound: true);
     }
 
     ~@PlayerInput()
@@ -334,7 +376,9 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_X;
     private readonly InputAction m_Player_Weapon1;
     private readonly InputAction m_Player_Weapon2;
+    private readonly InputAction m_Player_Basic;
     private readonly InputAction m_Player_SoulFlare;
+    private readonly InputAction m_Player_Bag;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -371,9 +415,17 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Weapon2 => m_Wrapper.m_Player_Weapon2;
         /// <summary>
+        /// Provides access to the underlying input action "Player/Basic".
+        /// </summary>
+        public InputAction @Basic => m_Wrapper.m_Player_Basic;
+        /// <summary>
         /// Provides access to the underlying input action "Player/SoulFlare".
         /// </summary>
         public InputAction @SoulFlare => m_Wrapper.m_Player_SoulFlare;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Bag".
+        /// </summary>
+        public InputAction @Bag => m_Wrapper.m_Player_Bag;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -418,9 +470,15 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             @Weapon2.started += instance.OnWeapon2;
             @Weapon2.performed += instance.OnWeapon2;
             @Weapon2.canceled += instance.OnWeapon2;
+            @Basic.started += instance.OnBasic;
+            @Basic.performed += instance.OnBasic;
+            @Basic.canceled += instance.OnBasic;
             @SoulFlare.started += instance.OnSoulFlare;
             @SoulFlare.performed += instance.OnSoulFlare;
             @SoulFlare.canceled += instance.OnSoulFlare;
+            @Bag.started += instance.OnBag;
+            @Bag.performed += instance.OnBag;
+            @Bag.canceled += instance.OnBag;
         }
 
         /// <summary>
@@ -450,9 +508,15 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             @Weapon2.started -= instance.OnWeapon2;
             @Weapon2.performed -= instance.OnWeapon2;
             @Weapon2.canceled -= instance.OnWeapon2;
+            @Basic.started -= instance.OnBasic;
+            @Basic.performed -= instance.OnBasic;
+            @Basic.canceled -= instance.OnBasic;
             @SoulFlare.started -= instance.OnSoulFlare;
             @SoulFlare.performed -= instance.OnSoulFlare;
             @SoulFlare.canceled -= instance.OnSoulFlare;
+            @Bag.started -= instance.OnBag;
+            @Bag.performed -= instance.OnBag;
+            @Bag.canceled -= instance.OnBag;
         }
 
         /// <summary>
@@ -536,11 +600,25 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnWeapon2(InputAction.CallbackContext context);
         /// <summary>
+        /// Method invoked when associated input action "Basic" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnBasic(InputAction.CallbackContext context);
+        /// <summary>
         /// Method invoked when associated input action "Soul Flare" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSoulFlare(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Bag" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnBag(InputAction.CallbackContext context);
     }
 }

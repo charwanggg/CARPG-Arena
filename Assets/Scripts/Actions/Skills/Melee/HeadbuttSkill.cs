@@ -100,7 +100,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void TargetCharacter(ITargetable target)
+        public void TargetTargetable(ITargetable target)
         {
             if (target is ICharacter targetCharacter && targetCharacter.TeamID != Actor.TeamID
                 && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
@@ -113,7 +113,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         public IAction Copy()
         {
             Headbutt ret = new Headbutt(weaponObj, Token, skillObj);
-            ret.TargetCharacter(Target);
+            ret.TargetTargetable(Target);
             return ret;
         }
         public bool isInputComplete => (Target != null);
@@ -124,6 +124,10 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
+        }
+        public IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
         }
     }
 

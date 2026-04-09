@@ -202,6 +202,7 @@ GameObject:
   - component: {fileID: 3619652276260741518}
   - component: {fileID: 6662275184930993889}
   - component: {fileID: 8059111648981586941}
+  - component: {fileID: 7524073664675885987}
   m_Layer: 5
   m_Name: FireAura
   m_TagString: Untagged
@@ -225,7 +226,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -352.99994, y: 236.99963}
+  m_AnchoredPosition: {x: -360.53003, y: 236.99963}
   m_SizeDelta: {x: 485.3, y: 357.9}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6662275184930993889
@@ -266,6 +267,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7524073664675885987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 324842952259965952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb471b8ab132af9468a6015eb9c91df3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pc: {fileID: 1730951238909788183}
+  flame: {fileID: 324842952259965952}
+  blackFlame: {fileID: 1138299107034033151}
+  canvasToggler: {fileID: 6743347278101379354}
+  basicActionColor: {r: 0.050980393, g: 0.047058824, b: 0.33333334, a: 1}
+  souFlareActionColor: {r: 1, g: 0.9173117, b: 0.5503144, a: 0}
+  MeleeWeaponColor: {r: 1, g: 0, b: 0.21045446, a: 0}
+  RangedWeaponColor: {r: 0.16862746, g: 0.7294118, b: 0.25490198, a: 0}
+  MagicWeaponColor: {r: 0, g: 0.81960785, b: 1, a: 0}
 --- !u!1 &370510684533129908
 GameObject:
   m_ObjectHideFlags: 0
@@ -2702,7 +2724,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2202254417673364265
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5053,6 +5075,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mainMenu: {fileID: 0}
   canvases: []
+  opened: 0
 --- !u!114 &5691137109376751749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5856,7 +5879,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2372720308437324986
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7727,7 +7750,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c39ae70e93160e489a11d6eac336efe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainMenu: {fileID: 7066163507891814994}
+  mainMenu: {fileID: 0}
   canvases:
   - {fileID: 5394473381831862502}
   - {fileID: 2513271516163056845}
@@ -7735,6 +7758,7 @@ MonoBehaviour:
   - {fileID: 991750858589084644}
   - {fileID: 4943341790674268006}
   - {fileID: 5016822961603988978}
+  opened: 0
 --- !u!1 &6483071753394289534
 GameObject:
   m_ObjectHideFlags: 0

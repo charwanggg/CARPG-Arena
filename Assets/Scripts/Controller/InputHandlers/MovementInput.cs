@@ -30,8 +30,8 @@ public class MovementInput : IInputHandler, IUndoableInput
     {
         leftClick = true;
         Space s = pc.RaycastSpace(pos);
-        downedPos = s.boardPosition;
-        Debug.Log("DOWN");
+        if (s != null) { downedPos = s.boardPosition;}
+
         confirmDestination = movementaction.Destination;
         // if (s == null) return;
         // Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
@@ -40,8 +40,7 @@ public class MovementInput : IInputHandler, IUndoableInput
     public virtual void OnMouseUp(Vector2 pos)
     {   
         leftClick = false;
-        Space s = pc.RaycastSpace(pos);
-        Debug.Log("UP");
+        Space s = pc.RaycastSpace(pos); 
         if (s == null) return;
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {

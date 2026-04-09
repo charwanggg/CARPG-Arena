@@ -37,7 +37,7 @@ public class PlayerController : MonoBehaviour
         playerCanvas.InitializeCanvas();
         playerCamera.Initialize(AssignedCharacter);
         AssignedCharacter.OnHoverAction += (a) => {
-            currActionInput = a.GetInputHandler();
+            currActionInput = a?.GetInputHandler();
             currActionInput?.SetController(this);
         };
         im.HideAll();
@@ -45,6 +45,7 @@ public class PlayerController : MonoBehaviour
 
         input.Player.Click.started += _ =>
         {
+            if (EventSystem.current.IsPointerOverGameObject()) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();  
             currActionInput?.OnMouseDown(pos);
         };
@@ -54,18 +55,21 @@ public class PlayerController : MonoBehaviour
         {
             // inputTemp.OnMouseUp(input.Player.Point.ReadValue<Vector2>());
             // PrimaryAction();
+            if (EventSystem.current.IsPointerOverGameObject()) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();
             currActionInput?.OnMouseUp(pos);
         };
 
         input.Player.AltClick.started += _ =>
         {
+            if (EventSystem.current.IsPointerOverGameObject()) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();  
             currActionInput?.OnAltDown(pos);
         };
 
         input.Player.AltClick.canceled += _ =>
         {
+            if (EventSystem.current.IsPointerOverGameObject()) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();
             currActionInput?.OnAltUp(pos);
         };
@@ -87,6 +91,7 @@ public class PlayerController : MonoBehaviour
         // Mouse Move
         input.Player.Point.performed += ctx =>
         {
+            if (EventSystem.current.IsPointerOverGameObject()) return;
             Vector2 pos = ctx.ReadValue<Vector2>();
             currActionInput?.OnMouseMove(pos);
         };
@@ -392,10 +397,7 @@ public class PlayerController : MonoBehaviour
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))
         {
             GameObject hitObject = hit.collider.gameObject;
-            if (!EventSystem.current.IsPointerOverGameObject())
-            {
-                return hitObject.GetComponent<Space>();
-            }
+            return hitObject.GetComponent<Space>();
         }
         return null;
     }
@@ -510,7 +512,7 @@ public class PlayerController : MonoBehaviour
             if (currAction is Movement m)
             {
                 playerCamera.SetRange(m.spacesLeft);
-                playerCamera.GoToView(CameraView.TopLeft);
+                playerCamera.GoToView(CameraView.TopRight);
             }
             else
             {
@@ -536,7 +538,7 @@ public class PlayerController : MonoBehaviour
             if (currAction is Movement m)
             {
                 playerCamera.SetRange(m.spacesLeft);
-                playerCamera.GoToView(CameraView.TopLeft);
+                playerCamera.GoToView(CameraView.TopRight);
             }
             else
             {
@@ -563,7 +565,7 @@ public class PlayerController : MonoBehaviour
             {
                 ghost.SetMovement((Movement)currReaction);
                 playerCamera.SetRange(m.spacesLeft);
-                playerCamera.GoToView(CameraView.TopLeft);
+                playerCamera.GoToView(CameraView.TopRight);
             }
         }
     }

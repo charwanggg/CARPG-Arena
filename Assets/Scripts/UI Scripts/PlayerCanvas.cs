@@ -115,7 +115,7 @@ public class PlayerCanvas : MonoBehaviour
         {
             turnDeclaration.SetActive(true);
             playerAlerts.WriteAlert("Your Turn");
-            rightHand.ToggleTo(-1);
+            //rightHand.ToggleTo(-1);
         };
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
@@ -142,7 +142,7 @@ public class PlayerCanvas : MonoBehaviour
             actionOrder.MakeNewRound(a);
         };
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
-        rightHand.ToggleTo(-1);
+        rightHand.ToggleTo(2);
         ToggleNameCardTo(-1);
 
         tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();

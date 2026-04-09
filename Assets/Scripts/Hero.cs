@@ -518,6 +518,12 @@ public class Hero : MonoBehaviour, ICharacter
             }
             if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
             {
+                Debug.Log("PREV IS JUMP");
+                if (a is MoveAction) {
+                    RefundAction(i); 
+                    return HoverAction(new JumpMoveAction(this));
+                }
+                if (a is SprintAction) {RefundAction(i); return HoverAction(new JumpSprintAction(this));}
                 // if (ID == 0) {RefundAction(i); return HoverAction(3);}
                 // if (ID == 1) {RefundAction(i); return HoverAction(4);}   
             }   
@@ -611,11 +617,12 @@ public class Hero : MonoBehaviour, ICharacter
     {
         if (i < declaredTurn.Count && i >= 0)
         {
+           
             IAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
-            HoverAction(HoveredAction.Copy());
+            Debug.Log("REFUND CALLED " + declaredTurn.Count + " actions remain.");
         }
         else
         {

@@ -61,7 +61,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     public bool isInputComplete => true;
     public IInputHandler GetInputHandler()
     {
-        return null;
+        return new SpaceTargetInput(this);
     }
     public void HandleInput(PlayerController pc)
     {
