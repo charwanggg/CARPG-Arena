@@ -138,7 +138,18 @@ public class Hero : MonoBehaviour, ICharacter
             OnParryFocusChanged?.Invoke(_pf);
         }
     }
-    public bool canReact => true;
+    public bool canReact
+    {
+        get
+        {
+            foreach (Buff b in Buffs)
+            {
+                if (b.isType(BuffType.Dazed))
+                    return false;
+            }
+            return true;
+        }
+    }
     public bool canMove
     {
         get
