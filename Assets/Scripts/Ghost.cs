@@ -76,8 +76,8 @@ public class Ghost : MonoBehaviour
         character = c;
         // stateStack.Push(iniState);
         CurrentState = iniState;
-        ghostObj.transform.position = BattleField.BoardToWorldSpace(BoardPosition);
-        ghostObj.transform.rotation = c.ObjectTransform.rotation;
+        transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        transform.rotation = c.ObjectTransform.rotation;
     }
 
     public void SetMovement(Movement ma)
@@ -103,7 +103,7 @@ public class Ghost : MonoBehaviour
         for (int i = Buffs.Count - 1; i >= 0; i--)
         {
             Buff b = Buffs[i];
-            if (b is ActionCountReductionBuff acrb)
+            if (b is ActionAffectingBuff acrb)
             {
                 if (acrb.AffectsAction(hovered))
                 {
@@ -175,12 +175,12 @@ public class Ghost : MonoBehaviour
     public void Move(Vector2Int v)
     {
         CurrentState.BoardPosition += v;
-        ghostObj.transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        transform.position = BattleField.BoardToWorldSpace(BoardPosition);
     }
     public void MoveTo(Vector2Int v)
     {
         CurrentState.BoardPosition = v;
-        ghostObj.transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        transform.position = BattleField.BoardToWorldSpace(BoardPosition);
     }
 
     public static GhostState Copy(GhostState original)

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public abstract class Indicator : MonoBehaviour
@@ -15,5 +16,15 @@ public abstract class Indicator : MonoBehaviour
     public virtual void Reset()
     {
         
+    }
+
+    public void HideAfterDelay(float delay)
+    {
+        StartCoroutine(HideAfterDelayCoroutine(delay));
+    }
+    private IEnumerator HideAfterDelayCoroutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        Hide();
     }
 }

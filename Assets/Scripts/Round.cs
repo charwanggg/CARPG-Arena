@@ -5,7 +5,6 @@ using Unity.VisualScripting;
 
 public class Round
 {
-    private readonly int _StackMaxSize = 16;
     private ICharacter[] initialOrder;
     private int l;
     private List<ICharacter> nextRoundOrder;

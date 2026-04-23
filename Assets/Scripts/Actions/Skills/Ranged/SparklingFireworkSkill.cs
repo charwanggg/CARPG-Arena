@@ -13,10 +13,6 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Sparking Firework";
-    void Awake()
-    {
-
-    }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
         return new SparklingFirework(weaponObj, SkillToken, this);
@@ -121,10 +117,6 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
-        }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
         }
         public void InitializeInput(PlayerController pc)
         {

@@ -98,7 +98,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
                         // Apply the immobilize debuff if the target is a character
                         if (Target is ICharacter character)
                         {
-                            character.ReceiveBuff(new ActionImmobilize());
+                            character.ReceiveBuff(new RoundImmobilize(1));
                         }
                     }
                     yield return new WaitForSeconds(0.25f);
@@ -125,17 +125,13 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 
-    private class ActionImmobilize : Buff
+    private class RoundImmobilize : Buff
     {
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
@@ -149,7 +145,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => false;
         private int roundsRemaining;
         private ICharacter appliedChar;
-        public ActionImmobilize()
+        public RoundImmobilize(int roundDur)
         {
             roundsRemaining = 1;
         }

@@ -125,7 +125,6 @@ GameObject:
   - component: {fileID: 7927033855989979315}
   - component: {fileID: 6405736378848389314}
   - component: {fileID: 1960050813254748378}
-  - component: {fileID: 4127886774485684459}
   - component: {fileID: 1745533402310947981}
   m_Layer: 0
   m_Name: Skill Card
@@ -179,31 +178,6 @@ MonoBehaviour:
   skillName: {fileID: 8150831935119694766}
   actionCountAndStamina: {fileID: 5765906589306190164}
   button: {fileID: 1745533402310947981}
---- !u!114 &4127886774485684459
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2437617308255940950}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6cfe7e180f8ab1c4d8a57df6b0a63166, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  hoverScale: 1.1
-  hoverColor: {r: 1, g: 1, b: 1, a: 1}
-  transitionSpeed: 10
-  underlineThickness: 5
-  underlineYOffset: 0
-  underlineAnimSpeed: 12
-  leftToRight: 0
-  clickUnderlineScale: 0.9
-  clickAnimDuration: 0.1
-  clickTextScale: 0.9
-  OnClickEvent:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1745533402310947981
 MonoBehaviour:
   m_ObjectHideFlags: 0

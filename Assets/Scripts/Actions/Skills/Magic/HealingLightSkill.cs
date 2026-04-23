@@ -92,10 +92,8 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
-
                
                 yield return new WaitForSeconds(2.0f);
-                skillObj.HealVFX.enabled = true;
                 skillObj.HealVFX.Play();
                 skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
 
@@ -111,9 +109,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                         c.ReceiveHealing((int) heal);
                     }
                 }
-
-                // yield return new WaitForSeconds(1f);
-                // skillObj.HealVFX.Stop();
                 skillObj.isUsedThisRound = true;
             }
         }
@@ -137,7 +132,9 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
 
         public IInputHandler GetInputHandler()
         {
-            return new SingleTargetInput(this);
+            SingleTargetInput sti = new SingleTargetInput(this);
+            sti.SetTargetType(2);
+            return sti;
         }
 
         public void HandleInput(PlayerController pc)

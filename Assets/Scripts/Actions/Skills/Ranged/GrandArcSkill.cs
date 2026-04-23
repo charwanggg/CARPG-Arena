@@ -191,11 +191,6 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-
         public void TargetTargetable(ITargetable target)
         {
             Target = target;
@@ -214,9 +209,9 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public void HandleInput(PlayerController pc)
+        public void InitializeInput(PlayerController pc)
         {
-            pc.HandleSingleTarget(this);
+            pc.DefaultInitializeInput(this);
         }
     }
 }

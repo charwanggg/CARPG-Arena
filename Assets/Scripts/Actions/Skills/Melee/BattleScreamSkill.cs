@@ -21,7 +21,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         return new BattleScream(weaponObj, SkillToken, this);
     }
 
-    private class BattleScream : IAction
+    private class BattleScream : IAction, InstantResolution
     {
         private BattleScreamSKill skillObj;
         public string Name => skillObj.SkillName;
@@ -74,7 +74,17 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(1f);
             }
         }
-
+        
+        private Buff InstantResolveBuff;
+        public void InstantResolve()
+        {
+            Debug.Log("Instant Resolve");
+            BattleScreamBuff buff = new BattleScreamBuff();
+            BattleScreamInstanceBuff wcib = new BattleScreamInstanceBuff();
+            InstantResolveBuff = buff;
+            Actor.ghost.ReceiveBuff(buff);
+            Actor.ghost.ReceiveBuff(wcib);
+        }
         public IAction Copy()
         {
             return new BattleScream(weaponObj, Token, skillObj);
@@ -84,6 +94,12 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public IInputHandler GetInputHandler()
         {
             return null;
+        }
+
+        public void Undo()
+        {
+            Actor.ghost.RemoveBuff(InstantResolveBuff);
+            InstantResolveBuff = null;
         }
         public void HandleInput(PlayerController pc) { }
         public void InitializeInput(PlayerController pc)
@@ -96,100 +112,94 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;
-        public BuffType buffType => BuffType.MoveSpeedInt;
-        
+        public override bool isType(BuffType t)
+        {
+            return t == BuffType.Other;
+        }
+        public override float getModifierOfType(BuffType t)
+        {
+            if (isActive)
+            {
+                return 1f;
+            }
+            return 0f;
+        }
+        private int roundsRemaining;
+        private ICharacter buffedCharacter;
+        private bool isActive = false;
+        public BattleScreamBuff()
+        {
+            roundsRemaining = 2;
+        }
+        public override void OnApply(ICharacter c)
+        {
+            buffedCharacter = c;
+            c.OnTurnStart += activateBuff;
+
+            DuelManager.Instance.OnRoundEnd += DurationTickDown;
+        }
+        public override void OnRemove()
+        {
+            buffedCharacter.RemoveBuff(this);
+            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
+            buffedCharacter.OnTurnStart -= activateBuff;
+        }
+
+        private void activateBuff()
+        {
+            // WarCryInstanceBuff instance = new WarCryInstanceBuff();
+            // buffedCharacter.ghost.ReceiveBuff(instance);
+        }
+        private void DurationTickDown()
+        {
+            roundsRemaining--;
+            Debug.Log("War Cry ticks down");
+            if (roundsRemaining <= 0)
+            {
+                buffedCharacter.RemoveBuff(this);
+            }
+        }
+    }
+
+    private class BattleScreamInstanceBuff : ActionAffectingBuff
+    {
+        public GameObject Icon { get; }
+        public override bool IsBuff => true;
         public override bool isType(BuffType t)
         {
             return t == BuffType.MoveSpeedInt;
         }
-        
-        private float modifier;
         public override float getModifierOfType(BuffType t)
         {
-            if (t == BuffType.MoveSpeedInt && isActive)
+            if (t == BuffType.MoveSpeedInt)
             {
-                return modifier;
+                return 3f;
             }
             return 0f;
         }
-        private int duration = 2; //Rounds
-        private int roundsRemaining;        
-        private ICharacter buffedCharacter;
-        private bool isActive = false;
-        private IAction buffedAction;
-        private Action<IAction> addHandler;
-        private Action<IAction> removeHandler;
-        public BattleScreamBuff()
+
+        public override bool AffectsAction(IAction a)
         {
-            this.roundsRemaining = this.duration;
+            return a is MoveAction || a is SprintAction 
+            || a is JumpMoveAction || a is JumpSprintAction;
         }
-
-        public override void OnApply(ICharacter c) //WHat is the character that this is being applied to?
+        public Ghost buffedCharacterGhost;
+        public BattleScreamInstanceBuff()
         {
-            buffedCharacter = c;
-            // on each turn start, re-enable the first-move bonus
-            buffedCharacter.OnTurnStart += ActivateThisTurn;
-
-            // hook hero add/remove action to detect when a MoveAction is chosen
-            addHandler = (a) => OnAddAction(a);
-            removeHandler = (a) => OnRemoveAction(a);
-            ((Hero)buffedCharacter).OnAddAction += addHandler;
-            ((Hero)buffedCharacter).OnRemoveAction += removeHandler;
-
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Battle Scream applied. Rounds: " + roundsRemaining);
+            
+        }
+        public override void OnApplyGhost(Ghost g)
+        {
+            buffedCharacterGhost = g;
         }
         public override void OnRemove()
         {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            if (buffedCharacter != null)
-            {
-                buffedCharacter.OnTurnStart -= ActivateThisTurn;
-                ((Hero)buffedCharacter).OnAddAction -= addHandler;
-                ((Hero)buffedCharacter).OnRemoveAction -= removeHandler;
-                buffedCharacter.RemoveBuff(this);
-            }
-            Debug.Log("Battle Scream removed.");
+            
         }
-        private void ActivateThisTurn()
+
+        public override void OnTrigger()
         {
-            isActive = true;
-            buffedAction = null;
+            buffedCharacterGhost.RemoveBuff(this);
         }
-
-        private void OnAddAction(IAction a)
-        {
-            // If the added action is a movement action and the buff is active, consume it.
-            if (!isActive) return;
-            if (a is MoveAction)
-            {
-                // consume the buff for this action
-                isActive = false;
-                buffedAction = a;
-            }
-        }
-
-        private void OnRemoveAction(IAction a)
-        {
-            // if the buffed action was removed from the turn, re-enable
-            if (a == buffedAction)
-            {
-                isActive = true;
-                buffedAction = null;
-            }
-        }
-
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            Debug.Log("Battle Scream tick down. Remaining: " + roundsRemaining);
-            if (roundsRemaining <= 0)
-            {
-                OnRemove();
-            }
-        }
-
-        public override void OnTrigger() { }
-
     }
 }

@@ -26,6 +26,7 @@ public class MovementInput : IInputHandler, IUndoableInput
     private bool leftClick = false;
     private Vector2Int downedPos;
     private Vector2Int confirmDestination;
+    private Space currSpace;
     public virtual void OnMouseDown(Vector2 pos)
     {
         leftClick = true;
@@ -45,13 +46,22 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
             pc.PlayerLocksInHovered();
+            spaceIndicator.Hide();
+            pathIndicator.Hide();
             return;
         } 
         else
         {
             Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
             pathIndicator.SetLineRenderer(movementaction);
+            if (currSpace != s)
+            {
+                currSpace = s;
+                s.PunchScale(1.6f);
+                
+            }
         }
+        currSpace = null;
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
@@ -61,7 +71,13 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (leftClick)
         {
             Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
+            if (currSpace != s)
+            {
+                currSpace = s;
+                s.PunchScale(1.6f);
+            }
             pathIndicator.SetLineRenderer(movementaction);
+            
         }
 
         spaceIndicator.IndicateSquare(s.gameObject.transform.position, 1f);

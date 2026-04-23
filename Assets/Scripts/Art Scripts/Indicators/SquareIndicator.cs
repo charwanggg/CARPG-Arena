@@ -47,6 +47,7 @@ public class SquareIndicator : Indicator
     {
         if (Locked) return;
         this.transform.position = pos;
+        Debug.Log("AFTER MOVE: " + this.transform.position);
     }
     public void RotateSquare(Quaternion q)
     {

@@ -248,8 +248,8 @@ public class PlanarReflections : MonoBehaviour
         BeginPlanarReflections?.Invoke(context, _reflectionCamera);
         if (_reflectionCamera.WorldToViewportPoint(reflectionTarget.transform.position).z < 100000)
         {
-            //RenderPipeline.SubmitRenderRequest(_reflectionCamera, context);
-            UniversalRenderPipeline.RenderSingleCamera(context, _reflectionCamera);
+            RenderPipeline.SubmitRenderRequest(_reflectionCamera, context);
+            //UniversalRenderPipeline.RenderSingleCamera(context, _reflectionCamera);
         }
         data.Restore();
         Shader.SetGlobalTexture(_planarReflectionTextureId, _reflectionTexture);

@@ -4,7 +4,6 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
-
 public class Hero : MonoBehaviour, ICharacter
 {
     /*
@@ -461,6 +460,10 @@ public class Hero : MonoBehaviour, ICharacter
     {
         HP -= damage;
         DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
+        if (HP <= 0)
+        {
+            Die();
+        }
         return damage;
     }
 
@@ -468,12 +471,14 @@ public class Hero : MonoBehaviour, ICharacter
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
-        HP -= (int)postMit;
-        DamagePopUpManager.Instance.DisplayPopUp("" + (int)postMit, 2f, ObjectTransform.position + Vector3.up * 3f);
-        
+        TakeDamage((int)postMit);
         return (int)postMit;
     }
 
+    public void Die()
+    {
+        Destroy(this.gameObject);
+    }
 
     public int TakePoiseDamage(int postMit)
     {
@@ -623,27 +628,13 @@ public class Hero : MonoBehaviour, ICharacter
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
             Debug.Log("REFUND CALLED " + declaredTurn.Count + " actions remain.");
+            
         }
         else
         {
             // Debug.Log("Action out of bounds.");
         }
     }
-
-    // public IAction GetActionByID(int ID)
-    // {
-    //     int skillID = ID % 10;
-    //     int weapon = ID / 10 - 1;
-    //     if (weapon == -1)
-    //     {
-    //         return GetBasicAction(skillID);
-    //     }
-    //     if (weapon == 9)
-    //     {
-    //         return GetCharacterSkillAction(skillID);
-    //     }
-    //     return Inventory[weapon].GetAction(skillID);
-    // }
 
     public IAction GetCharacterSkillAction(int ID)
     {

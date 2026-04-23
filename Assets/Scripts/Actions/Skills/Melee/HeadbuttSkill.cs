@@ -117,10 +117,6 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => (Target != null);
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

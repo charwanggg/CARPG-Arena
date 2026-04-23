@@ -12,7 +12,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public VFXWrapper BuffVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Anger Issues";
     void Awake()
@@ -66,10 +66,12 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                yield return new WaitForSeconds(1f);
 
-                yield return new WaitForSeconds(0.25f);
+                skillObj.BuffVFX.Play();
+                skillObj.BuffVFX.transform.position = Actor.ObjectTransform.position;
+
                 Actor.ReceiveBuff(new AngerIssuesBuff(7, 2));
-
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -79,23 +81,17 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => true;
-        public void HandleInput(PlayerController pc)
-        {
-            
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
-
         public IInputHandler GetInputHandler()
         {
-            return null;
+            return new ConfirmInput();
         }
     }
     private class AngerIssuesBuff : Buff
     {
-
         public int FlatDamageBonus { get; private set; }
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
@@ -120,8 +116,6 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public override void OnApply(ICharacter c)
         {
             buffedCharacter = c;
-            c.ReceiveBuff(this);
-
             OnHitEffect = (t) =>
             {
                 if (t is ICharacter h)

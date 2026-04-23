@@ -204,6 +204,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: base trail
       objectReference: {fileID: 0}
+    - target: {fileID: 7279737790636755739, guid: ae0dd0495f7a14fe8bfaf435d145884e, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -245,15 +249,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8526384731296717619, guid: b6fc64abd40ac454d824df5c8a0881ee, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 8526384731296717619, guid: b6fc64abd40ac454d824df5c8a0881ee, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 8526384731296717619, guid: b6fc64abd40ac454d824df5c8a0881ee, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8526384731296717619, guid: b6fc64abd40ac454d824df5c8a0881ee, type: 3}
       propertyPath: m_LocalRotation.w

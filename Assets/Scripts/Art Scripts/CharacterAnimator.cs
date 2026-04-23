@@ -13,7 +13,7 @@ public class CharacterAnimator : MonoBehaviour
     private AnimatorControllerPlayable _controllerPlayable;
     private AnimationClipPlayable _currentClipPlayable;
     private float _blendDuration = 0.15f;
-    private float _blendTime = 0f;
+    // private float _blendTime = 0f;
     private bool _isBlending = false;
     private bool _playingClip = false;
 
@@ -208,7 +208,6 @@ public class CharacterAnimator : MonoBehaviour
     private void StopCurrentClip()
     {
         _playingClip = false;
-        _blendTime = 0f;
         _isBlending = true;
 
         StartCoroutine(BlendBack());

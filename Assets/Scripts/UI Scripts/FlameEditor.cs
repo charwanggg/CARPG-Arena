@@ -33,6 +33,7 @@ public class FlameEditor : MonoBehaviour
         blackMat = blackFlame.GetComponent<Image>().material;
 
         originalSpeed = mat.GetVector("_PerlinSpeed");
+        currWidth = 485f;
 
         canvasToggler.onToggle += (ind) =>
         {
@@ -42,28 +43,28 @@ public class FlameEditor : MonoBehaviour
                 if (weaponType == WeaponType.Melee)
                 {
                     //mat.SetColor("_Color", MeleeWeaponColor);
-                    StartCoroutine(AnimateImage(0.5f, MeleeWeaponColor));
+                    StartCoroutine(AnimateImage(0.5f, MeleeWeaponColor, 650f));
                 }
                 else if (weaponType == WeaponType.Ranged)
                 {
                     //mat.SetColor("_Color", RangedWeaponColor);
-                    StartCoroutine(AnimateImage(0.5f, RangedWeaponColor));
+                    StartCoroutine(AnimateImage(0.5f, RangedWeaponColor, 650f));
                 }
                 else if (weaponType == WeaponType.Magic)
                 {
                     //mat.SetColor("_Color", MagicWeaponColor);
-                    StartCoroutine(AnimateImage(0.5f, MagicWeaponColor));
+                    StartCoroutine(AnimateImage(0.5f, MagicWeaponColor, 650f));
                 }
             }
             else if (ind == 2)
             {
                 //mat.SetColor("_Color", basicActionColor);
-                StartCoroutine(AnimateImage(0.5f, basicActionColor));
+                StartCoroutine(AnimateImage(0.5f, basicActionColor, 450f));
             }
             else if (ind == 3)
             {
                 //mat.SetColor("_Color", souFlareActionColor);
-                StartCoroutine(AnimateImage(0.5f, souFlareActionColor));
+                StartCoroutine(AnimateImage(0.5f, souFlareActionColor, 450f));
             }
         };
     }
@@ -75,42 +76,66 @@ public class FlameEditor : MonoBehaviour
        
     }
 
-    public IEnumerator AnimateImage(float duration, Color targetColor)
+    private float currWidth;
+
+    public IEnumerator AnimateImage(float duration, Color targetColor, float targetWidth)
     {
+        RectTransform rt = GetComponent<RectTransform>();
+        RectTransform blackRT = blackFlame.GetComponent<RectTransform>();
+
         Color originalColor = mat.GetColor("_Color");
-        // mat.SetVector("_PerlinSpeed", new Vector2(0.03f, originalSpeed.y));
-        // blackMat.SetVector("_PerlinSpeed", new Vector2(0.03f, originalSpeed.y));
         Vector2 originalManualOffset = mat.GetVector("_ManualOffset");
+
+
         float velocity = 5f;
         float accum = originalManualOffset.x;
 
         float t = 0f;
 
-        // ===== STEP 2: Lerp back speed + change color =====
+        // Reset scale to avoid accumulation
+        rt.localScale = new Vector3(1f, rt.localScale.y, rt.localScale.z);
+        blackRT.localScale = new Vector3(1f, blackRT.localScale.y, blackRT.localScale.z);
+
         while (t < duration)
         {
             t += Time.deltaTime;
             float p = t / duration;
+            float ease = 1f - Mathf.Pow(1f - p, 2f);
 
-            // Smooth easing (optional but nicer)
-            float ease = 1f - Mathf.Pow(1f - p, 2f); // ease out
+            // ===== WIDTH SCALING =====
+            // float newWidth = Mathf.Lerp(currWidth, targetWidth, ease);
+            // float scaleX = newWidth / currWidth;
 
+            // rt.localScale = new Vector3(scaleX, rt.localScale.y, rt.localScale.z);
+            // blackRT.localScale = new Vector3(scaleX, blackRT.localScale.y, blackRT.localScale.z);
+
+            // ===== MATERIAL =====
             velocity = Mathf.Lerp(velocity, 0.0f, p);
             accum += velocity * Time.deltaTime;
 
-            // Speed goes back to original
-            float speedX = Mathf.Lerp(0.8f, originalSpeed.x, ease);
             mat.SetVector("_ManualOffset", new Vector2(accum, originalManualOffset.y));
             blackMat.SetVector("_ManualOffset", new Vector2(accum, originalManualOffset.y));
 
-            // Color goes to target (and stays there)
             mat.SetColor("_Color", Color.Lerp(originalColor, targetColor, p));
 
             yield return null;
         }
-
-        // mat.SetVector("_PerlinSpeed", new Vector2(0.06f, originalSpeed.y));
-        // blackMat.SetVector("_PerlinSpeed", new Vector2(0.06f, originalSpeed.y));
+        currWidth = targetWidth;
         mat.SetColor("_Color", targetColor);
     }
+    void SetPivotKeepPosition(RectTransform rt, Vector2 newPivot)
+    {
+        Vector2 size = rt.rect.size;
+        Vector2 deltaPivot = rt.pivot - newPivot;
+
+        Vector2 deltaPosition = new Vector2(
+            deltaPivot.x * size.x * rt.localScale.x,
+            deltaPivot.y * size.y * rt.localScale.y
+        );
+
+        rt.pivot = newPivot;
+        rt.anchoredPosition -= deltaPosition;
+    }
 }
+
+

@@ -20,7 +20,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     {
         return new Cleave(weaponObj, this);
     }
-    private class Cleave : IAction, CardinalAiming, Originate, RectangleAOE
+    private class Cleave : IAction, CardinalAiming, RectangleAOE
     {
         private CleaveSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -59,6 +59,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
+            origin = Actor.ghost.BoardPosition;
             AOEHit cleaveHit = new AOEHit()
             {
                 Actor = this.Actor,
@@ -72,7 +73,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 {
                     Vector2Int p = origin + new Vector2Int(dx, dy);
                     if (!BattleField.Instance.WithinBounds(p)) continue;
-                    if (Vector2.Dot(p - origin, targetDirection) <= 0) continue;
+                    if (Vector2.Dot(p - origin, targetDirection) < 0) continue;
 
                     cleaveHit.AddSpace(p);
                 }
@@ -138,28 +139,16 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public void SetOrigin(Vector2Int og)
-        {
-            origin = og;
-            CreateBits();
-        }
-
         public IAction Copy()
         {
             Cleave ret = new Cleave(weaponObj, skillObj);
             ret.TargetDirection(targetDirection);
-            ret.SetOrigin(this.origin);
             return ret;
         }
         public bool isInputComplete => (targetDirection != null);
         public IInputHandler GetInputHandler()
         {
-            return null;
-        }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HanldeOriginate(this);
-            pc.HandleCardinalDirectionAim(this);
+            return new CardinalDirectionInput(this);
         }
         public void InitializeInput(PlayerController pc)
         {

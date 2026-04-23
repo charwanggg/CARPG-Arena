@@ -44,7 +44,7 @@ public class WeaponCard : MonoBehaviour
         GameObject baInfoGameObject = Instantiate(basicAttackPrefab, container);
         baInfoGameObject.GetComponent<BasicAttackCard>().InitializeCard(pc, weapon, this);
 
-        underlineSelectButtons = new List<UnderlineSelectButton>();
+        underlineSelectButtons = new List< UnderlineSelectButton>();
         underlineSelectButtons.Add(baInfoGameObject.GetComponent<UnderlineSelectButton>());
         
         int i = 1;
@@ -67,7 +67,7 @@ public class WeaponCard : MonoBehaviour
         blockInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Block", 10 * weaponID, bN, 1);
 
         GameObject dodgeInfo = Instantiate(reactionCardPrefab, container);
-        dodgeInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Dodge", 10 * weaponID + 1, "" , 3);
+        dodgeInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Dodge", 10 * weaponID + 1, "" ,  3);
         
         GameObject parryInfo = Instantiate(reactionCardPrefab, container);
         parryInfo.GetComponent<ReactionCard>().InitializeCard(pc, weapon, "Parry", 10 * weaponID + 2, weapon.ParryNegation.ToString("P0"), 0);

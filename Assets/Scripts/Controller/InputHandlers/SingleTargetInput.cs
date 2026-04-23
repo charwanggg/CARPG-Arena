@@ -10,6 +10,12 @@ public class SingleTargetInput : IInputHandler
     public SingleTargetInput(SingleTarget action)
     {
         this.action = action;
+        TargetType = 1;
+    }
+
+    public void SetTargetType(int t)
+    {
+        TargetType = t;
     }
 
     public void SetController(PlayerController c)

@@ -32,6 +32,8 @@ public class PlayerController : MonoBehaviour
     {
         input = new PlayerInput();
     }
+
+    private bool isPointerOverGameObject;
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
@@ -45,7 +47,7 @@ public class PlayerController : MonoBehaviour
 
         input.Player.Click.started += _ =>
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (isPointerOverGameObject) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();  
             currActionInput?.OnMouseDown(pos);
         };
@@ -55,21 +57,21 @@ public class PlayerController : MonoBehaviour
         {
             // inputTemp.OnMouseUp(input.Player.Point.ReadValue<Vector2>());
             // PrimaryAction();
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (isPointerOverGameObject) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();
             currActionInput?.OnMouseUp(pos);
         };
 
         input.Player.AltClick.started += _ =>
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (isPointerOverGameObject) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();  
             currActionInput?.OnAltDown(pos);
         };
 
         input.Player.AltClick.canceled += _ =>
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (isPointerOverGameObject) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>();
             currActionInput?.OnAltUp(pos);
         };
@@ -85,13 +87,14 @@ public class PlayerController : MonoBehaviour
             {
                 Debug.Log("Action Refunded");
                 AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
+                AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
             }
         };
 
         // Mouse Move
         input.Player.Point.performed += ctx =>
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (isPointerOverGameObject) return;
             Vector2 pos = ctx.ReadValue<Vector2>();
             currActionInput?.OnMouseMove(pos);
         };
@@ -99,6 +102,7 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        isPointerOverGameObject = EventSystem.current.IsPointerOverGameObject();
         if (isEnabled)
         {
             if (AssignedCharacter.CurrState == PCState.Acting)
@@ -108,8 +112,8 @@ public class PlayerController : MonoBehaviour
             }
             else if (AssignedCharacter.CurrState == PCState.Reacting)
             {
-                if (currReaction is IHandlesInput) ((IHandlesInput)currReaction).HandleInput(this);
-                else HandleReactionInput();
+                //if (currReaction is IHandlesInput) ((IHandlesInput)currReaction).HandleInput(this);
+                //else HandleReactionInput();
             }
             if (Input.GetKeyDown(KeyCode.W))
             {
@@ -228,50 +232,20 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public void HandleCardinalDirectionAim(IHandlesInput input)
+    public Vector2Int RayCastCardinalDirection(Vector2 pos, Vector3 center)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
+        Ray ray = playerCamera.main.ScreenPointToRay(pos);
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
         float distance;
         
-        SquareIndicator AOEIndicator = (SquareIndicator) im.GetIndicatorOfType("AOE", IndicatorType.Square);
-
         if (plane.Raycast(ray, out distance))
         {
-            Vector3 playerPos = BattleField.BoardToWorldSpace(AssignedCharacter.ghost.BoardPosition);
-            Vector3 worldDirection = ray.GetPoint(distance) - playerPos;
-            
+            Vector3 worldDirection = ray.GetPoint(distance) - center;
             Vector2Int direction = ToCardinalDirection(new Vector2(worldDirection.x, worldDirection.z));
-
-            if (LeftClicked())
-            {
-                AOEIndicator.UnlockSquare();
-            }
-            if (input is RectangleAOE rect)
-            {
-                Vector2Int size = rect.Size;
-                Vector3 position = playerPos + Vector3.right * (size.y / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
-                AOEIndicator.SquareResetRotation();
-                AOEIndicator.IndicateSquare(position, new Vector3(size.y, 0, size.x));
-                AOEIndicator.Show();
-                AOEIndicator.MoveSquare(position);
-                switch ((direction.x, direction.y))
-                {
-                    case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 0); break;
-                    case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 90);break;
-                    case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 180); break;
-                    case (1, 0): AOEIndicator.SquareRotateAround(playerPos, 270); break;
-                    default: break;
-                }
-            }
-            if (LeftClicked())
-            {
-                AOEIndicator.LockSquare();
-                ((CardinalAiming)input).TargetDirection(direction);
-            }
+            return direction;
         }
+        return Vector2Int.zero;
     }
-
     public void HandleFrontBackAim(IHandlesInput input)
     {
         //TODO: Hover Indicator Display
@@ -404,30 +378,30 @@ public class PlayerController : MonoBehaviour
 
     public void HandleSingleTarget(IHandlesInput input)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
-        RaycastHit hit;
+        // Ray ray = playerCamera.main.ScreenPointToRay(Input.mousePosition);
+        // RaycastHit hit;
 
-        SquareIndicator TargetIndicator = (SquareIndicator) im.GetIndicatorOfType("SingleTarget", IndicatorType.Square);
+        // SquareIndicator TargetIndicator = (SquareIndicator) im.GetIndicatorOfType("SingleTarget", IndicatorType.Square);
         
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
-        {
-            GameObject hitObject = hit.collider.gameObject;
-            ITargetable t = hitObject.GetComponentInParent<ITargetable>();
+        // if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        // {
+        //     GameObject hitObject = hit.collider.gameObject;
+        //     ITargetable t = hitObject.GetComponentInParent<ITargetable>();
             
-            if (t != null && LeftClicked())
-            {
-                TargetIndicator.UnlockSquare();
-            }
-            TargetIndicator.Show();
-            TargetIndicator.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
+        //     if (t != null && LeftClicked())
+        //     {
+        //         TargetIndicator.UnlockSquare();
+        //     }
+        //     TargetIndicator.Show();
+        //     TargetIndicator.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
 
-            if (t != null && LeftClicked())
-            {   
-                currTarget = t;
-                ((SingleTarget)input).TargetTargetable(t);
-                TargetIndicator.LockSquare();
-            }
-        }
+        //     if (t != null && LeftClicked())
+        //     {   
+        //         currTarget = t;
+        //         ((SingleTarget)input).TargetTargetable(t);
+        //         TargetIndicator.LockSquare();
+        //     }
+        // }
     }
 
     public void HandleSingleTargetAlly(IHandlesInput input)

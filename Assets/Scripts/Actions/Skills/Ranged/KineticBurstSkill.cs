@@ -116,12 +116,6 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSpaceSelection(this);
-        }
-        // Implement IHandlesInput.InitializeInput(PlayerController)
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

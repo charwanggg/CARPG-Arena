@@ -125,7 +125,6 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             Target = target;
             CreateBits();
         }
-
         public bool isInputComplete => true;
     }
 }

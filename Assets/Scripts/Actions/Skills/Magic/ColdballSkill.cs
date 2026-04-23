@@ -176,10 +176,6 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

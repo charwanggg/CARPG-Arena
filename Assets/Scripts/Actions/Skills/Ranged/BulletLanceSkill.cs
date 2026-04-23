@@ -136,11 +136,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HanldeOriginate(this);
-            pc.HandleFrontBackAim(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

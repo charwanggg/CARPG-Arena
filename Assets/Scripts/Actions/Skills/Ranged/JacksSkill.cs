@@ -144,10 +144,6 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleMovementInput(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

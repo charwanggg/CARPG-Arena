@@ -16,6 +16,44 @@ public class Space : MonoBehaviour
     {
         
     }
+    private Vector3 normalScale;
+    private Vector3 normalPosition;
+    private bool punched;
+
+    void Update()
+    {
+        // Always lerp toward target
+        if (punched) {
+            transform.localScale = Vector3.Lerp(
+                transform.localScale,
+                normalScale,
+                Time.deltaTime * 6f
+            );
+
+            transform.position = Vector3.Lerp(
+                transform.position,
+                normalPosition,
+                Time.deltaTime * 6f
+            );
+
+            // If we're very close and target is not normal, reset it
+            if (Vector3.Distance(transform.localScale, normalScale) < 0.01f)
+            {
+                transform.localScale = normalScale;
+                transform.position = normalPosition;
+                punched = false;
+            }
+        }
+    }
+
+    public void PunchScale(float multiplier)
+    {
+        Debug.Log("PUNCHED");
+        transform.localScale = normalScale * multiplier;
+        transform.position = new Vector3(transform.position.x, transform.position.y + 0.5f, transform.position.z);
+        punched = true;
+
+    }
 
     public void InitializeTile(Vector2Int bp)
     {
@@ -31,6 +69,9 @@ public class Space : MonoBehaviour
         {
             this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat2 };
         }
+        normalScale = transform.localScale;
+        normalPosition = transform.position;
+        Debug.Log(normalPosition);
     }
 
     public void ApplyFieldCondition(IFieldCondition fc)
@@ -54,13 +95,6 @@ public class Space : MonoBehaviour
     {
         OnExitEvent?.Invoke(c);
         fieldCondition?.HandleExit(c, to);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-    
+    }    
     
 }

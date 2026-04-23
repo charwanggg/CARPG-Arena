@@ -31,7 +31,7 @@ public abstract class Buff
     }
 }
 
-public abstract class ActionCountReductionBuff : Buff
+public abstract class ActionAffectingBuff : Buff
 {
     public abstract bool AffectsAction(IAction a);
 }

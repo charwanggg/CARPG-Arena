@@ -79,7 +79,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return null;
+            return new ConfirmInput();
         }
         public void HandleInput(PlayerController pc)
         {
@@ -99,7 +99,6 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         {
             return t == BuffType.Ghost || t == BuffType.MoveSpeedInt;
         }
-
         public override float getModifierOfType(BuffType t)
         {
             return t switch
@@ -132,6 +131,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
         public override void OnTrigger()
         {
+
         }
         private void DurationTickDown()
         {

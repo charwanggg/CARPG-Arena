@@ -103,7 +103,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return null;
+            return new ConfirmInput();
         }
         public void HandleInput(PlayerController pc) { }
         public void InitializeInput(PlayerController pc)
@@ -164,7 +164,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class WarCryInstanceBuff : ActionCountReductionBuff
+    private class WarCryInstanceBuff : ActionAffectingBuff
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;

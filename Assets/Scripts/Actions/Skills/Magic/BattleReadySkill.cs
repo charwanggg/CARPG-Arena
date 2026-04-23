@@ -11,7 +11,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public VFXWrapper vfx;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Battle Ready";
     void Awake()
@@ -66,10 +66,15 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
-                //NEED VFX
-                yield return new WaitForSeconds(0.25f);
-                ((ICharacter) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
-                yield return new WaitForSeconds(1f);
+               
+                yield return new WaitForSeconds(2.0f);
+                skillObj.vfx.Play();
+                skillObj.vfx.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
+
+                if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
+                {
+                    ((ICharacter) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
+                }
             }
         }
 
@@ -88,10 +93,6 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             return ret;
         }
         public bool isInputComplete => (Target != null);
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
@@ -99,7 +100,9 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
 
         public IInputHandler GetInputHandler()
         {
-            return new SingleTargetInput(this);
+            SingleTargetInput sti = new SingleTargetInput(this);
+            sti.SetTargetType(2);
+            return sti;
         }
     }
     private class BattleReadyBuff : Buff

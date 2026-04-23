@@ -44,7 +44,6 @@ public class CanvasToggler : MonoBehaviour
             {
                 if (i == ind)
                 {
-                    Debug.Log(i);
                     canvases[i].Open();
                 }
                 else

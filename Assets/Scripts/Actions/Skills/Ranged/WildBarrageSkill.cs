@@ -244,10 +244,6 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

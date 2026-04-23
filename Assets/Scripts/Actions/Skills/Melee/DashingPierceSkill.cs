@@ -107,14 +107,14 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int coords)
         {
-            Vector2 dir = (coords - Actor.BoardPosition);
+            Vector2 dir = (coords - Actor.ghost.BoardPosition);
             int dist = Mathf.RoundToInt(dir.magnitude);
             dir.Normalize();
             if (Mathf.RoundToInt(dir.x) == targetDirection.x && Mathf.RoundToInt(dir.y) == targetDirection.y)
             {
                 targetSpace = coords;
                 CreateBits();
-                pc.ghost.MoveTo(targetSpace);
+                Actor.ghost.MoveTo(targetSpace);
             }
         }
         public IEnumerator ResolveCoroutine
@@ -182,18 +182,101 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public IInputHandler GetInputHandler()
         {
-            return null;
-        }
-        public void HandleInput(PlayerController pc)
-        {
-            this.pc = pc;
-            pc.HandleCardinalDirectionAim(this);
-            pc.HandleSpaceSelection(this);            
+            return new DashingPierceInput(this);
         }
         public void InitializeInput(PlayerController pc)
         {
             //pc.DefaultInitializeInput(this);
         }
+    }
+
+    private class DashingPierceInput : IInputHandler
+    {
+        private CardinalAiming action;
+        private SpaceTarget spaceTarget;
+        private PlayerController pc;
+        public DashingPierceInput(DashingPierce action)
+        {
+            this.action = action as CardinalAiming;
+            spaceTarget = action as SpaceTarget;   
+        }
+
+        SquareIndicator AOEIndicator;
+        SquareIndicator SpaceIndicator;
+        public void SetController(PlayerController c)
+        {
+            pc = c;
+            AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Square);
+            AOEIndicator.Show();
+            AOEIndicator.UnlockSquare();
+            SpaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("SpaceTarget", IndicatorType.Square);
+            SpaceIndicator.Show();   
+        }
+
+        public virtual void OnMouseDown(Vector2 pos)
+        {
+            
+        }
+
+        private Vector2Int currDir;
+        private Vector2Int currSpace;
+        
+        public virtual void OnMouseMove(Vector2 pos)
+        {
+            //Try Hover
+            currDir = pc.RayCastCardinalDirection(pos, pc.AssignedCharacter.ghost.transform.position);
+            
+            Space hoverSpace = pc.RaycastSpace(pos);
+            if (hoverSpace != null)
+            {
+                Vector2 dir = hoverSpace.boardPosition - pc.AssignedCharacter.BoardPosition;
+                float mag =  Vector2.Dot(dir, currDir);
+                Vector2Int actualPos = pc.AssignedCharacter.ghost.BoardPosition + currDir * Mathf.RoundToInt(mag);
+                currSpace = actualPos;
+                SpaceIndicator.IndicateSquare(BattleField.BoardToWorldSpace(actualPos), 1f);
+            }
+                
+            Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
+
+            if (action is RectangleAOE rect)
+            {
+                Vector2Int size = rect.Size;
+                Vector3 position = playerPos + Vector3.right * (size.y / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
+                AOEIndicator.SquareResetRotation();
+                AOEIndicator.UnlockSquare();
+                AOEIndicator.IndicateSquare(position, new Vector3(size.y, 0, size.x));
+                switch ((currDir.x, currDir.y))
+                {
+                    case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 0); break;
+                    case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 90);break;
+                    case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 180); break;
+                    case (1, 0): AOEIndicator.SquareRotateAround(playerPos, 270); break;
+                    default: break;
+                }
+            }
+        }
+
+        public virtual void OnMouseUp(Vector2 pos)
+        {   
+            action.TargetDirection(currDir);
+            spaceTarget.TargetSpace(currSpace);
+            pc.PlayerLocksInHovered();
+            AOEIndicator.LockSquare();
+        }
+
+        public virtual void OnAltUp(Vector2 pos)
+        {
+            
+        }
+
+
+        public virtual void OnAltDown(Vector2 pos)
+        {
+            
+        }
+
+        public void Enter() {}
+        public void Exit() {}
     }
 
     private class IgnoreUnits : Buff
