@@ -22,10 +22,15 @@ public static class FocusEconomy
 
     public static int CostOf(IHitBit hit)
     {
-        return (hit != null && hit.IsDeft) ? DeftCost : NormalCost;
+        return CostOf(hit != null && hit.IsDeft);
     }
 
-    public static int Available(Hero reactor, FocusType type)
+    public static int CostOf(bool isDeft)
+    {
+        return isDeft ? DeftCost : NormalCost;
+    }
+
+    public static int Available(IFocusReactor reactor, FocusType type)
     {
         if (reactor == null) return 0;
         switch (type)
@@ -37,14 +42,14 @@ public static class FocusEconomy
         }
     }
 
-    public static bool CanAfford(Hero reactor, FocusType type, int cost)
+    public static bool CanAfford(IFocusReactor reactor, FocusType type, int cost)
     {
         return Available(reactor, type) >= cost;
     }
 
     // Try to charge `cost` Focus from `reactor`'s `type` pool. Returns true on
     // success. On failure returns false and leaves the pool unchanged.
-    public static bool TryCharge(Hero reactor, FocusType type, int cost)
+    public static bool TryCharge(IFocusReactor reactor, FocusType type, int cost)
     {
         if (!CanAfford(reactor, type, cost)) return false;
         reactor.ConsumeFocus(type, cost);
@@ -52,7 +57,7 @@ public static class FocusEconomy
     }
 
     // Convenience: deduct the appropriate cost for `hit` from `reactor`'s pool.
-    public static bool TryChargeForHit(Hero reactor, FocusType type, IHitBit hit)
+    public static bool TryChargeForHit(IFocusReactor reactor, FocusType type, IHitBit hit)
     {
         return TryCharge(reactor, type, CostOf(hit));
     }

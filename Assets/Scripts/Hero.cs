@@ -4,7 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class Hero : MonoBehaviour, ICharacter
+public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 {
     /*
     Stats and Stat Set Up
