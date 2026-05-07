@@ -677,7 +677,17 @@ public class Hero : MonoBehaviour, ICharacter
             sentTurn.Add(a);
         }
         declaredTurn = new List<IAction>();
-        dm.LockInTurn(sentTurn, (int)DuelID);
+
+        // Route through NetworkSession when networked. Offline call falls through to DuelManager directly.
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
+        {
+            NetworkSession.Instance.SubmitTurnLock(sentTurn, (int)DuelID);
+        }
+        else
+        {
+            dm.LockInTurn(sentTurn, (int)DuelID);
+        }
+
         EndDeclaration(sentTurn);
 
         ghost.SetGhostActive(false);

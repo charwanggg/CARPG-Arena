@@ -60,6 +60,9 @@ public class DuelManager : MonoBehaviour
     private List<IAction> declaredActions;
     private List<IResolvable> resolveQueue;
     public int RoundNumber { get; private set; }
+
+    private ICharacter[] initialOrder;
+
     void Start()
     {
         int currID = 0;
@@ -94,8 +97,40 @@ public class DuelManager : MonoBehaviour
             }
         }
 
-        ICharacter[] initialOrder = result.ToArray();
+        initialOrder = result.ToArray();
         round = new Round(initialOrder);
+
+        // Branch on networking. Guest defers RNG-dependent init until it receives NetSkillLoadout.
+        bool isNetworkedGuest = NetworkSession.Instance != null
+                                 && NetworkSession.Instance.IsConnected
+                                 && !NetworkSession.Instance.IsHost;
+
+        if (isNetworkedGuest)
+        {
+            NetUtility.C_SKILL_LOADOUT += OnSkillLoadoutReceived;
+            return;
+        }
+
+        // Host or single-player: do the random init locally.
+        int[] weaponOrder = ShuffleWeaponsAndCapturePermutation();
+        int[][] skillIDs = AssignSkillsAndCaptureIDs();
+
+        // Host broadcasts the resulting loadout so guest can apply it.
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && Server.Instance != null)
+        {
+            Server.Instance.Broadcast(new NetSkillLoadout
+            {
+                weaponOrder = weaponOrder,
+                skillIDsPerWeapon = skillIDs
+            });
+        }
+
+        CompleteMatchInit();
+    }
+
+    private int[] ShuffleWeaponsAndCapturePermutation()
+    {
+        List<GameObject> originalOrder = new List<GameObject>(TempWeaponList);
 
         for (int i = TempWeaponList.Count - 1; i > 0; i--)
         {
@@ -103,17 +138,70 @@ public class DuelManager : MonoBehaviour
             (TempWeaponList[i], TempWeaponList[j]) = (TempWeaponList[j], TempWeaponList[i]);
         }
 
+        int[] perm = new int[TempWeaponList.Count];
+        for (int i = 0; i < TempWeaponList.Count; i++)
+        {
+            perm[i] = originalOrder.IndexOf(TempWeaponList[i]);
+        }
+        return perm;
+    }
+
+    private int[][] AssignSkillsAndCaptureIDs()
+    {
+        int[][] skillIDs = new int[8][];
         for (int i = 0; i < 4; i++)
         {
             List<IWeapon> weapons = new List<IWeapon>();
-            for (int j = 0 ; j < 2; j++)
+            for (int j = 0; j < 2; j++)
             {
-                skillManager.GiveWeaponSkills(TempWeaponList[i * 2 + j]);
-                weapons.Add(TempWeaponList[i * 2 + j].GetComponent<IWeapon>());
+                int idx = i * 2 + j;
+                List<int> ids = skillManager.GiveWeaponSkillsAndCaptureIDs(TempWeaponList[idx]);
+                skillIDs[idx] = ids.ToArray();
+                weapons.Add(TempWeaponList[idx].GetComponent<IWeapon>());
             }
             players[i].InitializeInventory(weapons);
         }
-        
+        return skillIDs;
+    }
+
+    private void OnSkillLoadoutReceived(NetMessage nm)
+    {
+        NetUtility.C_SKILL_LOADOUT -= OnSkillLoadoutReceived;
+        NetSkillLoadout loadout = (NetSkillLoadout)nm;
+        ApplyBroadcastLoadout(loadout);
+        CompleteMatchInit();
+    }
+
+    private void ApplyBroadcastLoadout(NetSkillLoadout loadout)
+    {
+        // Apply weapon order (permutation of TempWeaponList).
+        List<GameObject> originalOrder = new List<GameObject>(TempWeaponList);
+        TempWeaponList.Clear();
+        for (int i = 0; i < loadout.weaponOrder.Length; i++)
+        {
+            TempWeaponList.Add(originalOrder[loadout.weaponOrder[i]]);
+        }
+
+        // Apply skill IDs to each weapon and initialize inventories.
+        for (int i = 0; i < 4; i++)
+        {
+            List<IWeapon> weapons = new List<IWeapon>();
+            for (int j = 0; j < 2; j++)
+            {
+                int idx = i * 2 + j;
+                IWeapon w = TempWeaponList[idx].GetComponent<IWeapon>();
+                if (idx < loadout.skillIDsPerWeapon.Length && loadout.skillIDsPerWeapon[idx] != null)
+                {
+                    skillManager.ApplySkillIDs(w, loadout.skillIDsPerWeapon[idx]);
+                }
+                weapons.Add(w);
+            }
+            players[i].InitializeInventory(weapons);
+        }
+    }
+
+    private void CompleteMatchInit()
+    {
         BattleField.Instance.InitializeBattleField();
         initialOrder[0].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 - 2));
         initialOrder[1].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 + 1));
@@ -133,7 +221,7 @@ public class DuelManager : MonoBehaviour
         foreach (PlayerController pc in playerControllers)
         {
             pc.SetEnabled(false);
-        }    
+        }
 
         NextTurn();
         RoundNumber = 1;
