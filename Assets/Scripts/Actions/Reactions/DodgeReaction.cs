@@ -44,17 +44,12 @@ public class DodgeReaction : IReaction, IHandlesInput, Movement
 
     public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (Reactor != null && Reactor.DodgeFocus >= focusCost)
+        if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
+        foreach (IHitBit hb in bits)
         {
-            foreach (IHitBit hb in bits)
-            {
-                hb.SetReaction(this);
-            }
-            Reactor.ConsumeFocus(ReactionType, focusCost);
-            return true;
+            hb.SetReaction(this);
         }
-        return false;
+        return true;
     }
     public bool isInputComplete => true;
     public IInputHandler GetInputHandler()

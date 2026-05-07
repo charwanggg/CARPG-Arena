@@ -110,14 +110,14 @@ public class Client : MonoBehaviour
     
     private void RegisterToEvent()
     {
-        NetUtility.C_KEEP_ALIVE += OnKeepAlive;
-        NetUtility.C_WELCOME += OnWelcomeOnClient;
+        NetUtility.SubscribeOnClient(OpCode.KEEP_ALIVE, OnKeepAlive);
+        NetUtility.SubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
     }
 
     private void UnregisterToEvent()
     {
-        NetUtility.C_KEEP_ALIVE -= OnKeepAlive;
-        NetUtility.C_WELCOME -= OnWelcomeOnClient;
+        NetUtility.UnsubscribeOnClient(OpCode.KEEP_ALIVE, OnKeepAlive);
+        NetUtility.UnsubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
     }
 
     private void OnKeepAlive(NetMessage nm)

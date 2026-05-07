@@ -44,30 +44,24 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 
         public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
-            int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (Reactor != null && Reactor.DodgeFocus >= focusCost)
+            if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
+            Reactor.ConsumeSTM(STMCost);
+
+            bonusSpaces = bits != null ? bits.Count : 0;
+            if (bonusSpaces > 0)
             {
-                Reactor.ConsumeFocus(ReactionType, focusCost);
-                Reactor.ConsumeSTM(STMCost); 
-
-                bonusSpaces = bits != null ? bits.Count : 0;
-                if (bonusSpaces > 0)
-                {
-                    dodgeMove.AddBonusSpaces(bonusSpaces);
-                }
-
-                if (bits != null)
-                {
-                    foreach (IHitBit hb in bits)
-                    {
-                        hb.SetReaction(this);
-                    }
-                }
-
-                Reactor.ConsumeFocus(FocusType.Dodge, focusCost);
-                return true;
+                dodgeMove.AddBonusSpaces(bonusSpaces);
             }
-            return false;
+
+            if (bits != null)
+            {
+                foreach (IHitBit hb in bits)
+                {
+                    hb.SetReaction(this);
+                }
+            }
+
+            return true;
         }
 
         public IEnumerator ReactionResolveCoroutine

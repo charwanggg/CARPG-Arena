@@ -18,25 +18,17 @@ public class Hero : MonoBehaviour, ICharacter
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
     public int TeamID => teamID;
-    private int _ac;
+    public ResourceField AcField { get; private set; }
     public int ActionCount
     {
-        get => _ac;
-        private set
-        {
-            value = Mathf.Clamp(value, 0, 12);
-            OnActionCountChanged?.Invoke(_ac, value);
-            _ac = value;   
-        }
+        get => AcField.Value;
+        private set => AcField.Set(value);
     }
     private int savedAC;
     [Header("Details")]
-    [SerializeField] private int currHP;
-    private int maxHP;
-    [SerializeField] private int currSTM;
-    private int maxSTM;
-    [SerializeField] private int currPoise;
-    private int maxPoise;
+    public ResourceField HpField { get; private set; }
+    public ResourceField StmField { get; private set; }
+    public ResourceField PoiseField { get; private set; }
     public float DMGnegation;
     public int BagSize => END / 5 + 2;
     [Header("Gameplay References")]
@@ -69,73 +61,44 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public int HP
     {
-        get { return currHP; }
-        private set
-        {
-            int prevHP = currHP;
-            int newVal = Mathf.Clamp(value, 0, maxHP);
-            currHP = newVal;
-            OnHealthChanged?.Invoke(currHP, prevHP, maxHP);
-        }
+        get => HpField.Value;
+        private set => HpField.Set(value);
     }
-    public int MaxHealth => maxHP;
+    public int MaxHealth => HpField.Max;
     public int STM
     {
-        get { return currSTM; }
-        private set
-        {
-            int newVal = Mathf.Clamp(value, 0, maxSTM);
-            int change = newVal - currSTM;
-            currSTM = newVal;
-            OnSTMChanged?.Invoke(change);
-        }
+        get => StmField.Value;
+        private set => StmField.Set(value);
     }
-    public int MaxSTM => maxSTM;
+    public int MaxSTM => StmField.Max;
     public int Poise
     {
-        get => currPoise;
-        private set
-        {
-            int newVal = Mathf.Clamp(value, 0, maxPoise);
-            currPoise = newVal;
-            OnPoiseChanged?.Invoke(newVal - currPoise);
-        }
+        get => PoiseField.Value;
+        private set => PoiseField.Set(value);
     }
     [SerializeField] private CharacterAnimator charAnimator;
     public CharacterAnimator CharAnimator => charAnimator;
-    public int MaxPoise => maxPoise;
+    public int MaxPoise => PoiseField.Max;
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
     public Transform ObjectTransform { get => ModelObject; }
-    private int _df;    
+    public ResourceField DodgeFocusField { get; private set; }
     public int DodgeFocus
     {
-        get => _df;
-        private set
-        {
-            _df = Mathf.Max(0, value);
-            OnDodgeFocusChanged?.Invoke(_df);
-        }
+        get => DodgeFocusField.Value;
+        private set => DodgeFocusField.Set(value);
     }
-    private int _bf;    
+    public ResourceField BlockFocusField { get; private set; }
     public int BlockFocus
     {
-        get => _bf;
-        private set
-        {
-            _bf = Mathf.Max(0, value);
-            OnBlockFocusChanged?.Invoke(_bf);
-        }
+        get => BlockFocusField.Value;
+        private set => BlockFocusField.Set(value);
     }
-    private int _pf;    
+    public ResourceField ParryFocusField { get; private set; }
     public int ParryFocus
     {
-        get => _pf;
-        private set
-        {
-            _pf = Mathf.Max(0, value);
-            OnParryFocusChanged?.Invoke(_pf);
-        }
+        get => ParryFocusField.Value;
+        private set => ParryFocusField.Set(value);
     }
     public bool canReact
     {
@@ -167,18 +130,29 @@ public class Hero : MonoBehaviour, ICharacter
     public Ghost ghost { get; private set; }
     public void Awake()
     {
-        maxHP = 100 + 5 * VIT;
-        currHP = maxHP;
+        int maxHP = 100 + 5 * VIT;
+        int maxSTM = 75 + 5 * END;
+        int maxPoise = 35 + 3 * RES;
 
-        maxSTM = 75 + 5 * END;
-        currSTM = maxSTM;
+        HpField = new ResourceField(maxHP, 0, maxHP);
+        StmField = new ResourceField(maxSTM, 0, maxSTM);
+        PoiseField = new ResourceField(maxPoise, 0, maxPoise);
+        AcField = new ResourceField(0, 0, 12);
+        DodgeFocusField = new ResourceField(SPD / 5);
+        BlockFocusField = new ResourceField(DFS / 5);
+        ParryFocusField = new ResourceField(RES / 5);
 
-        maxPoise = 35 + 3 * RES;
-        currPoise = maxPoise;
-
-        DodgeFocus = (int)(SPD / 5);
-        BlockFocus = (int)(DFS / 5);
-        ParryFocus = (int)(RES / 5);
+        // Adapt the unified ResourceField.OnChanged surface back to the existing
+        // per-stat events so subscribers (UI, ghost, network listeners) keep their
+        // current contracts. The deepening is internal; the external event API
+        // is unchanged.
+        HpField.OnChanged += (prev, curr) => OnHealthChanged?.Invoke(curr, prev, HpField.Max);
+        StmField.OnChanged += (prev, curr) => OnSTMChanged?.Invoke(curr - prev);
+        PoiseField.OnChanged += (prev, curr) => OnPoiseChanged?.Invoke(curr - prev);
+        AcField.OnChanged += (prev, curr) => OnActionCountChanged?.Invoke(prev, curr);
+        BlockFocusField.OnChanged += (prev, curr) => OnBlockFocusChanged?.Invoke(curr);
+        DodgeFocusField.OnChanged += (prev, curr) => OnDodgeFocusChanged?.Invoke(curr);
+        ParryFocusField.OnChanged += (prev, curr) => OnParryFocusChanged?.Invoke(curr);
 
         DMGnegation = DFS * 0.01f;
 
@@ -189,6 +163,29 @@ public class Hero : MonoBehaviour, ICharacter
         _buffs = new List<Buff>();
 
         worldSpaceHealthBar.Initialize(this);
+    }
+
+    // Phase 6 entrypoint: write authoritative state from a network delta without
+    // routing through the gameplay setters (which are gated on guest).
+    public void ApplyAuthoritativeDelta(StatKind kind, int newValue)
+    {
+        ResourceField field = FieldFor(kind);
+        if (field != null) field.ApplyAuthoritativeDelta(newValue);
+    }
+
+    public ResourceField FieldFor(StatKind kind)
+    {
+        switch (kind)
+        {
+            case StatKind.HP: return HpField;
+            case StatKind.STM: return StmField;
+            case StatKind.Poise: return PoiseField;
+            case StatKind.ActionCount: return AcField;
+            case StatKind.BlockFocus: return BlockFocusField;
+            case StatKind.DodgeFocus: return DodgeFocusField;
+            case StatKind.ParryFocus: return ParryFocusField;
+            default: return null;
+        }
     }
     private List<Buff> _buffs;
     public IReadOnlyList<Buff> Buffs => _buffs;
@@ -753,11 +750,7 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
-    public int GetReactionFocusCost(IHitBit currHB)
-    {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        return focusCost;
-    }
+    public int GetReactionFocusCost(IHitBit currHB) => FocusEconomy.CostOf(currHB);
 
     public void RemoveAllDeclaredReactions()
     {

@@ -49,16 +49,11 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         private BluntEndStrikeResolvable ba;
         public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
-            int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
+            if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
             enemyTarget = currHB.Actor;
             ba = new BluntEndStrikeResolvable(Reactor, enemyTarget, weaponObj, skillObj);
-            if (Reactor != null && Reactor.ParryFocus >= focusCost)
-            {
-                currHB.SetReaction(this);
-                Reactor.ConsumeFocus(ReactionType, focusCost);
-                return true;
-            }
-            return false;
+            currHB.SetReaction(this);
+            return true;
         }
 
         public IEnumerator ReactionResolveCoroutine

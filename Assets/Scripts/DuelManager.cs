@@ -107,7 +107,7 @@ public class DuelManager : MonoBehaviour
 
         if (isNetworkedGuest)
         {
-            NetUtility.C_SKILL_LOADOUT += OnSkillLoadoutReceived;
+            NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
             return;
         }
 
@@ -166,7 +166,7 @@ public class DuelManager : MonoBehaviour
 
     private void OnSkillLoadoutReceived(NetMessage nm)
     {
-        NetUtility.C_SKILL_LOADOUT -= OnSkillLoadoutReceived;
+        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
         NetSkillLoadout loadout = (NetSkillLoadout)nm;
         ApplyBroadcastLoadout(loadout);
         CompleteMatchInit();
@@ -497,58 +497,6 @@ public class DuelManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    //Networking stuff
-
-    private int playerCount = -1;
-    private int currentTeam = -1;
-
-    private void RegisterEvents()
-    {
-        NetUtility.S_WELCOME += OnWelcomeServer;
-
-        NetUtility.C_WELCOME += OnWelcomeClient;
-        NetUtility.C_START_GAME += OnStartGameClient;
-    }
-    private void UnRegisterEvents()
-    {
-        
-    }
-
-    //Server
-    private void OnWelcomeServer(NetMessage msg, NetworkConnection cnn)
-    {
-        //Client connected
-        NetWelcome nw = msg as NetWelcome;
-
-        //Assign team
-        nw.assignedTeam = ++playerCount;
-
-        //Return back to client with assigned team
-        Server.Instance.SendToClient(cnn, nw);
-
-        if (playerCount == 1)
-        {
-            Server.Instance.Broadcast(new NetStartGame());
-        }
-    }
-
-    //Client
-    private void OnWelcomeClient(NetMessage msg)
-    {
-        //Receive connection message
-        NetWelcome nw = msg as NetWelcome;
-
-        //Assign team
-        currentTeam = nw.assignedTeam;
-
-        Debug.Log("Connected to server. Assigned team: " + currentTeam);
-    }
-
-    private void OnStartGameClient(NetMessage msg)
-    {
-        //Receive start game message
-        Debug.Log("Received start game message from server. Starting game...");
-        //Load arena scene and start game
-        //Set players properly based on assigned team
-    }
+    // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and
+    // NetworkSession.cs. DuelManager only consumes those events via NetworkSession.OnMatchReady.
 }

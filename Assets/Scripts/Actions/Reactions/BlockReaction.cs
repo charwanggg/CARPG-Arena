@@ -24,14 +24,9 @@ public class BlockReaction : IReaction
 
     public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (Reactor != null && Reactor.BlockFocus >= focusCost)
-        {
-            currHB.SetReaction(this);
-            Reactor.ConsumeFocus(ReactionType, focusCost);
-            return true;
-        }
-        return false;
+        if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
+        currHB.SetReaction(this);
+        return true;
     }
     
     public IEnumerator ReactionResolveCoroutine

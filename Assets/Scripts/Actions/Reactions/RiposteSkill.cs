@@ -45,20 +45,18 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
         public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
-            int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (Reactor.BlockFocus >= focusCost 
-            && Reactor.ghost.ActionCount >= ActionCost
-            && Reactor.ghost.STM >=  STMCost)
-            {
-                currHB.SetReaction(this);
-                Reactor.ConsumeFocus(ReactionType, focusCost);
-                Reactor.ConsumeSTM(STMCost);
+            int focusCost = FocusEconomy.CostOf(currHB);
+            if (!FocusEconomy.CanAfford(Reactor, ReactionType, focusCost)) return false;
+            if (Reactor.ghost.ActionCount < ActionCost) return false;
+            if (Reactor.ghost.STM < STMCost) return false;
 
-                absorbedDamage = currHB.Damage;
-                attacker = currHB.Actor;
-                return true;
-            }
-            return false;
+            FocusEconomy.TryCharge(Reactor, ReactionType, focusCost);
+            Reactor.ConsumeSTM(STMCost);
+            currHB.SetReaction(this);
+
+            absorbedDamage = currHB.Damage;
+            attacker = currHB.Actor;
+            return true;
         }
 
         public IEnumerator ReactionResolveCoroutine

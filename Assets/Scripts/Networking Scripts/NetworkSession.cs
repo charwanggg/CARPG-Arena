@@ -39,22 +39,22 @@ public class NetworkSession : MonoBehaviour
 
     private void OnEnable()
     {
-        NetUtility.C_WELCOME += OnWelcomeOnClient;
-        NetUtility.C_START_GAME += OnStartGameOnClient;
-        NetUtility.C_TURN_LOCK += OnTurnLockOnClient;
-        NetUtility.S_TURN_LOCK += OnTurnLockOnServer;
-        NetUtility.C_REACTION_LOCK += OnReactionLockOnClient;
-        NetUtility.S_REACTION_LOCK += OnReactionLockOnServer;
+        NetUtility.SubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
+        NetUtility.SubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
+        NetUtility.SubscribeOnClient(OpCode.TURN_LOCK, OnTurnLockOnClient);
+        NetUtility.SubscribeOnServer(OpCode.TURN_LOCK, OnTurnLockOnServer);
+        NetUtility.SubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
+        NetUtility.SubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
     }
 
     private void OnDisable()
     {
-        NetUtility.C_WELCOME -= OnWelcomeOnClient;
-        NetUtility.C_START_GAME -= OnStartGameOnClient;
-        NetUtility.C_TURN_LOCK -= OnTurnLockOnClient;
-        NetUtility.S_TURN_LOCK -= OnTurnLockOnServer;
-        NetUtility.C_REACTION_LOCK -= OnReactionLockOnClient;
-        NetUtility.S_REACTION_LOCK -= OnReactionLockOnServer;
+        NetUtility.UnsubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.TURN_LOCK, OnTurnLockOnClient);
+        NetUtility.UnsubscribeOnServer(OpCode.TURN_LOCK, OnTurnLockOnServer);
+        NetUtility.UnsubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
+        NetUtility.UnsubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
     }
 
     public void StartHost(ushort port)

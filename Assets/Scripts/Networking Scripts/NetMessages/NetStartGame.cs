@@ -21,14 +21,4 @@ public class NetStartGame : NetMessage
     {
         // No data to read for start game
     }
-
-    public override void ReceivedOnClient()
-    {
-        NetUtility.C_START_GAME?.Invoke(this);
-    }
-    public override void ReceivedOnServer(NetworkConnection cnn)
-    {
-        NetUtility.S_START_GAME?.Invoke(this, cnn);
-    }
-
 }

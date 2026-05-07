@@ -17,20 +17,11 @@ public class CounterParryReaction : ParryReaction
         return base.ActivateReaction(currHB, actions, bits);
     }
 
-    public override IEnumerator ReactionResolveCoroutine 
+    public override IEnumerator ReactionResolveCoroutine
     {
         get
         {
-            Reactor.HandleOnParry();
-            Reactor.ChangeActionCount(1);
-            if (weapon.InHand == 0)
-            {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
-            } else
-            {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
-            }
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            RunParryPresentation();
             DuelManager.Instance.InsertActionFront(ca);
             DuelManager.Instance.Rally(Reactor);
             yield return null;

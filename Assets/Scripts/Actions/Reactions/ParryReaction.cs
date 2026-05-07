@@ -24,30 +24,28 @@ public class ParryReaction : IReaction
 
     public virtual bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (Reactor != null && Reactor.ParryFocus >= focusCost)
-        {
-            currHB.SetReaction(this);
-            Reactor.ConsumeFocus(ReactionType, focusCost);
-            return true;
-        }
-        return false;
+        if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
+        currHB.SetReaction(this);
+        return true;
+    }
+
+    // Shared parry presentation: handle-on-parry hook, +1 AC, animation trigger
+    // by hand, reaction-bang VFX. Subclasses (CounterParryReaction, future variants)
+    // call this and add their own post-effects without copying the animation block.
+    protected void RunParryPresentation()
+    {
+        Reactor.HandleOnParry();
+        Reactor.ChangeActionCount(1);
+        string trigger = weapon.InHand == 0 ? "Parry L" : "Parry R";
+        Reactor.CharAnimator.Animator.SetTrigger(trigger);
+        ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
     }
 
     public virtual IEnumerator ReactionResolveCoroutine
     {
         get
         {
-            Reactor.HandleOnParry();
-            Reactor.ChangeActionCount(1);
-            if (weapon.InHand == 0)
-            {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
-            } else
-            {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
-            }
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            RunParryPresentation();
             DuelManager.Instance.Rally(Reactor);
             yield return null;
         }
