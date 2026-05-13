@@ -72,10 +72,6 @@ public class MoveAction : IAction, Movement, MovementAim
     {
         return new MovementInput(this);
     }
-    public void HandleInput(PlayerController pc)
-    {
-        pc.HandleMovementInput(this);
-    }
     public void InitializeInput(PlayerController pc)
     {
         

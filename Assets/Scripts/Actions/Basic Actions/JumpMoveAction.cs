@@ -63,11 +63,6 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     {
         return new SpaceTargetInput(this);
     }
-    public void HandleInput(PlayerController pc)
-    {
-        pc.HandleSpaceSelection(this);
-    }
-
     public void InitializeInput(PlayerController pc)
     {
         

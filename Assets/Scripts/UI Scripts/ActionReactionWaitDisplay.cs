@@ -15,8 +15,8 @@ public class ActionReactionWaitDisplay : MonoBehaviour
     {
         
         pc.AssignedCharacter.OnTurnPrompt += () => ToggleTo(1);
-        pc.AssignedCharacter.OnDeclareTurn += (_) => {Debug.Log("WALLHAA"); ToggleTo(0);};
-        DuelManager.Instance.OnBeginResolve += () => {Debug.Log("BRO WHT"); CloseAll();};
+        pc.AssignedCharacter.OnDeclareTurn += (_) => {ToggleTo(0);};
+        DuelManager.Instance.OnBeginResolve += () => {CloseAll();};
         pc.AssignedCharacter.OnReactionPrompt += (_) => ToggleTo(2);
 
         CloseAll();

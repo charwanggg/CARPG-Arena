@@ -84,6 +84,7 @@ public class Space : MonoBehaviour
 
     public void OnEntityEnter(IBoardEntity c, Space from)
     {
+        Debug.Log("Entity " + c + " entered space " + boardPosition);
         OnEnterEvent?.Invoke(c);
         fieldCondition?.HandleEnter(c, from);
     }

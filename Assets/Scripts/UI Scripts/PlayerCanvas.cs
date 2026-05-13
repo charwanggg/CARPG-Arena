@@ -47,9 +47,10 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Camera thisCamera;
     [SerializeField] private GameObject addTrail;
     [SerializeField] private GameObject removalBurst;
-    [Header("Total Damage Tally")]
+    [Header("Other Stuff")]
     [SerializeField] private TotalDamageTally totalDamageTally;
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
+    public SelectableButtonGroup menuButtonGroup;
     private Hero AssignedCharacter;
     private Hero[] players;
     private UINameCard[] nameCards;

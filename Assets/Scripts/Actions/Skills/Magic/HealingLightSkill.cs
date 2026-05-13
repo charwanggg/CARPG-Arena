@@ -136,11 +136,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             sti.SetTargetType(2);
             return sti;
         }
-
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTargetAlly(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

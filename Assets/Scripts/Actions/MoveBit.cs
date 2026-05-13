@@ -19,7 +19,13 @@ public class MoveBit : IActionBit
         Vector2Int start = actingEntity.BoardPosition;
         if (onSpace == null) 
         { 
+            BattleField.Instance.Board[start.x, start.y].OnEntityExit(
+                    actingEntity, BattleField.Instance.Board[destination.x, destination.y]);
+
             actingEntity.MoveTo(destination, out info);
+            
+            BattleField.Instance.Board[destination.x, destination.y].OnEntityEnter(
+                    actingEntity, BattleField.Instance.Board[start.x, start.y]);
         } 
         else
         {

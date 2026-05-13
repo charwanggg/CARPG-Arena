@@ -62,11 +62,6 @@ public class JumpSprintAction : IAction, Movement, SpaceTarget
     {
         return null;
     }
-    public void HandleInput(PlayerController pc)
-    {
-        pc.HandleSpaceSelection(this);
-    }
-
     public void InitializeInput(PlayerController pc)
     {
         

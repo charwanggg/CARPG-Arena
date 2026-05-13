@@ -151,21 +151,5 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             pc.DefaultInitializeInput(this);
         }
-        public void HandleInput(PlayerController pc)
-        {
-            if (Input.GetKeyUp(KeyCode.Backspace))
-            {
-                inputState = Mathf.Clamp(inputState - 1, 0, 2);
-            }
-            // Debug.Log("IS" + inputState);
-            if (inputState == 0)
-            {
-                pc.HandleSingleTarget(this);
-            }
-            else if (inputState == 1)
-            {
-                pc.HandleSpaceSelection(this);
-            }
-        }
     }
 }

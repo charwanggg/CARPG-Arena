@@ -110,10 +110,6 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSpaceSelection(this);
-        }
         public void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);

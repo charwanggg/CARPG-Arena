@@ -142,7 +142,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return null;
+            return new MovementInput(this);
         }
         public void InitializeInput(PlayerController pc)
         {

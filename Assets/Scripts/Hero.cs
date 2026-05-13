@@ -664,11 +664,6 @@ public class Hero : MonoBehaviour, ICharacter
         {
             dm.LockInTurn(sentTurn, (int)DuelID);
         }
-
-        
-        //dm.LockInTurn(sentTurn, (int)DuelID);
-        
-
         ghost.SetGhostActive(false);
     }
 
