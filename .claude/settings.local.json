@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Bash(grep -E \"\\\\.\\(md|txt\\)$|README|CLAUDE|cursorrules\")"
+      "Bash(grep -E \"\\\\.\\(md|txt\\)$|README|CLAUDE|cursorrules\")",
+      "Bash(npx skills@latest *)",
+      "PowerShell(npx skills@latest add mattpocock/skills)",
+      "PowerShell(Get-Command *)",
+      "WebSearch",
+      "WebFetch(domain:www.youtube.com)",
+      "WebFetch(domain:github.com)"
     ]
   }
 }

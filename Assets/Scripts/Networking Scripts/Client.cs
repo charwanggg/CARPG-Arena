@@ -22,6 +22,10 @@ public class Client : MonoBehaviour
     private float lastKeepAlive;
     public Action connectionDropped;
 
+    // Set by server reply to NetWelcome. -1 until handshake completes.
+    // Phase 1 NetworkSession will own this; for now Client holds it.
+    public static int AssignedTeam = -1;
+
     public void Init(string ip, ushort port)
     {
         driver = NetworkDriver.Create();
@@ -107,15 +111,24 @@ public class Client : MonoBehaviour
     private void RegisterToEvent()
     {
         NetUtility.C_KEEP_ALIVE += OnKeepAlive;
+        NetUtility.C_WELCOME += OnWelcomeOnClient;
     }
 
     private void UnregisterToEvent()
     {
         NetUtility.C_KEEP_ALIVE -= OnKeepAlive;
+        NetUtility.C_WELCOME -= OnWelcomeOnClient;
     }
 
     private void OnKeepAlive(NetMessage nm)
     {
         SendToServer(nm);
+    }
+
+    private void OnWelcomeOnClient(NetMessage nm)
+    {
+        NetWelcome nw = (NetWelcome)nm;
+        AssignedTeam = nw.assignedTeam;
+        Debug.Log($"Client assigned to team {AssignedTeam}");
     }
 }

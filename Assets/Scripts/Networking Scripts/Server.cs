@@ -14,12 +14,16 @@ public class Server : MonoBehaviour
     }
     #endregion
 
+    public const int MaxConnections = 4;
+    public const int RequiredPlayersForStart = 2;
+
     public NetworkDriver driver;
     private NativeList<NetworkConnection> connections;
 
     private bool isActive = false;
     private const float keepAliveTickRate = 20.0f;
     private float lastKeepAlive;
+    private int welcomedCount = 0;
 
     public Action connectionDropped;
 
@@ -40,18 +44,20 @@ public class Server : MonoBehaviour
             Debug.Log("Currently listening on port " + endpoint.Port);
         }
 
-        connections = new NativeList<NetworkConnection>(2, Allocator.Persistent);
+        connections = new NativeList<NetworkConnection>(MaxConnections, Allocator.Persistent);
         isActive = true;
 
-
+        NetUtility.S_WELCOME += OnWelcomeOnServer;
     }
 
     public void Shutdown()
     {
         if (isActive) {
+            NetUtility.S_WELCOME -= OnWelcomeOnServer;
             driver.Dispose();
             connections.Dispose();
             isActive = false;
+            welcomedCount = 0;
         }
     }
 
@@ -118,10 +124,9 @@ public class Server : MonoBehaviour
                 }
                 else if (cmd == NetworkEvent.Type.Disconnect)
                 {
-                    Debug.Log("Client disconnected from server");
+                    Debug.Log($"Client disconnected from server (slot {i})");
                     connections[i] = default(NetworkConnection);
                     connectionDropped?.Invoke();
-                    Shutdown();
                 }
             }
         }
@@ -145,5 +150,31 @@ public class Server : MonoBehaviour
         driver.BeginSend(connection, out writer);
         msg.Serialize(ref writer);
         driver.EndSend(writer);
+    }
+
+    // Slot 0 = host's own loopback client (first to connect), slot 1 = guest.
+    // Convention defined in plan: team 0 = DuelIDs 0,1 ; team 1 = DuelIDs 2,3.
+    private void OnWelcomeOnServer(NetMessage msg, NetworkConnection cnn)
+    {
+        int team = -1;
+        for (int i = 0; i < connections.Length; i++)
+        {
+            if (connections[i] == cnn)
+            {
+                team = i;
+                break;
+            }
+        }
+
+        NetWelcome reply = new NetWelcome { assignedTeam = team };
+        SendToClient(cnn, reply);
+        Debug.Log($"Server assigned team {team} to incoming connection");
+
+        welcomedCount++;
+        if (welcomedCount == RequiredPlayersForStart)
+        {
+            Debug.Log($"All {RequiredPlayersForStart} players welcomed; broadcasting NetStartGame");
+            Broadcast(new NetStartGame());
+        }
     }
 }
