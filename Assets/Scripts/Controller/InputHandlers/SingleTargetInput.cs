@@ -2,10 +2,10 @@ using System.Collections;
 using UnityEngine;
 public class SingleTargetInput : IInputHandler
 {
-    private SingleTarget action;
-    private PlayerController pc;
-    private int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
-    private CylinderIndicator TargetIndicator;
+    protected SingleTarget action;
+    protected PlayerController pc;
+    protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
+    protected CylinderIndicator TargetIndicator;
 
     public SingleTargetInput(SingleTarget action)
     {
@@ -58,7 +58,7 @@ public class SingleTargetInput : IInputHandler
         
     }
 
-    private ITargetable TargetBasedOnMode(Vector2 pos)
+    protected ITargetable TargetBasedOnMode(Vector2 pos)
     {
         ITargetable t = null;
         switch (TargetType) {

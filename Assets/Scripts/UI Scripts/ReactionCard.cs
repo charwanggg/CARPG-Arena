@@ -13,14 +13,17 @@ public class ReactionCard : MonoBehaviour
     [SerializeField] private UnderlineButton button;
     private IWeapon weapon;
     private PlayerController playerController;
-    public void InitializeCard(PlayerController pc, IWeapon w, string name, int reactionID, string neg, int actionCount)
+    public void InitializeCard(PlayerController pc, IWeapon w, int reactionID)
     {
         playerController = pc;
         weapon = w;
-        ReactionType.text = name.ToUpper();
-        ActionCount.text = actionCount + "A";
-        negation.text = neg;
+        IReaction reaction = w.GetReaction(reactionID);
+        ReactionType.text = reaction.Name.ToUpper();
+        ActionCount.text = reaction.ActionCost + "A";
+        //negation.text = neg;
 
-        button.OnClickEvent.AddListener(() => playerController.OnReactionPressed(reactionID));
+        //button.OnClickEvent.AddListener(() => playerController.OnReactionPressed(reactionID));
+
+        button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
     }
 }

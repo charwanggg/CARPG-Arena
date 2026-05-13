@@ -277,6 +277,8 @@ public class Hero : MonoBehaviour, ICharacter
         {
             FaceClosestEnemy();
         };
+
+        declaredTurn = new List<IAction>();
     }
 
     public void MoveTo(Vector2Int boardLoc, out string info)
@@ -362,6 +364,7 @@ public class Hero : MonoBehaviour, ICharacter
     public event System.Action<IAction> OnAddAction;
     public event System.Action<IAction> OnRemoveAction;
     public event System.Action<IAction> OnHoverAction;
+    public event System.Action<int> OnTakeDamage;
     public void StartTurn()
     {
         OnTurnStart?.Invoke();
@@ -460,6 +463,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         HP -= damage;
         DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
+        OnTakeDamage?.Invoke(damage);
         if (HP <= 0)
         {
             Die();
@@ -541,33 +545,6 @@ public class Hero : MonoBehaviour, ICharacter
         HoveredAction = a;
         OnHoverAction?.Invoke(a);
         return HoveredAction;
-    }
-    public IAction HoverAction(int ID)
-    {
-        // IAction a = GetActionByID(ID);
-        // int i = DeclaredTurn.Count - 1;
-        // if (i >= 0)
-        // {
-        //     if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
-        //     {
-        //         Debug.Log("Previous Action forces Turn End");
-        //         return null;
-        //     }
-        //     if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
-        //     {
-        //         if (ID == 0) {RefundAction(i); return HoverAction(3);}
-        //         if (ID == 1) {RefundAction(i); return HoverAction(4);}   
-        //     }   
-        // }
-        
-        // if (a is Movement ma) 
-        // {
-        //     ghost.SetMovement(ma);
-        // }
-        // HoveredAction = a;
-        // lastHoveredActionID = ID;
-        // return HoveredAction;
-        return null;
     }
 
     public void CancelHoverAction()
@@ -677,8 +654,9 @@ public class Hero : MonoBehaviour, ICharacter
             sentTurn.Add(a);
         }
         declaredTurn = new List<IAction>();
-        dm.LockInTurn(sentTurn, (int)DuelID);
         EndDeclaration(sentTurn);
+        dm.LockInTurn(sentTurn, (int)DuelID);
+        
 
         ghost.SetGhostActive(false);
     }
@@ -699,6 +677,25 @@ public class Hero : MonoBehaviour, ICharacter
     public void ChangeCurrReacting(int delta)
     {
         currReacting += delta;
+    }
+
+    public IReaction DeclareReaction(IHitBit currHB, IReaction reaction)
+    {
+        bool success = reaction.ActivateReaction(currHB, toReactTurn, toReact);
+        if (success)
+        {
+            ghost.ActionCount -= reaction.ActionCost;
+            if (currReacting < toReact.Count)
+            {
+                currReacting++;
+            }
+            return reaction;
+        }
+        else
+        {
+            Debug.Log($"Could not declare {reaction.GetType().Name} (insufficient Focus)");
+            return null;
+        }
     }
     public IReaction DeclareReaction(IHitBit currHB, int ID)
     {

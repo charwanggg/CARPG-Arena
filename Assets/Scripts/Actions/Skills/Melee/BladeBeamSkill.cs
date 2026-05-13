@@ -37,6 +37,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
+                desc.AppendLine("You fire a beam at a target in Range 9 dealing multiple instances of damage.");
                 return desc.ToString();
             }
         }

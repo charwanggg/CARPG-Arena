@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 936030300632601176}
   - component: {fileID: 6146171014096818117}
   m_Layer: 5
-  m_Name: Reaction Input
+  m_Name: Reaction Clash Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

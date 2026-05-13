@@ -48,11 +48,9 @@ public class Space : MonoBehaviour
 
     public void PunchScale(float multiplier)
     {
-        Debug.Log("PUNCHED");
         transform.localScale = normalScale * multiplier;
         transform.position = new Vector3(transform.position.x, transform.position.y + 0.5f, transform.position.z);
         punched = true;
-
     }
 
     public void InitializeTile(Vector2Int bp)
@@ -71,7 +69,6 @@ public class Space : MonoBehaviour
         }
         normalScale = transform.localScale;
         normalPosition = transform.position;
-        Debug.Log(normalPosition);
     }
 
     public void ApplyFieldCondition(IFieldCondition fc)

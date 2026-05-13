@@ -4,7 +4,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class SelectableButton : MonoBehaviour, 
+public class ColoredSelectableButton : SelectableButton, 
     IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     public Image targetImage;
@@ -13,21 +13,20 @@ public class SelectableButton : MonoBehaviour,
     public Color hoverColor;
     public Color pressedColor;
     public Color selectedColor;
-    public UnityEvent OnClickEvent;
-
     private bool isSelected = false;
-    private SelectableButtonGroup group;
-
-    public void Init(SelectableButtonGroup g)
+    public override void Init(SelectableButtonGroup g)
     {
         group = g;
         targetImage.color = normalColor;
     }
 
-    public void SetSelected(bool selected)
+    public override void SetSelected(bool selected)
     {
         isSelected = selected;
-        OnClickEvent.Invoke();
+        if (isSelected)
+        {
+            OnSelectEvent.Invoke();
+        }
         UpdateVisual();
     }
 

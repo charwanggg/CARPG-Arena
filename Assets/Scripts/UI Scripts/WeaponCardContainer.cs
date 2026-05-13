@@ -16,17 +16,20 @@ public class WeaponCardContainer : MonoBehaviour
 
         WeaponCard rc = Instantiate(weaponCardPrefab, this.transform);
         ReactionCard = rc.gameObject;
-        //rc.InitializeWeaponCardForReactions(pc, weapon, i + 1);
+        rc.InitializeWeaponCardForReactions(pc, w);
         // weaponsInBag[weapon] = g;
         ActionCard.SetActive(true);
         ReactionCard.SetActive(false);
+
+        pc.AssignedCharacter.OnReactionPrompt += (a) => {SwitchTo(1);};
+        pc.AssignedCharacter.OnTurnPrompt += () => {SwitchTo(0);};
     }
     
 
     public void SwitchTo(int i)
     {
-        //ActionCard.SetActive(i == 0);
-        //ReactionCard.SetActive(i == 1);
+        ActionCard.SetActive(i == 0);
+        ReactionCard.SetActive(i == 1);
     }
 
 }

@@ -43,6 +43,7 @@ public interface ICharacter : IBoardEntity, ITargetable
     event System.Action<List<IAction>> OnDeclareTurn;
     event System.Action<List<IReaction>> OnDeclareReaction;
     event System.Action<ITargetable> OnHit;
+    event System.Action<int> OnTakeDamage; //Damage Taken post mitigation
     void HandleOnHit(ITargetable target);
     Ghost ghost { get; }
     Sprite Icon {get; }

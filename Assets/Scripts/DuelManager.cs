@@ -38,9 +38,12 @@ public class DuelManager : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     public LayerMask Units;
     public LayerMask Ground;
-    private ICharacter active;
+    public ICharacter CurrentActiveCharacter => activeChar;
+    private ICharacter activeChar;
     private Round round;
     private Dictionary<ICharacter, List<IHitBit>> heroesToReact;
+
+    //Events
     public event System.Action<List<IAction>> OnPlayerDeclareTurn;
     public event System.Action<List<IAction>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
@@ -49,6 +52,7 @@ public class DuelManager : MonoBehaviour
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
     public event System.Action<Round> OnNewRound;
+    public event System.Action<ICharacter, int> OnCharacterTakeDamage; //character, damage taken
     public enum State
     {
         Turn,
@@ -112,6 +116,8 @@ public class DuelManager : MonoBehaviour
                 weapons.Add(TempWeaponList[i * 2 + j].GetComponent<IWeapon>());
             }
             players[i].InitializeInventory(weapons);
+            ICharacter c = players[i];
+            c.OnTakeDamage += (a) => CharacterTakesDamage(c, a);
         }
         
         BattleField.Instance.InitializeBattleField();
@@ -134,6 +140,8 @@ public class DuelManager : MonoBehaviour
         {
             pc.SetEnabled(false);
         }    
+
+
 
         NextTurn();
         RoundNumber = 1;
@@ -164,9 +172,9 @@ public class DuelManager : MonoBehaviour
 
     public void LockInTurn(List<IAction> actions, int declaredCharID) //replace with encrypted Token?
     {
-        if (declaredCharID == active.DuelID && currState == State.Turn)
+        if (declaredCharID == activeChar.DuelID && currState == State.Turn)
         {
-            Debug.Log(active.Name + " declared their turn!");
+            Debug.Log(activeChar.Name + " declared their turn!");
             declaredActions = actions;
 
             heroesToReact = new Dictionary<ICharacter, List<IHitBit>>();
@@ -194,7 +202,7 @@ public class DuelManager : MonoBehaviour
                             List<ITargetable> threatened = aoeHit.GetAllThreatenedTargets();
                             foreach (Hero h in players)
                             {
-                                if (h.TeamID == active.TeamID) continue;
+                                if (h.TeamID == activeChar.TeamID) continue;
                                 if (heroesToReact.TryGetValue(h, out toReact))
                                 {
                                     toReact.Add(hbit);
@@ -208,7 +216,7 @@ public class DuelManager : MonoBehaviour
                     }
                 }
             }
-            heroesToReact.Remove(active);
+            heroesToReact.Remove(activeChar);
             foreach (KeyValuePair<ICharacter, List<IHitBit>> kv in heroesToReact)
             {
                 if (kv.Key is Hero && kv.Key.canReact)
@@ -275,7 +283,8 @@ public class DuelManager : MonoBehaviour
             }
         }
         yield return new WaitForSeconds(0.5f);
-        OnResolutionEnded?.Invoke(active);
+        Debug.Log("RESOLUTION ENDED");
+        OnResolutionEnded?.Invoke(activeChar);
         EndCurrentTurn();
     }
 
@@ -304,7 +313,7 @@ public class DuelManager : MonoBehaviour
 
     private void EndCurrentTurn()
     {
-        active.EndTurn();
+        activeChar.EndTurn();
         round.Requeue();
         foreach (ICharacter c in EndRoundQueue)
         {
@@ -326,9 +335,9 @@ public class DuelManager : MonoBehaviour
         TurnEvent t = round.Pop();
         if (t is CharacterTurn)
         {
-            active = ((CharacterTurn)t).character;
+            activeChar = ((CharacterTurn)t).character;
         }
-        else { active = null; }
+        else { activeChar = null; }
         t.Execute();
 
         currState = State.Turn;
@@ -397,9 +406,16 @@ public class DuelManager : MonoBehaviour
         round.Delay(player, positions);
         OnActionOrderChanged?.Invoke(null);
     }
+
+    private void CharacterTakesDamage(ICharacter character, int damage)
+    {
+        OnCharacterTakeDamage?.Invoke(character, damage);
+    }   
+
+
     public void CallHitStun()
     {
-        //StartCoroutine(HitStun());
+        StartCoroutine(HitStun());
     }
 
     private IEnumerator HitStun() {

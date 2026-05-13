@@ -36,7 +36,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
+                desc.AppendLine("You cleave and hit all enemies in your Attack Range in front of you.");
                 return desc.ToString();
             }
         }

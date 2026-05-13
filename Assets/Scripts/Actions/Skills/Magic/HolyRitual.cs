@@ -7,7 +7,7 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class BattleReadySkill : MonoBehaviour, ISkillObj
+public class HolyRitualSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
@@ -20,12 +20,12 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
-        return new BattleReady(weaponObj, SkillToken, this);
+        return new HolyRitual(weaponObj, SkillToken, this);
     }
 
-    private class BattleReady : IAction, SingleTarget
+    private class HolyRitual : IAction, SingleTarget
     {
-        private BattleReadySkill skillObj;
+        private HolyRitualSkill skillObj;
         public string Name => skillObj.SkillName;
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 4;
@@ -37,7 +37,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
+                desc.AppendLine("Target yourself or an ally. Increase their damage by 50%, their Movement Speed by 50%, and their damage negation by 25%, lasting 2 rounds.");
                 return desc.ToString();
             }
         }
@@ -53,7 +53,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-        internal BattleReady(IWeapon wObj, GameObject t, BattleReadySkill skObj)
+        internal HolyRitual(IWeapon wObj, GameObject t, HolyRitualSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -88,7 +88,7 @@ public class BattleReadySkill : MonoBehaviour, ISkillObj
 
         public IAction Copy()
         {
-            BattleReady ret = new BattleReady(weaponObj, Token, skillObj);
+            HolyRitual ret = new HolyRitual(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

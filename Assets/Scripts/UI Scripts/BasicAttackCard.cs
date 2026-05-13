@@ -22,9 +22,8 @@ public class BasicAttackCard : MonoBehaviour
 
         //int abilityID = 10 * weaponID;
         IAction a = w.GetAction(0);
-        underlineButton.OnClickEvent.AddListener(() => {
+        underlineButton.OnSelectEvent.AddListener(() => {
             playerController.OnAbilityPressed(a);
-            wc.SetActiveButton(this.underlineButton);
-            });
+        });
     }
 }

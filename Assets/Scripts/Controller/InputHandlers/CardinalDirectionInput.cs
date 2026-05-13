@@ -36,7 +36,6 @@ public class CardinalDirectionInput : IInputHandler
         currDir = pc.RayCastCardinalDirection(pos, pc.AssignedCharacter.ghost.transform.position);
 
         Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
-        Debug.Log("PLAYER POS" + playerPos);
 
         if (action is RectangleAOE rect)
         {

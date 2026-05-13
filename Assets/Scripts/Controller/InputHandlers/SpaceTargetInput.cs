@@ -18,11 +18,9 @@ public class SpaceTargetInput : IInputHandler
         spaceIndicator.Show();
     }
 
-    private bool leftClick = false;
     private Vector2Int downedPos;
     public virtual void OnMouseDown(Vector2 pos)
     {
-        leftClick = true;
         Space s = pc.RaycastSpace(pos);
         downedPos = s.boardPosition;
         //spaceIndicator
@@ -30,7 +28,6 @@ public class SpaceTargetInput : IInputHandler
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        leftClick = false;
         Space s = pc.RaycastSpace(pos);
         if (s == null) return;
         spaceTargetAction.TargetSpace(s.boardPosition);

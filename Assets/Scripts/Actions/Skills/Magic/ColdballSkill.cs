@@ -33,7 +33,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
+                desc.AppendLine("You throw a cold ball at an enemy. On-hit, delay the target by 2.");
                 return desc.ToString();
             }
         }

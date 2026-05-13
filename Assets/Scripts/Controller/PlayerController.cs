@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
     public Hero AssignedCharacter;
     private ITargetable currTarget;
     [SerializeField] private PlayerCanvas playerCanvas;
+    public PlayerCanvas PlayerCanvas => playerCanvas;
     [SerializeField] private bool isEnabled;
     private IAction currAction => AssignedCharacter.HoveredAction;
     private IReaction currReaction;
@@ -528,12 +529,30 @@ public class PlayerController : MonoBehaviour
     {
         currReactingTo = hb;
     }
+
+    public void OnReactionPressed(IReaction reaction)
+    {
+        currReaction = reaction;
+        Debug.Log("Reaction: " + reaction);
+        AssignedCharacter.DeclareReaction(currReactingTo, reaction);
+        if (currReaction is IHandlesInput)
+        {
+            playerCanvas.RightHand.Hide();
+            abilityConfirmCanvas.SetActive(true);
+            if (currReaction is Movement m)
+            {
+                ghost.SetMovement((Movement)currReaction);
+                playerCamera.SetRange(m.spacesLeft);
+                playerCamera.GoToView(CameraView.TopRight);
+            }
+        }
+    }
     public void OnReactionPressed(int id)
     {
         currReaction = AssignedCharacter.DeclareReaction(currReactingTo, id);
         if (currReaction is IHandlesInput)
         {
-            playerCanvas.rightHand.Hide();
+            playerCanvas.RightHand.Hide();
             abilityConfirmCanvas.SetActive(true);
             if (currReaction is Movement m)
             {
@@ -561,7 +580,7 @@ public class PlayerController : MonoBehaviour
             playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
             im.HideAll();
-            playerCanvas.rightHand.ToggleTo(-1);
+            playerCanvas.RightHand.ToggleTo(-1);
             abilityConfirmCanvas.SetActive(false);
             playerCamera.Reset();
         }
@@ -575,7 +594,7 @@ public class PlayerController : MonoBehaviour
     {
         playerCamera.BackToPrev();
         AssignedCharacter.CancelHoverAction();
-        playerCanvas.rightHand.Reopen();
+        playerCanvas.RightHand.Reopen();
         abilityConfirmCanvas.SetActive(false);
         if (currAction is ICustomUI)
         {
@@ -599,7 +618,7 @@ public class PlayerController : MonoBehaviour
             if ((currReaction is IHandlesInput && ((IHandlesInput)currReaction).isInputComplete) ||
             !(currAction is IHandlesInput))
             {
-                playerCanvas.rightHand.Reopen();
+                playerCanvas.RightHand.Reopen();
                 abilityConfirmCanvas.SetActive(false);
                 if (currAction is ICustomUI)
                 {

@@ -9,49 +9,45 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI actionCountAndStamina;
     [SerializeField] private UnderlineSelectButton button;
-
+    public bool IsActionCard => isAction;
     private bool isAction;
+    public IAction SkillAction => skillAction;
     private IAction skillAction;
+    public IReaction SkillReaction => skillReaction;
     private IReaction skillReaction;
     private PlayerController playerController;
+    public PlayerCanvas playerCanvas => playerController.PlayerCanvas;
     private int ID;
     public void InitializeCard(PlayerController pc, IWeapon w, WeaponCard wc, int id)
     {
         playerController = pc;
         ID = id;
-        //skillAction = playerController.AssignedCharacter.GetActionByID(id);
         skillAction = w.GetAction(id);
         skillName.text = skillAction.Name.ToUpper();
         actionCountAndStamina.text = skillAction.ActionCost + "A "
             + skillAction.STMCost + "STM";
-        //descriptor.text = "";
-        //description.text = skill.description;
 
-        button.OnClickEvent.AddListener(() =>
+        button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
             playerController.ghost.STM += skillAction.STMCost;
             playerController.OnAbilityPressed(skillAction);
-            wc.SetActiveButton(button);
         });
         isAction = true;
     }
 
-    public void InitializeCardForReactions(PlayerController pc, int id)
+    public void InitializeCardForReactions(PlayerController pc, IWeapon weapon, int id)
     {
         playerController = pc;
         ID = id;
-        skillReaction = playerController.AssignedCharacter.GetReactionByID(id);
+        skillReaction = weapon.GetReaction(id);
         skillName.text = skillReaction.Name;
         actionCountAndStamina.text = skillReaction.ActionCost + "A ";
-            // + skillReaction.STMCost + "STM";
-        //descriptor.text = "";
 
-        button.OnClickEvent.AddListener(() =>
+        button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
-            //playerController.ghost.STM += skillAction.STMCost;
-            playerController.OnReactionPressed(id);
+            playerController.OnReactionPressed(weapon.GetReaction(id));
         });
         isAction = false;
     }

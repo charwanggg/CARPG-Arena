@@ -12,7 +12,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect HealVFX;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Healing Light";
+    public string SkillName => "Nature's Light";
     public bool isUsedThisRound;
     private bool isUsedLastRound;
     private bool subscribed;
@@ -56,7 +56,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
+                desc.AppendLine("Target yourself or an ally. You heal them by 2x MAG. If you healed them already this round or the last, the healing is reduced by 25%.");
                 return desc.ToString();
             }
         }

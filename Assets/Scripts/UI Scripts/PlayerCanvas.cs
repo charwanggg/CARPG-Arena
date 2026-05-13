@@ -10,20 +10,24 @@ using UnityEngine.UI;
 public class PlayerCanvas : MonoBehaviour
 {
     private DuelManager dm;
-
     [Header("References")]
     [SerializeField] private PlayerController pc;
+    public CanvasToggler RightHand;
+    public HoverInfoBox HoverInfoBox;
+
+    [Header("Prefabs")]
     [SerializeField] private UINameCard ownerNameCard;
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private PlayerAlerts playerAlerts;
     [SerializeField] private ActionCountContainer actionCountContainer;
     [SerializeField] private SkillCard SkillCardPrefab;
-    public CanvasToggler rightHand;
+    
+    [SerializeField] private BasicActionsCanvas basicActionsCanvas;
 
     [Header("Weapon Canvas")]
     [SerializeField] private WeaponCanvas weaponCanvas;
-    [SerializeField] private WeaponCanvas weaponSelectorForReactions;
+    //[SerializeField] private WeaponCanvas weaponSelectorForReactions;
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
@@ -43,6 +47,9 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Camera thisCamera;
     [SerializeField] private GameObject addTrail;
     [SerializeField] private GameObject removalBurst;
+    [Header("Total Damage Tally")]
+    [SerializeField] private TotalDamageTally totalDamageTally;
+    [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
     private Hero AssignedCharacter;
     private Hero[] players;
     private UINameCard[] nameCards;
@@ -94,7 +101,6 @@ public class PlayerCanvas : MonoBehaviour
         }
 
         weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
-        weaponSelectorForReactions.InitializeWeaponSelectorForReactions(AssignedCharacter, pc);
 
         if (AssignedCharacter.CharacterSkill != null)
         {
@@ -123,7 +129,7 @@ public class PlayerCanvas : MonoBehaviour
             playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
-            rightHand.ToggleTo(4);
+            RightHand.ToggleTo(4);
         };
         AssignedCharacter.OnDeclareTurn += (a) =>
         {
@@ -141,8 +147,13 @@ public class PlayerCanvas : MonoBehaviour
         {
             actionOrder.MakeNewRound(a);
         };
+
+        basicActionsCanvas.Initialize();
+        totalDamageTally.Initialize();
+        actionReactionWaitDisplay.Initialize(this.pc);
+
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
-        rightHand.ToggleTo(2);
+        RightHand.ToggleTo(2);
         ToggleNameCardTo(-1);
 
         tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();

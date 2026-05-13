@@ -21,10 +21,7 @@ public class ConfirmInput : IInputHandler
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        if (confirm)
-        {
-            pc.PlayerLocksInHovered();
-        }   
+        pc.PlayerLocksInHovered();
     }
     public virtual void OnMouseMove(Vector2 pos)
     {

@@ -45,9 +45,9 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s == null) return;
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
-            pc.PlayerLocksInHovered();
             spaceIndicator.Hide();
             pathIndicator.Hide();
+            pc.PlayerLocksInHovered();  
             return;
         } 
         else
@@ -98,10 +98,6 @@ public class MovementInput : IInputHandler, IUndoableInput
     {
         get
         {
-            foreach (Vector2Int v in movementaction.path)
-            {
-                Debug.Log(v); 
-            }
             return movementaction.path.Count > 1;
         }
     }

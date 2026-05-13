@@ -12,6 +12,7 @@ public class SlidingCanvas : MonoBehaviour
     public float closeScale = 0.8f;
     public float animDuration = 0.2f;
     public AnimationCurve animCurve;
+    public bool IsOpen => isOpen;   
     private bool isOpen;
     private RectTransform rect;
     private float t = 1;
@@ -52,7 +53,7 @@ public class SlidingCanvas : MonoBehaviour
         float actualT = animCurve.Evaluate(t);
 
         rect.anchoredPosition = Vector2.Lerp(closePosition, openPosition, actualT);
-        rect.localScale = Vector3.Lerp(closeScaleV, Vector3.one, actualT);
+        rect.localScale = Vector3.Lerp(closeScaleV, rect.localScale, actualT);
         cg.alpha = actualT;
 
         // Disable only AFTER fully closed

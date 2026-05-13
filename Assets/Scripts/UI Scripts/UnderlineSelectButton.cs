@@ -5,11 +5,9 @@ using TMPro;
 using UnityEngine.Events;
 using System.Collections;
 
-public class UnderlineSelectButton : MonoBehaviour,
+public class UnderlineSelectButton : SelectableButton,
     IPointerEnterHandler,
     IPointerExitHandler,
-    ISelectHandler,
-    IDeselectHandler,
     IPointerClickHandler
 {
     [Header("Hover (Color Only)")]
@@ -29,8 +27,11 @@ public class UnderlineSelectButton : MonoBehaviour,
     public float clickScale = 0.9f;
     public float clickAnimDuration = 0.1f;
     public GameObject frame;
+    public Image image;
+    public Sprite selectedSprite;
+    public Sprite notSelectedSprite;
 
-    public UnityEvent OnClickEvent;
+    //public UnityEvent OnClickEvent;
 
     RectTransform buttonRect;
     TextMeshProUGUI text;
@@ -145,29 +146,27 @@ public class UnderlineSelectButton : MonoBehaviour,
         hovered = false;
     }
 
-    // Selection
-    public void OnSelect(BaseEventData eventData)
+    public override void SetSelected(bool isSelected)
     {
-        selected = true;
-    }
+        if (isSelected)
+        {
+            OnSelectEvent.Invoke();
+        }
+        selected = isSelected;
 
-    public void OnDeselect(BaseEventData eventData)
-    {
-        selected = false;
+        if (isSelected && selectedSprite != null)
+        {
+            image.sprite = selectedSprite;
+        } else if (notSelectedSprite != null)
+        {
+            image.sprite = notSelectedSprite;
+        }
     }
-
     // Click
     public void OnPointerClick(PointerEventData eventData)
     {
-        selected = !selected;
-
-        if (clickRoutine != null)
-            StopCoroutine(clickRoutine);
-
+        group.Select(this);
         clickRoutine = StartCoroutine(ClickAnim());
-
-
-        OnClickEvent.Invoke();
     }
 
     IEnumerator ClickAnim()

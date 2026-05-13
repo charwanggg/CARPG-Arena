@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 115013985401596238}
   - component: {fileID: 5085537560170423602}
   - component: {fileID: 2914501384874788325}
-  - component: {fileID: 8926532088138013823}
   - component: {fileID: 6421091171189891519}
   m_Layer: 0
   m_Name: Basic Attack Card
@@ -33,6 +32,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 7900302089272226779}
   - {fileID: 6731499046865675838}
   - {fileID: 1469295511566208776}
   - {fileID: 4942239862565081255}
@@ -41,7 +41,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 160, y: -85}
-  m_SizeDelta: {x: 310, y: 50}
+  m_SizeDelta: {x: 250, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &115013985401596238
 CanvasRenderer:
@@ -97,31 +97,6 @@ MonoBehaviour:
   ActionCount: {fileID: 6176084747330911667}
   damage: {fileID: 4534529594312169902}
   underlineButton: {fileID: 6421091171189891519}
---- !u!114 &8926532088138013823
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 450769162562365159}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6cfe7e180f8ab1c4d8a57df6b0a63166, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  hoverScale: 1.1
-  hoverColor: {r: 1, g: 1, b: 1, a: 1}
-  transitionSpeed: 10
-  underlineThickness: 5
-  underlineYOffset: 0
-  underlineAnimSpeed: 12
-  leftToRight: 0
-  clickUnderlineScale: 0.9
-  clickAnimDuration: 0.1
-  clickTextScale: 0.9
-  OnClickEvent:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &6421091171189891519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -134,18 +109,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 627a746c5fd0f014f997905a7722acce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  OnSelectEvent:
+    m_PersistentCalls:
+      m_Calls: []
   hoverColor: {r: 0.72327036, g: 0.72327036, b: 0.72327036, a: 1}
   transitionSpeed: 10
-  selectedScale: 1.1
+  selectedScale: 1
   underlineThickness: 5
   underlineYOffset: 0
   underlineAnimSpeed: 12
   leftToRight: 0
   clickScale: 1
   clickAnimDuration: 0.05
-  OnClickEvent:
-    m_PersistentCalls:
-      m_Calls: []
+  frame: {fileID: 0}
+  image: {fileID: 7583075058243636801}
+  selectedSprite: {fileID: 21300000, guid: eab280da059ace747bdd66feeeabd287, type: 3}
+  notSelectedSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
   selected: 0
 --- !u!1 &682054400720951981
 GameObject:
@@ -214,8 +193,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 2A
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
+  m_sharedMaterial: {fileID: -4495774100489167467, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -350,8 +329,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ATTACK
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 27662d8ed9a337543b652af700e81ecf, type: 2}
-  m_sharedMaterial: {fileID: 3167416448433802908, guid: 27662d8ed9a337543b652af700e81ecf, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
+  m_sharedMaterial: {fileID: -4495774100489167467, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -419,6 +398,81 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &4920374350780077668
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7900302089272226779}
+  - component: {fileID: 63699113505029071}
+  - component: {fileID: 7583075058243636801}
+  m_Layer: 0
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7900302089272226779
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4920374350780077668}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6553065541140465608}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -30.000027, y: 0}
+  m_SizeDelta: {x: 59.999943, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &63699113505029071
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4920374350780077668}
+  m_CullTransparentMesh: 1
+--- !u!114 &7583075058243636801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4920374350780077668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: eab280da059ace747bdd66feeeabd287, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &7902120520446814011
 GameObject:
   m_ObjectHideFlags: 0

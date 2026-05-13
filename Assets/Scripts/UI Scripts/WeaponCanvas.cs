@@ -4,7 +4,7 @@ using UnityEngine;
 public class WeaponCanvas : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    Hero AssignedCharacter;
+    private Hero AssignedCharacter;
     [SerializeField] CanvasToggler canvasToggler;
     [SerializeField] Transform weaponsInBagLayout;
     [SerializeField] Transform weapon1CanvasLayout;
@@ -57,34 +57,34 @@ public class WeaponCanvas : MonoBehaviour
     public void UpdateWeaponSelectorForReactions(PlayerController pc)
     {
         int i = 0;
-        for (i = transform.childCount - 1; i >= 0; i--)
-        {
-            Destroy(transform.GetChild(i).gameObject);
-        }
+        // for (i = transform.childCount - 1; i >= 0; i--)
+        // {
+        //     Destroy(transform.GetChild(i).gameObject);
+        // }
 
-        i = 0;
-        canvasToggler.canvases = new SlidingCanvas[AssignedCharacter.Hands.Count];
-        weaponButtons = new UnderlineButton[AssignedCharacter.Hands.Count];
-        foreach (IWeapon weapon in AssignedCharacter.Hands)
-        {
-            WeaponCard g = Instantiate(weaponCardPrefab, weaponsInBagLayout);
-            g.InitializeWeaponCardForReactions(pc, weapon, i + 1);
-            UnderlineButton newButton = Instantiate(buttonPrefab, this.transform);
+        // i = 0;
+        // canvasToggler.canvases = new SlidingCanvas[AssignedCharacter.Hands.Count];
+        // weaponButtons = new UnderlineButton[AssignedCharacter.Hands.Count];
+        // foreach (IWeapon weapon in AssignedCharacter.Hands)
+        // {
+        //     WeaponCard g = Instantiate(weaponCardPrefab, weaponsInBagLayout);
+        //     g.InitializeWeaponCardForReactions(pc, weapon);
+        //     UnderlineButton newButton = Instantiate(buttonPrefab, this.transform);
 
-            canvasToggler.canvases[i] = g.GetComponent<SlidingCanvas>();
-            canvasToggler.canvases[i].SetCloseDeltaPos(new Vector2(0, -300));
-            canvasToggler.canvases[i].SetCloseScale(1f);
-            weaponButtons[i] = newButton; 
+        //     canvasToggler.canvases[i] = g.GetComponent<SlidingCanvas>();
+        //     canvasToggler.canvases[i].SetCloseDeltaPos(new Vector2(0, -300));
+        //     canvasToggler.canvases[i].SetCloseScale(1f);
+        //     weaponButtons[i] = newButton; 
 
-            newButton.SetText(weapon.WeaponInfo.name);
-            int d = i;
-            newButton.OnClickEvent.AddListener(() => {
-                canvasToggler.ToggleTo(d);
-            });
+        //     newButton.SetText(weapon.WeaponInfo.name);
+        //     int d = i;
+        //     newButton.OnClickEvent.AddListener(() => {
+        //         canvasToggler.ToggleTo(d);
+        //     });
             
-            i++;
-        }
-        canvasToggler.mainMenu = canvasToggler.canvases[0];
+        //     i++;
+        // }
+        // canvasToggler.mainMenu = canvasToggler.canvases[0];
         //canvasToggler.ToggleTo(0);
     }
 }
