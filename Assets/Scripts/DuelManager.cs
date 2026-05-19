@@ -364,7 +364,48 @@ public class DuelManager : MonoBehaviour
         }
         yield return new WaitForSeconds(0.5f);
         OnResolutionEnded?.Invoke(active);
+
+        // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
+        // in its NetStateHash handler. Mismatch is logged loudly but is not fatal.
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+        {
+            NetworkSession.Instance.BroadcastStateHash(ComputeStateHash());
+        }
+
         EndCurrentTurn();
+    }
+
+    // Snapshot fingerprint of all live Hero state. Includes HP, STM, Poise, AC, and
+    // board position for every Hero in DuelID order. Buffs are not yet included —
+    // their wire format (Phase 6.1) needs per-buff param serialization first.
+    public long ComputeStateHash()
+    {
+        unchecked
+        {
+            long h = 1469598103934665603L; // FNV-1a 64-bit offset basis
+            const long prime = 1099511628211L;
+
+            // Sort by DuelID for deterministic ordering independent of array layout.
+            var sorted = new List<Hero>(players);
+            sorted.Sort((a, b) =>
+            {
+                int ai = a != null && a.DuelID.HasValue ? (int)a.DuelID : int.MaxValue;
+                int bi = b != null && b.DuelID.HasValue ? (int)b.DuelID : int.MaxValue;
+                return ai.CompareTo(bi);
+            });
+
+            foreach (var hero in sorted)
+            {
+                if (hero == null) { h = (h ^ -1L) * prime; continue; }
+                h = (h ^ hero.HP) * prime;
+                h = (h ^ hero.STM) * prime;
+                h = (h ^ hero.Poise) * prime;
+                h = (h ^ hero.ActionCount) * prime;
+                h = (h ^ hero.BoardPosition.x) * prime;
+                h = (h ^ hero.BoardPosition.y) * prime;
+            }
+            return h;
+        }
     }
 
     public void InsertActionFront(IResolvable a)

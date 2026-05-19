@@ -28,6 +28,11 @@ public static class NetUtility
         Register(OpCode.SKILL_LOADOUT, r => new NetSkillLoadout(r));
         Register(OpCode.TURN_LOCK, r => new NetTurnLock(r));
         Register(OpCode.REACTION_LOCK, r => new NetReactionLock(r));
+        Register(OpCode.STATE_DELTA, r => new NetStateDelta(r));
+        Register(OpCode.POSITION_DELTA, r => new NetPositionDelta(r));
+        Register(OpCode.BUFF_EVENT, r => new NetBuffEvent(r));
+        Register(OpCode.STATE_HASH, r => new NetStateHash(r));
+        Register(OpCode.ANIMATION_TRIGGER, r => new NetAnimationTrigger(r));
     }
 
     public static void Register(OpCode op, Func<DataStreamReader, NetMessage> factory)

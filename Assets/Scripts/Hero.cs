@@ -128,25 +128,35 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     }
     private DuelManager dm;
     public Ghost ghost { get; private set; }
+    // Phase 6 authority gate. true on host for all 4 heroes; false on guest for all 4.
+    // NetworkSession sets this at match-ready. Default true so offline / single-player
+    // play is unaffected.
+    public bool IsAuthoritative { get; set; } = true;
+    private System.Func<bool> AuthGate => () => IsAuthoritative;
+
     public void Awake()
     {
         int maxHP = 100 + 5 * VIT;
         int maxSTM = 75 + 5 * END;
         int maxPoise = 35 + 3 * RES;
 
-        HpField = new ResourceField(maxHP, 0, maxHP);
-        StmField = new ResourceField(maxSTM, 0, maxSTM);
-        PoiseField = new ResourceField(maxPoise, 0, maxPoise);
-        AcField = new ResourceField(0, 0, 12);
-        DodgeFocusField = new ResourceField(SPD / 5);
-        BlockFocusField = new ResourceField(DFS / 5);
-        ParryFocusField = new ResourceField(RES / 5);
+        HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = AuthGate };
+        StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = AuthGate };
+        PoiseField = new ResourceField(maxPoise, 0, maxPoise) { IsAuthoritative = AuthGate };
+        AcField = new ResourceField(0, 0, 12) { IsAuthoritative = AuthGate };
+        DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = AuthGate };
+        BlockFocusField = new ResourceField(DFS / 5) { IsAuthoritative = AuthGate };
+        ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = AuthGate };
 
         // Adapt the unified ResourceField.OnChanged surface back to the existing
         // per-stat events so subscribers (UI, ghost, network listeners) keep their
         // current contracts. The deepening is internal; the external event API
         // is unchanged.
-        HpField.OnChanged += (prev, curr) => OnHealthChanged?.Invoke(curr, prev, HpField.Max);
+        HpField.OnChanged += (prev, curr) =>
+        {
+            OnHealthChanged?.Invoke(curr, prev, HpField.Max);
+            if (curr <= 0) Die();
+        };
         StmField.OnChanged += (prev, curr) => OnSTMChanged?.Invoke(curr - prev);
         PoiseField.OnChanged += (prev, curr) => OnPoiseChanged?.Invoke(curr - prev);
         AcField.OnChanged += (prev, curr) => OnActionCountChanged?.Invoke(prev, curr);
@@ -278,6 +288,12 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 
     public void MoveTo(Vector2Int boardLoc, out string info)
     {
+        if (!IsAuthoritative)
+        {
+            // Guest path — position arrives via NetPositionDelta → ApplyAuthoritativePosition.
+            info = "skip";
+            return;
+        }
         if (!canMove)
         {
             info = "fail";
@@ -285,19 +301,40 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         }
         if (BattleField.Instance.WithinBounds(boardLoc))
         {
-            if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == this)
-            {
-                BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
-            }
-            BoardPosition = boardLoc;
-            if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == null)
-            {
-                BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-            }
+            WritePosition(boardLoc);
+            BroadcastPositionIfHost(boardLoc);
             info = "success";
             return;
         }
         info = "fail";
+    }
+
+    private void BroadcastPositionIfHost(Vector2Int pos)
+    {
+        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost) return;
+        if (!DuelID.HasValue) return;
+        NetworkSession.Instance.BroadcastPosition((int)DuelID, pos);
+    }
+
+    // Network-side entry: write position without the gameplay gate / movement checks.
+    // Called by NetworkSession when a NetPositionDelta arrives on guest.
+    public void ApplyAuthoritativePosition(Vector2Int boardLoc)
+    {
+        if (!BattleField.Instance.WithinBounds(boardLoc)) return;
+        WritePosition(boardLoc);
+    }
+
+    private void WritePosition(Vector2Int boardLoc)
+    {
+        if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == this)
+        {
+            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        }
+        BoardPosition = boardLoc;
+        if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == null)
+        {
+            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+        }
     }
     public enum Direction
     {
@@ -457,10 +494,8 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     {
         HP -= damage;
         DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
-        if (HP <= 0)
-        {
-            Die();
-        }
+        // Death is triggered by HpField.OnChanged when curr <= 0 so both authoritative
+        // damage and incoming NetStateDelta(HP=0) on guest converge to the same path.
         return damage;
     }
 
@@ -472,8 +507,11 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         return (int)postMit;
     }
 
+    private bool isDead;
     public void Die()
     {
+        if (isDead) return;
+        isDead = true;
         Destroy(this.gameObject);
     }
 
@@ -603,17 +641,65 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 
     public void ReceiveBuff(Buff b)
     {
-        _buffs.Add(b);
-        b.OnApply(this);
+        if (!IsAuthoritative) return;  // Guest receives buffs via NetBuffEvent → ApplyAuthoritativeBuffApply.
+        ApplyBuffInternal(b);
+        BroadcastBuffIfHost(b, isApply: true);
     }
 
     public void RemoveBuff(Buff b)
     {
+        if (!IsAuthoritative) return;
         if (b.isRemoveable)
         {
-            _buffs.Remove(b);
-            b.OnRemove();
+            RemoveBuffInternal(b);
+            BroadcastBuffIfHost(b, isApply: false);
         }
+    }
+
+    private void BroadcastBuffIfHost(Buff b, bool isApply)
+    {
+        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost) return;
+        if (!DuelID.HasValue) return;
+        int buffID = BuffRegistry.GetID(b);
+        if (buffID < 0) return;
+        NetworkSession.Instance.BroadcastBuffEvent((int)DuelID, isApply, buffID);
+    }
+
+    // Network-side entries: bypass the gameplay gate. Used by NetworkSession on guest
+    // when a NetBuffEvent arrives. buffID is the BuffRegistry stable ID.
+    public void ApplyAuthoritativeBuffApply(int buffID)
+    {
+        var t = BuffRegistry.GetType(buffID);
+        if (t == null) return;
+        var buff = System.Activator.CreateInstance(t) as Buff;
+        if (buff != null) ApplyBuffInternal(buff);
+    }
+
+    public void ApplyAuthoritativeBuffRemove(int buffID)
+    {
+        var t = BuffRegistry.GetType(buffID);
+        if (t == null) return;
+        // Remove first matching instance by runtime type.
+        for (int i = 0; i < _buffs.Count; i++)
+        {
+            if (_buffs[i].GetType() == t)
+            {
+                RemoveBuffInternal(_buffs[i]);
+                return;
+            }
+        }
+    }
+
+    private void ApplyBuffInternal(Buff b)
+    {
+        _buffs.Add(b);
+        b.OnApply(this);
+    }
+
+    private void RemoveBuffInternal(Buff b)
+    {
+        _buffs.Remove(b);
+        b.OnRemove();
     }
     public void RefundAction(int i)
     {
@@ -868,6 +954,28 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     public void HandleOnHit(ITargetable target)
     {
         OnHit?.Invoke(target);
+    }
+
+    // Network-side entry: invoked on guest when a NetAnimationTrigger arrives, so the
+    // guest's animator plays the same trigger host did in its resolve coroutine.
+    public void ApplyAuthoritativeAnimationTrigger(string triggerName)
+    {
+        if (string.IsNullOrEmpty(triggerName)) return;
+        if (charAnimator != null && charAnimator.Animator != null)
+            charAnimator.Animator.SetTrigger(triggerName);
+    }
+
+    // Resolve-coroutine helper: fire an Animator trigger locally AND broadcast it to
+    // guest. Use this in place of charAnimator.Animator.SetTrigger(name) in any
+    // resolve-phase animation call that the guest needs to see (attacks, blocks,
+    // hit reactions, etc.).
+    public void PlayAnimationTrigger(string triggerName)
+    {
+        if (string.IsNullOrEmpty(triggerName)) return;
+        if (charAnimator != null && charAnimator.Animator != null)
+            charAnimator.Animator.SetTrigger(triggerName);
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && DuelID.HasValue)
+            NetworkSession.Instance.BroadcastAnimationTrigger((int)DuelID, triggerName);
     }
     public void ConsumeFocus(FocusType type, int cost)
     {

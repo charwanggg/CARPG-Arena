@@ -2,7 +2,6 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using NUnit.Framework;
 
 public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
