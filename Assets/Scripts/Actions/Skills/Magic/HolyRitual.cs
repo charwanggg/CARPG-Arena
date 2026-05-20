@@ -147,7 +147,6 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= OnTrigger;
-            buffedCharacter.RemoveBuff(this);
         }
         private void DurationTickDown()
         {
@@ -155,8 +154,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
             Debug.Log("Battle Ready Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                OnRemove();
-                Debug.Log("Battle Ready Removed");
+                buffedCharacter.RemoveBuff(this);
             }
         }
     }

@@ -85,7 +85,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
 
                 Transform arrow = coldballObj.transform;
                 Vector3 start = weaponObj.ObjectTransform.position;
-                Vector3 end   = BattleField.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
+                Vector3 end   = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
                 float arcHeight = 0.5f;
                 float gravity = -35;
                 arrow.position = start;

@@ -76,8 +76,8 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
             float elapsed = 0f;
             float arcHeight = 4f;
             float time = 1f;
-            Vector3 start = BattleField.BoardToWorldSpace(Actor.BoardPosition);
-            Vector3 end = BattleField.BoardToWorldSpace(Destination);
+            Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+            Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
             Bits.ElementAt(0).Resolve(out _);
             while (elapsed < time)

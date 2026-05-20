@@ -34,7 +34,7 @@ public class AOEHit : IHitBit
         List<ITargetable> ret = new List<ITargetable>();
         foreach (Vector2Int coord in TargetSpaces)
         {
-            IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
+            IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
             if (be is ITargetable t)
             {
                 ret.Add(t);
@@ -73,7 +73,7 @@ public class AOEHit : IHitBit
     }
     public void HitOn(Vector2Int coord, out string info)
     {
-        IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
+        IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {

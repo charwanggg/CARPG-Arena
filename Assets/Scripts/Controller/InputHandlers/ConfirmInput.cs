@@ -13,19 +13,18 @@ public class ConfirmInput : IInputHandler
     {
         pc = c;
     }
-    private bool confirm;
     public virtual void OnMouseDown(Vector2 pos)
     {
-        confirm = true;
+        pc.PlayerLocksInHovered();
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        pc.PlayerLocksInHovered();
+        //pc.PlayerLocksInHovered();
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
-        confirm = false;
+        
     }
 
     public virtual void OnAltUp(Vector2 pos)

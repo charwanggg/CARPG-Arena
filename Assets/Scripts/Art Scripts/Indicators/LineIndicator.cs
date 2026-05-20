@@ -23,7 +23,7 @@ public class LineIndicator : Indicator
         List<Vector2Int> boardPos = m.path;
         foreach (Vector2Int v2 in boardPos)
         {
-            positions.Add(BattleField.BoardToWorldSpace(v2) + Vector3.up * 0.7f);
+            positions.Add(BattleField.Instance.BoardToWorldSpace(v2) + Vector3.up * 0.7f);
         }
         lineIndicator.positionCount = positions.Count;
         lineIndicator.SetPositions(positions.ToArray());

@@ -18,7 +18,7 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     private PlayerController playerController;
     public PlayerCanvas playerCanvas => playerController.PlayerCanvas;
     private int ID;
-    public void InitializeCard(PlayerController pc, IWeapon w, WeaponCard wc, int id)
+    public void InitializeCard(PlayerController pc, IWeapon w, int id)
     {
         playerController = pc;
         ID = id;

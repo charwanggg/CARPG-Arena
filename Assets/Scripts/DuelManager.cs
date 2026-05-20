@@ -208,11 +208,11 @@ public class DuelManager : MonoBehaviour
 
     private void CompleteMatchInit()
     {
-        BattleField.Instance.InitializeBattleField();
-        initialOrder[0].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 - 2));
-        initialOrder[1].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 + 1));
-        initialOrder[2].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 - 2));
-        initialOrder[3].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 + 1));
+        BattleField.Instance.CalibrateBattleField();
+        initialOrder[0].Spawn(new Vector2Int(-2, 1));
+        initialOrder[2].Spawn(new Vector2Int(-1, -1));
+        initialOrder[1].Spawn(new Vector2Int(2, -1));
+        initialOrder[3].Spawn(new Vector2Int(1, 1));
 
         foreach (Hero h in players)
         {
@@ -324,7 +324,7 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Reactions locked in for " + c.Name);
         heroesToReact.Remove(c);
-        Debug.Log("No longer waiting for response from " + c.Name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
+        // Debug.Log("No longer waiting for response from " + c.Name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
@@ -341,6 +341,7 @@ public class DuelManager : MonoBehaviour
         OnBeginResolve?.Invoke();
         resolveQueue = declaredActions.Cast<IResolvable>().ToList();
         currIndex = 0;
+        yield return new WaitForSeconds(0.5f);
         for (int i = 0; i < resolveQueue.Count; i++)
         {
             currIndex = i;
@@ -370,8 +371,7 @@ public class DuelManager : MonoBehaviour
                 }
             }
         }
-        yield return new WaitForSeconds(0.5f);
-        Debug.Log("RESOLUTION ENDED");
+        yield return new WaitForSeconds(0.75f);
         OnResolutionEnded?.Invoke(activeChar);
         EndCurrentTurn();
     }

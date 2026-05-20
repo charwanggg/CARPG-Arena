@@ -38,7 +38,7 @@ public class SaveAction : IAction, EndsTurn
 
     public IInputHandler GetInputHandler()
     {
-        return null;
+        return new ConfirmInput();
     }
 
     public void HandleInput(PlayerController pc)

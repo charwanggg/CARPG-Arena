@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class SlidingCanvas : MonoBehaviour
+public class SlidingCanvas : BasicCanvas
 {
     private Vector2 openPosition;
     private Vector2 closePosition;
@@ -64,7 +64,7 @@ public class SlidingCanvas : MonoBehaviour
         }
     }
 
-    public void Open()
+    public override void Open()
     {
         gameObject.SetActive(true);
         cg.blocksRaycasts = true;
@@ -72,7 +72,7 @@ public class SlidingCanvas : MonoBehaviour
         OnOpen?.Invoke();
     }
 
-    public void Close()
+    public override void Close()
     {
         lastOpenTime = Time.time;
         cg.blocksRaycasts = false;

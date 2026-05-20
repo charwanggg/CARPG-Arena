@@ -3,8 +3,8 @@ using UnityEngine;
 public class CanvasToggler : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public SlidingCanvas mainMenu;
-    public SlidingCanvas[] canvases;
+    public BasicCanvas mainMenu;
+    public BasicCanvas[] canvases;
     [SerializeField] private int opened;
     public System.Action<int> onToggle;
     

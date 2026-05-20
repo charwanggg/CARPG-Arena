@@ -12,7 +12,6 @@ public class PlayerCanvas : MonoBehaviour
     private DuelManager dm;
     [Header("References")]
     [SerializeField] private PlayerController pc;
-    public CanvasToggler RightHand;
     public HoverInfoBox HoverInfoBox;
 
     [Header("Prefabs")]
@@ -20,9 +19,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private PlayerAlerts playerAlerts;
-    [SerializeField] private ActionCountContainer actionCountContainer;
     [SerializeField] private SkillCard SkillCardPrefab;
-    
     [SerializeField] private BasicActionsCanvas basicActionsCanvas;
 
     [Header("Weapon Canvas")]
@@ -32,9 +29,9 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
 
-    [Header("Soul Flare")]
-    [SerializeField] private Transform soulflareLayout;
-    [SerializeField] private TextMeshProUGUI soulFlareText;
+    // [Header("Soul Flare")]
+    // [SerializeField] private Transform soulflareLayout;
+    // [SerializeField] private TextMeshProUGUI soulFlareText;
 
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
@@ -83,14 +80,14 @@ public class PlayerCanvas : MonoBehaviour
             players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
             nameCards[i].nameText.text = players[i].Name;
             nameCards[i].Icon.sprite = players[i].Icon; 
-            nameCards[i].ActionCountContainer.InitializeActionCountContainer();
+            //nameCards[i].ActionCountContainer.InitializeActionCountContainer();
             
             players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
             players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
 
-            players[i].OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateActionCount(a);
-            players[i].ghost.OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateHoveredActionCount(b, a);
-            players[i].ghost.OnSTMChanged += (a) => UpdatePotentialSTMSlider(d);
+            // players[i].OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateActionCount(a);
+            // players[i].ghost.OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateHoveredActionCount(b, a);
+            players[i].ghost.OnSTMChanged += (a) => { UpdatePotentialSTMSlider(d); };
             
             blockFocusText.text = AssignedCharacter.BlockFocus + "";
             dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
@@ -105,36 +102,23 @@ public class PlayerCanvas : MonoBehaviour
 
         if (AssignedCharacter.CharacterSkill != null)
         {
-            for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
-            {
-                int skillID = i + 100;
-                SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
-                //charSkillCard.InitializeCard(pc, skillID);
-            }
-            soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
+            // for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
+            // {
+            //     int skillID = i + 100;
+            //     SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
+            //     //charSkillCard.InitializeCard(pc, skillID);
+            // }
+            // soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
         }
  
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
         AssignedCharacter.OnRemoveAction += (a) => RemoveTurnDeclaration();
         AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
 
-        AssignedCharacter.OnTurnPrompt += () =>
-        {
-            turnDeclaration.SetActive(true);
-            playerAlerts.WriteAlert("Your Turn");
-            //rightHand.ToggleTo(-1);
-        };
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
-            turnDeclaration.SetActive(false);
-            playerAlerts.WriteAlert("React to enemy attacks!");
             reactionCanvas.gameObject.SetActive(true);
             reactionCanvas.InitiailzeReactionCanvas(a);
-            RightHand.ToggleTo(4);
-        };
-        AssignedCharacter.OnDeclareTurn += (a) =>
-        {
-            playerAlerts.WriteAlert("...");
         };
         AssignedCharacter.OnDeclareReaction += (a) =>
         {
@@ -153,8 +137,14 @@ public class PlayerCanvas : MonoBehaviour
         totalDamageTally.Initialize();
         actionReactionWaitDisplay.Initialize(this.pc);
 
+        ownerNameCard.STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; 
+        ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHealth;
+        AssignedCharacter.ghost.OnSTMChanged += (a) => {ownerNameCard.STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
+        AssignedCharacter.OnHealthChanged += (a, b, c) => {ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHealth; };
+
+        ownerNameCard.ActionCountContainer.InitializeActionCountContainer(AssignedCharacter);
+
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
-        RightHand.ToggleTo(2);
         ToggleNameCardTo(-1);
 
         tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
@@ -362,16 +352,7 @@ public class PlayerCanvas : MonoBehaviour
 
     public void ClearTurnDeclaration()
     {
-        List<GameObject> children = new List<GameObject>();
-
-        foreach (Transform child in turnDeclarationContent)
-        {
-            children.Add(child.gameObject);
-        }
-        foreach (GameObject child in children)
-        {
-            Destroy(child);
-        }
+        chl.Clear();
     }
 }
 

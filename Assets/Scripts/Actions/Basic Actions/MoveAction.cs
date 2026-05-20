@@ -123,7 +123,7 @@ public class MoveAction : IAction, Movement, MovementAim
 
                 //Physically Moving the model
                 Vector3 start = Actor.ObjectTransform.position;
-                Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
 
                 while (elapsed < ResolveDuration)

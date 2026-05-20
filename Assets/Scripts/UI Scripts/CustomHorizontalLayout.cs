@@ -16,13 +16,27 @@ public class CustomHorizontalLayout : MonoBehaviour
     {
         RectTransform child = go.GetComponent<RectTransform>();
 
-        // Set parent
         child.SetParent(rt, false);
 
-        // Ensure center anchors (IMPORTANT)
         child.anchorMin = new Vector2(0.5f, 0.5f);
         child.anchorMax = new Vector2(0.5f, 0.5f);
         child.pivot = new Vector2(0.5f, 0.5f);
+
+        // Scale down to fit parent height
+        float parentHeight = rt.rect.height - 10;
+        Debug.Log("Parent Height: " + parentHeight);
+        float childHeight = child.rect.height;
+
+
+        if (childHeight > parentHeight && childHeight > 0f)
+        {
+            float scale = parentHeight / childHeight;
+            child.localScale = Vector3.one * scale;
+        }
+        else
+        {
+            child.localScale = Vector3.one;
+        }
 
         children.Add(child);
 
@@ -62,22 +76,38 @@ public class CustomHorizontalLayout : MonoBehaviour
     void Rebuild()
     {
         // Start from LEFT edge of parent
-        float startX = -rt.rect.width / 2f;
+        float startX = -rt.rect.width / 2f + 10f;
 
         for (int i = 0; i < children.Count; i++)
         {
             RectTransform child = children[i];
 
-            float width = child.rect.width;
+            float width = child.rect.width * child.localScale.x;
             // Position is center of element
             float x = startX + width / 2f;
             //float parentCenterY = (0.5f - rt.pivot.y) * rt.rect.height;
 
-            child.anchoredPosition = new Vector2(x, 10f);
+            child.anchoredPosition = new Vector2(x, 0f);
 
             // Move cursor forward
             startX += width + spacing;
         }
+    }
+
+    public void Clear()
+    {
+        List<GameObject> childrenToDestroy = new List<GameObject>();
+
+        foreach (Transform child in this.transform)
+        {
+            childrenToDestroy.Add(child.gameObject);
+        }
+        foreach (GameObject child in childrenToDestroy)
+        {
+            Destroy(child);
+        }
+
+        children.Clear();
     }
 
     float GetTotalWidth()

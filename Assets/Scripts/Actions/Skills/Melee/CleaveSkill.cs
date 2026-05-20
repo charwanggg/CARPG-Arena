@@ -126,7 +126,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     hb.HitOn(s, out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(BattleField.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
+                        weaponObj.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
                     }
                 }
                 yield return new WaitForSeconds(0.5f);

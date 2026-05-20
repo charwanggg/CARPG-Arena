@@ -4,8 +4,7 @@ public class MovementInput : IInputHandler, IUndoableInput
 {
     private Movement movementaction;
     private PlayerController pc;
-    private int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
-    private SquareIndicator spaceIndicator;
+    private DotIndicator spaceIndicator;
     private LineIndicator pathIndicator;
 
     public MovementInput(Movement action)
@@ -16,7 +15,7 @@ public class MovementInput : IInputHandler, IUndoableInput
     public void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("Square", IndicatorType.Square);
+        spaceIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
         spaceIndicator.Show();  
         pathIndicator.Show();
@@ -57,7 +56,7 @@ public class MovementInput : IInputHandler, IUndoableInput
             if (currSpace != s)
             {
                 currSpace = s;
-                s.PunchScale(1.6f);
+                //s.PunchScale(1.6f);
                 
             }
         }
@@ -74,13 +73,12 @@ public class MovementInput : IInputHandler, IUndoableInput
             if (currSpace != s)
             {
                 currSpace = s;
-                s.PunchScale(1.6f);
+                //s.PunchScale(1.6f);
             }
             pathIndicator.SetLineRenderer(movementaction);
             
         }
-
-        spaceIndicator.IndicateSquare(s.gameObject.transform.position, 1f);
+        spaceIndicator.MoveIndicator(s.gameObject.transform.position);
     }
 
     public virtual void OnAltUp(Vector2 pos)

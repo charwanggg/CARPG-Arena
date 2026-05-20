@@ -31,7 +31,6 @@ public class BasicActionsCanvas : MonoBehaviour
     {
         if (initialized)
         {
-            Debug.Log("Initialized lollll");
             buttonGroup.Select(0);
         }
     }

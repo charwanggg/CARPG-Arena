@@ -1,9 +1,14 @@
+using UnityEditor.MPE;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ActionCounter : MonoBehaviour
 {
-    [SerializeField] private GameObject aura;
-    [SerializeField] private GameObject token;
+    [SerializeField] private Image image;
+    [SerializeField] private Color defaultColor;
+    [SerializeField] private Color hoveredColor;
+    [SerializeField] private Color emptyColor;
+    int state;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -16,18 +21,15 @@ public class ActionCounter : MonoBehaviour
 
     }
 
-    public void SetAuraActive(bool b)
+
+    public void SetState(int state)
     {
-        aura.SetActive(b);
-    }
-    
-    public void SetTokenActive(bool b)
-    {
-        token.SetActive(b);
-        if (!b)
+        image.color = state switch
         {
-            aura.SetActive(b);
-        }
-        
+            0 => emptyColor,
+            1 => defaultColor,
+            2 => hoveredColor,
+            _ => defaultColor
+        };
     }
 }

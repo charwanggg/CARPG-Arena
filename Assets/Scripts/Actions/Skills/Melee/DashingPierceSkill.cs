@@ -139,7 +139,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
                     Vector2Int startLoc = Actor.BoardPosition;
                     Vector3 start = Actor.ObjectTransform.position;
-                    Vector3 end = BattleField.BoardToWorldSpace(moveBit.destination);
+                    Vector3 end = BattleField.Instance.BoardToWorldSpace(moveBit.destination);
 
                     moveBit.Resolve(out info);
                     if (info == "fail")
@@ -159,7 +159,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                     hb.HitOn(startLoc, out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(BattleField.BoardToWorldSpace(startLoc) + new Vector3(0, 1.4f, 0));
+                        weaponObj.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(startLoc) + new Vector3(0, 1.4f, 0));
                     }
                     Debug.Log(info + startLoc);
                     Actor.ObjectTransform.position = end;
@@ -206,10 +206,10 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public void SetController(PlayerController c)
         {
             pc = c;
-            AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Square);
+            AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Hex);
             AOEIndicator.Show();
             AOEIndicator.UnlockSquare();
-            SpaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("SpaceTarget", IndicatorType.Square);
+            SpaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("SpaceTarget", IndicatorType.Hex);
             SpaceIndicator.Show();   
         }
 
@@ -233,7 +233,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 float mag =  Vector2.Dot(dir, currDir);
                 Vector2Int actualPos = pc.AssignedCharacter.ghost.BoardPosition + currDir * Mathf.RoundToInt(mag);
                 currSpace = actualPos;
-                SpaceIndicator.IndicateSquare(BattleField.BoardToWorldSpace(actualPos), 1f);
+                SpaceIndicator.IndicateSquare(BattleField.Instance.BoardToWorldSpace(actualPos), 1f);
             }
                 
             Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;

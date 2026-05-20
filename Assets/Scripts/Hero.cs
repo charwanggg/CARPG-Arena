@@ -240,13 +240,14 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public void Spawn(Vector2Int boardLoc)
     {
-        if (BoardPosition != null)
+        if (BoardPosition != null && BattleField.Instance.SpaceAt(boardLoc) != null)
         {
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = null;
         }
         BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        ObjectTransform.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
+
+        ObjectTransform.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
         ghost.UpdateGhost(this);
@@ -288,16 +289,17 @@ public class Hero : MonoBehaviour, ICharacter
             info = "fail";
             return;
         }
+        
         if (BattleField.Instance.WithinBounds(boardLoc))
         {
-            if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == this)
+            if (ReferenceEquals(BattleField.Instance.SpaceAt(BoardPosition).onThisSpace, this))
             {
-                BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+                BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
             }
             BoardPosition = boardLoc;
-            if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == null)
+            if (BattleField.Instance.SpaceAt(boardLoc).onThisSpace == null)
             {
-                BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+                BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
             }
             info = "success";
             return;
@@ -562,13 +564,13 @@ public class Hero : MonoBehaviour, ICharacter
                 OnAddAction?.Invoke(HoveredAction);
                 declaredTurn.Add(HoveredAction);
                 HoverAction(HoveredAction.Copy());
-                if (HoveredAction is Movement m)
-                {
-                    foreach (Vector2Int v in m.path)
-                    {
-                        Debug.Log("NEW ACTION path: " + v); 
-                    }
-                }
+                // if (HoveredAction is Movement m)
+                // {
+                //     foreach (Vector2Int v in m.path)
+                //     {
+                //         Debug.Log("NEW ACTION path: " + v); 
+                //     }
+                // }
             } 
             else
             {

@@ -6,15 +6,13 @@ public class Space : MonoBehaviour
     public IBoardEntity onThisSpace;
     public Vector2Int boardPosition;
     public IFieldCondition fieldCondition {get; private set;}
-    [SerializeField] private Material mat1;
-    [SerializeField] private Material mat2;
-
     public System.Action<IBoardEntity> OnEnterEvent;
     public System.Action<IBoardEntity> OnExitEvent;
-    private bool hoverActive;
+    public bool Occupied;
     void Start()
     {
-        
+        normalScale = transform.localScale;
+        normalPosition = transform.position;
     }
     private Vector3 normalScale;
     private Vector3 normalPosition;
@@ -44,6 +42,7 @@ public class Space : MonoBehaviour
                 punched = false;
             }
         }
+        Occupied = onThisSpace != null;
     }
 
     public void PunchScale(float multiplier)
@@ -53,22 +52,10 @@ public class Space : MonoBehaviour
         punched = true;
     }
 
-    public void InitializeTile(Vector2Int bp)
+    public void InitializeTile(Vector2Int bp, Vector3 pos)
     {
-        this.transform.position = new Vector3(bp.y * BattleField.Instance.meter, 0, bp.x * BattleField.Instance.distBetweenLanes);
         boardPosition = bp;
-        // if ((boardPosition.x / 5) % 2 == 0)
-        if ((boardPosition.y % 2 == 0 && boardPosition.x % 2 == 0) ||
-        (boardPosition.y % 2 == 1 && boardPosition.x % 2 == 1))
-        {
-            this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat1 };
-        }
-        else
-        {
-            this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat2 };
-        }
-        normalScale = transform.localScale;
-        normalPosition = transform.position;
+        transform.position = pos;
     }
 
     public void ApplyFieldCondition(IFieldCondition fc)
@@ -84,7 +71,6 @@ public class Space : MonoBehaviour
 
     public void OnEntityEnter(IBoardEntity c, Space from)
     {
-        Debug.Log("Entity " + c + " entered space " + boardPosition);
         OnEnterEvent?.Invoke(c);
         fieldCondition?.HandleEnter(c, from);
     }

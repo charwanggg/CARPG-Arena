@@ -95,7 +95,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                 {
                     for (int j = minY; j <= maxY; j++)
                     {
-                        if (BattleField.Instance.Board[i, j].onThisSpace != null)
+                        if (BattleField.Instance.SpaceAt(i, j).onThisSpace != null)
                         {
                             inBetweenUnits++;
                         }
@@ -116,8 +116,8 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                     arrowObj = Instantiate(skillObj.ArrowPrefab);
                 }
                 Transform arrow = arrowObj.transform;
-                Vector3 start = BattleField.BoardToWorldSpace(Actor.BoardPosition) + Vector3.up * 1f;
-                Vector3 end   = BattleField.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
+                Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + Vector3.up * 1f;
+                Vector3 end   = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
                 float arcHeight = 7f;
                 float gravity = -35;
                 arrow.position = start;

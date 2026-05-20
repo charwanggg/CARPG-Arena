@@ -38,12 +38,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FadeStart: 0.6
+    - _FadeStart: 18.89
+    - _Gradient_Mult: 0.8
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _Color: {r: 0, g: 2.2706032, b: 1.3270898, a: 0}
-    - _Emission: {r: 8, g: 8, b: 8, a: 1}
+    - _Color: {r: 0, g: 1.0592737, b: 0.6211448, a: 1}
+    - _Emission: {r: 4.3376827, g: 4.3376827, b: 4.3376827, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5478223569573563047

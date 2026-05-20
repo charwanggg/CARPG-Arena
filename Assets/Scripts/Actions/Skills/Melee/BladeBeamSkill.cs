@@ -87,11 +87,11 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.6f);
 
                 skillObj.BeamVFX.Play();
-                Vector3 dir = (BattleField.BoardToWorldSpace(Target.BoardPosition) -  BattleField.BoardToWorldSpace(Actor.BoardPosition)).normalized;
+                Vector3 dir = (BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) -  BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition)).normalized;
 
                 skillObj.BeamVFX.transform.rotation = Quaternion.LookRotation(dir);
 
-                skillObj.BeamVFX.transform.position = BattleField.BoardToWorldSpace(Actor.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
+                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
                
 
                 foreach (IActionBit bit in Bits)

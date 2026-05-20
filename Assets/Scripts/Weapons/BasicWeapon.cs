@@ -71,15 +71,15 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         get
         {
-            if (Owner.Hands.ElementAt(0) == this && Owner.Hands.ElementAt(1) == this)
+            if (ReferenceEquals(Owner.Hands[0], this) && ReferenceEquals(Owner.Hands[1], this))
             {
                 return 2;
             }
-            else if (Owner.Hands.ElementAt(0) == this)
+            else if (ReferenceEquals(Owner.Hands[0], this))
             {
                 return 0;
             }
-            else if (Owner.Hands.ElementAt(1) == this)
+            else if (ReferenceEquals(Owner.Hands[1], this))
             {
                 return 1;
             }

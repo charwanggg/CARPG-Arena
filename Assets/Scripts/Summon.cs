@@ -25,14 +25,14 @@ public abstract class Summon : MonoBehaviour, ITargetable
     public bool IsGhosted {get; protected set; }
     public virtual void Spawn(Vector2Int boardLoc)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
     public virtual void MoveTo(Vector2Int boardLoc, out string info)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
         info = "success";
     }
 
@@ -56,7 +56,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
     } 
     public void Destroy()
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         StartCoroutine(WaitBeforeDestroy());
     }
 

@@ -13,7 +13,7 @@ public class CardinalDirectionInput : IInputHandler
     public void SetController(PlayerController c)
     {
         pc = c;
-        AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Square);
+        AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Hex);
         AOEIndicator.Show();
         AOEIndicator.UnlockSquare();
     }

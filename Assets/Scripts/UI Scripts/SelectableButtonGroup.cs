@@ -51,6 +51,8 @@ public class SelectableButtonGroup : MonoBehaviour
             bool isSelected = (btn == button);
             btn.SetSelected(isSelected);
         }
+
+        current = button;
     }
 }
 

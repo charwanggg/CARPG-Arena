@@ -39,7 +39,7 @@ public class WeaponCard : MonoBehaviour
         winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
 
         GameObject baInfoGameObject = Instantiate(basicAttackPrefab, container);
-        baInfoGameObject.GetComponent<BasicAttackCard>().InitializeCard(pc, weapon, this);
+        baInfoGameObject.GetComponent<BasicAttackCard>().InitializeCard(pc, weapon);
 
         buttonGroupActions.AddButton(baInfoGameObject.GetComponent<SelectableButton>());
 
@@ -49,7 +49,7 @@ public class WeaponCard : MonoBehaviour
             GameObject skillInfoGameObject = Instantiate(skillCardPrefab, container);
             SelectableButton selectableButton = skillInfoGameObject.GetComponent<SelectableButton>();
             buttonGroupActions.AddButton(selectableButton);
-            skillInfoGameObject.GetComponent<SkillCard>().InitializeCard(pc, weapon, this, i);
+            skillInfoGameObject.GetComponent<SkillCard>().InitializeCard(pc, weapon, i);
             i++;
         }        
     }

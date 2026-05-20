@@ -112,7 +112,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                         ResolveDuration = 1 / AmimationMoveSpeed;
                     }
                     Vector3 start = Actor.ObjectTransform.position;
-                    Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                    Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                     float elapsed = 0f;
                     while (elapsed < ResolveDuration)
                     {
@@ -123,7 +123,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                     }
                     Actor.ObjectTransform.position = end;
 
-                    BattleField.Instance.Board[putJacksHere.x, putJacksHere.y].ApplyFieldCondition(
+                    BattleField.Instance.SpaceAt(putJacksHere).ApplyFieldCondition(
                         new JacksField(skillObj, 5, 2)
                     );
                 }
@@ -183,7 +183,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         {
             space = on;
             _fieldConditionObject = Instantiate(skillObj.FieldConditionPrefab, 
-                BattleField.BoardToWorldSpace(on.boardPosition) + Vector3.up * 0.1f, Quaternion.identity);
+                BattleField.Instance.BoardToWorldSpace(on.boardPosition) + Vector3.up * 0.1f, Quaternion.identity);
         }
         public void HandleEnter(IBoardEntity unit, Space from)
         {

@@ -12,7 +12,7 @@ public class BasicAttackCard : MonoBehaviour
     [SerializeField] private UnderlineSelectButton underlineButton;
     private IWeapon weapon;
     private PlayerController playerController;
-    public void InitializeCard(PlayerController pc, IWeapon w, WeaponCard wc)
+    public void InitializeCard(PlayerController pc, IWeapon w)
     {
         playerController = pc;
         weapon = w;

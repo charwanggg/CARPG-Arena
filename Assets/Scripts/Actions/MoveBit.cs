@@ -19,25 +19,25 @@ public class MoveBit : IActionBit
         Vector2Int start = actingEntity.BoardPosition;
         if (onSpace == null) 
         { 
-            BattleField.Instance.Board[start.x, start.y].OnEntityExit(
-                    actingEntity, BattleField.Instance.Board[destination.x, destination.y]);
+            BattleField.Instance.SpaceAt(start).OnEntityExit(
+                    actingEntity, BattleField.Instance.SpaceAt(destination));
 
             actingEntity.MoveTo(destination, out info);
             
-            BattleField.Instance.Board[destination.x, destination.y].OnEntityEnter(
-                    actingEntity, BattleField.Instance.Board[start.x, start.y]);
+            BattleField.Instance.SpaceAt(destination).OnEntityEnter(
+                    actingEntity, BattleField.Instance.SpaceAt(start));
         } 
         else
         {
             if (!onSpace.IsObstacleTo(actingEntity) || actingEntity.IsGhosted)
             {
-                BattleField.Instance.Board[start.x, start.y].OnEntityExit(
-                    actingEntity, BattleField.Instance.Board[destination.x, destination.y]);
+                BattleField.Instance.SpaceAt(start).OnEntityExit(
+                    actingEntity, BattleField.Instance.SpaceAt(destination));
                 
                 actingEntity.MoveTo(destination, out info);
 
-                BattleField.Instance.Board[destination.x, destination.y].OnEntityEnter(
-                    actingEntity, BattleField.Instance.Board[start.x, start.y]);
+                BattleField.Instance.SpaceAt(destination).OnEntityEnter(
+                    actingEntity, BattleField.Instance.SpaceAt(start));
             }
             else
             {

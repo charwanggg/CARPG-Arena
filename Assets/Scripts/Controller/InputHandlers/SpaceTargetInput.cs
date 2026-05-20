@@ -14,7 +14,7 @@ public class SpaceTargetInput : IInputHandler
     public void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("Square", IndicatorType.Square);
+        spaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("Square", IndicatorType.Hex);
         spaceIndicator.Show();
     }
 

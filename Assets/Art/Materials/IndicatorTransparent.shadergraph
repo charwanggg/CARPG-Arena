@@ -11,6 +11,9 @@
         },
         {
             "m_Id": "d27567356eac45d2adfc79b16615d6cf"
+        },
+        {
+            "m_Id": "1c2c78cc9f6c47c787fadb0a8ed86eec"
         }
     ],
     "m_Keywords": [],
@@ -68,6 +71,9 @@
         },
         {
             "m_Id": "83b02f9f79524336986a291d0e9ebb44"
+        },
+        {
+            "m_Id": "a057d46801be4c7d93634f8ad4f7d4f1"
         }
     ],
     "m_GroupDatas": [],
@@ -169,6 +175,20 @@
                     "m_Id": "60989d00a560434b8a07e4f8672a378f"
                 },
                 "m_SlotId": 0
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "a057d46801be4c7d93634f8ad4f7d4f1"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "e73e0f41dac64698a8863d46edd41a2c"
+                },
+                "m_SlotId": 1
             }
         },
         {
@@ -419,6 +439,34 @@
         "y": 0.0,
         "z": 0.0,
         "w": 0.0
+    }
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector1ShaderProperty",
+    "m_ObjectId": "1c2c78cc9f6c47c787fadb0a8ed86eec",
+    "m_Guid": {
+        "m_GuidSerialized": "10079dd6-fc0c-483f-9f05-c62354d82b3a"
+    },
+    "m_Name": "Gradient Mult",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "Gradient Mult",
+    "m_DefaultReferenceName": "_Gradient_Mult",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "m_Hidden": false,
+    "m_Value": 0.5,
+    "m_FloatType": 0,
+    "m_RangeValues": {
+        "x": 0.0,
+        "y": 1.0
     }
 }
 
@@ -846,10 +894,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -468.0000305175781,
-            "y": 120.00006866455078,
-            "width": 207.99996948242188,
-            "height": 301.9999694824219
+            "x": -442.00006103515627,
+            "y": 155.00001525878907,
+            "width": 208.00003051757813,
+            "height": 302.0
         }
     },
     "m_Slots": [
@@ -1108,6 +1156,9 @@
         },
         {
             "m_Id": "d27567356eac45d2adfc79b16615d6cf"
+        },
+        {
+            "m_Id": "1c2c78cc9f6c47c787fadb0a8ed86eec"
         }
     ]
 }
@@ -1529,6 +1580,42 @@
     "m_Value": 0.5,
     "m_DefaultValue": 0.0,
     "m_Labels": []
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "a057d46801be4c7d93634f8ad4f7d4f1",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -30.596172332763673,
+            "y": 300.07806396484377,
+            "width": 0.0,
+            "height": 0.0
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "f03bb600570e4aa88eb25d1166b5d972"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": true,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "1c2c78cc9f6c47c787fadb0a8ed86eec"
+    }
 }
 
 {
@@ -1972,6 +2059,9 @@
     "m_AlphaClip": false,
     "m_CastShadows": false,
     "m_ReceiveShadows": true,
+    "m_DisableTint": false,
+    "m_AdditionalMotionVectorMode": 0,
+    "m_AlembicMotionVectors": false,
     "m_SupportsLODCrossFade": false,
     "m_CustomEditorGUI": "",
     "m_SupportVFX": false
@@ -2054,6 +2144,21 @@
     "m_Property": {
         "m_Id": "d0e0d844985841b192b7d2d56be312e0"
     }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector1MaterialSlot",
+    "m_ObjectId": "f03bb600570e4aa88eb25d1166b5d972",
+    "m_Id": 0,
+    "m_DisplayName": "Gradient Mult",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_Value": 0.0,
+    "m_DefaultValue": 0.0,
+    "m_Labels": []
 }
 
 {

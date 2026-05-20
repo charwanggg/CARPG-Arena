@@ -28,7 +28,7 @@ public class CylinderIndicator : Indicator
     public void MoveSquareIndicator(Vector2Int boardPosition)
     {
         if (Locked) return;
-        this.transform.position = BattleField.BoardToWorldSpace(boardPosition);
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
     }
     public void IndicateSquare(Vector3 worldPosition, float scale)
     {

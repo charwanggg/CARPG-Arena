@@ -50,6 +50,11 @@ public class CameraManager : MonoBehaviour
         camera.LookAt(location + new Vector3(0, 2, 0));
     }
 
+    public void MoveCamera(Transform camera, Vector3 pos, Quaternion rot, float transitionDur)
+    {
+        StartCoroutine(LerpTransform(camera, pos, rot, transitionDur));
+    }
+
     public void FocusCamera(List<Vector3> locations)
     {
         if (locations == null || locations.Count == 0)
@@ -119,3 +124,4 @@ public class CameraManager : MonoBehaviour
         camera.rotation = targetRot;
     }
 }
+

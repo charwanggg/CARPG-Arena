@@ -102,7 +102,7 @@ public class ReactionCanvas : MonoBehaviour
             foreach (IActionBit b in action.Bits)
             {
                 if (b is AOEHit) {needToReact = true; break;}
-                if (b is SingleTargetHit st) {needToReact = st.Target == pc.AssignedCharacter; break; }
+                if (b is SingleTargetHit st) {needToReact = st.Target == (ITargetable) pc.AssignedCharacter; break; }
             }
             if (action.IsAttack && needToReact)
             {  

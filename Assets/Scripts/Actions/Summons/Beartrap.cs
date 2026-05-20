@@ -29,18 +29,18 @@ public class Beartrap : Summon
     public override void Spawn(Vector2Int boardLoc)
     {
         BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(Owner.BoardPosition);
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(Owner.BoardPosition);
         StartCoroutine(SpawnCoroutine(this.transform, Owner.BoardPosition, boardLoc));
         TriggerAction = (be) => TriggerTrap(be);
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent += TriggerAction;
+        BattleField.Instance.SpaceAt(BoardPosition).OnEnterEvent += TriggerAction;
         
     }
 
     public IEnumerator SpawnCoroutine(Transform transform, Vector2Int s, Vector2Int e)
     {
-        Vector3 start = BattleField.BoardToWorldSpace(s) + Vector3.up * 0.5f;
-        Vector3 end   = BattleField.BoardToWorldSpace(e) + Vector3.up * 0.5f;
+        Vector3 start = BattleField.Instance.BoardToWorldSpace(s) + Vector3.up * 0.5f;
+        Vector3 end   = BattleField.Instance.BoardToWorldSpace(e) + Vector3.up * 0.5f;
 
         float time = 1f;
         float elapsed = 0f;
@@ -79,9 +79,9 @@ public class Beartrap : Summon
 
     public override void MoveTo(Vector2Int boardLoc, out string info)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent -= TriggerAction;
+        BattleField.Instance.SpaceAt(BoardPosition).OnEnterEvent -= TriggerAction;
         base.MoveTo(boardLoc, out info);
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent += TriggerAction;
+        BattleField.Instance.SpaceAt(BoardPosition).OnEnterEvent += TriggerAction;
     }
 
     public void TriggerTrap(IBoardEntity be)

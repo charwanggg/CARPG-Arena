@@ -102,7 +102,7 @@ public class SprintAction : IAction, Movement, MovementAim
                     ResolveDuration = 1 / AmimationMoveSpeed;
                 }
                 Vector3 start = Actor.ObjectTransform.position;
-                Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
                 while (elapsed < ResolveDuration)
                 {

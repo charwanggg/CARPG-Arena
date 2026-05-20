@@ -77,10 +77,10 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 float elapsed = 0f;
                 float arcHeight = 1f;
                 float time = 1f;
-                Vector3 start = BattleField.BoardToWorldSpace(Target.BoardPosition);
+                Vector3 start = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition);
                 Debug.Log(start);
                 Debug.Log(targetLocation);
-                Vector3 end = BattleField.BoardToWorldSpace(targetLocation);
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(targetLocation);
 
                 if (BattleField.InStepRange(1, Actor.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, Actor.BoardPosition, targetLocation))
                 {

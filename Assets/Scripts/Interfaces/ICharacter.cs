@@ -12,6 +12,7 @@ public interface ICharacter : IBoardEntity, ITargetable
     int MaxPoise { get; }
     string Name { get; set; }
     bool canReact { get; }
+    int ActionCount { get;}
     CharacterAnimator CharAnimator { get; }
     IEnumerable<IAction> GetAvailableActions();
     IReadOnlyList<Buff> Buffs { get; }
@@ -25,6 +26,7 @@ public interface ICharacter : IBoardEntity, ITargetable
     int ConsumeSTM(int amount);
     void ResetActionCount();
     void SaveActionCount();
+    void ChangeActionCount(int amount);
     void StartTurn();
     void EndTurn();
     void StartRound(int roundNum);

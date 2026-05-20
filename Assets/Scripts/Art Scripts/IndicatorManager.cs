@@ -6,9 +6,10 @@ using UnityEngine;
 public class IndicatorManager : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private GameObject squareIndicatorPrefab;
+    [SerializeField] private GameObject hexIndicatorPrefab;
     [SerializeField] private GameObject lineIndicatorPrefab;
     [SerializeField] private GameObject cylinderIndicatorPrefab;
+    [SerializeField] private GameObject dotIndicatorPrefab;
     public Dictionary<string, Indicator> indicators = new Dictionary<string, Indicator>();
     void Awake()
     {
@@ -28,7 +29,7 @@ public class IndicatorManager : MonoBehaviour
     {
         switch (indType)
         {
-            case IndicatorType.Square:
+            case IndicatorType.Hex:
                 GameObject g = TryGetIndicatorFromPool(indType);
                 indicators.Add(name, g.GetComponent<Indicator>());
                 break;
@@ -37,6 +38,10 @@ public class IndicatorManager : MonoBehaviour
                 indicators.Add(name, g.GetComponent<Indicator>());
                 break;
             case IndicatorType.Cylinder:
+                g = TryGetIndicatorFromPool(indType);
+                indicators.Add(name, g.GetComponent<Indicator>());
+                break;
+            case IndicatorType.Dot:
                 g = TryGetIndicatorFromPool(indType);
                 indicators.Add(name, g.GetComponent<Indicator>());
                 break;
@@ -50,7 +55,7 @@ public class IndicatorManager : MonoBehaviour
         {
             switch (indType)
             {
-                case IndicatorType.Square:
+                case IndicatorType.Hex:
                     if (ind is SquareIndicator)
                     {
                         indicatorPool.Remove(ind);
@@ -71,18 +76,26 @@ public class IndicatorManager : MonoBehaviour
                         return ind.gameObject;
                     }
                     break;
+                case IndicatorType.Dot:
+                    if (ind is DotIndicator) {
+                        indicatorPool.Remove(ind);
+                        return ind.gameObject;
+                    }
+                    break;
                 default: break;
             }
         }
     
         switch (indType)
         {
-            case IndicatorType.Square:
-                return Instantiate(squareIndicatorPrefab, transform);
+            case IndicatorType.Hex:
+                return Instantiate(hexIndicatorPrefab, transform);
             case IndicatorType.Line:
                 return Instantiate(lineIndicatorPrefab, transform);
             case IndicatorType.Cylinder:
                 return Instantiate(cylinderIndicatorPrefab, transform);
+            case IndicatorType.Dot:
+                return Instantiate(dotIndicatorPrefab, transform);
             default: return null;
         }
     }
@@ -160,7 +173,8 @@ public class IndicatorManager : MonoBehaviour
 
 public enum IndicatorType
 {
-    Square,
+    Hex,
     Line,
     Cylinder,
+    Dot, 
 }

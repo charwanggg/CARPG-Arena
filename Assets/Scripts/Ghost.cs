@@ -76,7 +76,7 @@ public class Ghost : MonoBehaviour
         character = c;
         // stateStack.Push(iniState);
         CurrentState = iniState;
-        transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
         transform.rotation = c.ObjectTransform.rotation;
     }
 
@@ -175,12 +175,12 @@ public class Ghost : MonoBehaviour
     public void Move(Vector2Int v)
     {
         CurrentState.BoardPosition += v;
-        transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
     }
     public void MoveTo(Vector2Int v)
     {
         CurrentState.BoardPosition = v;
-        transform.position = BattleField.BoardToWorldSpace(BoardPosition);
+        transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
     }
 
     public static GhostState Copy(GhostState original)

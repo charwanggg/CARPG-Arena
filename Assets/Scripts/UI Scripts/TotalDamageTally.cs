@@ -9,7 +9,6 @@ public class TotalDamageTally : MonoBehaviour
     [Header("References")]
     [SerializeField] private TextMeshProUGUI damageNumberText;
     [SerializeField] private SlidingCanvas slidingCanvas;
-    [SerializeField] private GameObject flame;
     [SerializeField] private GameObject blackFlame;
     [SerializeField] private RectTransform scaleTarget;
     private RectTransform shakeTarget;
@@ -22,8 +21,6 @@ public class TotalDamageTally : MonoBehaviour
     private Vector2 originalAnchoredPos;
     private Coroutine shakeRoutine;
     private float remainingShakeTime;
-    
-    private Material mat;
     private Material blackMat;
 
     void Awake()
@@ -32,11 +29,6 @@ public class TotalDamageTally : MonoBehaviour
             shakeTarget = damageNumberText.GetComponent<RectTransform>();
         originalAnchoredPos = shakeTarget.anchoredPosition;
         Reset();
-
-        Image img = flame.GetComponent<Image>(); 
-        Material matInstance = new Material(img.material);
-        img.material = matInstance;
-        mat = img.material;
 
         blackMat = blackFlame.GetComponent<Image>().material;
         Material blackMatInstance = new Material(blackMat); 
@@ -101,9 +93,6 @@ public class TotalDamageTally : MonoBehaviour
 
     private IEnumerator ShakeRoutine()
     {
-        Vector2 originalManualOffset = mat.GetVector("_ManualOffset");
-        float velocity = 2f;
-        float accum = originalManualOffset.x;
 
         while (remainingShakeTime > 0f)
         {
@@ -127,12 +116,6 @@ public class TotalDamageTally : MonoBehaviour
                 originalAnchoredPos + new Vector2(x, y);
 
             float p = remainingShakeTime / baseShakeDuration;
-
-            velocity = Mathf.Lerp(0.0f, 5.0f, p);
-            accum += velocity * Time.deltaTime;
-
-            // mat.SetVector("_ManualOffset", new Vector2(accum, originalManualOffset.y));
-            // blackMat.SetVector("_ManualOffset", new Vector2(accum, originalManualOffset.y));
             yield return null;
         }
         shakeTarget.anchoredPosition = originalAnchoredPos;
