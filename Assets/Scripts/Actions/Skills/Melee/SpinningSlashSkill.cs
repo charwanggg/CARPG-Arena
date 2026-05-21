@@ -88,7 +88,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage * (1f + 0.5f * skillObj.stacks),
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);

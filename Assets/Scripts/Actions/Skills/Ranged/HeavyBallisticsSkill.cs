@@ -70,7 +70,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target,
                 NegationPen = 0.5f
             };

@@ -10,7 +10,6 @@ public class WeaponCanvas : MonoBehaviour
     [SerializeField] Transform weapon2CanvasLayout;
 
     [Header("Prefabs")]
-    [SerializeField] WeaponCard weaponCardPrefab;
     [SerializeField] WeaponButtonsMenu weaponButtonMenuPrefab;
     private Dictionary<IWeapon, WeaponButtonsMenu> weaponsInBag;
 

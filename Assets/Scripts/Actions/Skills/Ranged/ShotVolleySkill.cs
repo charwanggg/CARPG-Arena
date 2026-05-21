@@ -80,7 +80,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                     {
                         Actor = Actor,
                         Damage = damage * damageMultiplyer,
-                        Range = new Vector2Int(3, 3),
+                        Range = 3,
                         Target = Target
                     };
                     _bits.Add(hb);

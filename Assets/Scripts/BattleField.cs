@@ -33,6 +33,16 @@ public class BattleField : MonoBehaviour
         ySpacing = meter * 1.5f;
     }
 
+    public static readonly Vector2Int[] AxialDirections =
+    {
+        new Vector2Int(1, 0),
+        new Vector2Int(1, -1),
+        new Vector2Int(0, -1),
+        new Vector2Int(-1, 0),
+        new Vector2Int(-1, 1),
+        new Vector2Int(0, 1),
+    };
+
     public void CalibrateBattleField()
     {
         int size = radius * 2 + 1;
@@ -82,6 +92,36 @@ public class BattleField : MonoBehaviour
         }
     }
 
+    private Dictionary<int, List<Vector2Int>> cachedAreaOfEffect;
+
+    public List<Vector2Int> GetAreaOfEffect(int radius)
+    {
+        if (cachedAreaOfEffect == null)
+        {
+            cachedAreaOfEffect = new Dictionary<int, List<Vector2Int>>();
+        }
+
+        if (!cachedAreaOfEffect.ContainsKey(radius))
+        {
+            List<Vector2Int> area = new List<Vector2Int>();
+
+            for (int q = -radius; q <= radius; q++)
+            {
+                int rMin = Mathf.Max(-radius, -q - radius);
+                int rMax = Mathf.Min(radius, -q + radius);
+
+                for (int r = rMin; r <= rMax; r++)
+                {
+                    area.Add(new Vector2Int(q, r));
+                }
+            }
+
+            cachedAreaOfEffect[radius] = area;
+        }
+
+        return cachedAreaOfEffect[radius];
+    }
+
     public void ClearBattleField()
     {
 #if UNITY_EDITOR
@@ -104,7 +144,12 @@ public class BattleField : MonoBehaviour
     }
     public Space SpaceAt(Vector2Int boardLoc)
     {
-        return board[boardLoc.x + radius, boardLoc.y + radius];
+        Vector2Int index = boardLoc + new Vector2Int(radius, radius);
+        if (index.x < 0 || index.x >= board.GetLength(0) || index.y < 0 || index.y >= board.GetLength(1))
+        {
+            return null;
+        }
+        return board[index.x, index.y];
     }
     public Space SpaceAt(int x, int y)
     {
@@ -132,17 +177,9 @@ public class BattleField : MonoBehaviour
         return new Vector2Int((int)worldPosition.z / (int)BattleField.Instance.meter, (int)(worldPosition.x / BattleField.Instance.meter));
     }
 
-    public bool WithinBounds(Vector2Int boardSpace)
+    public bool WithinBounds(Vector2Int boardLoc)
     {
-        // if (boardSpace.x < 0 || boardSpace.x >= laneCount || boardSpace.y < 0 || boardSpace.y >= length)
-        // {
-        //     return false;
-        // }
-        // if (board[boardSpace.x, boardSpace.y].onThisSpace != null)
-        // {
-        //     return false;
-        // }
-        return true;
+        return SpaceAt(boardLoc) != null;
     }
 
     public Vector2Int DistanceBetween(IBoardEntity a, IBoardEntity b)
@@ -170,10 +207,6 @@ public class BattleField : MonoBehaviour
         return Mathf.Max(Mathf.Abs(dq), Mathf.Abs(dr), Mathf.Abs(dq + dr)) <= range;
     }
 
-    public static bool InRange(Vector2Int range, Vector2Int posA, Vector2Int posB)
-    {
-        return (Mathf.Abs(posA.x - posB.x) <= range.x) && (Mathf.Abs(posA.y - posB.y) <= range.y);
-    }
 
     public static List<Vector2Int> DrawStraightLine(Vector2Int start, Vector2Int end)
     {
@@ -237,6 +270,14 @@ public class BattleField : MonoBehaviour
         }
 
         return new Vector2Int(q, r);
+    }
+
+    public Vector2 AxialToWorldDirection(Vector2Int axial)
+    {
+        float x = xSpacing * (axial.x + axial.y * 0.5f);
+        float z = ySpacing * axial.y;
+
+        return new Vector2(x, z);
     }
 }
 

@@ -48,10 +48,8 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 8f3de5cf24122f646a4ece0ad370fab7, type: 2}
   HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 0c9e6f00221abb34b85ea97016876b3d, type: 2}
-  weaponTrail: {fileID: 0}
-  skillObjects: []
-  reactionSkillObjects: []
   objectTransform: {fileID: 4469056905534280606}
+  ForceSkillList: []
 --- !u!1 &635256462517359197
 GameObject:
   m_ObjectHideFlags: 0
@@ -78,7 +76,7 @@ Transform:
   m_GameObject: {fileID: 635256462517359197}
   serializedVersion: 2
   m_LocalRotation: {x: -0.039085392, y: 0.99923587, z: -0, w: 0}
-  m_LocalPosition: {x: 0.343, y: 1.646, z: 0.37}
+  m_LocalPosition: {x: 0.343, y: 1.464, z: 0.37}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -98,9 +96,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 0}
-  initialPosRight: {x: 0.445, y: 1.623, z: -0.34}
+  initialPosRight: {x: 0.445, y: 1.441, z: -0.34}
   initialRotEulerRight: {x: 0, y: 180, z: 0}
-  initialPosLeft: {x: 0.343, y: 1.646, z: 0.37}
+  initialPosLeft: {x: 0.343, y: 1.464, z: 0.37}
   initialRotEulerLeft: {x: 0, y: 180, z: -4.48}
 --- !u!1 &3743335433432299069
 GameObject:

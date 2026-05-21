@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using System.Linq;
 using System.Reflection;
 
-public class ReactionCard : MonoBehaviour
+public class ReactionButton : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI ReactionType;
     [SerializeField] private TextMeshProUGUI negation;
@@ -20,10 +20,10 @@ public class ReactionCard : MonoBehaviour
         IReaction reaction = w.GetReaction(reactionID);
         ReactionType.text = reaction.Name.ToUpper();
         ActionCount.text = reaction.ActionCost + "A";
-        //negation.text = neg;
 
-        //button.OnClickEvent.AddListener(() => playerController.OnReactionPressed(reactionID));
-
+        pc.AssignedCharacter.OnReactionPrompt += (a) => button.SetInteractable(true);
+        pc.AssignedCharacter.OnDeclareReaction += (a) => button.SetInteractable(false);
         button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
+        button.SetInteractable(false);
     }
 }

@@ -19,7 +19,6 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private GameObject EnemyUIPrefab;
     [SerializeField] private GameObject EnemyUIContainer;
     [SerializeField] private PlayerAlerts playerAlerts;
-    [SerializeField] private SkillCard SkillCardPrefab;
     [SerializeField] private BasicActionsCanvas basicActionsCanvas;
 
     [Header("Weapon Canvas")]
@@ -47,7 +46,12 @@ public class PlayerCanvas : MonoBehaviour
     [Header("Other Stuff")]
     [SerializeField] private TotalDamageTally totalDamageTally;
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
+    [SerializeField] private BasicCanvas cancelButton;
+    [SerializeField] private List<BasicActionButton> basicActionButtons;
     public SelectableButtonGroup menuButtonGroup;
+    [SerializeField] private EndTurnButton endTurnButton;
+
+    //Private
     private Hero AssignedCharacter;
     private Hero[] players;
     private UINameCard[] nameCards;
@@ -143,6 +147,18 @@ public class PlayerCanvas : MonoBehaviour
         AssignedCharacter.OnHealthChanged += (a, b, c) => {ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHealth; };
 
         ownerNameCard.ActionCountContainer.InitializeActionCountContainer(AssignedCharacter);
+
+        pc.AssignedCharacter.OnHoverAction += (a) => cancelButton.Open();
+        pc.AssignedCharacter.OnDeclareTurn += (a) => cancelButton.Close();
+        pc.AssignedCharacter.OnDeclareReaction += (a) => cancelButton.Close();
+        cancelButton.Close();
+
+        endTurnButton.Initialize(pc);
+
+        foreach(BasicActionButton b in basicActionButtons)
+        {
+            b.Initialize(pc);
+        }
 
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
         ToggleNameCardTo(-1);

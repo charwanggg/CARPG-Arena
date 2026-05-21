@@ -24,7 +24,6 @@ public class CustomHorizontalLayout : MonoBehaviour
 
         // Scale down to fit parent height
         float parentHeight = rt.rect.height - 10;
-        Debug.Log("Parent Height: " + parentHeight);
         float childHeight = child.rect.height;
 
 

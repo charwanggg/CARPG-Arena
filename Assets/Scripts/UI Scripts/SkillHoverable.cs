@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class SkillHoverable : Hoverable
 {
-    public SkillCard skillCard;
+    public SkillButton skillCard;
     public override void ReadyHoverInfo()
     {
         if (skillCard.IsActionCard)
@@ -28,7 +28,7 @@ public class SkillHoverable : Hoverable
         float diffX = skillRect.rect.width / 2f - infoBoxRect.rect.width /2f;
         float diffY = skillRect.rect.height / 2f + infoBoxRect.rect.height /2f;
 
-        skillCard.playerCanvas.HoverInfoBox.GoToPosition(relativePos + new Vector2(diffX, diffY));
+        skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(diffX + relativePos.x, infoBoxRect.rect.height /2f + 400f));
         skillCard.playerCanvas.HoverInfoBox.Open();
     }
 
@@ -41,9 +41,9 @@ public class SkillHoverable : Hoverable
 
         Vector2 relativePos = canvasRect.InverseTransformPoint(skillRect.position);
         float diffX = skillRect.rect.width / 2f - infoBoxRect.rect.width /2f;
-        float diffY = skillRect.rect.height / 2f + infoBoxRect.rect.height /2f;
+        //float diffY = skillRect.rect.height / 2f + infoBoxRect.rect.height /2f;
         Debug.Log("DIFFY" + skillRect.rect.height + " " + infoBoxRect.rect.height);
-        skillCard.playerCanvas.HoverInfoBox.GoToPosition(relativePos + new Vector2(diffX, diffY));
+        skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(diffX + relativePos.x, infoBoxRect.rect.height /2f + 400f));
         skillCard.playerCanvas.HoverInfoBox.Open();
     }
 

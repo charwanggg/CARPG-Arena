@@ -58,7 +58,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             {
                 Actor = this.Actor,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target,
                 TrueStrike = 0.5f
             };

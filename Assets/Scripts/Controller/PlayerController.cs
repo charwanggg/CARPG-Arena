@@ -112,6 +112,12 @@ public class PlayerController : MonoBehaviour
                 if (AssignedCharacter.DeclaredTurn.Count == 0) return;
                 AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
                 AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
+                im.HideAll();
+                if (currAction != null)
+                {    
+                    currAction.InitializeInput(this);
+                }
+                        
             }
         };
 
@@ -169,12 +175,14 @@ public class PlayerController : MonoBehaviour
     }
     public void DefaultInitializeInput(IAction action)
     {
-        SquareIndicator RangeIndicator = (SquareIndicator) im.GetIndicatorOfType("Range", IndicatorType.Hex);
+        HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
+        defaultIndicator.Reset();  
+        defaultIndicator.IndicateRadius(AssignedCharacter.ghost.BoardPosition, action.TargetRange);
+        defaultIndicator.Show();
 
-        RangeIndicator.IndicateSquare(BattleField.Instance.BoardToWorldSpace(ghost.BoardPosition), new Vector3(currAction.TargetRange * 2 + 1, 0, currAction.TargetRange * 2 + 1));
-        RangeIndicator.SetColor(IndicatorColor.Orange);
-        RangeIndicator.gameObject.GetComponentInChildren<Renderer>().material.SetFloat("_FadeStart", 0.3f);
-        RangeIndicator.Show();
+        // RangeIndicator.IndicateSquare(BattleField.Instance.BoardToWorldSpace(ghost.BoardPosition), new Vector3(currAction.TargetRange * 2 + 1, 0, currAction.TargetRange * 2 + 1));
+        // RangeIndicator.SetColor(IndicatorColor.Orange);
+        // RangeIndicator.gameObject.GetComponentInChildren<Renderer>().material.SetFloat("_FadeStart", 0.3f);
     }
     
     public void PlayerLocksInReaction()
@@ -266,6 +274,12 @@ public class PlayerController : MonoBehaviour
         im.ResetAll();
     }
 
+    public void DeselectSelectableButtonGroupInChild(GameObject parent)
+    {
+        SelectableButtonGroup group = parent.GetComponentInChildren<SelectableButtonGroup>();
+        group.Select(null);
+    }
+
     public void PlayerLocksInHovered()
     {
         if (AssignedCharacter.CurrState == PCState.Acting)
@@ -310,7 +324,48 @@ public class PlayerController : MonoBehaviour
         }
         return Vector2Int.zero;
     }
-  
+
+    public Vector2Int RayCastAxialDirection(Vector2 pos, Vector3 center)
+    {
+        Ray ray = playerCamera.main.ScreenPointToRay(pos);
+        Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
+
+        if (plane.Raycast(ray, out float distance))
+        {
+            Vector3 worldDirection = ray.GetPoint(distance) - center;
+            return ToAxialDirection(new Vector2(worldDirection.x, worldDirection.z));
+        }
+
+        return Vector2Int.zero;
+    }
+
+    private Vector2Int ToAxialDirection(Vector2 worldDir)
+    {
+        if (worldDir.sqrMagnitude < 0.0001f)
+            return Vector2Int.zero;
+
+        worldDir.Normalize();
+
+        Vector2Int bestDir = Vector2Int.zero;
+        float bestDot = float.NegativeInfinity;
+
+        foreach (Vector2Int axialDir in BattleField.AxialDirections)
+        {
+            Vector2 worldAxialDir = BattleField.Instance.AxialToWorldDirection(axialDir).normalized;
+            float dot = Vector2.Dot(worldDir, worldAxialDir);
+
+            if (dot > bestDot)
+            {
+                bestDot = dot;
+                bestDir = axialDir;
+            }
+        }
+
+        return bestDir;
+    }
+
+    
+    
     public ITargetable RaycastTargetable(Vector2 mousePos)
     {
         Ray ray = playerCamera.main.ScreenPointToRay(mousePos);

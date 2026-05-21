@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6553065541140465608}
   - component: {fileID: 115013985401596238}
   - component: {fileID: 5085537560170423602}
-  - component: {fileID: 2914501384874788325}
+  - component: {fileID: 3049112909626299690}
   - component: {fileID: 6421091171189891519}
   m_Layer: 0
   m_Name: Basic Attack Button
@@ -81,7 +81,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &2914501384874788325
+--- !u!114 &3049112909626299690
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -90,13 +90,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 450769162562365159}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dea407ed198f75a4ea4a70a655bee50d, type: 3}
+  m_Script: {fileID: 11500000, guid: 661c1bbcdd723d0418155700d03b2531, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   BasicAttack: {fileID: 7406875482753007851}
   ActionCount: {fileID: 6176084747330911667}
   damage: {fileID: 4534529594312169902}
-  underlineButton: {fileID: 6421091171189891519}
+  button: {fileID: 6421091171189891519}
 --- !u!114 &6421091171189891519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,6 +113,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   hoverColor: {r: 0.72327036, g: 0.72327036, b: 0.72327036, a: 1}
+  disableColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   transitionSpeed: 10
   selectedScale: 1
   underlineThickness: 5
@@ -125,7 +126,9 @@ MonoBehaviour:
   image: {fileID: 7583075058243636801}
   selectedSprite: {fileID: 21300000, guid: eab280da059ace747bdd66feeeabd287, type: 3}
   notSelectedSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
-  selected: 0
+  disabledSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
+  IsSelected: 0
+  interactable: 1
 --- !u!1 &682054400720951981
 GameObject:
   m_ObjectHideFlags: 0

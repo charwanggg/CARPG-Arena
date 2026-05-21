@@ -50,7 +50,7 @@ public class ReactionCanvas : MonoBehaviour
 
         ReactorHalf.gameObject.SetActive(true);
         AttackerHalf.gameObject.SetActive(true);
-        lockInButton.gameObject.SetActive(true);
+        //lockInButton.gameObject.SetActive(true);
 
         CanvasGroup reactorGroup = ReactorHalf.GetComponent<CanvasGroup>();
         CanvasGroup attackGroup = AttackerHalf.GetComponent<CanvasGroup>();

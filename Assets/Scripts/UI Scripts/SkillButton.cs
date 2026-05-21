@@ -4,7 +4,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using NUnit.Framework;
 
-public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI actionCountAndStamina;
@@ -27,6 +27,8 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         actionCountAndStamina.text = skillAction.ActionCost + "A "
             + skillAction.STMCost + "STM";
 
+        pc.AssignedCharacter.OnTurnPrompt += () => button.SetInteractable(true);
+        pc.AssignedCharacter.OnDeclareTurn += (a) => button.SetInteractable(false);
         button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
@@ -34,6 +36,7 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
             playerController.OnAbilityPressed(skillAction);
         });
         isAction = true;
+        button.SetInteractable(false);
     }
 
     public void InitializeCardForReactions(PlayerController pc, IWeapon weapon, int id)
@@ -44,12 +47,15 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         skillName.text = skillReaction.Name;
         actionCountAndStamina.text = skillReaction.ActionCost + "A ";
 
+        pc.AssignedCharacter.OnReactionPrompt += (a) => button.SetInteractable(true);
+        pc.AssignedCharacter.OnDeclareReaction += (a) => button.SetInteractable(false);
         button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
             playerController.OnReactionPressed(weapon.GetReaction(id));
         });
         isAction = false;
+        button.SetInteractable(false);
     }
 
     private bool usedThisHover;
@@ -68,10 +74,7 @@ public class SkillCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     {
         if (isAction)
         {
-            if (!usedThisHover)
-            {
-                playerController.ghost.STM += skillAction.STMCost;
-            }
+            playerController.ghost.STM += skillAction.STMCost;
         }
     }
 

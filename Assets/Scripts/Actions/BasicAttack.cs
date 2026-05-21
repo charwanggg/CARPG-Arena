@@ -57,7 +57,7 @@ public class BasicAttack : IAction, SingleTarget
         {
             Actor = Actor,
             Damage = AD,
-            Range = new Vector2Int(TargetRange, TargetRange),
+            Range = TargetRange,
             Target = this.Target,
         };
         _bits.Add(hb);

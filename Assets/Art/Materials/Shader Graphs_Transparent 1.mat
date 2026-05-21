@@ -38,7 +38,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FadeStart: 0.5999861
+    - _FadeStart: 0.5
+    - _Gradient_Mult: 0.5
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:

@@ -168,7 +168,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
                 {
                     Actor = Actor,
                     Damage = AD * mult,
-                    Range = new Vector2Int(TargetRange, TargetRange),
+                    Range = TargetRange,
                     Target = Target,
                 };
                 if (deft) hb.IsDeft = true;

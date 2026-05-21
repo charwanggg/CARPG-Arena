@@ -70,7 +70,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                 Actor = Actor,
                 Damage = trueDamage,
                 TrueStrike = 1f,
-                Range = new Vector2Int(5, 5),
+                Range = TargetRange,
                 Target = Target
             };
 
@@ -78,7 +78,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = highDamage,
-                Range = new Vector2Int(5, 5),
+                Range = TargetRange,
                 Target = Target
             };
             if (Mode == 0)

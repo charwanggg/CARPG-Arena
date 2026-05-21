@@ -9,13 +9,12 @@ public class CardinalDirectionInput : IInputHandler
         this.action = action;
     }
 
-    SquareIndicator AOEIndicator;
-    public void SetController(PlayerController c)
+    private AOEBuilderIndicator AOEIndicator;
+    public virtual void SetController(PlayerController c)
     {
         pc = c;
-        AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Hex);
+        AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
         AOEIndicator.Show();
-        AOEIndicator.UnlockSquare();
     }
 
     public virtual void OnMouseDown(Vector2 pos)
@@ -27,7 +26,6 @@ public class CardinalDirectionInput : IInputHandler
     {   
         action.TargetDirection(currDir);
         pc.PlayerLocksInHovered();
-        AOEIndicator.LockSquare();
         // AOEIndicator.HideAfterDelay(0.5f);
     }
     public virtual void OnMouseMove(Vector2 pos)
@@ -41,15 +39,13 @@ public class CardinalDirectionInput : IInputHandler
         {
             Vector2Int size = rect.Size;
             Vector3 position = playerPos + Vector3.right * (size.y / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
-            AOEIndicator.SquareResetRotation();
-            AOEIndicator.UnlockSquare();
-            AOEIndicator.IndicateSquare(position, new Vector3(size.y, 0, size.x));
+
             switch ((currDir.x, currDir.y))
             {
-                case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 0); break;
-                case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 90);break;
-                case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 180); break;
-                case (1, 0): AOEIndicator.SquareRotateAround(playerPos, 270); break;
+                // case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 0); break;
+                // case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 90);break;
+                // case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 180); break;
+                // case (1, 0): AOEIndicator.SquareRotateAround(playerPos, 270); break;
                 default: break;
             }
         }

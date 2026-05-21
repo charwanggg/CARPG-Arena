@@ -59,7 +59,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);

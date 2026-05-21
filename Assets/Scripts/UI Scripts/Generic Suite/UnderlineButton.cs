@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using Unity.VisualScripting;
@@ -16,6 +17,7 @@ public class UnderlineButton : MonoBehaviour,
     [Header("Hover Visuals")]
     public float hoverScale = 1.1f;
     public Color hoverColor = Color.white;
+    public Color disableColor = Color.gray;
     public float transitionSpeed = 10f;
 
     [Header("Underline")]
@@ -29,6 +31,7 @@ public class UnderlineButton : MonoBehaviour,
     public float clickAnimDuration = 0.1f;
     public float clickTextScale = 0.9f;
     public UnityEvent OnClickEvent;
+    public bool interactable = true;
     Button button;
     RectTransform buttonRect;
     TextMeshProUGUI text;
@@ -116,11 +119,25 @@ public class UnderlineButton : MonoBehaviour,
             Time.deltaTime * transitionSpeed
         );
 
-        text.color = Color.Lerp(
-            text.color,
-            hovered ? hoverColor : baseColor,
-            Time.deltaTime * transitionSpeed
-        );
+        // --- COLOR ---
+
+
+        if (!interactable)
+        {
+            text.color = disableColor;
+        }
+        else
+        {
+            Color targetColor;
+            targetColor = hovered ? hoverColor : baseColor;
+            text.color = Color.Lerp(
+                text.color,
+                targetColor,
+                Time.deltaTime * transitionSpeed
+            );
+        }
+
+       
 
         float targetWidth = hovered ? text.preferredWidth : 0f;
         underline.sizeDelta = new Vector2(
@@ -130,16 +147,29 @@ public class UnderlineButton : MonoBehaviour,
     }
     // Mouse hover
     public void OnPointerEnter(PointerEventData eventData) {
+         if (!interactable) return;
         hovered = true;
     }
-    public void OnPointerExit(PointerEventData eventData) => hovered = false;
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (!interactable) return;
+        hovered = false;
+    } 
 
-    // Keyboard / controller navigation
-    public void OnSelect(BaseEventData eventData) => hovered = true;
-    public void OnDeselect(BaseEventData eventData) => hovered = false;
-
+    //Keyboard / controller navigation
+    public void OnSelect(BaseEventData eventData)
+    {
+        if (!interactable) return;
+        hovered = true;
+    }
+    public void OnDeselect(BaseEventData eventData)
+    {
+        if (!interactable) return;
+        hovered = false;
+    } 
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (!interactable) return;
         if (clickRoutine != null)
             StopCoroutine(clickRoutine);
 
@@ -214,4 +244,8 @@ public class UnderlineButton : MonoBehaviour,
         clickRoutine = null;
     }
 
+    public void SetInteractable(bool value)
+    {
+        interactable = value;
+    }
 }

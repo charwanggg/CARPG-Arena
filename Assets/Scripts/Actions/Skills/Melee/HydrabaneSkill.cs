@@ -63,7 +63,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             {
                 Actor = this.Actor,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target,
             };
 
@@ -71,7 +71,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             {
                 Actor = this.Actor,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target,
             };
             _bits.Add(firstHit);

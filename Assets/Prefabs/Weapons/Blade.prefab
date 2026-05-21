@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 2138851951109366934}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.56249464, w: 0.826801}
-  m_LocalPosition: {x: 0.57600003, y: 1.657, z: -0.371}
+  m_LocalPosition: {x: 0.57600003, y: 1.475, z: -0.371}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -46,9 +46,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 0}
-  initialPosRight: {x: 0.576, y: 1.657, z: -0.371}
+  initialPosRight: {x: 0.576, y: 1.475, z: -0.371}
   initialRotEulerRight: {x: 0, y: 0, z: 68}
-  initialPosLeft: {x: 0.46, y: 1.697, z: 0.297}
+  initialPosLeft: {x: 0.46, y: 1.515, z: 0.297}
   initialRotEulerLeft: {x: 0, y: 0, z: 73}
 --- !u!1 &7248608559182451358
 GameObject:

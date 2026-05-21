@@ -4,12 +4,12 @@ using System;
 using UnityEngine.UI;
 using System.Linq;
 
-public class BasicAttackCard : MonoBehaviour
+public class BasicAttackButton : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI BasicAttack;
     [SerializeField] private TextMeshProUGUI ActionCount;
     [SerializeField] private TextMeshProUGUI damage;
-    [SerializeField] private UnderlineSelectButton underlineButton;
+    [SerializeField] private UnderlineSelectButton button;
     private IWeapon weapon;
     private PlayerController playerController;
     public void InitializeCard(PlayerController pc, IWeapon w)
@@ -22,8 +22,12 @@ public class BasicAttackCard : MonoBehaviour
 
         //int abilityID = 10 * weaponID;
         IAction a = w.GetAction(0);
-        underlineButton.OnSelectEvent.AddListener(() => {
+        button.OnSelectEvent.AddListener(() => {
             playerController.OnAbilityPressed(a);
         });
+
+        pc.AssignedCharacter.OnTurnPrompt += () => button.SetInteractable(true);
+        pc.AssignedCharacter.OnDeclareTurn += (a) => button.SetInteractable(false);
+        button.SetInteractable(false);
     }
 }

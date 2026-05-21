@@ -56,7 +56,7 @@ public class CounterParryReaction : ParryReaction
                 Actor = actor,
                 Target = enemyTarget,
                 Damage = counterdmg,
-                Range = new Vector2Int(primWeapon.Range, primWeapon.Range)
+                Range = primWeapon.Range
             };
         }
         public IEnumerator ResolveCoroutine

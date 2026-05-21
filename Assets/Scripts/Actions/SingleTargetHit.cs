@@ -13,7 +13,7 @@ public class SingleTargetHit : IHitBit
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
     public float DamageBonus {get; set; } = 0f;
-    public Vector2Int Range { get; set; }
+    public int Range { get; set; }
     public IReaction Reaction { get; private set; }
     public event System.Action<IReaction> OnReactToHit;
 

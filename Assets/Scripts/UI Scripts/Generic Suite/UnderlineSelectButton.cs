@@ -12,6 +12,7 @@ public class UnderlineSelectButton : SelectableButton,
 {
     [Header("Hover (Color Only)")]
     public Color hoverColor = Color.white;
+    public Color disableColor = Color.gray;
     public float transitionSpeed = 10f;
 
     [Header("Selected (Scale Only)")]
@@ -30,6 +31,7 @@ public class UnderlineSelectButton : SelectableButton,
     public Image image;
     public Sprite selectedSprite;
     public Sprite notSelectedSprite;
+    public Sprite disabledSprite;
 
     //public UnityEvent OnClickEvent;
 
@@ -41,9 +43,10 @@ public class UnderlineSelectButton : SelectableButton,
     Vector3 baseScale;
 
     bool hovered;
-    public bool selected;
+    public bool IsSelected;
 
     Coroutine clickRoutine;
+    public bool interactable = true;
 
     void Awake()
     {
@@ -93,26 +96,31 @@ public class UnderlineSelectButton : SelectableButton,
     void Update()
     {
         // --- COLOR ---
-        Color targetColor;
-
-        if (selected)
+        
+        if (!interactable)
         {
-            // ignore hover when selected
-            targetColor = baseColor;
-        }
-        else
+            text.color = disableColor;
+        } else
         {
-            targetColor = hovered ? hoverColor : baseColor;
-        }
+            Color targetColor;
+            if (IsSelected)
+            {
+                targetColor = baseColor;
+            }
+            else
+            {
+                targetColor = hovered ? hoverColor : baseColor;
+            }
 
-        text.color = Color.Lerp(
-            text.color,
-            targetColor,
-            Time.deltaTime * transitionSpeed
-        );
+            text.color = Color.Lerp(
+                text.color,
+                targetColor,
+                Time.deltaTime * transitionSpeed
+            );
+        }    
 
         // --- SCALE ---
-        Vector3 targetScale = selected ? baseScale * selectedScale : baseScale;
+        Vector3 targetScale = IsSelected ? baseScale * selectedScale : baseScale;
 
         // Don't override click animation while it's running
         if (clickRoutine == null)
@@ -125,7 +133,7 @@ public class UnderlineSelectButton : SelectableButton,
         }
 
         // --- UNDERLINE ---
-        float targetWidth = selected ? text.preferredWidth : 0f;
+        float targetWidth = IsSelected ? text.preferredWidth : 0f;
 
         underline.sizeDelta = new Vector2(
             Mathf.Lerp(underline.sizeDelta.x, targetWidth, Time.deltaTime * underlineAnimSpeed),
@@ -138,26 +146,40 @@ public class UnderlineSelectButton : SelectableButton,
     // Hover
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (!interactable) return;
         hovered = true;
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (!interactable) return;
         hovered = false;
     }
 
-    public override void SetSelected(bool isSelected)
+    public override void SetSelected(bool selected)
     {
-        if (isSelected)
+        if (!interactable) return; 
+        if (selected)
         {
             OnSelectEvent.Invoke();
         }
-        selected = isSelected;
 
-        if (isSelected && selectedSprite != null)
+        IsSelected = selected;
+
+        RefreshSprite();
+    }
+
+    void RefreshSprite()
+    {
+        if (!interactable && disabledSprite != null)
+        {
+            image.sprite = disabledSprite;
+        }
+        else if (IsSelected && selectedSprite != null)
         {
             image.sprite = selectedSprite;
-        } else if (notSelectedSprite != null)
+        }
+        else if (notSelectedSprite != null)
         {
             image.sprite = notSelectedSprite;
         }
@@ -165,8 +187,21 @@ public class UnderlineSelectButton : SelectableButton,
     // Click
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (!interactable) return;
         group.Select(this);
         clickRoutine = StartCoroutine(ClickAnim());
+    }
+
+    void OnEnable()
+    {
+        RefreshSprite();
+        // Debug.Log("OnEnable");
+    }
+
+    public void SetInteractable(bool value)
+    {
+        interactable = value;
+        RefreshSprite();
     }
 
     IEnumerator ClickAnim()
@@ -187,7 +222,7 @@ public class UnderlineSelectButton : SelectableButton,
         t = 0f;
 
         // Release → go to selected or normal scale
-        Vector3 releaseTarget = selected
+        Vector3 releaseTarget = IsSelected
             ? baseScale * selectedScale
             : baseScale;
 

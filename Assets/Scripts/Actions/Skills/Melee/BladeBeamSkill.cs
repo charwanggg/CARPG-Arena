@@ -64,7 +64,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 {
                     Actor = Actor,
                     Damage = damagePerHit,
-                    Range = new Vector2Int(TargetRange, TargetRange),
+                    Range = TargetRange,
                     Target = Target
                 };
                 _bits.Add(hb);

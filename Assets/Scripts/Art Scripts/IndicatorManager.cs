@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class IndicatorManager : MonoBehaviour
@@ -10,7 +11,10 @@ public class IndicatorManager : MonoBehaviour
     [SerializeField] private GameObject lineIndicatorPrefab;
     [SerializeField] private GameObject cylinderIndicatorPrefab;
     [SerializeField] private GameObject dotIndicatorPrefab;
+    [SerializeField] private GameObject hexPlaneIndicatorPrefab;
+    [SerializeField] private GameObject aoeBuilderIndicatorPrefab;
     public Dictionary<string, Indicator> indicators = new Dictionary<string, Indicator>();
+    private LinkedList<Indicator> indicatorPool = new LinkedList<Indicator>();
     void Awake()
     {
     
@@ -27,78 +31,57 @@ public class IndicatorManager : MonoBehaviour
 
     public void AddIndicator(IndicatorType indType, string name)
     {
-        switch (indType)
+        GameObject g = TryGetIndicatorFromPool(indType);
+        if (g != null)
         {
-            case IndicatorType.Hex:
-                GameObject g = TryGetIndicatorFromPool(indType);
-                indicators.Add(name, g.GetComponent<Indicator>());
-                break;
-            case IndicatorType.Line:
-                g = TryGetIndicatorFromPool(indType);
-                indicators.Add(name, g.GetComponent<Indicator>());
-                break;
-            case IndicatorType.Cylinder:
-                g = TryGetIndicatorFromPool(indType);
-                indicators.Add(name, g.GetComponent<Indicator>());
-                break;
-            case IndicatorType.Dot:
-                g = TryGetIndicatorFromPool(indType);
-                indicators.Add(name, g.GetComponent<Indicator>());
-                break;
-            default: break;
+            indicators.Add(name, g.GetComponent<Indicator>());
         }
     }
 
     private GameObject TryGetIndicatorFromPool(IndicatorType indType)
     {
-        foreach (Indicator ind in indicatorPool)
+        GameObject prefab = indType switch
         {
-            switch (indType)
-            {
-                case IndicatorType.Hex:
-                    if (ind is SquareIndicator)
-                    {
-                        indicatorPool.Remove(ind);
-                        return ind.gameObject;
-                    }
-                    break;
-                case IndicatorType.Line:
-                    if (ind is LineIndicator)
-                    {
-                        indicatorPool.Remove(ind);
-                        return ind.gameObject;
-                    }
-                    break;
-                case IndicatorType.Cylinder:
-                    if (ind is CylinderIndicator)
-                    {
-                        indicatorPool.Remove(ind);
-                        return ind.gameObject;
-                    }
-                    break;
-                case IndicatorType.Dot:
-                    if (ind is DotIndicator) {
-                        indicatorPool.Remove(ind);
-                        return ind.gameObject;
-                    }
-                    break;
-                default: break;
-            }
+            IndicatorType.Hex => hexIndicatorPrefab,
+            IndicatorType.Line => lineIndicatorPrefab,
+            IndicatorType.Cylinder => cylinderIndicatorPrefab,
+            IndicatorType.Dot => dotIndicatorPrefab,
+            IndicatorType.HexPlane => hexPlaneIndicatorPrefab,
+            IndicatorType.AOEBuilder => aoeBuilderIndicatorPrefab,
+            _ => null
+        };
+
+        if (prefab == null)
+            return null;
+
+        System.Type targetType = prefab.GetComponent<Indicator>().GetType();
+
+        Indicator found = indicatorPool.FirstOrDefault(ind =>
+            targetType.IsAssignableFrom(ind.GetType()));
+
+        if (found != null)
+        {
+            indicatorPool.Remove(found);
+            return found.gameObject;
         }
-    
-        switch (indType)
+
+        return Instantiate(prefab, transform);
+    }
+
+    public Indicator GetIndicatorOfType(string name, IndicatorType indType)
+    {
+        if (indicators.ContainsKey(name))
         {
-            case IndicatorType.Hex:
-                return Instantiate(hexIndicatorPrefab, transform);
-            case IndicatorType.Line:
-                return Instantiate(lineIndicatorPrefab, transform);
-            case IndicatorType.Cylinder:
-                return Instantiate(cylinderIndicatorPrefab, transform);
-            case IndicatorType.Dot:
-                return Instantiate(dotIndicatorPrefab, transform);
-            default: return null;
+            return indicators[name];
+        }
+        else
+        {
+            AddIndicator(indType, name);
+            return indicators[name];
         }
     }
+
+    
     public void Hide(string name)
     {
         if (indicators.ContainsKey(name))
@@ -137,7 +120,7 @@ public class IndicatorManager : MonoBehaviour
             indicators[name].Reset();
         }
     }
-    private LinkedList<Indicator> indicatorPool = new LinkedList<Indicator>();
+   
     public void ResetManager()
     {
         foreach (var ind in indicators)
@@ -147,20 +130,6 @@ public class IndicatorManager : MonoBehaviour
         }
         indicators.Clear();
     }
-
-    public Indicator GetIndicatorOfType(string name, IndicatorType indType)
-    {
-        if (indicators.ContainsKey(name))
-        {
-            return indicators[name];
-        }
-        else
-        {
-            AddIndicator(indType, name);
-            return indicators[name];
-        }
-    }
-
 
     public void ResetAll()
     {
@@ -177,4 +146,6 @@ public enum IndicatorType
     Line,
     Cylinder,
     Dot, 
+    HexPlane,
+    AOEBuilder,
 }

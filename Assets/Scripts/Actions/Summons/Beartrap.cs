@@ -91,7 +91,7 @@ public class Beartrap : Summon
             {
                 Actor = Owner,
                 Damage = damage ,
-                Range = new Vector2Int(10000, 10000),
+                Range = 10000,
                 Target = target
             };
             ActionImmobilize im = new ActionImmobilize();

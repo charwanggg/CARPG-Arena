@@ -128,7 +128,7 @@ GameObject:
   - component: {fileID: 1745533402310947981}
   - component: {fileID: 6437146423115545383}
   m_Layer: 0
-  m_Name: Skill Card
+  m_Name: Skill Button
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -196,6 +196,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   hoverColor: {r: 0.49056602, g: 0.49056602, b: 0.49056602, a: 1}
+  disableColor: {r: 0.32156864, g: 0.32156864, b: 0.32156864, a: 1}
   transitionSpeed: 20
   selectedScale: 1
   underlineThickness: 5
@@ -208,7 +209,9 @@ MonoBehaviour:
   image: {fileID: 319204516456535796}
   selectedSprite: {fileID: 21300000, guid: eab280da059ace747bdd66feeeabd287, type: 3}
   notSelectedSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
-  selected: 0
+  disabledSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
+  IsSelected: 0
+  interactable: 1
 --- !u!114 &6437146423115545383
 MonoBehaviour:
   m_ObjectHideFlags: 0
