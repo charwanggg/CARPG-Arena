@@ -25,5 +25,19 @@ public class BattleFieldEditor : Editor
 
             EditorUtility.SetDirty(battlefield);
         }
+
+        if (GUILayout.Button("Build Terrain"))
+        {
+            battlefield.BuildTerrain();
+
+            EditorUtility.SetDirty(battlefield);
+        }
+
+        if (GUILayout.Button("Clear Terrain"))
+        {
+            battlefield.ClearTerrain();
+
+            EditorUtility.SetDirty(battlefield);
+        }
     }
 }

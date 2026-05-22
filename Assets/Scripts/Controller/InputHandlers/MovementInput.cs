@@ -44,21 +44,24 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s == null) return;
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
-            spaceIndicator.Hide();
-            pathIndicator.Hide();
+            // spaceIndicator.Hide();
+            // pathIndicator.Hide();
             pc.PlayerLocksInHovered();  
             return;
         } 
         else
         {
-            Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-            pathIndicator.SetLineRenderer(movementaction);
-            if (currSpace != s)
+            if ( !(s.onThisSpace is Terrain))
             {
-                currSpace = s;
-                //s.PunchScale(1.6f);
-                
+                Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
+                pathIndicator.SetLineRenderer(movementaction);
             }
+            
+            // if (currSpace != s && !(s.onThisSpace is Terrain))
+            // {
+            //     currSpace = s;
+            //     //s.PunchScale(1.6f);
+            // }
         }
         currSpace = null;
     }
@@ -68,17 +71,20 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s == null) return;
             
         if (leftClick)
-        {
-            Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-            if (currSpace != s)
+        {   
+            if (currSpace != s && !(s.onThisSpace is Terrain))
             {
                 currSpace = s;
+                Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
+                pathIndicator.SetLineRenderer(movementaction);
                 //s.PunchScale(1.6f);
             }
-            pathIndicator.SetLineRenderer(movementaction);
-            
         }
-        spaceIndicator.MoveIndicator(s.gameObject.transform.position);
+
+        if (!(s.onThisSpace is Terrain))
+        {
+            spaceIndicator.MoveIndicator(s.gameObject.transform.position);
+        }
     }
 
     public virtual void OnAltUp(Vector2 pos)

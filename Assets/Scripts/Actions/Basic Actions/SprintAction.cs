@@ -59,7 +59,7 @@ public class SprintAction : IAction, Movement, MovementAim
     private List<MoveBit> moves;
     public IAction Copy()
     {
-        return null;
+        return new SprintAction((Hero) Actor);
     }
 
     public bool isInputComplete => true;
@@ -96,6 +96,11 @@ public class SprintAction : IAction, Movement, MovementAim
                 string info;
                 MoveBit mBit = (MoveBit)bit;
                 bit.Resolve(out info);
+                if (info == "fail")
+                {
+                    Actor.CharAnimator.Animator.SetBool("isSprinting", false);
+                    yield break;
+                }
                 float ResolveDuration = 0.2f;
                 if (AmimationMoveSpeed != 0)
                 {

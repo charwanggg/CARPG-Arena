@@ -5,6 +5,10 @@ public class Space : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public IBoardEntity onThisSpace;
     public Vector2Int boardPosition;
+
+    //No practical use in Runtime.
+    public Terrain terrainOnThisSpace;
+    public bool hasTerrain; //This is a flag for Battlefield to spawn terrain on this space.
     public IFieldCondition fieldCondition {get; private set;}
     public System.Action<IBoardEntity> OnEnterEvent;
     public System.Action<IBoardEntity> OnExitEvent;
@@ -52,6 +56,10 @@ public class Space : MonoBehaviour
         punched = true;
     }
 
+    public void CalibrateTile()
+    {
+        onThisSpace = terrainOnThisSpace;
+    }
     public void InitializeTile(Vector2Int bp, Vector3 pos)
     {
         boardPosition = bp;

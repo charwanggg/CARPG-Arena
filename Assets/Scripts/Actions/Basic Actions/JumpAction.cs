@@ -56,7 +56,7 @@ public class JumpAction : IAction
             float elapsed = 0f;
             float arcHeight = 1f;
             float time = 1f;
-            Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+            Vector3 start = Actor.ObjectTransform.position;
             while (elapsed < time)
             {
                 float t = elapsed / time;

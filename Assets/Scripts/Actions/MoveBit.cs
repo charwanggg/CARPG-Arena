@@ -17,6 +17,7 @@ public class MoveBit : IActionBit
     {
         IBoardEntity onSpace = BattleField.Instance.SpaceAt(destination).onThisSpace;
         Vector2Int start = actingEntity.BoardPosition;
+        
         if (onSpace == null) 
         { 
             BattleField.Instance.SpaceAt(start).OnEntityExit(

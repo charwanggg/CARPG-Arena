@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface ICharacter : IBoardEntity, ITargetable
+public interface ICharacter : ITargetable
 {
     int? DuelID { get; }
     int TeamID { get; }

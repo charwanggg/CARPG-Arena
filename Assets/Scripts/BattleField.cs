@@ -12,6 +12,7 @@ public class BattleField : MonoBehaviour
     public float meter;
     [SerializeField] private int radius;
     [SerializeField] private GameObject tile;
+    [SerializeField] private GameObject terrainPrefab;
     private Space[,] board;
     private float xSpacing;
     private float ySpacing;
@@ -50,7 +51,9 @@ public class BattleField : MonoBehaviour
         for (int i = 0; i < transform.childCount; i++)
         {
             Transform child = transform.GetChild(i);
-            Vector2Int bp = child.GetComponent<Space>().boardPosition;
+            Space s = child.GetComponent<Space>();
+            s.CalibrateTile();
+            Vector2Int bp = s.boardPosition;
             if (child.transform.position.x < xBounds.x)
             {
                 xBounds.x = child.transform.position.x;
@@ -67,7 +70,41 @@ public class BattleField : MonoBehaviour
             {
                 zBounds.y = child.transform.position.z;
             }
-            board[bp.x + radius, bp.y + radius] = child.GetComponent<Space>();
+            
+            board[bp.x + radius, bp.y + radius] = s;
+        }
+    }
+
+    public void BuildTerrain()
+    {
+        foreach (Transform child in transform)
+        {
+            Space s = child.GetComponent<Space>();
+            Terrain t = s.gameObject.GetComponentInChildren<Terrain>();
+            if (t != null)
+            {
+                DestroyImmediate(t.gameObject);
+            }
+            if (s.hasTerrain)
+            {
+                GameObject terrain = Instantiate(terrainPrefab, s.transform);
+                terrain.transform.localScale = Vector3.one * meter;
+                s.terrainOnThisSpace = terrain.GetComponent<Terrain>();
+            }
+        }
+    }
+
+    public void ClearTerrain()
+    {
+        foreach (Transform child in transform)
+        {
+            Space s = child.GetComponent<Space>();
+            Terrain t = s.gameObject.GetComponentInChildren<Terrain>();
+            if (t != null)
+            {
+                DestroyImmediate(t.gameObject);
+                s.terrainOnThisSpace = null;
+            }
         }
     }
     public void InitializeBattleField()

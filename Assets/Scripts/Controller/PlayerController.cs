@@ -43,6 +43,7 @@ public class PlayerController : MonoBehaviour
         playerCanvas.InitializeCanvas();
         playerCamera.Initialize(AssignedCharacter);
         AssignedCharacter.OnHoverAction += (a) => {
+            im.HideAll();
             currActionInput = a?.GetInputHandler();
             currActionInput?.SetController(this);
         };
@@ -116,8 +117,7 @@ public class PlayerController : MonoBehaviour
                 if (currAction != null)
                 {    
                     currAction.InitializeInput(this);
-                }
-                        
+                }       
             }
         };
 
@@ -179,10 +179,6 @@ public class PlayerController : MonoBehaviour
         defaultIndicator.Reset();  
         defaultIndicator.IndicateRadius(AssignedCharacter.ghost.BoardPosition, action.TargetRange);
         defaultIndicator.Show();
-
-        // RangeIndicator.IndicateSquare(BattleField.Instance.BoardToWorldSpace(ghost.BoardPosition), new Vector3(currAction.TargetRange * 2 + 1, 0, currAction.TargetRange * 2 + 1));
-        // RangeIndicator.SetColor(IndicatorColor.Orange);
-        // RangeIndicator.gameObject.GetComponentInChildren<Renderer>().material.SetFloat("_FadeStart", 0.3f);
     }
     
     public void PlayerLocksInReaction()

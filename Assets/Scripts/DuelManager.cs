@@ -209,9 +209,10 @@ public class DuelManager : MonoBehaviour
     private void CompleteMatchInit()
     {
         BattleField.Instance.CalibrateBattleField();
-        initialOrder[0].Spawn(new Vector2Int(-2, 1));
-        initialOrder[2].Spawn(new Vector2Int(-1, -1));
-        initialOrder[1].Spawn(new Vector2Int(2, -1));
+        initialOrder[0].Spawn(new Vector2Int(-1, -1));
+        initialOrder[2].Spawn(new Vector2Int(1, -2));
+        
+        initialOrder[1].Spawn(new Vector2Int(-1, 2));
         initialOrder[3].Spawn(new Vector2Int(1, 1));
 
         foreach (Hero h in players)
@@ -351,27 +352,29 @@ public class DuelManager : MonoBehaviour
             
             yield return StartCoroutine(curr.ResolveCoroutine);
 
+           
             if (i < resolveQueue.Count - 1)
             {
+                
                 IResolvable next = resolveQueue.ElementAt(i + 1);
-                if (next is IAction a)
+                if (curr is Movement)
                 {
-                    if (a.IsAttack)
-                    {
-                        yield return new WaitForSeconds(0.2f);
-                    } 
-                    else if (a is Movement)
-                    {
-                        
-                    } 
-                } 
-                else
+                    
+                } else
                 {
-                    yield return new WaitForSeconds(1f);
+                    if (curr.GetType() == next.GetType())
+                    {
+                        yield return new WaitForSeconds(0.5f);                       
+                    }
+                    else
+                    {
+                        yield return new WaitForSeconds(1f);
+                    }
                 }
+                
             }
         }
-        yield return new WaitForSeconds(0.75f);
+        yield return new WaitForSeconds(1f);
         OnResolutionEnded?.Invoke(activeChar);
         EndCurrentTurn();
     }
