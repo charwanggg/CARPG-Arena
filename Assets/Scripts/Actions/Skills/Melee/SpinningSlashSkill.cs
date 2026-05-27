@@ -66,7 +66,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         private float damage => weaponObj.ATK * 0.5f;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         
@@ -87,7 +87,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
-                Damage = damage * (1f + 0.5f * skillObj.stacks),
+                Damage = damage * (1f + 0.25f * skillObj.stacks),
                 Range = TargetRange,
                 Target = Target
             };
@@ -109,7 +109,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 
-                //Debug.Log(skillObj.stacks + "Stacks");
+                Debug.Log("Spinning Slash: " + skillObj.stacks + "Stacks");
                 yield return new WaitForSeconds(0.7f);
 
                 skillObj.SlashVFX.Play();

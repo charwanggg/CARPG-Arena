@@ -41,7 +41,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private Vector2Int targetDirection;
         private Vector2Int origin;
         private List<IActionBit> _bits;

@@ -43,7 +43,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         private int health => 1;
         private int damage => weaponObj.ATK; 
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {

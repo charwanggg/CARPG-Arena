@@ -37,7 +37,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         }
         private float damage => weaponObj.AD * 1.0f;
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits

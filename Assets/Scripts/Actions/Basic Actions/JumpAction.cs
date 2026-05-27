@@ -10,10 +10,10 @@ public class JumpAction : IAction
     public int STMCost => 0;
     public int TargetRange => 0;
     public bool IsAttack => false;
-    public ICharacter Actor { get; private set; }
+    public IActor Actor { get; private set; }
     public GameObject Token => TokenManager.Instance.MoveToken;
 
-    public JumpAction(ICharacter a)
+    public JumpAction(IActor a)
     {
         Actor = a;
     }

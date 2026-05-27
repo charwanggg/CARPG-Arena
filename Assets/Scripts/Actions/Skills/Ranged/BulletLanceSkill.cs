@@ -43,7 +43,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private Vector2Int origin;
         private List<IActionBit> _bits;
 

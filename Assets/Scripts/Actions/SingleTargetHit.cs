@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class SingleTargetHit : IHitBit
 {
-    public ICharacter Actor { get; set; }
+    public IActor Actor { get; set; }
     public ITargetable Target { get; set; }
     public float Damage { get; set; }    
     public bool IsDeft { get; set; } = false;
@@ -21,7 +21,7 @@ public class SingleTargetHit : IHitBit
     {
 
     }
-    public SingleTargetHit(ICharacter a, int d)
+    public SingleTargetHit(IActor a, int d)
     {
         Actor = a;
         Damage = d;
@@ -30,6 +30,14 @@ public class SingleTargetHit : IHitBit
     {
         OnReactToHit?.Invoke(r);
         Reaction = r;
+    }
+
+    public void RemoveReaction(IActor r)
+    {
+        if (ReferenceEquals(Target, r))
+        {
+            Reaction = null;
+        }
     }
     public virtual void Resolve(out string info)
     {
@@ -92,7 +100,7 @@ public class SingleTargetHit : IHitBit
 
 public interface IHitBit : IActionBit
 {
-    ICharacter Actor { get; }
+    IActor Actor { get; }
     float Damage { get; }
     bool IsDeft { get;}
     float NegationPen { get;}
@@ -100,6 +108,7 @@ public interface IHitBit : IActionBit
     float DamageBonus {get; }
     public event System.Action<IReaction> OnReactToHit;
     void SetReaction(IReaction r);
+    void RemoveReaction(IActor actor);
 }
 
 public struct HitInfo

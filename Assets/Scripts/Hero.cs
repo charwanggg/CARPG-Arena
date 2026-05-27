@@ -4,7 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class Hero : MonoBehaviour, ICharacter
+public class Hero : MonoBehaviour, IActor
 {
     /*
     Stats and Stat Set Up
@@ -24,9 +24,9 @@ public class Hero : MonoBehaviour, ICharacter
         get => _ac;
         private set
         {
-            value = Mathf.Clamp(value, 0, 12);
+            value = Mathf.Clamp(value, 0, 9);
             OnActionCountChanged?.Invoke(_ac, value);
-            _ac = value;   
+            _ac = value;
         }
     }
     private int savedAC;
@@ -42,8 +42,6 @@ public class Hero : MonoBehaviour, ICharacter
     [Header("Gameplay References")]
     [SerializeField] private GameObject _charSkill;
     public ICharacterSkill CharacterSkill;
-    [SerializeField] private Transform LeftHandTransform;
-    [SerializeField] private Transform RightHandTransform;
     [SerializeField] private GameObject[] GameObjectInventory;
     [Header("UI References")]
     public IWeapon[] Inventory { get; private set; }
@@ -101,12 +99,19 @@ public class Hero : MonoBehaviour, ICharacter
             OnPoiseChanged?.Invoke(newVal - currPoise);
         }
     }
+    [Header("Model & Animations")]
     [SerializeField] private CharacterAnimator charAnimator;
     public CharacterAnimator CharAnimator => charAnimator;
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
     public Transform ObjectTransform { get => ModelObject; }
+    public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
+    [Header("Autofilled")]
+    [SerializeField] private SkinnedMeshRenderer modelRenderer;
+    [SerializeField] private Transform LeftHandTransform;
+    [SerializeField] private Transform RightHandTransform;
+    
     private int _df;    
     public int DodgeFocus
     {
@@ -167,7 +172,7 @@ public class Hero : MonoBehaviour, ICharacter
     public Ghost ghost { get; private set; }
     public void Awake()
     {
-        maxHP = 100 + 5 * VIT;
+        maxHP = 50 + 10 * VIT;
         currHP = maxHP;
 
         maxSTM = 75 + 5 * END;
@@ -189,6 +194,11 @@ public class Hero : MonoBehaviour, ICharacter
         _buffs = new List<Buff>();
 
         worldSpaceHealthBar.Initialize(this);
+
+        LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
+        RightHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.R");
+
+        modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
     private List<Buff> _buffs;
     public IReadOnlyList<Buff> Buffs => _buffs;
@@ -214,6 +224,9 @@ public class Hero : MonoBehaviour, ICharacter
         }
     }
 
+    public bool IsDead {get; private set;} = false;
+
+    public bool HasEndedRound {get; private set;} = false;
     //COSMETIC
     private StunParticles stunParticles;
     private DashParticles dashParticles;
@@ -384,7 +397,7 @@ public class Hero : MonoBehaviour, ICharacter
     {
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
-        if (ActionCount == 0)
+        if (ActionCount == 0 && !HasEndedRound)
         {
             dm.PlayerEndsRound(this);
         }
@@ -392,6 +405,7 @@ public class Hero : MonoBehaviour, ICharacter
     }
     public void StartRound(int roundNum)
     {
+        HasEndedRound = false;
         OnRoundStart?.Invoke(roundNum);
     }
 
@@ -400,8 +414,14 @@ public class Hero : MonoBehaviour, ICharacter
         OnRoundEnd?.Invoke(roundNum);
     }
 
+    public void Exhaust()
+    {
+        HasEndedRound = true;
+    }
+
     public void ReceiveHealing(int healAmount)
     {
+        if (IsDead) return;
         float healingMultiplier = 1f;
         foreach (Buff b in Buffs)
         {
@@ -466,9 +486,10 @@ public class Hero : MonoBehaviour, ICharacter
         HP -= damage;
         DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
         OnTakeDamage?.Invoke(damage);
-        if (HP <= 0)
+        if (HP <= 0 && !IsDead)
         {
-            Die();
+            IsDead = true;
+            DuelManager.Instance.InsertActionEnd(new HeroDeath(this));
         }
         return damage;
     }
@@ -479,11 +500,6 @@ public class Hero : MonoBehaviour, ICharacter
         float postMit = fdmg * (1 - DMGnegation);
         TakeDamage((int)postMit);
         return (int)postMit;
-    }
-
-    public void Die()
-    {
-        Destroy(this.gameObject);
     }
 
     public int TakePoiseDamage(int postMit)
@@ -499,7 +515,6 @@ public class Hero : MonoBehaviour, ICharacter
 
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
-    public bool isReacting { get; private set; }
     private List<IHitBit> toReact;
     private List<IAction> toReactTurn;
     private List<IAction> declaredTurn;
@@ -676,7 +691,6 @@ public class Hero : MonoBehaviour, ICharacter
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         toReactTurn = turn;
-        isReacting = true;
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
         currReacting = 0;
@@ -803,29 +817,6 @@ public class Hero : MonoBehaviour, ICharacter
         };
     }
 
-    // private void UpdateInventory()
-    // {
-    //     int maxInventorySpace = 2 + END / 5;
-    //     // if (gameObjectInventory.Length > maxInventorySpace)
-    //     // {
-    //     //     GameObject[] newWeaponGameObjects = new GameObject[maxInventorySpace];
-    //     //     Array.Copy(gameObjectInventory, newWeaponGameObjects, maxInventorySpace);
-    //     //     gameObjectInventory = newWeaponGameObjects;
-    //     // }
-    //     Inventory = new IWeapon[maxInventorySpace];
-    //     for (int i = 0; i < Mathf.Min(maxInventorySpace, GameObjectInventory.Length); i++)
-    //     {
-    //         IWeapon w = GameObjectInventory[i].GetComponent<IWeapon>();
-    //         w.AssignPlayer(this);
-    //         Inventory[i] = w;
-    //     }
-    //     for (int i = 0; i < 2; i++)
-    //     {
-    //         IWeapon w = GameObjectInventory[i].GetComponent<IWeapon>();
-    //         w.EquipTo(this, i == 0 ? RightHandTransform : LeftHandTransform);
-    //     }
-    // }
-
     private void GainWeapon(IWeapon w)
     {
         for (int i = 0; i < Inventory.Length; i++)
@@ -839,6 +830,7 @@ public class Hero : MonoBehaviour, ICharacter
 
     public void ChangeActionCount(int a)
     {
+        if (HasEndedRound) return;
         ActionCount += a;
         if (ActionCount == 0)
         {
@@ -962,7 +954,58 @@ public class Hero : MonoBehaviour, ICharacter
         ObjectTransform.rotation = targetRot;
     }
 
+    internal class HeroDeath : IResolvable
+    {
+        private Hero hero;
+        private float dissolveRate = 0.0125f;
+        private float dissolveInterval = 0.025f;
+        private Material[] materials;
+        public HeroDeath(Hero h)
+        {
+            hero = h;
+            materials = h.ModelRenderer.materials;
+        }
+        public IEnumerator ResolveCoroutine
+        {
+            get {
+                float currAmount = 0f;
+                if (materials.Length > 0)
+                {
+                    while (currAmount < 1f) {
+                        currAmount += dissolveRate;
+                        foreach (Material mat in materials)
+                        {
+                            mat.SetFloat("_DissolveAmount", currAmount);
+                        }
+                        currAmount += dissolveRate;
+                        yield return new WaitForSeconds(dissolveInterval);
+                    }
+                }
+                DuelManager.Instance.RemoveCharacterFromPlay(hero);
+                hero.ObjectTransform.gameObject.SetActive(false);
+            }   
+        }
+    }
+
+    public static Transform FindChildRecursive(Transform parent, string targetName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == targetName)
+                return child;
+
+            Transform found = FindChildRecursive(child, targetName);
+
+            if (found != null)
+                return found;
+        }
+
+        return null;
+    }
+
 }
+
+
 
 public enum PCState
 {

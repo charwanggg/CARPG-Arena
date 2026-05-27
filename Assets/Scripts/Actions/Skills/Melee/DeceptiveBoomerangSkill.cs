@@ -47,7 +47,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private float highDamage => weaponObj.AD * 1.25f;
         private float trueDamage => weaponObj.AD * 0.5f; 
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public int Mode = 0;
@@ -105,6 +105,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.8f);
                 skillObj.SlashVFX.enabled = true;

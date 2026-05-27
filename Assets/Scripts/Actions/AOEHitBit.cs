@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class AOEHit : IHitBit
 {
-    public ICharacter Actor { get; set; }
+    public IActor Actor { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
     public event System.Action<IReaction> OnReactToHit;
@@ -17,10 +17,10 @@ public class AOEHit : IHitBit
     public float TrueStrike { get; set; } = 0f;
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
-    private Dictionary<Hero, IReaction> Reactions;
+    private Dictionary<IActor, IReaction> Reactions;
     public AOEHit()
     {
-        Reactions = new Dictionary<Hero, IReaction>();
+        Reactions = new Dictionary<IActor, IReaction>();
         _targetSpaces = new List<Vector2Int>();
     }
 
@@ -71,13 +71,18 @@ public class AOEHit : IHitBit
         OnReactToHit?.Invoke(r);
         Reactions[r.Reactor] = r;
     }
+
+    public void RemoveReaction(IActor reactor)
+    {
+        Reactions[reactor] = null;
+    }
     public void HitOn(Vector2Int coord, out string info)
     {
         IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {
-            if (target is ICharacter c && c.TeamID == Actor.TeamID && !HitsAllies)
+            if (target is IActor c && c.TeamID == Actor.TeamID && !HitsAllies)
             {
                 info = "same team";
                 return;

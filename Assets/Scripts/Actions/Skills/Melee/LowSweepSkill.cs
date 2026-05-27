@@ -38,7 +38,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
@@ -91,7 +91,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
-                    if (Target is ICharacter targetChar)
+                    if (Target is IActor targetChar)
                     {
                         targetChar.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
                         DuelManager.Instance.Delay(targetChar, 1);
@@ -132,7 +132,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
         private readonly float slowPercent;
         private int roundsRemaining;
-        private ICharacter afflictedCharacter;
+        private IActor afflictedCharacter;
 
         public LowSweepSlowDebuff(float slowPercent, int duration)
         {
@@ -140,7 +140,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             roundsRemaining = duration;
         }
 
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             afflictedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;

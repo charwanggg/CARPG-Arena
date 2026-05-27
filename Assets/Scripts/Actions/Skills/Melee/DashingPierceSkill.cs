@@ -49,7 +49,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 return Mathf.Max(0, dashRange - used);
             }
         }
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private List<Vector2Int> _path;
         private List<IActionBit> _bits;
         private int dashRange;
@@ -283,7 +283,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;
-        private ICharacter afflictedCharacter;
+        private IActor afflictedCharacter;
         System.Action<object> buffRemover;
         public IgnoreUnits()
         {
@@ -303,7 +303,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             afflictedCharacter = c;
         }

@@ -43,7 +43,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private float damage => weaponObj.AD * 1.5f;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public HeavyBallistics(IWeapon wObj, GameObject t, HeavyBallisticsSkill skObj)

@@ -38,7 +38,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
@@ -150,7 +150,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
-                    if (Target is ICharacter tc)
+                    if (Target is IActor tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);
                     }

@@ -45,7 +45,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private ICharacter enemyTarget;
+        private IActor enemyTarget;
         private BluntEndStrikeResolvable ba;
         public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
@@ -81,10 +81,10 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     internal class BluntEndStrikeResolvable : IResolvable
     {
         private Hero actor;
-        private ICharacter enemyTarget;
+        private IActor enemyTarget;
         private BluntEndStrikeSkill skillObj;
         private IWeapon primWeapon;
-        public BluntEndStrikeResolvable(Hero a, ICharacter e, IWeapon p, BluntEndStrikeSkill bes)
+        public BluntEndStrikeResolvable(Hero a, IActor e, IWeapon p, BluntEndStrikeSkill bes)
         {
             actor = a;
             enemyTarget = e;

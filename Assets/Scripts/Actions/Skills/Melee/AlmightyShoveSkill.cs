@@ -38,7 +38,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private List<IActionBit> _bits;
         public ITargetable Target { get; private set; }
         private Vector2Int targetLocation;
@@ -84,7 +84,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
                 if (BattleField.InStepRange(1, Actor.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, Actor.BoardPosition, targetLocation))
                 {
-                    if (Target is ICharacter targetChar)
+                    if (Target is IActor targetChar)
                     {
                         targetChar.TakeDamage((int)damage);
                     }

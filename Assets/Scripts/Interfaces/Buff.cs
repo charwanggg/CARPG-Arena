@@ -13,7 +13,7 @@ public abstract class Buff
         return 0f;
     }
     public virtual bool IsBuff => true;
-    public virtual void OnApply(ICharacter c)
+    public virtual void OnApply(IActor c)
     {
         
     }

@@ -39,7 +39,7 @@ public class Ghost : MonoBehaviour
     private Stack<GhostState> stateStack;
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int, int> OnActionCountChanged;
-    private ICharacter character;
+    private IActor character;
     void Start()
     {
         canvas.SetActive(false);
@@ -63,13 +63,13 @@ public class Ghost : MonoBehaviour
         ghostObj.SetActive(b);
     }
 
-    public void UpdateGhost(ICharacter c)
+    public void UpdateGhost(IActor c)
     {
         stateStack = new Stack<GhostState>();
         GhostState iniState = new GhostState()
         {
             STM = c.STM,
-            ActionCount = ((Hero)c).ActionCount,
+            ActionCount = c.ActionCount,
             BoardPosition = c.BoardPosition,
             Buffs = c.Buffs.ToList<Buff>(),
         };

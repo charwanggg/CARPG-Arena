@@ -11,7 +11,7 @@ public class WorldSpaceHealthBar : MonoBehaviour
     public Slider HPWhiteSlider;
     public Slider poiseSlider;
 
-    public ICharacter AssignedCharacter;
+    public IActor AssignedCharacter;
     private GameObject currCamera;
     private float lastSetActive;
     void Start()
@@ -19,7 +19,7 @@ public class WorldSpaceHealthBar : MonoBehaviour
         
     }
 
-    public void Initialize(ICharacter c)
+    public void Initialize(IActor c)
     {
         AssignedCharacter = c;
         c.OnHealthChanged += (a, b, c) => UpdateHPSlider();
@@ -86,7 +86,7 @@ public class WorldSpaceHealthBar : MonoBehaviour
         HPRedSlider.value = b; // Ensure it ends exactly at b 
         //UpdatePoiseSlider(playerID);
     }
-    private IEnumerator LerpWhiteSlider(ICharacter p)
+    private IEnumerator LerpWhiteSlider(IActor p)
     {
         float whiteDelay = 0.5f;
         while (whiteDelay > 0)

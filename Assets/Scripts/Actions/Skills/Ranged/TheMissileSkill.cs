@@ -45,7 +45,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         private float damage => weaponObj.ATK; 
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -60,32 +60,48 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         }
         private void CreateBits()
         {
+            //Center Damage
             _bits = new List<IActionBit>();
             AOEHit centerHit = new AOEHit()
             {
                 Actor = this.Actor,
-                Damage = damage * 2f,
+                Damage = damage,
             };
             centerHit.AddSpace(TargetedSpace); // Center 1x1 area
             _bits.Add(centerHit);
 
-            // Second AIO hitbit: 100% ATK to surrounding 3x3
+            //Rad 1 AOE damage
             AOEHit surroundingHit = new AOEHit()
             {
                 Actor = this.Actor,
                 Damage = damage,
             };
             _bits.Add(surroundingHit);
-            Vector2Int start = new Vector2Int(TargetedSpace.x - 1, TargetedSpace.y - 1);
-            for (int i = 0; i < 3; i++)
+
+            List<Vector2Int> aoe = BattleField.Instance.GetAreaOfEffect(1);
+
+            foreach (Vector2Int pos in aoe)
             {
-                for (int j = 0; j < 3; j++)
-                {
-                    Vector2Int pos = new Vector2Int(start.x + i, start.y + j);
-                    if (!BattleField.Instance.WithinBounds(pos)) continue;
-                    //if (pos == TargetedSpace) continue; // Skip center
-                    surroundingHit.AddSpace(pos);
-                }
+                Vector2Int target = pos + TargetedSpace;
+                if (!BattleField.Instance.WithinBounds(pos)) continue;
+                surroundingHit.AddSpace(target);
+            }
+
+            //Rad 2 AOE damage
+            AOEHit surroundingHit2 = new AOEHit()
+            {
+                Actor = this.Actor,
+                Damage = damage,
+            };
+            _bits.Add(surroundingHit2);
+
+            aoe = BattleField.Instance.GetAreaOfEffect(2);
+
+            foreach (Vector2Int pos in aoe)
+            {
+                Vector2Int target = pos + TargetedSpace;
+                if (!BattleField.Instance.WithinBounds(pos)) continue;
+                surroundingHit2.AddSpace(target);
             }
         }
 
@@ -105,6 +121,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
                 string info;
                 Bits[0].Resolve(out info);
                 Bits[1].Resolve(out info);
+                Bits[2].Resolve(out info);
             }
         }
 

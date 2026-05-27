@@ -15,6 +15,7 @@ public class BlockReaction : IReaction
     public FocusType ReactionType => FocusType.Block;
     public GameObject Token => TokenManager.Instance.BlockToken;
     private IWeapon weapon;
+    private IActor attacker;
     public BlockReaction(Hero p, IWeapon w)
     {
         Reactor = p;
@@ -29,6 +30,7 @@ public class BlockReaction : IReaction
         {
             currHB.SetReaction(this);
             Reactor.ConsumeFocus(ReactionType, focusCost);
+            attacker = currHB.Actor;
             return true;
         }
         return false;
@@ -39,6 +41,7 @@ public class BlockReaction : IReaction
         get
         {
             Reactor.HandleOnBlock();
+
             if (weapon.InHand == 0)
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Block L");
@@ -46,8 +49,10 @@ public class BlockReaction : IReaction
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Block R");
             }
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            Reactor.FaceTransform(attacker.ObjectTransform);
             yield return null;
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            
         }
     }
 

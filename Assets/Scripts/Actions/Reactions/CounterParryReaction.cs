@@ -12,7 +12,7 @@ public class CounterParryReaction : ParryReaction
     public override bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
         
-        ICharacter enemyTarget = currHB.Actor; 
+        IActor enemyTarget = currHB.Actor; 
         ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, base.Reactor.Hands.ElementAt(1));
         return base.ActivateReaction(currHB, actions, bits);
     }
@@ -36,16 +36,16 @@ public class CounterParryReaction : ParryReaction
             yield return null;
         }
     }
-    internal class CounterAttack : IResolvable
+    internal class CounterAttack : ICharacterResolvable
     {
-        private Hero actor;
-        private ICharacter enemyTarget;
+        public IActor Actor {get; private set;}
+        private IActor enemyTarget;
         private IWeapon primWeapon;
         private IWeapon secondaryWeapon;
         private IHitBit hb;
-        public CounterAttack(Hero a, ICharacter e, IWeapon p, IWeapon s)
+        public CounterAttack(Hero a, IActor e, IWeapon p, IWeapon s)
         {
-            actor = a;
+            Actor = (IActor) a;
             enemyTarget = e;
             primWeapon = p;
             secondaryWeapon = s;
@@ -53,7 +53,7 @@ public class CounterParryReaction : ParryReaction
             if (secondaryWeapon != null) { counterdmg += 0.25f * secondaryWeapon.ATK; }
             hb = new SingleTargetHit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Target = enemyTarget,
                 Damage = counterdmg,
                 Range = primWeapon.Range
@@ -63,7 +63,7 @@ public class CounterParryReaction : ParryReaction
         {
             get
             {
-                actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);

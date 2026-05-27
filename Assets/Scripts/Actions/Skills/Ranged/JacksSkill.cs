@@ -42,7 +42,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private float damage => 5; 
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public int spacesLeft => mhelper.SpacesLeft;
         public Vector2Int Destination => mhelper.Destination;
         public List<Vector2Int> path
@@ -187,9 +187,9 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
         public void HandleEnter(IBoardEntity unit, Space from)
         {
-            if (unit is ICharacter)
+            if (unit is IActor)
             {
-                ((ICharacter) unit).TakeDamage(damage);
+                ((IActor) unit).TakeDamage(damage);
             }   
         }
         public void HandleExit(IBoardEntity unit, Space to)

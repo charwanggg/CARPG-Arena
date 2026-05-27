@@ -14,7 +14,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     public int TargetRange {get; private set;}
     public bool IsAttack => false;
     public int spacesLeft {get; private set; }
-    public ICharacter Actor { get; private set; }
+    public IActor Actor { get; private set; }
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
     public List<Vector2Int> path

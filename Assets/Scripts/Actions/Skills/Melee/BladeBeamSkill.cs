@@ -42,7 +42,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits

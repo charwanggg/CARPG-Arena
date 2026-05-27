@@ -12,8 +12,8 @@ public class MovementHelper
     public int SpacesLeft { get; private set; }
     public Vector2Int Starting { get; private set; }
     public Vector2Int Destination { get; private set; }
-    public ICharacter Actor { get; private set; }
-    public MovementHelper(ICharacter a, int spaces)
+    public IActor Actor { get; private set; }
+    public MovementHelper(IActor a, int spaces)
     {
         Actor = a;
         moves = new List<MoveBit>();

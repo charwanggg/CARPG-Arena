@@ -5,19 +5,19 @@ using Unity.VisualScripting;
 
 public class Round
 {
-    private ICharacter[] initialOrder;
+    private IActor[] initialOrder;
     private int l;
-    private List<ICharacter> nextRoundOrder;
+    private List<IActor> nextRoundOrder;
     public TurnEvent CurrentTurn;
     private LinkedList<TurnEvent> turnOrder;
     // public IReadOnlyList<TurnEvent> TurnOrder => turnOrder as IReadOnlyList<TurnEvent>;
-    public Round(ICharacter[] io)
+    public Round(IActor[] io)
     {
         initialOrder = io;
         l = initialOrder.Length;
         turnOrder = new LinkedList<TurnEvent>();
-        nextRoundOrder = new List<ICharacter>();
-        foreach (ICharacter c in io)
+        nextRoundOrder = new List<IActor>();
+        foreach (IActor c in io)
         {
             turnOrder.AddLast(new CharacterTurn(c));
         }
@@ -49,12 +49,12 @@ public class Round
         return turnOrder.Count == 0;
     }
 
-    public void Push(ICharacter player)
+    public void Push(IActor player)
     {
         turnOrder.AddFirst(new CharacterTurn(player));
     }
 
-    public void Queue(ICharacter player)
+    public void Queue(IActor player)
     {
         turnOrder.AddLast(new CharacterTurn(player));
     }
@@ -64,7 +64,7 @@ public class Round
         return turnOrder.First.Value;
     }
 
-    public void EndRound(ICharacter player)
+    public void EndRound(IActor player)
     {
         if (CurrentTurn != null && CurrentTurn is CharacterTurn ct && ct.character == player)
         {
@@ -92,11 +92,44 @@ public class Round
         }
     }
 
-    public ICharacter[] NextRoundInitalOrder()
+    public void RemoveCharacterTurnFromRound(IActor player)
+    {
+
+        if (CurrentTurn != null && CurrentTurn is CharacterTurn ct && ct.character == player)
+        {
+            CurrentTurn = null;
+            Debug.Log(player.Name + " has been removed from play");
+            return;
+        }   
+    
+        LinkedListNode<TurnEvent> current = turnOrder.First;
+        while (current != null)
+        {
+            if (current.Value is CharacterTurn && ((CharacterTurn)current.Value).character == player)
+            {
+                turnOrder.Remove(current);
+                Debug.Log(player.Name + " has been removed from play");
+                return;
+            }
+            current = current.Next;
+        }
+
+        for (int i = 0; i < nextRoundOrder.Count; i++)
+        {
+            if (nextRoundOrder[i] == player)
+            {
+                nextRoundOrder.RemoveAt(i);
+                Debug.Log(player.Name + " has been removed from play while queued for next round");
+                return;
+            }
+        }
+    }
+
+    public IActor[] NextRoundInitalOrder()
     {
         return nextRoundOrder.ToArray();
     }
-    public void Rally(ICharacter player)
+    public void Rally(IActor player)
     {
         LinkedListNode<TurnEvent> current = turnOrder.First;
         while (current != null)
@@ -111,7 +144,7 @@ public class Round
         }
     }
 
-    public void Stall(ICharacter player)
+    public void Stall(IActor player)
     {
         LinkedListNode<TurnEvent> current = turnOrder.First;
         while (current != null)
@@ -125,7 +158,7 @@ public class Round
             current = current.Next;
         }
     }
-    public void Advance(ICharacter player, int positions)
+    public void Advance(IActor player, int positions)
     {
         if (turnOrder == null || positions <= 0) return;
 
@@ -154,7 +187,7 @@ public class Round
         }
     }
 
-    public void Delay(ICharacter player, int positions)
+    public void Delay(IActor player, int positions)
     {
         if (turnOrder == null || positions <= 0) return;
 
@@ -186,7 +219,7 @@ public class Round
         return new List<TurnEvent>(turnOrder);
     }
 
-    public ICharacter[] GetCharacters()
+    public IActor[] GetCharacters()
     {
         return initialOrder;
     }
@@ -199,8 +232,8 @@ public abstract class TurnEvent
 
 public class CharacterTurn : TurnEvent
 {
-    public ICharacter character { get; private set; }
-    public CharacterTurn(ICharacter c)
+    public IActor character { get; private set; }
+    public CharacterTurn(IActor c)
     {
         character = c;
     }

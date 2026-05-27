@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface ICharacter : ITargetable
+//Actor is a targetable entity that takes turns, react, and consumes Action Count. 
+public interface IActor : ITargetable
 {
     int? DuelID { get; }
     int TeamID { get; }
@@ -13,6 +14,8 @@ public interface ICharacter : ITargetable
     string Name { get; set; }
     bool canReact { get; }
     int ActionCount { get;}
+    bool IsDead {get;}
+    bool HasEndedRound { get; }
     CharacterAnimator CharAnimator { get; }
     IEnumerable<IAction> GetAvailableActions();
     IReadOnlyList<Buff> Buffs { get; }
@@ -29,8 +32,10 @@ public interface ICharacter : ITargetable
     void ChangeActionCount(int amount);
     void StartTurn();
     void EndTurn();
+    void Exhaust();
     void StartRound(int roundNum);
     void EndRound(int roundNum);
+    
     void AssignDuelID(int id);
     void PromptTurn();
     void PromptReaction(List<IHitBit> toR, List<IAction> turn);

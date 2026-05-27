@@ -8,7 +8,7 @@ public class Beartrap : Summon
     private int damage;
     public override bool IsObstacleTo(IBoardEntity entity)
     {
-        if (entity is ICharacter c)
+        if (entity is IActor c)
         {
             Debug.Log("NOT AN OBSTACLE");
             return c.TeamID == Owner.TeamID;
@@ -19,7 +19,7 @@ public class Beartrap : Summon
         }
         return true;
     }
-    public void InitializeBeartrap(ICharacter o, int health, int dmg)
+    public void InitializeBeartrap(IActor o, int health, int dmg)
     {
         base.Initialize(o, health);
         damage = dmg;
@@ -115,11 +115,11 @@ public class Beartrap : Summon
         }
         public override bool IsBuff => false;
         private System.Action<IResolvable> OnEnd;
-        private ICharacter appliedChar;
+        private IActor appliedChar;
         public ActionImmobilize()
         {
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             appliedChar = c;
             c.OnTurnStart += OnTrigger;

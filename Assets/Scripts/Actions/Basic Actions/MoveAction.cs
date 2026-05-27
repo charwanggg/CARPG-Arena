@@ -15,7 +15,7 @@ public class MoveAction : IAction, Movement, MovementAim
     public int TargetRange => 0;
     public bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public ICharacter Actor { get; private set; }
+    public IActor Actor { get; private set; }
     public Vector2Int Destination => mhelper.Destination;
 
     public List<Vector2Int> path

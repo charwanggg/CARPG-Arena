@@ -112,7 +112,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         private float AD => weaponObj.AD;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         

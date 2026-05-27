@@ -43,7 +43,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -105,7 +105,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration;
-        private ICharacter buffedCharacter;
+        private IActor buffedCharacter;
         private System.Action<ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur)
         {
@@ -113,12 +113,12 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = dur;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             buffedCharacter = c;
             OnHitEffect = (t) =>
             {
-                if (t is ICharacter h)
+                if (t is IActor h)
                 {
                     h.TakeDamageMitigated(FlatDamageBonus);
                 }
@@ -147,8 +147,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             Debug.Log("Battle Ready Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                OnRemove();
-                Debug.Log("Battle Ready Removed");
+                buffedCharacter.RemoveBuff(this);
             }
         }
 

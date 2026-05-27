@@ -46,7 +46,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;        
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
         {
@@ -128,13 +128,13 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             return 0f;
         }
         private int roundsRemaining;
-        private ICharacter buffedCharacter;
+        private IActor buffedCharacter;
         private bool isActive = false;
         public WarCryBuff()
         {
             roundsRemaining = 2;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;

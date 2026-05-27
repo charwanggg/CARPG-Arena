@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface IAction : IHandlesInput, IResolvable
+public interface IAction : IHandlesInput, ICharacterResolvable
 {
     string Name { get; }
     string Description { get; }
@@ -11,10 +11,14 @@ public interface IAction : IHandlesInput, IResolvable
     int STMCost { get; }
     bool IsAttack { get; }
     int TargetRange {get; }
-    public ICharacter Actor { get; }
     GameObject Token { get; }
     List<IActionBit> Bits { get; }
     IAction Copy();
+}
+
+public interface ICharacterResolvable : IResolvable
+{
+    IActor Actor { get; }
 }
 
 public interface IResolvable

@@ -95,7 +95,9 @@ public class CharacterAnimator : MonoBehaviour
         else
         {
             // Ping pong
+            
             targetSlot = (_currentSlot == 1) ? 2 : 1;
+            Debug.Log("Current slot: " + _currentSlot + ", target slot: " + targetSlot); 
         }
 
         var newPlayable = AnimationClipPlayable.Create(_graph, clip);
@@ -153,7 +155,7 @@ public class CharacterAnimator : MonoBehaviour
         _blendRoutine = null;
     }
 
-    private IEnumerator BlendSlots( int fromSlot, int toSlot, AnimationClipPlayable newPlayable, float duration, AnimationCurve blendCurve)
+    private IEnumerator BlendSlots(int fromSlot, int toSlot, AnimationClipPlayable newPlayable, float duration, AnimationCurve blendCurve)
     {
         float time = 0f;
 

@@ -11,7 +11,7 @@ public class ProjectileAttack : WeaponAttack
     public float windup = 1f;
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-        ICharacter Actor = weapon.Owner;
+        IActor Actor = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
         Actor.FaceTransform(t);
         Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));

@@ -153,6 +153,8 @@ public class PlayerCanvas : MonoBehaviour
         pc.AssignedCharacter.OnDeclareReaction += (a) => cancelButton.Close();
         cancelButton.Close();
 
+        menuButtonGroup.Select(0);
+
         endTurnButton.Initialize(pc);
 
         foreach(BasicActionButton b in basicActionButtons)

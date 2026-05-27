@@ -24,7 +24,7 @@ public class BasicAttack : IAction, SingleTarget
     public int STMCost => 0;
     public int TargetRange => weaponObj.Range;
     public bool IsAttack => true;
-    public ICharacter Actor { get; private set; }
+    public IActor Actor { get; private set; }
     public ITargetable Target { get; private set; }
     private int AD;
     private WeaponAttack weaponAttack;
@@ -41,7 +41,7 @@ public class BasicAttack : IAction, SingleTarget
             return _bits;
         }
     }
-    public BasicAttack(ICharacter a, IWeapon weapon, WeaponAttack wa, GameObject t)
+    public BasicAttack(IActor a, IWeapon weapon, WeaponAttack wa, GameObject t)
     {
         Actor = a;
         weaponObj = weapon;

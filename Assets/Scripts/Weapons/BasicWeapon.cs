@@ -203,13 +203,13 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             }
             else return 0f;
         }
-        private ICharacter affectedCharacter;
+        private IActor affectedCharacter;
         private IWeapon sourceWeapon;
         public LightBuff(IWeapon weapon)
         {
             sourceWeapon = weapon;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             affectedCharacter = c;
         }
@@ -238,13 +238,13 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             }
             else return 0f;
         }
-        private ICharacter affectedCharacter;
+        private IActor affectedCharacter;
         private IWeapon sourceWeapon;
         public HeavyBuff(IWeapon weapon)
         {
             sourceWeapon = weapon;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             affectedCharacter = c;
         }

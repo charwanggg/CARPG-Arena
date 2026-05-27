@@ -44,6 +44,7 @@ public class PlayerController : MonoBehaviour
         playerCamera.Initialize(AssignedCharacter);
         AssignedCharacter.OnHoverAction += (a) => {
             im.HideAll();
+            a.InitializeInput(this);
             currActionInput = a?.GetInputHandler();
             currActionInput?.SetController(this);
         };
@@ -112,8 +113,9 @@ public class PlayerController : MonoBehaviour
                 Debug.Log("Action Refunded");
                 if (AssignedCharacter.DeclaredTurn.Count == 0) return;
                 AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
-                AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
                 im.HideAll();
+                AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
+
                 if (currAction != null)
                 {    
                     currAction.InitializeInput(this);
@@ -384,7 +386,7 @@ public class PlayerController : MonoBehaviour
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
-            if (t is ICharacter c)
+            if (t is IActor c)
             {
                 if (c.TeamID != AssignedCharacter.TeamID)
                 {
@@ -410,7 +412,7 @@ public class PlayerController : MonoBehaviour
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
-            if (t is ICharacter c)
+            if (t is IActor c)
             {
                 if (c.TeamID == AssignedCharacter.TeamID)
                 {

@@ -42,7 +42,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
+        public IActor Actor { get; private set; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public List<IActionBit> Bits
@@ -93,7 +93,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     Bleed b = new Bleed(0.05f, 2);
-                    if (Target is ICharacter c)
+                    if (Target is IActor c)
                     {
                         c.ReceiveBuff(b);
                     }
@@ -140,14 +140,14 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
-        private ICharacter afflictedCharacter;
+        private IActor afflictedCharacter;
         public Bleed(float d, int dur)
         {
             maxHPdamage = d;
             duration = dur;
             roundsRemaining = duration;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             afflictedCharacter = c;
             c.OnTurnStart += OnTrigger;

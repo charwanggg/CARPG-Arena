@@ -26,4 +26,9 @@ public class ReactionButton : MonoBehaviour
         button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
         button.SetInteractable(false);
     }
+
+    public void InitializeCard(PlayerController pc)
+    {
+        
+    }
 }

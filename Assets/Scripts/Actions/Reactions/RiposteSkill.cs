@@ -31,7 +31,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         private IWeapon weapon;
         private RiposteSkill skillObj;
         private float absorbedDamage;
-        private ICharacter attacker;
+        private IActor attacker;
         public RiposteReaction(Hero reactor, IWeapon weapon, RiposteSkill skillObj)
         {
             this.Reactor = reactor;
@@ -78,12 +78,12 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
     private class RiposteResolvable : IResolvable
     {
         private readonly Hero actor;
-        private readonly ICharacter enemyTarget;
+        private readonly IActor enemyTarget;
         private readonly IWeapon weapon;
         private readonly RiposteSkill skillObj;
         private readonly float counterDamage;
 
-        public RiposteResolvable(Hero actor, ICharacter enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
+        public RiposteResolvable(Hero actor, IActor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
         {
             this.actor = actor;
             this.enemyTarget = enemyTarget;
