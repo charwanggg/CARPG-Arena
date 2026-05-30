@@ -52,8 +52,8 @@ public class WeaponButtonsMenu : MonoBehaviour
         string bN = ((int)(weapon.BlockNegation * 100)) + "%";
         blockInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 0);
 
-        GameObject dodgeInfo = Instantiate(reactionCardPrefab, reactionsContainer);
-        dodgeInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 1);
+        // GameObject dodgeInfo = Instantiate(reactionCardPrefab, reactionsContainer);
+        // dodgeInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 1);
         
         GameObject parryInfo = Instantiate(reactionCardPrefab, reactionsContainer);
         parryInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 2);

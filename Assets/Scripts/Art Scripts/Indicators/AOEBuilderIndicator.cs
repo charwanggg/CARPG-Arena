@@ -5,7 +5,7 @@ using UnityEngine;
 public class AOEBuilderIndicator : Indicator
 {
     [SerializeField] private GameObject planePrefab;
-    [SerializeField] private float hexRadius = 1f; // center to corner
+    private float hexRadius => BattleField.Instance.meter;
     [SerializeField] private float height = 1f;
     [SerializeField] private float yOffset = 0.02f;
 
@@ -15,14 +15,19 @@ public class AOEBuilderIndicator : Indicator
     // Key = hex + edge dir
     private Dictionary<EdgeKey, GameObject> activeIndicators = new();
 
+    void Awake()
+    {
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(new Vector2Int(0, 0));
+    }
+
     private static readonly Vector2Int[] HexDirs =
     {
-        new Vector2Int(1, 0),
-        new Vector2Int(1, -1),
-        new Vector2Int(0, -1),
-        new Vector2Int(-1, 0),
-        new Vector2Int(-1, 1),
-        new Vector2Int(0, 1),
+        new Vector2Int(1, 0),    // E
+        new Vector2Int(0, 1),    // NE
+        new Vector2Int(-1, 1),   // NW
+        new Vector2Int(-1, 0),   // W
+        new Vector2Int(0, -1),   // SW
+        new Vector2Int(1, -1),   // SE
     };
 
     public void IndicateRadius(Vector2Int origin, int radius)
@@ -33,6 +38,29 @@ public class AOEBuilderIndicator : Indicator
             AreaToIndicate[i] += origin;
 
         BuildIndicator();
+    }
+
+    public void AddSpace(Vector2Int boardLoc)
+    {
+        if (AreaToIndicate == null) AreaToIndicate = new List<Vector2Int>();
+        AreaToIndicate.Add(boardLoc);
+    }
+
+    public void ResetRotation()
+    {
+        this.transform.eulerAngles = Vector3.zero;
+    }
+    
+
+    public void RotateAround(Vector3 center, float angle)
+    {
+        //angle = angle - this.transform.rotation.eulerAngles.y;
+        this.transform.RotateAround(center, Vector3.up, angle);
+    }
+
+    public void MoveIndicator(Vector3 pos)
+    {
+        this.transform.position = pos;
     }
 
     public void BuildIndicator()
@@ -108,20 +136,32 @@ public class AOEBuilderIndicator : Indicator
     {
         Vector3 center = BattleField.Instance.BoardToWorldSpace(edge.hex);
 
-        Vector3 a = center + GetCorner(edge.dir);
-        Vector3 b = center + GetCorner((edge.dir + 1) % 6);
+        // Direction -> outer edge corners:
+        // E  = corner 5 to 0
+        // NE = corner 0 to 1
+        // NW = corner 1 to 2
+        // W  = corner 2 to 3
+        // SW = corner 3 to 4
+        // SE = corner 4 to 5
+        int cornerA = (edge.dir + 5) % 6;
+        int cornerB = edge.dir;
+
+        Vector3 a = center + GetCorner(cornerA);
+        Vector3 b = center + GetCorner(cornerB);
 
         Vector3 mid = (a + b) * 0.5f;
-        mid.y += height * 0.5f + yOffset;
+        //mid.y += height * 0.5f;
 
         Vector3 edgeDir = (b - a).normalized;
 
         plane.transform.position = mid;
 
-        // Assumes quad's local X axis is its width, local Y axis is height
-        plane.transform.rotation = Quaternion.LookRotation(Vector3.Cross(edgeDir, Vector3.up), Vector3.up);
+        // Quad local X = edge width, local Y = vertical height
+        Vector3 outward = (mid - center).normalized;
+        plane.transform.rotation = Quaternion.LookRotation(outward, Vector3.up);
 
-        // Width should match edge length, height controls vertical size
+        plane.transform.position = plane.transform.position + Vector3.up * yOffset;
+
         float edgeLength = Vector3.Distance(a, b);
         plane.transform.localScale = new Vector3(edgeLength, height, 1f);
     }
@@ -146,8 +186,8 @@ public class AOEBuilderIndicator : Indicator
             obj.SetActive(false);
             pool.Push(obj);
         }
-
         activeIndicators.Clear();
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(new Vector2Int(0, 0));
     }
 
     private readonly struct EdgeKey

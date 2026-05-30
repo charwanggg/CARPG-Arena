@@ -20,7 +20,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
         subscribed = false;
-        HealVFX.enabled = false;
     }
     public IAction GetSkillAction(IWeapon weaponObj)
     {
@@ -95,7 +94,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.HealVFX.Play();
-                skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
+                skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.3f, 0);
 
                 if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
                 {

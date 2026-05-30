@@ -61,6 +61,7 @@ public class DuelManager : MonoBehaviour
         Event,
     }
     private State currState;
+    public State CurrentState => currState;
     private List<IAction> declaredActions;
     private List<IResolvable> resolveQueue;
     public int RoundNumber { get; private set; }
@@ -416,7 +417,8 @@ public class DuelManager : MonoBehaviour
 
     public void RemoveCharacterFromPlay(IActor c)
     {
-        EndRoundQueue.Remove(c);
+        bool b = EndRoundQueue.Remove(c);
+        if (b) Debug.Log("Removed from EndRoundQueue" + c);
         round.RemoveCharacterTurnFromRound(c);
     }
 
@@ -426,7 +428,7 @@ public class DuelManager : MonoBehaviour
         round.Requeue();
         foreach (IActor c in EndRoundQueue)
         {
-            round.EndRound(c);
+            round.Exhaust(c);
         }
         EndRoundQueue = new List<IActor>();   
         NextTurn();
@@ -453,11 +455,11 @@ public class DuelManager : MonoBehaviour
         OnActionOrderChanged?.Invoke(t);
     }
     private List<IActor> EndRoundQueue = new List<IActor>();
-    public void PlayerEndsRound(IActor c)
+    public void ExhaustPlayer(IActor c)
     {
         OnActionOrderChanged?.Invoke(null);
         c.Exhaust();
-        Debug.Log(c.Name + " has ended their Round");
+        Debug.Log(c.Name + " has exhausted");
         EndRoundQueue.Add(c);
     }
 

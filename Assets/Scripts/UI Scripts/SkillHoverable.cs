@@ -28,7 +28,7 @@ public class SkillHoverable : Hoverable
         float diffX = skillRect.rect.width / 2f - infoBoxRect.rect.width /2f;
         float diffY = skillRect.rect.height / 2f + infoBoxRect.rect.height /2f;
 
-        skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(diffX + relativePos.x, infoBoxRect.rect.height /2f + 400f));
+        skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(relativePos.x, infoBoxRect.rect.height /2f + 160f));
         skillCard.playerCanvas.HoverInfoBox.Open();
     }
 

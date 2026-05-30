@@ -36,13 +36,24 @@ public class BattleField : MonoBehaviour
 
     public static readonly Vector2Int[] AxialDirections =
     {
-        new Vector2Int(1, 0),
-        new Vector2Int(1, -1),
-        new Vector2Int(0, -1),
-        new Vector2Int(-1, 0),
-        new Vector2Int(-1, 1),
-        new Vector2Int(0, 1),
+        new Vector2Int(1, 0),    // E
+        new Vector2Int(0, 1),    // NE
+        new Vector2Int(-1, 1),   // NW
+        new Vector2Int(-1, 0),   // W
+        new Vector2Int(0, -1),   // SW
+        new Vector2Int(1, -1),   // SE
     };
+
+    public static readonly Dictionary<Vector2Int, float> HexRotations = new()
+    {
+        { new Vector2Int( 1,  0),   0f   }, // E
+        { new Vector2Int( 0,  1), 300f   }, // NE
+        { new Vector2Int(-1,  1), 240f   }, // NW
+        { new Vector2Int(-1,  0), 180f   }, // W
+        { new Vector2Int( 0, -1), 120f   }, // SW
+        { new Vector2Int( 1, -1), 60f   }, // SE
+    };
+
 
     public void CalibrateBattleField()
     {
@@ -195,6 +206,11 @@ public class BattleField : MonoBehaviour
     public Vector3 BoardToWorldSpace(Vector2Int boardLoc)
     {
         return BoardToWorldSpace(boardLoc.x, boardLoc.y);
+    }
+
+    public Vector3 BoardToWorldDirection(Vector2Int boardDir)
+    {
+        return BoardToWorldSpace(boardDir.x, boardDir.y) - offset;
     }
 
     public Vector3 BoardToWorldSpace(int x, int y)

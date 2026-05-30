@@ -61,7 +61,7 @@ public class SaveAction : IAction, EndsTurn
             }
             Actor.SaveActionCount();
             Actor.RestorePoise(poiseheal);
-            DuelManager.Instance.PlayerEndsRound(Actor);
+            DuelManager.Instance.ExhaustPlayer(Actor);
         }
     }
 }

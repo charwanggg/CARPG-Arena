@@ -27,6 +27,10 @@ public class Hero : MonoBehaviour, IActor
             value = Mathf.Clamp(value, 0, 9);
             OnActionCountChanged?.Invoke(_ac, value);
             _ac = value;
+            if (_ac == 0 && !HasEndedRound)
+            {
+                dm.ExhaustPlayer(this);
+            }
         }
     }
     private int savedAC;
@@ -267,10 +271,10 @@ public class Hero : MonoBehaviour, IActor
         ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
             ActionCount = ghost.ActionCount; 
-            if (ActionCount == 0)
-            {
-                dm.PlayerEndsRound(this);
-            }
+            // if (ActionCount == 0)
+            // {
+            //     dm.ExhaustPlayer(this);
+            // }
         };
         
         stunParticles = Instantiate(TokenManager.Instance.StunVFX, this.ObjectTransform);
@@ -397,10 +401,10 @@ public class Hero : MonoBehaviour, IActor
     {
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
-        if (ActionCount == 0 && !HasEndedRound)
-        {
-            dm.PlayerEndsRound(this);
-        }
+        // if (ActionCount == 0 && !HasEndedRound)
+        // {
+        //     dm.ExhaustPlayer(this);
+        // }
         ghost.SetGhostActive(false);
     }
     public void StartRound(int roundNum)
@@ -768,33 +772,15 @@ public class Hero : MonoBehaviour, IActor
         return focusCost;
     }
 
-    public void RemoveAllDeclaredReactions()
-    {
-        // if (toReact != null)
-        //     toReact = null;
-        // if (toReactTurn != null)
-        //     toReactTurn = null;
-        // currReacting = 0;
-        // isReacting = false;
-        // OnDeclareReaction?.Invoke(new List<IReaction>());
-        foreach (IHitBit hb in toReact)
-        {
-            
-        }
-    }
-
     public void Airborne()
     {
         if (toReact != null)
         {
             foreach (IHitBit hitBit in toReact)
             {
-                hitBit.SetReaction(null);
+                hitBit.RemoveReaction(this);
             }
         }
-        
-        RemoveAllDeclaredReactions();
-        EndReactionDeclaration();
     }
 
     public void InitializeInventory(List<IWeapon> weapons)
@@ -832,10 +818,6 @@ public class Hero : MonoBehaviour, IActor
     {
         if (HasEndedRound) return;
         ActionCount += a;
-        if (ActionCount == 0)
-        {
-            dm.PlayerEndsRound(this);
-        }
     }
 
     public void Stun(int a) { 
@@ -929,6 +911,16 @@ public class Hero : MonoBehaviour, IActor
         currRotation = StartCoroutine(RotateTowardsDirection(dir));
     }
 
+    public void FaceDirection(Vector2Int direction)
+    {
+        Vector3 dir = BattleField.Instance.BoardToWorldDirection(direction);
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
     public void FaceClosestEnemyInstant()
     {
         Vector3 dir = ClosestEnemyDir();
@@ -952,6 +944,11 @@ public class Hero : MonoBehaviour, IActor
         }
 
         ObjectTransform.rotation = targetRot;
+    }
+
+    public void Highlight(bool b)
+    {
+        worldSpaceHealthBar.ToggleTo(b);
     }
 
     internal class HeroDeath : IResolvable

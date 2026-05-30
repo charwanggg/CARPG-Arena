@@ -5,8 +5,8 @@ public class SingleTargetInput : IInputHandler
     protected SingleTarget action;
     protected PlayerController pc;
     protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
-    protected CylinderIndicator TargetIndicator;
-
+    protected RingIndicator TargetIndicator;
+    protected ITargetable currentTarget;
     public SingleTargetInput(SingleTarget action)
     {
         this.action = action;
@@ -21,30 +21,46 @@ public class SingleTargetInput : IInputHandler
     public void SetController(PlayerController c)
     {
         pc = c;
-        TargetIndicator = (CylinderIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Cylinder);
-        TargetIndicator.Hide();
+        TargetIndicator = (RingIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
+        currentTarget = TargetBasedOnMode(pc.mousePosAction.ReadValue<Vector2>());
+        if (currentTarget != null)
+        {
+            TargetIndicator.Show(); 
+            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+        } 
+        else
+        {
+            TargetIndicator.Hide();
+        }
     }
+
 
     public virtual void OnMouseDown(Vector2 pos)
     {
-        TargetIndicator.Show(); 
-        ITargetable t = TargetBasedOnMode(pos);
-        if (t != null)
+        if (currentTarget != null)
         {
-            TargetIndicator.IndicateSquare(BattleField.Instance.BoardToWorldSpace(t.BoardPosition), 0.6f);
+            TargetIndicator.Down();
         }
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        ITargetable t = TargetBasedOnMode(pos);
-        action.TargetTargetable(t);
+        action.TargetTargetable(currentTarget);
+        TargetIndicator.Up();
         pc.PlayerLocksInHovered();
-        TargetIndicator.Hide();
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
         //Try Hover
+        currentTarget = TargetBasedOnMode(pos);
+        if (currentTarget != null)
+        {
+            TargetIndicator.Show(); 
+            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+        } else
+        {
+            TargetIndicator.Hide();
+        }
     }
 
     public virtual void OnAltUp(Vector2 pos)

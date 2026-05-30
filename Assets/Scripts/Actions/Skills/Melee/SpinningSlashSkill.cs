@@ -87,7 +87,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
-                Damage = damage * (1f + 0.25f * skillObj.stacks),
+                Damage = damage,
                 Range = TargetRange,
                 Target = Target
             };

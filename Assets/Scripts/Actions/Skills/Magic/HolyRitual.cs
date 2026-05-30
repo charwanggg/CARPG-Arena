@@ -13,7 +13,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationData animData;
     [SerializeField] public VFXWrapper vfx;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Battle Ready";
+    public string SkillName => "Holy Ritual";
     void Awake()
     {
 
@@ -69,7 +69,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.vfx.Play();
-                skillObj.vfx.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
+                skillObj.vfx.transform.position = Target.ObjectTransform.position;
 
                 if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
                 {

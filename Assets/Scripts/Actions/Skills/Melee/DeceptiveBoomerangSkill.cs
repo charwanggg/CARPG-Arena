@@ -227,7 +227,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             ITargetable t = TargetBasedOnMode(pos);
             if (t != null)
             {
-                TargetIndicator.IndicateSquare(BattleField.Instance.BoardToWorldSpace(t.BoardPosition), 0.6f);
+                TargetIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(t.BoardPosition));
             }
         }
 

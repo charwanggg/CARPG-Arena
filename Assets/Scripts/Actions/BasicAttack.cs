@@ -80,7 +80,9 @@ public class BasicAttack : IAction, SingleTarget
     public IInputHandler GetInputHandler()
     {
         return new SingleTargetInput(this);
-    }    public void InitializeInput(PlayerController pc)
+    }    
+    
+    public void InitializeInput(PlayerController pc)
     {
         pc.DefaultInitializeInput(this);
     }

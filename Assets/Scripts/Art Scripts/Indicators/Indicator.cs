@@ -3,12 +3,12 @@ using UnityEngine;
 
 public abstract class Indicator : MonoBehaviour
 {
-    public void Hide()
+    public virtual void Hide()
     {
         this.gameObject.SetActive(false);
     }
 
-    public void Show()
+    public virtual void Show()
     {
         this.gameObject.SetActive(true);
     }

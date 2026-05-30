@@ -64,7 +64,7 @@ public class Round
         return turnOrder.First.Value;
     }
 
-    public void EndRound(IActor player)
+    public void Exhaust(IActor player)
     {
         if (CurrentTurn != null && CurrentTurn is CharacterTurn ct && ct.character == player)
         {
@@ -76,6 +76,7 @@ public class Round
         LinkedListNode<TurnEvent> current = turnOrder.First;
         if (!nextRoundOrder.Contains(player))
         {
+            //Remove Actor from turn order
             while (current != null)
             {
                 if (current.Value is CharacterTurn && ((CharacterTurn)current.Value).character == player)
@@ -87,6 +88,8 @@ public class Round
                 }
                 current = current.Next;
             }
+
+            //Else if they are already removed, just add them.
             Debug.Log(player.Name + " has ended their Round");
             nextRoundOrder.Add(player);
         }

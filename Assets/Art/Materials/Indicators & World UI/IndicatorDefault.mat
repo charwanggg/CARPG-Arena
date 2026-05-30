@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Ind_Red
+  m_Name: IndicatorDefault
   m_Shader: {fileID: -6465566751694194690, guid: 7663bca09a08e6a498901627289e2c00, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -38,11 +38,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FadeStart: 0.6
+    - _FadeStart: 0.5
+    - _Gradient_Mult: 0.5
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _Color: {r: 0.04458091, g: 0.94511783, b: 0.06833433, a: 0}
+    - _Color: {r: 0, g: 1.1984314, b: 0.70274514, a: 0}
     - _Emission: {r: 8, g: 8, b: 8, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

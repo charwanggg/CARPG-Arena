@@ -27,7 +27,7 @@ public class PlayerController : MonoBehaviour
     public PCInputMode pcInputMode {get; private set;}
     private PlayerInput input;
     private IInputHandler currActionInput;
-    private InputAction mousePosAction;
+    public InputAction mousePosAction;
     private InputAction mouseDragAction;
     private InputAction midClickAction;
     private InputAction shiftAction;
@@ -38,6 +38,7 @@ public class PlayerController : MonoBehaviour
 
     private bool isPointerOverGameObject;
     private bool isControllingCamera;
+    private IActor highlighted;
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
@@ -134,7 +135,38 @@ public class PlayerController : MonoBehaviour
         input.Player.Point.performed += ctx =>
         {
             if (isPointerOverGameObject) return;
-            Vector2 pos = ctx.ReadValue<Vector2>();
+            
+            if (DuelManager.Instance.CurrentState != DuelManager.State.Resolve) {}
+                Vector2 pos = ctx.ReadValue<Vector2>();
+                ITargetable t = RaycastTargetable(pos);
+
+                //Debug.Log(t);
+                
+                if (t != null) {
+                    if (t is IActor actor)
+                    {
+                        if (actor != highlighted)
+                        {
+                            if (highlighted != null)
+                            {
+                                highlighted.Highlight(false);
+                                highlighted = null;
+                            }
+                            actor.Highlight(true);
+                            highlighted = actor;
+                        }
+                        
+                    }
+                } 
+                else
+                {
+                    if (highlighted != null)
+                    {
+                        highlighted.Highlight(false);
+                        highlighted = null;
+                    }
+                }
+
             if (midClickAction.IsPressed())
             {
                 playerCamera.HandleMouseMove(pos);

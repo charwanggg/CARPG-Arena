@@ -35,12 +35,13 @@ public interface IActor : ITargetable
     void Exhaust();
     void StartRound(int roundNum);
     void EndRound(int roundNum);
-    
     void AssignDuelID(int id);
     void PromptTurn();
     void PromptReaction(List<IHitBit> toR, List<IAction> turn);
-    void RemoveAllDeclaredReactions();
+    void Airborne();
+    void Stun(int a);
     event System.Action<int, int, int> OnHealthChanged; // (current, prev, max)
+    event System.Action<int, int> OnActionCountChanged;
     event System.Action<int> OnSTMChanged;
     event System.Action<int> OnPoiseChanged;
     event System.Action<int> OnRoundStart;
@@ -54,4 +55,5 @@ public interface IActor : ITargetable
     void HandleOnHit(ITargetable target);
     Ghost ghost { get; }
     Sprite Icon {get; }
+    void Highlight(bool b);
 }

@@ -55,12 +55,6 @@ public class DotIndicator : Indicator
             default: break;
         }
     }
-
-    public void SquareResetRotation()
-    {
-        if (Locked) return;
-        this.transform.eulerAngles = Vector3.zero;
-    }
     
     private IEnumerator LockCoroutine()
     {

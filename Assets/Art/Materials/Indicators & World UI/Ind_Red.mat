@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Ind_Green
+  m_Name: Ind_Red
   m_Shader: {fileID: -6465566751694194690, guid: 7663bca09a08e6a498901627289e2c00, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0

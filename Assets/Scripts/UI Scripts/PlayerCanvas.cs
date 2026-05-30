@@ -137,7 +137,7 @@ public class PlayerCanvas : MonoBehaviour
             actionOrder.MakeNewRound(a);
         };
 
-        basicActionsCanvas.Initialize();
+        basicActionsCanvas.Initialize(pc);
         totalDamageTally.Initialize();
         actionReactionWaitDisplay.Initialize(this.pc);
 

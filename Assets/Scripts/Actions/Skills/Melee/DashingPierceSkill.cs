@@ -19,7 +19,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         return new DashingPierce(weaponObj, this);
     }
 
-    private class DashingPierce : IAction, CardinalAiming, SpaceTarget, RectangleAOE, Movement
+    private class DashingPierce : IAction, AxialAiming, SpaceTarget, RectangleAOE, Movement
     {
         private readonly DashingPierceSkill skillObj;
         private readonly IWeapon weaponObj;
@@ -192,12 +192,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
     private class DashingPierceInput : IInputHandler
     {
-        private CardinalAiming action;
+        private AxialAiming action;
         private SpaceTarget spaceTarget;
         private PlayerController pc;
         public DashingPierceInput(DashingPierce action)
         {
-            this.action = action as CardinalAiming;
+            this.action = action as AxialAiming;
             spaceTarget = action as SpaceTarget;   
         }
 
