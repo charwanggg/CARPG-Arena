@@ -2,10 +2,10 @@ using System.Collections;
 using UnityEngine;
 public class MovementInput : IInputHandler, IUndoableInput
 {
-    private Movement movementaction;
-    private PlayerController pc;
+    protected Movement movementaction;
+    protected PlayerController pc;
     private DotIndicator spaceIndicator;
-    private LineIndicator pathIndicator;
+    protected LineIndicator pathIndicator;
 
     public MovementInput(Movement action)
     {
@@ -22,10 +22,10 @@ public class MovementInput : IInputHandler, IUndoableInput
         pathIndicator.SetLineRenderer(movementaction);
     }
 
-    private bool leftClick = false;
-    private Vector2Int downedPos;
-    private Vector2Int confirmDestination;
-    private Space currSpace;
+    protected bool leftClick = false;
+    protected Vector2Int downedPos;
+    protected Vector2Int confirmDestination;
+    protected Space currSpace;
     public virtual void OnMouseDown(Vector2 pos)
     {
         leftClick = true;
@@ -44,8 +44,6 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s == null) return;
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
-            // spaceIndicator.Hide();
-            // pathIndicator.Hide();
             pc.PlayerLocksInHovered();  
             return;
         } 

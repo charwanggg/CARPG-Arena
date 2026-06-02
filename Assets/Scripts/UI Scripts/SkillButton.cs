@@ -9,12 +9,13 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI actionCountAndStamina;
     [SerializeField] private UnderlineSelectButton button;
+    [SerializeField] private UnderlineButton reactButton;
     public bool IsActionCard => isAction;
     private bool isAction;
     public IAction SkillAction => skillAction;
     private IAction skillAction;
-    public IReaction SkillReaction => skillReaction;
-    private IReaction skillReaction;
+    public Reaction SkillReaction => skillReaction;
+    private Reaction skillReaction;
     private PlayerController playerController;
     public PlayerCanvas playerCanvas => playerController.PlayerCanvas;
     private int ID;
@@ -47,15 +48,19 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         skillName.text = skillReaction.Name;
         actionCountAndStamina.text = skillReaction.ActionCost + "A ";
 
-        pc.AssignedCharacter.OnReactionPrompt += (a) => button.SetInteractable(true);
-        pc.AssignedCharacter.OnDeclareReaction += (a) => button.SetInteractable(false);
-        button.OnSelectEvent.AddListener(() =>
+        button.enabled = false;
+        reactButton.enabled = true;
+
+        pc.AssignedCharacter.OnReactionPrompt += (a) => reactButton.SetInteractable(true);
+        pc.AssignedCharacter.OnDeclareReaction += (a) => reactButton.SetInteractable(false);
+        
+        reactButton.OnClickEvent.AddListener(() =>
         {
             usedThisHover = true;
             playerController.OnReactionPressed(weapon.GetReaction(id));
         });
         isAction = false;
-        button.SetInteractable(false);
+        reactButton.SetInteractable(false);
     }
 
     private bool usedThisHover;

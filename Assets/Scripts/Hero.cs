@@ -12,9 +12,7 @@ public class Hero : MonoBehaviour, IActor
 
     [Header("Information")]
     [SerializeField] private string _name;
-    [SerializeField] private Sprite icon;
     [SerializeField] private WorldSpaceHealthBar worldSpaceHealthBar;
-    public Sprite Icon => icon;
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
     public int TeamID => teamID;
@@ -80,7 +78,7 @@ public class Hero : MonoBehaviour, IActor
             OnHealthChanged?.Invoke(currHP, prevHP, maxHP);
         }
     }
-    public int MaxHealth => maxHP;
+    public int MaxHP => maxHP;
     public int STM
     {
         get { return currSTM; }
@@ -103,15 +101,21 @@ public class Hero : MonoBehaviour, IActor
             OnPoiseChanged?.Invoke(newVal - currPoise);
         }
     }
+
+
     [Header("Model & Animations")]
     [SerializeField] private CharacterAnimator charAnimator;
     public CharacterAnimator CharAnimator => charAnimator;
     public int MaxPoise => maxPoise;
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
+    [SerializeField] private HeroVFX heroVFX;
+    public HeroVFX VFXController => heroVFX;
     public Transform ObjectTransform { get => ModelObject; }
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
     [Header("Autofilled")]
+    [SerializeField] private Sprite icon;
+    public Sprite Icon => icon;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     [SerializeField] private Transform LeftHandTransform;
     [SerializeField] private Transform RightHandTransform;
@@ -186,7 +190,7 @@ public class Hero : MonoBehaviour, IActor
         currPoise = maxPoise;
 
         DodgeFocus = (int)(SPD / 5);
-        BlockFocus = (int)(DFS / 5);
+        BlockFocus = (int)2 * (DFS / 5);
         ParryFocus = (int)(RES / 5);
 
         DMGnegation = DFS * 0.01f;
@@ -233,7 +237,7 @@ public class Hero : MonoBehaviour, IActor
     public bool HasEndedRound {get; private set;} = false;
     //COSMETIC
     private StunParticles stunParticles;
-    private DashParticles dashParticles;
+
 
     /*BOARD*/
     public Vector2Int BoardPosition { get; private set; }
@@ -271,10 +275,6 @@ public class Hero : MonoBehaviour, IActor
         ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
             ActionCount = ghost.ActionCount; 
-            // if (ActionCount == 0)
-            // {
-            //     dm.ExhaustPlayer(this);
-            // }
         };
         
         stunParticles = Instantiate(TokenManager.Instance.StunVFX, this.ObjectTransform);
@@ -296,7 +296,23 @@ public class Hero : MonoBehaviour, IActor
             FaceClosestEnemy();
         };
 
+        this.GetComponentInChildren<TokenCircle>().Initialize(TeamID);
+
         declaredTurn = new List<IAction>();
+    }
+
+    public void AssignDuelID(int id)
+    {
+        DuelID = id;
+    }
+    public void AssignTeamID(int id)
+    {
+        teamID = id;
+    }
+    public void AssignHuskData(HuskData huskData)
+    {
+        ModelRenderer.material = huskData.material;
+        icon = huskData.Icon;
     }
 
     public void MoveTo(Vector2Int boardLoc, out string info)
@@ -377,7 +393,7 @@ public class Hero : MonoBehaviour, IActor
 
     //Player Input
     public event System.Action<List<IAction>> OnDeclareTurn;
-    public event System.Action<List<IReaction>> OnDeclareReaction;
+    public event System.Action<List<Reaction>> OnDeclareReaction;
     public event System.Action OnTurnPrompt;
     public event System.Action<List<IAction>> OnReactionPrompt;
     public event System.Action<IAction> OnAddAction;
@@ -455,9 +471,9 @@ public class Hero : MonoBehaviour, IActor
         float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-        if (hit.Reaction != null && hit.Reaction.DMGmult != 1) 
+        if (hit.Reaction != null && hit.Reaction.TrueMultiplier != 1) 
         {
-            DMGMult = (hit.Reaction != null) ? hit.Reaction.DMGmult : 1f;
+            DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
         } 
         else
         {
@@ -470,7 +486,7 @@ public class Hero : MonoBehaviour, IActor
         TakePoiseDamage(finalDamage);
         TakeDamage(finalDamage);
 
-        float percentMaxHPTaken = (float) finalDamage / MaxHealth;
+        float percentMaxHPTaken = (float) finalDamage / MaxHP;
         if (hit.Reaction == null)
         {
             if (finalDamage > 0.25f)
@@ -523,6 +539,8 @@ public class Hero : MonoBehaviour, IActor
     private List<IAction> toReactTurn;
     private List<IAction> declaredTurn;
     public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
+    private List<Reaction> declaredReactions;
+    public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     private int currReacting;
     public IAction HoveredAction {get; private set;}
     public void PromptTurn()
@@ -553,9 +571,10 @@ public class Hero : MonoBehaviour, IActor
                     RefundAction(i); 
                     return HoverAction(new JumpMoveAction(this));
                 }
-                if (a is SprintAction) {RefundAction(i); return HoverAction(new JumpSprintAction(this));}
-                // if (ID == 0) {RefundAction(i); return HoverAction(3);}
-                // if (ID == 1) {RefundAction(i); return HoverAction(4);}   
+                if (a is SprintAction) {
+                    RefundAction(i); 
+                    return HoverAction(new JumpSprintAction(this));
+                }
             }   
         }
         
@@ -628,18 +647,27 @@ public class Hero : MonoBehaviour, IActor
             Debug.Log("REFUND CALLED " + declaredTurn.Count + " actions remain.");
             
         }
-        else
+    }
+
+    public void RefundReaction() {
+        if (declaredReactions.Count > 0)
         {
-            // Debug.Log("Action out of bounds.");
+            Reaction reaction = declaredReactions.Last();
+            reaction.CancelReaction();
+            Debug.Log("Refunding " + reaction.Name);
+            declaredReactions.RemoveAt(declaredReactions.Count - 1);
+            ghost.RestoreToLast();
+            Debug.Log("REFUND REACTION CALLED " + declaredReactions.Count + " reactions remain.");
         }
     }
+
 
     public IAction GetCharacterSkillAction(int ID)
     {
         return CharacterSkill.GetSkillAction(ID, this);
     }
 
-    public IReaction GetReactionByID(int ID)
+    public Reaction GetReactionByID(int ID)
     {
         int skillID = ID % 10;
         int wID = ID / 10 - 1;
@@ -695,6 +723,7 @@ public class Hero : MonoBehaviour, IActor
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         toReactTurn = turn;
+        declaredReactions = new List<Reaction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
         currReacting = 0;
@@ -705,66 +734,57 @@ public class Hero : MonoBehaviour, IActor
         currReacting += delta;
     }
 
-    public IReaction DeclareReaction(IHitBit currHB, IReaction reaction)
+    public void DeclareReaction(IHitBit currHB, Reaction reaction)
     {
-        bool success = reaction.ActivateReaction(currHB, toReactTurn, toReact);
+        bool success = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
+        Debug.Log("REACTION SUCCESS: " + success);
         if (success)
         {
-            ghost.ActionCount -= reaction.ActionCost;
-            if (currReacting < toReact.Count)
-            {
-                currReacting++;
-            }
-            return reaction;
-        }
-        else
-        {
-            Debug.Log($"Could not declare {reaction.GetType().Name} (insufficient Focus)");
-            return null;
+            declaredReactions.Add(reaction);
         }
     }
-    public IReaction DeclareReaction(IHitBit currHB, int ID)
-    {
-        IReaction ret = GetReactionByID(ID);
-        bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
-        if (success)
-        {
-            ghost.ActionCount -= ret.ActionCost;
-            if (currReacting < toReact.Count)
-            {
-                currReacting++;
-            }
-            return ret;
-        }
-        else
-        {
-            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
-            return null;
-        }
-    }
+    // public IReaction DeclareReaction(IHitBit currHB, int ID)
+    // {
+    //     IReaction ret = GetReactionByID(ID);
+    //     bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
+    //     if (success)
+    //     {
+    //         ghost.ActionCount -= ret.ActionCost;
+    //         if (currReacting < toReact.Count)
+    //         {
+    //             currReacting++;
+    //         }
+    //         return ret;
+    //     }
+    //     else
+    //     {
+    //         Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
+    //         return null;
+    //     }
+    // }
     
-    public IReaction DeclareReaction(int ID)
-    {
-        IReaction ret = GetReactionByID(ID);
+    // public IReaction DeclareReaction(int ID)
+    // {
+    //     IReaction ret = GetReactionByID(ID);
         
-        IHitBit currHB = toReact.ElementAt(currReacting);
-        bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
+    //     IHitBit currHB = toReact.ElementAt(currReacting);
+    //     bool success = ret.ApplyReactionToHits(currHB, toReactTurn, toReact);
 
-        if (success)
-        {
-            ghost.ActionCount -= ret.ActionCost;
-            if (currReacting < toReact.Count)
-            {
-                currReacting++;
-            }
-            return ret;
-        }
-        else
-        {
-            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
-            return null;
-        }
-    }
+    //     if (success)
+    //     {
+    //         ghost.ActionCount -= ret.ActionCost;
+    //         if (currReacting < toReact.Count)
+    //         {
+    //             currReacting++;
+    //         }
+    //         return ret;
+    //     }
+    //     else
+    //     {
+    //         Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
+    //         return null;
+    //     }
+    // }
 
     public int GetReactionFocusCost(IHitBit currHB)
     {
@@ -837,10 +857,6 @@ public class Hero : MonoBehaviour, IActor
         ActionCount = 0;
         ghost.UpdateGhost(this);
     }
-    public void AssignDuelID(int id)
-    {
-        DuelID = id;
-    }
     public void HandleOnHit(ITargetable target)
     {
         OnHit?.Invoke(target);
@@ -866,7 +882,6 @@ public class Hero : MonoBehaviour, IActor
     {
         OnParry?.Invoke();
     }
-
     private Vector3 ClosestEnemyDir()
     {
         Hero closest = null;
@@ -954,30 +969,15 @@ public class Hero : MonoBehaviour, IActor
     internal class HeroDeath : IResolvable
     {
         private Hero hero;
-        private float dissolveRate = 0.0125f;
-        private float dissolveInterval = 0.025f;
-        private Material[] materials;
         public HeroDeath(Hero h)
         {
             hero = h;
-            materials = h.ModelRenderer.materials;
         }
         public IEnumerator ResolveCoroutine
         {
             get {
-                float currAmount = 0f;
-                if (materials.Length > 0)
-                {
-                    while (currAmount < 1f) {
-                        currAmount += dissolveRate;
-                        foreach (Material mat in materials)
-                        {
-                            mat.SetFloat("_DissolveAmount", currAmount);
-                        }
-                        currAmount += dissolveRate;
-                        yield return new WaitForSeconds(dissolveInterval);
-                    }
-                }
+                hero.VFXController.Dissolve(2f);
+                yield return new WaitForSeconds(2f);
                 DuelManager.Instance.RemoveCharacterFromPlay(hero);
                 hero.ObjectTransform.gameObject.SetActive(false);
             }   

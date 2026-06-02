@@ -35,7 +35,8 @@ public class ReactionInputCard : MonoBehaviour
                 rht.Initialize(p, hb);
 
                 int ind = i;
-                hb.OnReactToHit += (a) => UpdateReactionInputBox(ind, a);
+                hb.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
+                hb.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
                 i++;
             }
         }
@@ -50,13 +51,21 @@ public class ReactionInputCard : MonoBehaviour
         }
     }
 
-    public void UpdateReactionInputBox(int ind, IReaction r)
+    public void UpdateReactionInputBox(int ind, Reaction r)
     {
-        if (r.Reactor == pc.AssignedCharacter)
+        if (ReferenceEquals(r.Reactor, pc.AssignedCharacter))
         {
             GameObject g = Instantiate(r.Token, reactSquares.ElementAt(ind).transform);
             g.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
             reactSquares.ElementAt(ind).Insert(g);
+        }
+    }
+
+    public void ClearReactionInputBox(int ind, Reaction r)
+    {
+        if (ReferenceEquals(r.Reactor, pc.AssignedCharacter))
+        {
+            reactSquares.ElementAt(ind).RemoveReactToken();
         }
     }
 }

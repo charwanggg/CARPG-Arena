@@ -17,7 +17,7 @@ public class PlayerController : MonoBehaviour
     public PlayerCanvas PlayerCanvas => playerCanvas;
     [SerializeField] private bool isEnabled;
     private IAction currAction => AssignedCharacter.HoveredAction;
-    private IReaction currReaction;
+    private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
     [SerializeField] private CameraWrapper playerCamera;
@@ -111,16 +111,23 @@ public class PlayerController : MonoBehaviour
             } 
             else
             {
-                Debug.Log("Action Refunded");
-                if (AssignedCharacter.DeclaredTurn.Count == 0) return;
-                AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
-                im.HideAll();
-                AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
-
-                if (currAction != null)
-                {    
-                    currAction.InitializeInput(this);
-                }       
+                if (AssignedCharacter.CurrState == PCState.Acting)
+                {
+                    Debug.Log("Action Refunded");
+                    if (AssignedCharacter.DeclaredTurn.Count == 0) return;
+                    AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
+                    im.HideAll();
+                    AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
+                    if (currAction != null)
+                    {    
+                        currAction.InitializeInput(this);
+                    }       
+                } 
+                else if (AssignedCharacter.CurrState == PCState.Reacting)
+                {
+                    AssignedCharacter.RefundReaction();
+                }
+                
             }
         };
 
@@ -254,18 +261,15 @@ public class PlayerController : MonoBehaviour
         currReactingTo = hb;
     }
 
-    public void OnReactionPressed(IReaction reaction)
+    public void OnReactionPressed(Reaction reaction)
     {
         currReaction = reaction;
         Debug.Log("Reaction: " + reaction);
         AssignedCharacter.DeclareReaction(currReactingTo, reaction);
-        if (currReaction is IHandlesInput)
+        if (currReaction is IHandlesInput h)
         {
-            if (currReaction is Movement m)
-            {
-                ghost.SetMovement((Movement)currReaction);
-                playerCamera.SetRange(m.spacesLeft);
-            }
+            currActionInput = h.GetInputHandler();
+            currActionInput?.SetController(this);
         }
     }
 
@@ -324,12 +328,14 @@ public class PlayerController : MonoBehaviour
             if ((currReaction is IHandlesInput && ((IHandlesInput)currReaction).isInputComplete) ||
             !(currAction is IHandlesInput))
             {
-                if (currAction is ICustomUI)
-                {
-                    ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
-                }
-                currReaction = null;
+                // if (currAction is ICustomUI)
+                // {
+                //     ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
+                // }
+                
             }
+            currActionInput = null;
+            im.HideAll();
         }
     }
 

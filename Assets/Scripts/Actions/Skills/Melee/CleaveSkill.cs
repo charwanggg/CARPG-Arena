@@ -169,6 +169,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             AOEIndicator.Reset();
             AOEIndicator.ResetRotation();
             AOEIndicator.Show();
+            
 
             AOEHit aoe = (AOEHit) skillAction.Bits[0];
             foreach (Vector2Int boardLoc in aoe.TargetSpaces)
@@ -177,6 +178,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             }
             AOEIndicator.BuildIndicator();
             AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.Actor.ghost.BoardPosition));
+            AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
             Debug.Log("OVERRIDE CALLED");
         }
 

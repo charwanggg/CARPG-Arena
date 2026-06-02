@@ -14,8 +14,9 @@ public class SingleTargetHit : IHitBit
     public float TrueStrike { get; set; } = 0f;
     public float DamageBonus {get; set; } = 0f;
     public int Range { get; set; }
-    public IReaction Reaction { get; private set; }
-    public event System.Action<IReaction> OnReactToHit;
+    public Reaction Reaction { get; private set; }
+    public event System.Action<Reaction> OnReactionAdded;
+    public event System.Action<Reaction> OnReactionRemoved;
 
     public SingleTargetHit()
     {
@@ -26,9 +27,9 @@ public class SingleTargetHit : IHitBit
         Actor = a;
         Damage = d;
     }
-    public void SetReaction(IReaction r)
+    public void SetReaction(Reaction r)
     {
-        OnReactToHit?.Invoke(r);
+        OnReactionAdded?.Invoke(r);
         Reaction = r;
     }
 
@@ -36,6 +37,7 @@ public class SingleTargetHit : IHitBit
     {
         if (ReferenceEquals(Target, r))
         {
+            OnReactionRemoved?.Invoke(Reaction);
             Reaction = null;
         }
     }
@@ -106,14 +108,15 @@ public interface IHitBit : IActionBit
     float NegationPen { get;}
     float TrueStrike { get;}
     float DamageBonus {get; }
-    public event System.Action<IReaction> OnReactToHit;
-    void SetReaction(IReaction r);
+    public event System.Action<Reaction> OnReactionAdded; //Reaction given is new reaction
+    public event System.Action<Reaction> OnReactionRemoved; //Reaction is the removed;
+    void SetReaction(Reaction r);
     void RemoveReaction(IActor actor);
 }
 
 public struct HitInfo
 {
-    public IReaction Reaction;
+    public Reaction Reaction;
     public int Damage;
     public float TrueStrike;
     public float NegationPen;

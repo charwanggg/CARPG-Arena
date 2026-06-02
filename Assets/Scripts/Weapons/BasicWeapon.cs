@@ -48,7 +48,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public float ScalingFactor => weaponData.scalingFactor;
     public Stat ScalingStat => weaponData.scalingStat;
     public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
-    public float ParryNegation => weaponData.parryNeg; 
+    public int ParryReduction => weaponData.parryRed; 
     public int MaxSkillsKnown
     {
         get
@@ -150,7 +150,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
 
-    public IReaction GetReaction(int i)
+    public Reaction GetReaction(int i)
     {
         if (i == 0)
         {

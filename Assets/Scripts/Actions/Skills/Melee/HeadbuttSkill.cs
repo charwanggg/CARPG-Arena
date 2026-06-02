@@ -24,7 +24,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         public GameObject Token => skillObj.SkillToken;
         public int ActionCost => 1;
         public int STMCost => 20;
-        private float damage => Target != null ? Target.MaxHealth * 0.1f : 0f;
+        private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
         public int TargetRange => 1;
         public bool IsAttack => true;
         public string Description

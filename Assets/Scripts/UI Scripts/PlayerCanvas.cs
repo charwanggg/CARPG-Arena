@@ -142,9 +142,9 @@ public class PlayerCanvas : MonoBehaviour
         actionReactionWaitDisplay.Initialize(this.pc);
 
         ownerNameCard.STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; 
-        ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHealth;
+        ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP;
         AssignedCharacter.ghost.OnSTMChanged += (a) => {ownerNameCard.STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
-        AssignedCharacter.OnHealthChanged += (a, b, c) => {ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHealth; };
+        AssignedCharacter.OnHealthChanged += (a, b, c) => {ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP; };
 
         ownerNameCard.ActionCountContainer.InitializeActionCountContainer(AssignedCharacter);
 
@@ -260,7 +260,7 @@ public class PlayerCanvas : MonoBehaviour
     {
         Hero p = players[playerID];
         float a = s1.value;
-        float b = (float)p.HP / (float)p.MaxHealth;
+        float b = (float)p.HP / (float)p.MaxHP;
         float elapsed = 0f;
         s1.value = a;
 
@@ -283,7 +283,7 @@ public class PlayerCanvas : MonoBehaviour
 
         Slider s2 = nameCards[playerID].HPWhiteSlider;
         float a = s2.value;
-        float b = (float)p.HP / (float)p.MaxHealth;
+        float b = (float)p.HP / (float)p.MaxHP;
         s2.value = a;
         //yield return new WaitForSeconds(0.6f);
         while (s2.value > b)

@@ -8,13 +8,19 @@ using System.Linq;
 public class CounterParryReaction : ParryReaction
 {
     private CounterAttack ca;
+    private IWeapon otherWeapon;
     public CounterParryReaction(Hero p, IWeapon w) : base(p, w) {}
-    public override bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+
+    public CounterParryReaction(IActor p, IWeapon parrier, IWeapon other) : base(p, parrier)
+    {
+        otherWeapon = other;
+    }
+    public override void ApplyReactionToHits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
         
         IActor enemyTarget = currHB.Actor; 
-        ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, base.Reactor.Hands.ElementAt(1));
-        return base.ActivateReaction(currHB, actions, bits);
+        ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, otherWeapon);
+        base.ApplyReactionToHits(currHB, actions, bits);
     }
 
     public override IEnumerator ReactionResolveCoroutine 
@@ -43,9 +49,9 @@ public class CounterParryReaction : ParryReaction
         private IWeapon primWeapon;
         private IWeapon secondaryWeapon;
         private IHitBit hb;
-        public CounterAttack(Hero a, IActor e, IWeapon p, IWeapon s)
+        public CounterAttack(IActor a, IActor e, IWeapon p, IWeapon s)
         {
-            Actor = (IActor) a;
+            Actor = a;
             enemyTarget = e;
             primWeapon = p;
             secondaryWeapon = s;

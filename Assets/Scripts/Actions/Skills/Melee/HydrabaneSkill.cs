@@ -136,7 +136,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         {
             if (Target is IActor c && c.TeamID != Actor.TeamID)
             {
-                return Mathf.Max(0f, c.MaxHealth * bonusMaxHpPercent);
+                return Mathf.Max(0f, c.MaxHP * bonusMaxHpPercent);
             }
             return 0f;
         }

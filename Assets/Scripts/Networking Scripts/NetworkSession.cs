@@ -209,7 +209,7 @@ public class NetworkSession : MonoBehaviour
 
             if (rl.reactionID >= 0)
             {
-                reactor.DeclareReaction(rl.reactionID);
+                //reactor.DeclareReaction(rl.reactionID);
             }
             DuelManager.Instance.LockInReaction(reactor);
         }

@@ -119,7 +119,6 @@ public class RingIndicator : Indicator
         float moveDuration = 0.1f;
         Vector3 startPos = ring.localPosition;
         Vector3 ringUpPosition = Vector3.zero;
-        Debug.Log("FROM TO" + startPos + " " + ringUpPosition);
         float elapsed = 0f;
 
         while (elapsed < moveDuration)

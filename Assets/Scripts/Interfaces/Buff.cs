@@ -36,6 +36,11 @@ public abstract class ActionAffectingBuff : Buff
     public abstract bool AffectsAction(IAction a);
 }
 
+public abstract class ReactionActionCountAffectingBuff : Buff
+{
+    public abstract bool AffectsReaction(Reaction r);
+}
+
 public enum BuffType
 {
     DamageBonus,

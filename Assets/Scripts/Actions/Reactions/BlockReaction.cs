@@ -2,41 +2,32 @@ using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 
-public class BlockReaction : IReaction
+public class BlockReaction : Reaction
 {
-    public Hero Reactor {get; private set; }
-    public string Name => "Block";
-    public string ResolutionInfo => "block";
-    public int ActionCost => 1;
-    public float DMGmult => 1;
-    public float BonusNegation => _neg; private float _neg;    
-    public FocusType ReactionType => FocusType.Block;
-    public GameObject Token => TokenManager.Instance.BlockToken;
+    public override GameObject Token => TokenManager.Instance.BlockToken;
     private IWeapon weapon;
     private IActor attacker;
     public BlockReaction(Hero p, IWeapon w)
     {
+        Name = "Block";
+        ResolutionInfo = "block";
+        ActionCost = 1;
+        BonusNegation = w.BlockNegation;
+        ReactionType = FocusType.Block;
+
         Reactor = p;
         weapon = w;
-        _neg = w.BlockNegation;
     }
 
-    public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
     {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (Reactor != null && Reactor.BlockFocus >= focusCost)
-        {
-            currHB.SetReaction(this);
-            Reactor.ConsumeFocus(ReactionType, focusCost);
-            attacker = currHB.Actor;
-            return true;
-        }
-        return false;
+        return new IHitBit[] { currHB }.ToList();
     }
     
-    public IEnumerator ReactionResolveCoroutine
+    public override IEnumerator ReactionResolveCoroutine
     {
         get
         {

@@ -180,7 +180,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHealth));
+                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }

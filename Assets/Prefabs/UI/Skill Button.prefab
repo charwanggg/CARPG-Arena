@@ -126,6 +126,7 @@ GameObject:
   - component: {fileID: 6405736378848389314}
   - component: {fileID: 1960050813254748378}
   - component: {fileID: 1745533402310947981}
+  - component: {fileID: 4183161454549928882}
   - component: {fileID: 6437146423115545383}
   m_Layer: 0
   m_Name: Skill Button
@@ -180,6 +181,7 @@ MonoBehaviour:
   skillName: {fileID: 8150831935119694766}
   actionCountAndStamina: {fileID: 5765906589306190164}
   button: {fileID: 1745533402310947981}
+  reactButton: {fileID: 4183161454549928882}
 --- !u!114 &1745533402310947981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,6 +213,33 @@ MonoBehaviour:
   notSelectedSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
   disabledSprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
   IsSelected: 0
+  interactable: 1
+--- !u!114 &4183161454549928882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2437617308255940950}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cfe7e180f8ab1c4d8a57df6b0a63166, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UnderlineButton
+  hoverScale: 1.1
+  hoverColor: {r: 0.49019608, g: 0.49019608, b: 0.49019608, a: 1}
+  disableColor: {r: 0.32156864, g: 0.32156864, b: 0.32156864, a: 1}
+  transitionSpeed: 20
+  underlineThickness: 5
+  underlineYOffset: 0
+  underlineAnimSpeed: 12
+  leftToRight: 0
+  clickUnderlineScale: 0.9
+  clickAnimDuration: 0.1
+  clickTextScale: 0.9
+  OnClickEvent:
+    m_PersistentCalls:
+      m_Calls: []
   interactable: 1
 --- !u!114 &6437146423115545383
 MonoBehaviour:
@@ -329,6 +358,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -690,6 +720,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0

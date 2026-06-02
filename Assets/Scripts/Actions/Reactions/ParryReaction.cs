@@ -2,39 +2,36 @@ using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 
-public class ParryReaction : IReaction
+public class ParryReaction : Reaction
 {
-    public Hero Reactor {get; protected set; }
-    public string Name => "Parry";
-    public string ResolutionInfo => "parry";
-    public int ActionCost => 0;
-    public float BonusNegation => 0f;
-    public FocusType ReactionType => FocusType.Parry;
-    public float DMGmult => mult; private float mult;
     protected IWeapon weapon;    
-    public GameObject Token => TokenManager.Instance.ParryToken;
-    public ParryReaction(Hero p, IWeapon w)
+    public override GameObject Token => TokenManager.Instance.ParryToken;
+    public ParryReaction(IActor p, IWeapon w)
     {
         Reactor = p;
         weapon = w;
-        mult = 1 - w.ParryNegation;
-    }
 
-    public virtual bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
-    {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        if (Reactor != null && Reactor.ParryFocus >= focusCost)
+        Name = "Parry";
+        ResolutionInfo = "parry";
+        ActionCost = 0;
+        FlatReduction = weapon.WeaponInfo.parryRed;
+        if (Reactor is Hero hero)
         {
-            currHB.SetReaction(this);
-            Reactor.ConsumeFocus(ReactionType, focusCost);
-            return true;
+            FlatReduction += hero.RES;
         }
-        return false;
+        ReactionType = FocusType.Parry;
+
     }
 
-    public virtual IEnumerator ReactionResolveCoroutine
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    {
+        return new IHitBit[] { currHB }.ToList();
+    }
+
+    public override IEnumerator ReactionResolveCoroutine
     {
         get
         {

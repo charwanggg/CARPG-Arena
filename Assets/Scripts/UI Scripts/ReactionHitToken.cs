@@ -77,6 +77,14 @@ public class ReactionHitToken : MonoBehaviour,
         reactionToken.transform.SetParent(container);
     }
 
+    public void RemoveReactToken()
+    {
+        if (container.childCount > 0)
+        {
+            Destroy(container.GetChild(0).gameObject);
+        }
+    }
+
     private bool IsPointerOverThis = false;
     public void OnPointerEnter(PointerEventData eventData)
     {

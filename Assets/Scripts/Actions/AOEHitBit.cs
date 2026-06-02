@@ -9,7 +9,8 @@ public class AOEHit : IHitBit
     public IActor Actor { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
-    public event System.Action<IReaction> OnReactToHit;
+    public event System.Action<Reaction> OnReactionAdded;
+    public event System.Action<Reaction> OnReactionRemoved;
     public bool HitsAllies {get; set;} = false;
     public bool IsDeft { get; set; } = false;
     public float DamageBonus {get; set; } = 0f;
@@ -17,10 +18,10 @@ public class AOEHit : IHitBit
     public float TrueStrike { get; set; } = 0f;
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
-    private Dictionary<IActor, IReaction> Reactions;
+    private Dictionary<IActor, Reaction> Reactions;
     public AOEHit()
     {
-        Reactions = new Dictionary<IActor, IReaction>();
+        Reactions = new Dictionary<IActor, Reaction>();
         _targetSpaces = new List<Vector2Int>();
     }
 
@@ -62,18 +63,19 @@ public class AOEHit : IHitBit
         }
     }
 
-    public IReaction GetReactionFor(Hero h)
+    public Reaction GetReactionFor(Hero h)
     {
         return Reactions[h];
     }
-    public void SetReaction(IReaction r)
+    public void SetReaction(Reaction r)
     {
-        OnReactToHit?.Invoke(r);
+        OnReactionAdded?.Invoke(r);
         Reactions[r.Reactor] = r;
     }
 
     public void RemoveReaction(IActor reactor)
     {
+        OnReactionRemoved?.Invoke(Reactions[reactor]);
         Reactions[reactor] = null;
     }
     public void HitOn(Vector2Int coord, out string info)
@@ -92,7 +94,7 @@ public class AOEHit : IHitBit
                 info = "same team";
                 return;
             }
-            IReaction reaction = null;
+            Reaction reaction = null;
             if (be is Hero h && Reactions.ContainsKey(h))
             {
                 reaction = Reactions[h];
@@ -134,7 +136,7 @@ public class AOEHit : IHitBit
         info = "hmm";
     }
 
-    public HitInfo MakeHitInfo(IReaction r)
+    public HitInfo MakeHitInfo(Reaction r)
     {
         float UniqueMultiplier = 1f;
         float HitDamageBonus = 1f + this.DamageBonus;

@@ -161,7 +161,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHealth));
+                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -172,7 +172,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             get
             {
                 Debug.Log("LAST STM ON TRIGGER " + lastSTM);
-                int damage = (int) (lastSTM * STMConsumeDamage * afflictedCharacter.MaxHealth);
+                int damage = (int) (lastSTM * STMConsumeDamage * afflictedCharacter.MaxHP);
                 lastSTM = 0;
                 yield return new WaitForSeconds(0.5f);
                 afflictedCharacter.TakeDamage(damage);

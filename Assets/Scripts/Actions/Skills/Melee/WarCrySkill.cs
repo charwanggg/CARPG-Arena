@@ -202,6 +202,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public override void OnTrigger()
         {
             buffedCharacterGhost.RemoveBuff(this);
+            Debug.Log("WOW");
         }
     }
 }

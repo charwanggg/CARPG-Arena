@@ -40,7 +40,6 @@ public interface IActor : ITargetable
     void PromptReaction(List<IHitBit> toR, List<IAction> turn);
     void Airborne();
     void Stun(int a);
-    event System.Action<int, int, int> OnHealthChanged; // (current, prev, max)
     event System.Action<int, int> OnActionCountChanged;
     event System.Action<int> OnSTMChanged;
     event System.Action<int> OnPoiseChanged;
@@ -49,11 +48,20 @@ public interface IActor : ITargetable
     event System.Action OnTurnEnd;
     event System.Action OnTurnStart;
     event System.Action<List<IAction>> OnDeclareTurn;
-    event System.Action<List<IReaction>> OnDeclareReaction;
+    event System.Action<List<Reaction>> OnDeclareReaction;
     event System.Action<ITargetable> OnHit;
     event System.Action<int> OnTakeDamage; //Damage Taken post mitigation
     void HandleOnHit(ITargetable target);
     Ghost ghost { get; }
     Sprite Icon {get; }
     void Highlight(bool b);
+    int BlockFocus { get; }
+    int DodgeFocus { get; }
+    int ParryFocus { get; }
+    event System.Action<int> OnBlockFocusChanged;
+    event System.Action<int> OnDodgeFocusChanged;
+    event System.Action<int> OnParryFocusChanged;
+    void HandleOnBlock();
+    void HandleOnDodge();
+    void HandleOnParry();
 }

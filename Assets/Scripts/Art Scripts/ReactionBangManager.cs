@@ -28,7 +28,7 @@ public class ReactionBangManager : MonoBehaviour
         
     }
 
-    public void CreateReactionBang(Vector3 position, IReaction reaction)
+    public void CreateReactionBang(Vector3 position, Reaction reaction)
     {
         GameObject g = Instantiate(reactionBangPrefab, position, Quaternion.identity);
         g.GetComponent<ReactionBang>().InitializeBang(reaction);

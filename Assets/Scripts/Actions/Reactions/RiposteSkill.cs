@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-
+using System.Linq;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -14,24 +14,18 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
     {
     }
 
-    public IReaction GetSkillReaction(IWeapon weaponObj)
+    public Reaction GetSkillReaction(IWeapon weaponObj)
     {
         return new RiposteReaction(weaponObj.Owner, weaponObj, this);
     }
 
-    private class RiposteReaction : IReaction
+    private class RiposteReaction : Reaction
     {
-        public Hero Reactor {get; private set; }
-        public string Name => skillObj.SkillName;
-        public string ResolutionInfo => "block";
-        public int ActionCost => 1;
-        public float BonusNegation => 1f;
-        public float DMGmult => 1f; 
-        public FocusType ReactionType => FocusType.Block;
         private IWeapon weapon;
         private RiposteSkill skillObj;
         private float absorbedDamage;
         private IActor attacker;
+        public override GameObject Token => TokenManager.Instance.BlockToken;
         public RiposteReaction(Hero reactor, IWeapon weapon, RiposteSkill skillObj)
         {
             this.Reactor = reactor;
@@ -39,29 +33,23 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
             this.skillObj = skillObj;
             absorbedDamage = 0f;
             attacker = null;
-        }
-        public int STMCost => 15;
-        public GameObject Token => TokenManager.Instance.BlockToken;
 
-        public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+
+            Name = skillObj.SkillName;
+            ResolutionInfo = "block";
+            ActionCost = 1;
+            STMCost = 15;
+            BonusNegation = 1f;
+            ReactionType = FocusType.Block;
+        }
+        
+        
+        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
-            int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (Reactor.BlockFocus >= focusCost 
-            && Reactor.ghost.ActionCount >= ActionCost
-            && Reactor.ghost.STM >=  STMCost)
-            {
-                currHB.SetReaction(this);
-                Reactor.ConsumeFocus(ReactionType, focusCost);
-                Reactor.ConsumeSTM(STMCost);
-
-                absorbedDamage = currHB.Damage;
-                attacker = currHB.Actor;
-                return true;
-            }
-            return false;
+            return new IHitBit[] { currHB }.ToList();
         }
 
-        public IEnumerator ReactionResolveCoroutine
+        public override IEnumerator ReactionResolveCoroutine
         {
             get
             {
@@ -77,13 +65,13 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
     private class RiposteResolvable : IResolvable
     {
-        private readonly Hero actor;
+        private readonly IActor actor;
         private readonly IActor enemyTarget;
         private readonly IWeapon weapon;
         private readonly RiposteSkill skillObj;
         private readonly float counterDamage;
 
-        public RiposteResolvable(Hero actor, IActor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
+        public RiposteResolvable(IActor actor, IActor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
         {
             this.actor = actor;
             this.enemyTarget = enemyTarget;

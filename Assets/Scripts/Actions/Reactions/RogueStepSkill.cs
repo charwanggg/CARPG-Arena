@@ -9,26 +9,19 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
     public string SkillName => "Rogue Step";
     public float stacks { get; private set; }
 
-    public IReaction GetSkillReaction(IWeapon weaponObj)
+    public Reaction GetSkillReaction(IWeapon weaponObj)
     {
         return new RogueStepReaction(weaponObj.Owner, this);
     }
 
-    private class RogueStepReaction : IReaction, IHandlesInput, Movement
+    private class RogueStepReaction : Reaction, IHandlesInput, Movement
     {
-        public Hero Reactor {get; private set; }
+
         private readonly RogueStepSkill skillObj;
-        public int ActionCost => 2;
-        public int STMCost => 20;
-        public float BonusNegation => 0f;
-        public float DMGmult => 0f;
-        public FocusType ReactionType => FocusType.Dodge;
         private bool moveQueued;
         private int bonusSpaces;
-        public string Name => skillObj.SkillName;
-        public string ResolutionInfo => "dodge";
         private MoveAction dodgeMove;
-        public GameObject Token => TokenManager.Instance.DodgeToken;
+        public override GameObject Token => TokenManager.Instance.DodgeToken;
         public int spacesLeft => dodgeMove?.spacesLeft ?? 0;
         public Vector2Int Destination => dodgeMove?.Destination ?? Vector2Int.zero;
         public List<Vector2Int> path => dodgeMove?.path ?? new List<Vector2Int>();
@@ -40,37 +33,38 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
             dodgeMove = new MoveAction(reactor);
             moveQueued = false;
             bonusSpaces = 0;
+
+            Name = skillObj.SkillName;
+            ResolutionInfo = "dodge";
+            ActionCost = 2;
+            STMCost = 20;
+            TrueMultiplier = 0f;
+            ReactionType = FocusType.Dodge;
         }
 
-        public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
         {
-            int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-            if (Reactor != null && Reactor.DodgeFocus >= focusCost)
-            {
-                Reactor.ConsumeFocus(ReactionType, focusCost);
-                Reactor.ConsumeSTM(STMCost); 
-
-                bonusSpaces = bits != null ? bits.Count : 0;
-                if (bonusSpaces > 0)
-                {
-                    dodgeMove.AddBonusSpaces(bonusSpaces);
-                }
-
-                if (bits != null)
-                {
-                    foreach (IHitBit hb in bits)
-                    {
-                        hb.SetReaction(this);
-                    }
-                }
-
-                Reactor.ConsumeFocus(FocusType.Dodge, focusCost);
-                return true;
-            }
-            return false;
+            int startIndex = bits.IndexOf(currHB);
+            if (startIndex == -1) return new List<IHitBit>();
+            List<IHitBit> affected = bits.GetRange(startIndex, bits.Count - startIndex);
+            return affected;
         }
 
-        public IEnumerator ReactionResolveCoroutine
+        public override void ApplyReactionToHits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+        {
+            AffectedHitBits = GetListOfAffectedBits(currHB, actions, bits);
+            foreach (IHitBit hb in AffectedHitBits)
+            {
+                hb.SetReaction(this);
+            }
+            bonusSpaces = AffectedHitBits.Count;
+            if (bonusSpaces > 0)
+            {
+                dodgeMove.AddBonusSpaces(bonusSpaces);
+            }
+        }
+
+        public override IEnumerator ReactionResolveCoroutine
         {
             get
             {
@@ -99,7 +93,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return null;
+            return new DodgeMoveInput(dodgeMove);
         }
         public void InitializeInput(PlayerController pc)
         {

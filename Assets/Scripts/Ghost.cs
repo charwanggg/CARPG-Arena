@@ -72,6 +72,9 @@ public class Ghost : MonoBehaviour
             ActionCount = c.ActionCount,
             BoardPosition = c.BoardPosition,
             Buffs = c.Buffs.ToList<Buff>(),
+            BlockFocus = c.BlockFocus,
+            ParryFocus = c.ParryFocus,
+            DodgeFocus = c.DodgeFocus,
         };
         character = c;
         // stateStack.Push(iniState);
@@ -99,6 +102,8 @@ public class Ghost : MonoBehaviour
         int actualActionCost = hovered.ActionCost;
         
         GhostState statePostAction = Copy(CurrentState);
+
+        List<ActionAffectingBuff> needsTrigger = new List<ActionAffectingBuff>();
         
         for (int i = Buffs.Count - 1; i >= 0; i--)
         {
@@ -108,7 +113,7 @@ public class Ghost : MonoBehaviour
                 if (acrb.AffectsAction(hovered))
                 {
                     actualActionCost = Mathf.Max(0, hovered.ActionCost - (int)b.getModifierOfType(BuffType.ActionCountReduction));
-                    acrb.OnTrigger();
+                    needsTrigger.Add(acrb);
                 }
             }
         }   
@@ -117,6 +122,12 @@ public class Ghost : MonoBehaviour
         if (actualActionCost <= ActionCount && hovered.STMCost <= STM) {
             stateStack.Push(CurrentState);
             CurrentState = statePostAction; 
+
+            foreach (ActionAffectingBuff acrb in needsTrigger)
+            {
+                Debug.Log("TRY TRIGGER");
+                acrb.OnTrigger();
+            }
             
             STM -= hovered.STMCost;
             ActionCount -= actualActionCost;
@@ -129,6 +140,79 @@ public class Ghost : MonoBehaviour
                 MoveTo(m.Destination);
             }           
             
+            return true;
+        }
+        return false;
+    }
+
+    public bool TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<IAction> actions)
+    {
+        int actualActionCost = r.ActionCost;
+        int actualFocusCost = 1;
+        List<ReactionActionCountAffectingBuff> needsTrigger = new List<ReactionActionCountAffectingBuff>();
+
+        GhostState statePostAction = Copy(CurrentState);
+        bool dazed = false;
+        for (int i = Buffs.Count - 1; i >= 0; i--)
+        {
+            Buff b = Buffs[i];
+            if (b is ReactionActionCountAffectingBuff rb)
+            {
+                if (rb.AffectsReaction(r))
+                {
+                    actualActionCost = Mathf.Max(0, r.ActionCost - (int)b.getModifierOfType(BuffType.ActionCountReduction));
+                    needsTrigger.Add(rb);
+                }
+            }
+            if (b.isType(BuffType.Dazed) && !dazed)
+            {
+                dazed = true;
+                actualFocusCost += 1;
+            }
+        }
+
+        List<IHitBit> affectedBits = r.GetListOfAffectedBits(currReacting, actions, bits);
+
+        foreach (IHitBit hb in affectedBits)
+        {
+            if (hb.IsDeft)
+            {
+                actualFocusCost += 1;
+            }
+        }
+
+        actualFocusCost = Mathf.Min(3, actualFocusCost);
+        int currFocusOfType = 0;
+        switch (r.ReactionType)
+        {
+            case FocusType.Block: currFocusOfType = CurrentState.BlockFocus; break;
+            case FocusType.Parry: currFocusOfType = CurrentState.ParryFocus; break;
+            case FocusType.Dodge: currFocusOfType = CurrentState.DodgeFocus; break;
+        }
+        // Debug.Log("Reaction: " + r.Name);
+        // Debug.Log("Actual Action Cost: " + actualActionCost + "| Current AC: " + ActionCount);
+        // Debug.Log("Actual Focus Cost: " + actualFocusCost + "| Current Focus of Type: " + currFocusOfType);
+        // Debug.Log("STM Cost: " + r.STMCost + "| Current STM: " + STM);
+
+        if (actualActionCost <= ActionCount && actualFocusCost <= currFocusOfType && r.STMCost <= STM) {
+            stateStack.Push(CurrentState);
+            CurrentState = statePostAction; 
+
+            foreach (ReactionActionCountAffectingBuff rb in needsTrigger)
+            {
+                rb.OnTrigger();
+            }
+            
+            STM -= r.STMCost;
+            ActionCount -= actualActionCost;
+            switch (r.ReactionType)
+            {
+                case FocusType.Block: CurrentState.BlockFocus -= actualFocusCost; break;
+                case FocusType.Parry: CurrentState.ParryFocus -= actualFocusCost; break;
+                case FocusType.Dodge: CurrentState.DodgeFocus -= actualFocusCost; break;
+            }
+
+            r.ApplyReactionToHits(currReacting, actions, bits);
             return true;
         }
         return false;
@@ -191,6 +275,9 @@ public class Ghost : MonoBehaviour
             ActionCount = original.ActionCount,
             BoardPosition = original.BoardPosition,
             Buffs = original.Buffs.ToList<Buff>(),
+            BlockFocus = original.BlockFocus,
+            DodgeFocus = original.DodgeFocus,
+            ParryFocus = original.ParryFocus,
         };
         return copy;
     }
@@ -202,4 +289,7 @@ public struct GhostState
     public int STM;
     public Vector2Int BoardPosition;
     public List<Buff> Buffs; 
+    public int BlockFocus;
+    public int ParryFocus;
+    public int DodgeFocus;
 }

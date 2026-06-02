@@ -17,7 +17,7 @@ public class ReactionButton : MonoBehaviour
     {
         playerController = pc;
         weapon = w;
-        IReaction reaction = w.GetReaction(reactionID);
+        Reaction reaction = w.GetReaction(reactionID);
         ReactionType.text = reaction.Name.ToUpper();
         ActionCount.text = reaction.ActionCost + "A";
 

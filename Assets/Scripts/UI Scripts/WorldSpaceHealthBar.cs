@@ -148,7 +148,7 @@ public class WorldSpaceHealthBar : MonoBehaviour
     private IEnumerator LerpPrimarySlider(Slider slider)
     {
         float a = slider.value;
-        float b = (float)AssignedCharacter.HP / (float)AssignedCharacter.MaxHealth;
+        float b = (float)AssignedCharacter.HP / (float)AssignedCharacter.MaxHP;
         float elapsed = 0f;
         float duration = 0.15f;
         slider.value = a;
@@ -172,7 +172,7 @@ public class WorldSpaceHealthBar : MonoBehaviour
         }
 
         float a = slider.value;
-        float b = (float)AssignedCharacter.HP / (float)AssignedCharacter.MaxHealth;
+        float b = (float)AssignedCharacter.HP / (float)AssignedCharacter.MaxHP;
         slider.value = a;
         //yield return new WaitForSeconds(0.6f);
         while (slider.value > b)

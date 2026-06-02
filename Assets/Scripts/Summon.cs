@@ -5,9 +5,10 @@ public abstract class Summon : MonoBehaviour, ITargetable
 {
     public IActor Owner {get; protected set;}
     public int HP {get; protected set; }
-    public int MaxHealth {get; protected set; }
+    public int MaxHP {get; protected set; }
     public Vector2Int BoardPosition {get; protected set; }
     public Transform ObjectTransform => this.transform;
+    public event System.Action<int, int, int> OnHealthChanged;
 
     public bool canMove {get; private set;}
 
@@ -15,7 +16,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
     {
         Owner = o;
         HP = health;
-        MaxHealth = health;
+        MaxHP = health;
     }
 
     public virtual bool IsObstacleTo(IBoardEntity entity)
@@ -47,7 +48,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
 
     public int TakeDamage(int damage)
     {
-        HP = Mathf.Clamp(HP - damage, 0, MaxHealth);
+        HP = Mathf.Clamp(HP - damage, 0, MaxHP);
         if (HP <= 0)
         {
             Destroy();

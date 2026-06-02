@@ -12,7 +12,7 @@ public interface ISkillObj
 public interface IReactionSkillObj
 {
     string SkillName { get; }
-    IReaction GetSkillReaction(IWeapon weapon);
+    Reaction GetSkillReaction(IWeapon weapon);
 }
 
 public interface ICustomUI
