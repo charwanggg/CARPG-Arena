@@ -18,12 +18,12 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Galestep(weaponObj, SkillToken, this);
     }
 
-    private class Galestep : IAction
+    private class Galestep : Action
     {
         private GalestepSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -71,7 +71,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(1f);
             }
         }
-        public IAction Copy()
+        public Action Copy()
         {
             Galestep ret = new Galestep(weaponObj, Token, skillObj);
             return ret;
@@ -79,7 +79,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
         public void HandleInput(PlayerController pc)
         {

@@ -19,12 +19,12 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new KineticBurstAction(weaponObj, this);
     }
 
-    private class KineticBurstAction : IAction, SpaceTarget, RectangleAOE
+    private class KineticBurstAction : Action, SpaceTarget, RectangleAOE
     {
         private KineticBurstSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -94,7 +94,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             KineticBurstAction ret = new KineticBurstAction(weaponObj, skillObj);
             ret.TargetSpace(TargetedSpace);

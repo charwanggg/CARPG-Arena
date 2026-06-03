@@ -17,12 +17,12 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new BeartrapAction(weaponObj, SkillToken, this);
     }
 
-    private class BeartrapAction : IAction, SpaceTarget
+    private class BeartrapAction : Action, SpaceTarget
     {
         private BeartrapSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -87,7 +87,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
             } 
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             BeartrapAction ret = new BeartrapAction(weaponObj, Token, skillObj);
             return ret;

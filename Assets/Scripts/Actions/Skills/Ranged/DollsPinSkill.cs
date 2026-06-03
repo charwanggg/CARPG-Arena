@@ -18,12 +18,12 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new DollsPin(weaponObj, SkillToken, this);
     }
 
-    private class DollsPin : IAction, SingleTarget
+    private class DollsPin : Action, SingleTarget
     {
         private DollsPinSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -114,7 +114,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             DollsPin ret = new DollsPin(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

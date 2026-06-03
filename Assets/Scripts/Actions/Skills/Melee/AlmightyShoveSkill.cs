@@ -12,12 +12,12 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Almighty Shove";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new AlmightyShove(weaponObj, this);
     }
 
-    private class AlmightyShove : IAction, SingleTarget, SpaceTarget
+    private class AlmightyShove : Action, SingleTarget, SpaceTarget
     {
         private AlmightyShoveSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -134,7 +134,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             AlmightyShove ret = new AlmightyShove(weaponObj, skillObj);
             ret.TargetTargetable(Target);

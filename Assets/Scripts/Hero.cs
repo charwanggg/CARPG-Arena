@@ -298,7 +298,7 @@ public class Hero : MonoBehaviour, IActor
 
         this.GetComponentInChildren<TokenCircle>().Initialize(TeamID);
 
-        declaredTurn = new List<IAction>();
+        declaredTurn = new List<Action>();
     }
 
     public void AssignDuelID(int id)
@@ -392,13 +392,12 @@ public class Hero : MonoBehaviour, IActor
     public event System.Action<int> OnParryFocusChanged;
 
     //Player Input
-    public event System.Action<List<IAction>> OnDeclareTurn;
+    public event System.Action<List<Action>> OnDeclareTurn;
     public event System.Action<List<Reaction>> OnDeclareReaction;
     public event System.Action OnTurnPrompt;
-    public event System.Action<List<IAction>> OnReactionPrompt;
-    public event System.Action<IAction> OnAddAction;
-    public event System.Action<IAction> OnRemoveAction;
-    public event System.Action<IAction> OnHoverAction;
+    public event System.Action<List<Action>> OnReactionPrompt;
+    public event System.Action<Action> OnAddAction;
+    public event System.Action<Action> OnRemoveAction;
     public event System.Action<int> OnTakeDamage;
     public void StartTurn()
     {
@@ -408,7 +407,7 @@ public class Hero : MonoBehaviour, IActor
     {
         OnTurnEnd?.Invoke();
     }
-    public void EndDeclaration(List<IAction> l)
+    public void EndDeclaration(List<Action> l)
     {
         OnDeclareTurn?.Invoke(l);
         CurrState = PCState.Waiting; 
@@ -536,88 +535,50 @@ public class Hero : MonoBehaviour, IActor
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
     private List<IHitBit> toReact;
-    private List<IAction> toReactTurn;
-    private List<IAction> declaredTurn;
-    public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
+    private List<Action> toReactTurn;
+    private List<Action> declaredTurn;
+    public IReadOnlyList<Action> DeclaredTurn => declaredTurn;
     private List<Reaction> declaredReactions;
     public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     private int currReacting;
-    public IAction HoveredAction {get; private set;}
+    public Action HoveredAction {get; private set;}
     public void PromptTurn()
     {
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
-        declaredTurn = new List<IAction>();
+        declaredTurn = new List<Action>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
         
         Debug.Log(Name + " is Acting");
         StartTurn();
     }
-    public IAction HoverAction(IAction a)
-    {
-        int i = DeclaredTurn.Count - 1;
-        if (i >= 0)
-        {
-            if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
-            {
-                Debug.Log("Previous Action forces Turn End");
-                return null;
-            }
-            if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
-            {
-                Debug.Log("PREV IS JUMP");
-                if (a is MoveAction) {
-                    RefundAction(i); 
-                    return HoverAction(new JumpMoveAction(this));
-                }
-                if (a is SprintAction) {
-                    RefundAction(i); 
-                    return HoverAction(new JumpSprintAction(this));
-                }
-            }   
-        }
-        
-        if (a is Movement ma) 
-        {
-            ghost.SetMovement(ma);
-        }
-        HoveredAction = a;
-        OnHoverAction?.Invoke(a);
-        return HoveredAction;
-    }
-
-    public void CancelHoverAction()
-    {
-        HoveredAction = null;
-    }
-    public void LockInHoveredAction()
+    // public void CancelHoverAction()
+    // {
+    //     HoveredAction = null;
+    // }
+    public void DeclareAction(Action action)
     {
         if (CurrState == PCState.Acting)
         {
-            bool success = ghost.TryPerformAction(HoveredAction);
+            int i = DeclaredTurn.Count - 1;
+            if (i >= 0 && DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
+            {
+                Debug.Log("Previous Action forces Turn End");
+                return;
+            }
+
+            bool success = ghost.TryPerformAction(action);
 
             if (success)
             {
-                OnAddAction?.Invoke(HoveredAction);
-                declaredTurn.Add(HoveredAction);
-                HoverAction(HoveredAction.Copy());
-                // if (HoveredAction is Movement m)
-                // {
-                //     foreach (Vector2Int v in m.path)
-                //     {
-                //         Debug.Log("NEW ACTION path: " + v); 
-                //     }
-                // }
+                OnAddAction?.Invoke(action);
+                declaredTurn.Add(action);
             } 
             else
             {
                 Debug.Log("Action Count or STM insufficient");
             }
-        }
-        else
-        {
-            Debug.Log("Not your turn");
         }
     }
 
@@ -640,7 +601,7 @@ public class Hero : MonoBehaviour, IActor
         if (i < declaredTurn.Count && i >= 0)
         {
            
-            IAction action = declaredTurn.ElementAt(i);
+            Action action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
@@ -649,7 +610,7 @@ public class Hero : MonoBehaviour, IActor
         }
     }
 
-    public void RefundReaction() {
+    public Reaction RefundReaction() {
         if (declaredReactions.Count > 0)
         {
             Reaction reaction = declaredReactions.Last();
@@ -658,11 +619,13 @@ public class Hero : MonoBehaviour, IActor
             declaredReactions.RemoveAt(declaredReactions.Count - 1);
             ghost.RestoreToLast();
             Debug.Log("REFUND REACTION CALLED " + declaredReactions.Count + " reactions remain.");
+            return reaction;
         }
+        return null;
     }
 
 
-    public IAction GetCharacterSkillAction(int ID)
+    public Action GetCharacterSkillAction(int ID)
     {
         return CharacterSkill.GetSkillAction(ID, this);
     }
@@ -674,9 +637,9 @@ public class Hero : MonoBehaviour, IActor
         IWeapon weapon = Inventory[wID];
         return weapon.GetReaction(skillID);
     }
-    public IAction GetBasicAction(int ID)
+    public Action GetBasicAction(int ID)
     {
-        IAction ret;
+        Action ret;
         switch (ID)
         {
             case 0: ret = new MoveAction(this); break; // MOVE ACTION
@@ -690,19 +653,19 @@ public class Hero : MonoBehaviour, IActor
         return ret;
     }
 
-    public IEnumerable<IAction> GetAvailableActions()
+    public IEnumerable<Action> GetAvailableActions()
     {
-        List<IAction> actions = new List<IAction>();
+        List<Action> actions = new List<Action>();
         return actions;
     }
     public void SendTurnToDM()
     {
-        List<IAction> sentTurn = new List<IAction>();
-        foreach (IAction a in declaredTurn)
+        List<Action> sentTurn = new List<Action>();
+        foreach (Action a in declaredTurn)
         {
             sentTurn.Add(a);
         }
-        declaredTurn = new List<IAction>();
+        declaredTurn = new List<Action>();
         EndDeclaration(sentTurn);
         // Route through NetworkSession when networked. Offline call falls through to DuelManager directly.
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
@@ -717,7 +680,7 @@ public class Hero : MonoBehaviour, IActor
     }
 
     //REACTIONS
-    public void PromptReaction(List<IHitBit> toR, List<IAction> turn)
+    public void PromptReaction(List<IHitBit> toR, List<Action> turn)
     {
         OnReactionPrompt?.Invoke(turn);
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
@@ -736,6 +699,11 @@ public class Hero : MonoBehaviour, IActor
 
     public void DeclareReaction(IHitBit currHB, Reaction reaction)
     {
+        Reaction prevReaction = currHB.GetReactionFor(this);
+        if (prevReaction != null)
+        {
+            
+        }
         bool success = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
         Debug.Log("REACTION SUCCESS: " + success);
         if (success)

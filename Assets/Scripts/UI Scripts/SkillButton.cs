@@ -12,8 +12,8 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     [SerializeField] private UnderlineButton reactButton;
     public bool IsActionCard => isAction;
     private bool isAction;
-    public IAction SkillAction => skillAction;
-    private IAction skillAction;
+    public Action SkillAction => skillAction;
+    private Action skillAction;
     public Reaction SkillReaction => skillReaction;
     private Reaction skillReaction;
     private PlayerController playerController;
@@ -33,7 +33,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
-            playerController.ghost.STM += skillAction.STMCost;
+            //playerController.ghost.STM += skillAction.STMCost;
             playerController.OnAbilityPressed(skillAction);
         });
         isAction = true;
@@ -70,7 +70,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (isAction)
         {
             usedThisHover = false;
-            playerController.ghost.STM -= skillAction.STMCost;
+            //playerController.ghost.STM -= skillAction.STMCost;
         }
             
     }
@@ -79,7 +79,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         if (isAction)
         {
-            playerController.ghost.STM += skillAction.STMCost;
+            //playerController.ghost.STM += skillAction.STMCost;
         }
     }
 

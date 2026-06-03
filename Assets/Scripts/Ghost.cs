@@ -15,24 +15,31 @@ public class Ghost : MonoBehaviour
     //Current State [i] should represent the Husk's State after this action ends. 
     public GhostState CurrentState;
     public Vector2Int BoardPosition => CurrentState.BoardPosition;
-    private int _ac;
     public int ActionCount
     {
         get => CurrentState.ActionCount;
-        set
+        private set
         {
             OnActionCountChanged?.Invoke(CurrentState.ActionCount, value);
             CurrentState.ActionCount = value;
         }
     }
-    private int _stm;
     public int STM { 
         get => CurrentState.STM;
-        set
+        private set
         {
             int newVal = Mathf.Clamp(value, 0, 1000);
             CurrentState.STM = newVal;
             OnSTMChanged?.Invoke(newVal - CurrentState.STM);
+        }
+    }
+
+    public int FollowUpAttackStacks
+    {
+        get => CurrentState.FollowUpAttackStacks;
+        private set
+        {
+            CurrentState.FollowUpAttackStacks = value;
         }
     }
     public List<Buff> Buffs => CurrentState.Buffs; 
@@ -75,6 +82,7 @@ public class Ghost : MonoBehaviour
             BlockFocus = c.BlockFocus,
             ParryFocus = c.ParryFocus,
             DodgeFocus = c.DodgeFocus,
+            FollowUpAttackStacks = 0,
         };
         character = c;
         // stateStack.Push(iniState);
@@ -97,7 +105,12 @@ public class Ghost : MonoBehaviour
         }
     }
 
-    public bool TryPerformAction(IAction hovered)
+    public void AddFollowUpAttackStack()
+    {
+        FollowUpAttackStacks += 1;
+    }
+
+    public bool TryPerformAction(Action hovered)
     {
         int actualActionCost = hovered.ActionCost;
         
@@ -145,7 +158,7 @@ public class Ghost : MonoBehaviour
         return false;
     }
 
-    public bool TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<IAction> actions)
+    public bool TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<Action> actions)
     {
         int actualActionCost = r.ActionCost;
         int actualFocusCost = 1;
@@ -292,4 +305,5 @@ public struct GhostState
     public int BlockFocus;
     public int ParryFocus;
     public int DodgeFocus;
+    public int FollowUpAttackStacks;
 }

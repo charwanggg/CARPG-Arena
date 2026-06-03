@@ -21,7 +21,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -41,7 +41,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class HealingLight : IAction, SingleTarget
+    private class HealingLight : Action, SingleTarget
     {
         private HealingLightSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -121,7 +121,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             HealingLight ret = new HealingLight(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

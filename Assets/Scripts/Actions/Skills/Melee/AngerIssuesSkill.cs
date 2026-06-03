@@ -19,12 +19,12 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new AngerIssues(weaponObj, this);
     }
 
-    private class AngerIssues : IAction
+    private class AngerIssues : Action
     {
         private AngerIssuesSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -75,7 +75,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(1f);
             }
         }
-        public IAction Copy()
+        public Action Copy()
         {
             AngerIssues ret = new AngerIssues(weaponObj, skillObj);
             return ret;
@@ -87,7 +87,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         }
         public IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
     }
     private class AngerIssuesBuff : Buff

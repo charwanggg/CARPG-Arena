@@ -47,8 +47,8 @@ public class DuelManager : MonoBehaviour
     private Dictionary<IActor, List<IHitBit>> heroesToReact;
 
     //Events
-    public event System.Action<List<IAction>> OnPlayerDeclareTurn;
-    public event System.Action<List<IAction>> OnPlayerDeclareReaction;
+    public event System.Action<List<Action>> OnPlayerDeclareTurn;
+    public event System.Action<List<Action>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<IActor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
@@ -65,7 +65,7 @@ public class DuelManager : MonoBehaviour
     }
     private State currState;
     public State CurrentState => currState;
-    private List<IAction> declaredActions;
+    private List<Action> declaredActions;
     private List<IResolvable> resolveQueue;
     public int RoundNumber { get; private set; }
 
@@ -266,7 +266,7 @@ public class DuelManager : MonoBehaviour
         ao.MakeNewRound(round);
     }
 
-    public void LockInTurn(List<IAction> actions, int declaredCharID) //replace with encrypted Token?
+    public void LockInTurn(List<Action> actions, int declaredCharID) //replace with encrypted Token?
     {
         if (declaredCharID == activeChar.DuelID && currState == State.Turn)
         {
@@ -274,7 +274,7 @@ public class DuelManager : MonoBehaviour
             declaredActions = actions;
 
             heroesToReact = new Dictionary<IActor, List<IHitBit>>();
-            foreach (IAction a in declaredActions)
+            foreach (Action a in declaredActions)
             {
                 foreach (IActionBit bit in a.Bits)
                 {

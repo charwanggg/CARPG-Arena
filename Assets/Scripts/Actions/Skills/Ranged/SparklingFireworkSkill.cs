@@ -13,12 +13,12 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Sparking Firework";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new SparklingFirework(weaponObj, SkillToken, this);
     }
 
-    private class SparklingFirework : IAction, SingleTarget
+    private class SparklingFirework : Action, SingleTarget
     {
         private SparklingFireworkSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -106,7 +106,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             SparklingFirework ret = new SparklingFirework(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

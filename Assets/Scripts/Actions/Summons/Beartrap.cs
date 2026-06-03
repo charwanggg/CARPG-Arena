@@ -124,7 +124,7 @@ public class Beartrap : Summon
             appliedChar = c;
             c.OnTurnStart += OnTrigger;
             OnEnd = (r) => {
-                if (r is IAction)
+                if (r is Action)
                 {
                     OnRemove();
                 }

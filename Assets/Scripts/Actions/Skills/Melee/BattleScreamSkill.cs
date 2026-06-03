@@ -16,12 +16,12 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Battle Scream";
     void Awake() { }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new BattleScream(weaponObj, SkillToken, this);
     }
 
-    private class BattleScream : IAction, InstantResolution
+    private class BattleScream : Action, InstantResolution
     {
         private BattleScreamSKill skillObj;
         public string Name => skillObj.SkillName;
@@ -85,7 +85,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             Actor.ghost.ReceiveBuff(buff);
             Actor.ghost.ReceiveBuff(wcib);
         }
-        public IAction Copy()
+        public Action Copy()
         {
             return new BattleScream(weaponObj, Token, skillObj);
         }
@@ -178,7 +178,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override bool AffectsAction(IAction a)
+        public override bool AffectsAction(Action a)
         {
             return a is MoveAction || a is SprintAction 
             || a is JumpMoveAction || a is JumpSprintAction;

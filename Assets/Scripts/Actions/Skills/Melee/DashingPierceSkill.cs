@@ -14,12 +14,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Dashing Pierce";
     public float stacks { get; private set; }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new DashingPierce(weaponObj, this);
     }
 
-    private class DashingPierce : IAction, AxialAiming, SpaceTarget, RectangleAOE, Movement
+    private class DashingPierce : Action, AxialAiming, SpaceTarget, RectangleAOE, Movement
     {
         private readonly DashingPierceSkill skillObj;
         private readonly IWeapon weaponObj;
@@ -169,7 +169,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             DashingPierce ret = new DashingPierce(weaponObj, skillObj);
             // ret.TargetDirection(targetDirection);
@@ -260,7 +260,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         {   
             action.TargetDirection(currDir);
             spaceTarget.TargetSpace(currSpace);
-            pc.PlayerLocksInHovered();
+            //pc.PlayerLocksInHovered();
             AOEIndicator.LockSquare();
         }
 

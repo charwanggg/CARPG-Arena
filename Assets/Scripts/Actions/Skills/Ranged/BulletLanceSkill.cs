@@ -17,11 +17,11 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new BulletLance(weaponObj, SkillToken, this);
     }
-    private class BulletLance : IAction, FrontBackAim, Originate, RectangleAOE
+    private class BulletLance : Action, FrontBackAim, Originate, RectangleAOE
     {
         private BulletLanceSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -125,7 +125,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             origin = og;
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             BulletLance ret = new BulletLance(weaponObj, Token, skillObj);
             ret.TargetFrontBack(direction);

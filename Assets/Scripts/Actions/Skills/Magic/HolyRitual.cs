@@ -18,12 +18,12 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new HolyRitual(weaponObj, SkillToken, this);
     }
 
-    private class HolyRitual : IAction, SingleTarget
+    private class HolyRitual : Action, SingleTarget
     {
         private HolyRitualSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -86,7 +86,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             HolyRitual ret = new HolyRitual(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

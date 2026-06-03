@@ -54,11 +54,11 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
             ReactionType = FocusType.Parry;            
         }
 
-        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
         {
             return new IHitBit[] { currHB }.ToList();
         }
-        public override void ApplyReactionToHits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+        public override void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
         {
             base.ApplyReactionToHits(currHB, actions, bits);
             enemyTarget = currHB.Actor;

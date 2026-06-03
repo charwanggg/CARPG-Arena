@@ -16,11 +16,11 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Cleave(weaponObj, this);
     }
-    private class Cleave : IAction, AxialAiming, RectangleAOE
+    private class Cleave : Action, AxialAiming, RectangleAOE
     {
         private CleaveSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -133,7 +133,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             Cleave ret = new Cleave(weaponObj, skillObj);
             ret.TargetDirection(targetDirection);

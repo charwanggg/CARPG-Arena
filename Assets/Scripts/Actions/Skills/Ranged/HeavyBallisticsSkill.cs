@@ -16,12 +16,12 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         
     }
 
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new HeavyBallistics(weaponObj, SkillToken, this);
     }
 
-    private class HeavyBallistics : IAction, SingleTarget
+    private class HeavyBallistics : Action, SingleTarget
     {
         private HeavyBallisticsSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -111,7 +111,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             pc.DefaultInitializeInput(this);
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             return new HeavyBallistics(weaponObj, Token, skillObj);
         }

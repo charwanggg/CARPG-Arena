@@ -40,14 +40,14 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
             yield return null;
         }
     }
-    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
     {
         int startIndex = bits.IndexOf(currHB);
         if (startIndex == -1) return new List<IHitBit>();
         List<IHitBit> affected = bits.GetRange(startIndex, bits.Count - startIndex);
         return affected;
     }
-    public override void ApplyReactionToHits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    public override void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
     {
         AffectedHitBits = GetListOfAffectedBits(currHB, actions, bits);
         foreach (IHitBit hb in AffectedHitBits)
@@ -71,6 +71,19 @@ public class DodgeMoveInput : MovementInput
     public DodgeMoveInput(Movement m) : base (m)
     {
     }
+
+    public override void SetController(PlayerController c)
+    {
+        pc = c;
+        ((Action) movementaction).InitializeInput(c);
+        
+        dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
+        pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
+        dotIndicator.Show();  
+        pathIndicator.Show();
+       
+        pathIndicator.SetLineRenderer(movementaction);
+    }
     public override void OnMouseUp(Vector2 pos)
     {   
         leftClick = false;
@@ -79,7 +92,7 @@ public class DodgeMoveInput : MovementInput
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
             pc.AssignedCharacter.ghost.MoveTo(s.boardPosition);
-            pc.PlayerLocksInHovered(); 
+            pc.CompleteInput(); 
             return;
         } 
         else

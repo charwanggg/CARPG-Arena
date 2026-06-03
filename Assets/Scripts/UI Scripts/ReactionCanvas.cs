@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.UI;
 
 public class ReactionCanvas : MonoBehaviour
@@ -18,7 +19,10 @@ public class ReactionCanvas : MonoBehaviour
     [SerializeField] private RectTransform ReactorHalf;
     [SerializeField] private RectTransform AttackerHalf;
     [SerializeField] private GameObject lockInButton;
-    private List<IAction> currTurn;
+    private List<Action> currTurn;
+    private List<ReactionInputCard> reactionInputCards;
+    private int currHitInd;
+
     void Start()
     {
 
@@ -33,7 +37,8 @@ public class ReactionCanvas : MonoBehaviour
         // }
     }
 
-    public void InitiailzeReactionCanvas(List<IAction> turn)
+
+    public void InitiailzeReactionCanvas(List<Action> turn)
     {
         currTurn = turn;
         ClearChildren();
@@ -45,7 +50,103 @@ public class ReactionCanvas : MonoBehaviour
         StartCoroutine(ReactionIntializationCoroutine(turn));
     }
 
-    private IEnumerator ReactionIntializationCoroutine(List<IAction> turn)
+    public void SelectNext()
+    {
+        Select(currHitInd + 1);
+    }
+
+    public void SelectNextNotReacted()
+    {
+        List<ReactionHitToken> allTokens = new();
+        foreach (ReactionInputCard ric in reactionInputCards)
+        {
+            foreach (ReactionHitToken rht in ric.reactHitTokens)
+            {
+                allTokens.Add(rht);
+                rht.Deselect(); // clear previous selection
+            }
+        }
+
+        int count = allTokens.Count;
+        if (count == 0)
+            return;
+
+        int startInd = currHitInd % count;
+        int checkInd = startInd;
+
+        do
+        {
+            ReactionHitToken rht = allTokens[checkInd];
+
+            if (rht.HitBit.GetReactionFor(pc.AssignedCharacter) == null)
+            {
+                rht.Select();
+                currHitInd = checkInd;
+                return;
+            }
+
+            checkInd = (checkInd + 1) % count;
+
+        } while (checkInd != startInd);
+    }
+
+    public void Select(int ind)
+    {
+        int upTo = 0;
+        currHitInd = ind;
+        Debug.Log("React input count" + reactionInputCards.Count);
+        foreach (ReactionInputCard reactionInputCard in reactionInputCards)
+        {
+            int prevUpTo = upTo;
+            upTo += reactionInputCard.reactHitTokens.Count;
+            if (ind < upTo && ind > -1)
+            {
+                int trueId = ind - prevUpTo;
+                for (int i = 0; i <= trueId; i++)
+                {
+                    if (i == trueId)
+                    {
+                        reactionInputCard.reactHitTokens[i].Select();
+                        Debug.Log("A SELECT WAS CALLED in Select(ind)");
+                    }
+                    else
+                    {
+                        reactionInputCard.reactHitTokens[i].Deselect();
+                        Debug.Log("Deselect");
+                    }
+                }
+                break;
+            }
+            else
+            {
+                reactionInputCard.DeselectAll();
+                Debug.Log("Deselect all");
+            }
+        }
+    }
+
+    public void Select(IHitBit bit)
+    {
+        int id = 0;
+        foreach (ReactionInputCard ric in reactionInputCards)
+        {
+            foreach (ReactionHitToken rht in ric.reactHitTokens)
+            {
+                if (ReferenceEquals(rht.HitBit, bit))
+                {
+                    rht.Select();
+                    currHitInd = id;
+                }
+                else
+                {
+                    rht.Deselect();
+                }
+                id++;
+            }
+        }
+    }
+
+    private IEnumerator ReactionIntializationCoroutine(List<Action> turn)
     {
 
         ReactorHalf.gameObject.SetActive(true);
@@ -94,9 +195,8 @@ public class ReactionCanvas : MonoBehaviour
         AttackerHalf.anchoredPosition = attackerEnd;
         ReactorHalf.anchoredPosition = reactorEnd;
 
-        bool isFirst = true;
-        ReactionInputCard first;
-        foreach (IAction action in turn)
+        reactionInputCards = new List<ReactionInputCard>();
+        foreach (Action action in turn)
         {
             bool needToReact = false;
             foreach (IActionBit b in action.Bits)
@@ -107,18 +207,17 @@ public class ReactionCanvas : MonoBehaviour
             if (action.IsAttack && needToReact)
             {  
                 GameObject g = Instantiate(reactionCard, container);
-                g.GetComponent<ReactionInputCard>().InitializeReactionInput(action, pc);
+                ReactionInputCard ric = g.GetComponent<ReactionInputCard>();
+                ric.InitializeReactionInput(action, pc, this);
+                reactionInputCards.Add(ric);
+
                 StartCoroutine(FloatIn(g.GetComponent<CanvasGroup>(), g.GetComponent<RectTransform>()));
-                if (isFirst)
-                {
-                    g.GetComponent<ReactionInputCard>().SetFirstActive();
-                    isFirst = false;
-                }
             }
             yield return new WaitForSecondsRealtime(0.1f);
         }
 
-        StartCoroutine(FloatIn(lockInButton.GetComponent<CanvasGroup>(), lockInButton.GetComponent<RectTransform>()));
+        //StartCoroutine(FloatIn(lockInButton.GetComponent<CanvasGroup>(), lockInButton.GetComponent<RectTransform>()));
+        Select(0);
     }
 
     private IEnumerator FloatIn(CanvasGroup cg, RectTransform rect)

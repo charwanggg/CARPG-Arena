@@ -12,12 +12,12 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Headbutt";
 
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Headbutt(weaponObj, SkillToken, this);
     }
 
-    private class Headbutt : IAction, SingleTarget
+    private class Headbutt : Action, SingleTarget
     {
         private HeadbuttSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -110,7 +110,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             Headbutt ret = new Headbutt(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-public class JumpAction : IAction
+public class JumpAction : Action
 {
     public string Name => "Jump";
     public string Description { get; private set; }
@@ -27,7 +27,7 @@ public class JumpAction : IAction
         }
     }
 
-    public IAction Copy()
+    public Action Copy()
     {
         return new JumpAction(Actor);
     }
@@ -36,7 +36,7 @@ public class JumpAction : IAction
 
     public IInputHandler GetInputHandler()
     {
-        return new ConfirmInput();
+        return new ConfirmInput(this);
     }
 
     public void HandleInput(PlayerController pc)

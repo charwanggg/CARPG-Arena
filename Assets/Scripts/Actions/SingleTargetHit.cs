@@ -33,6 +33,15 @@ public class SingleTargetHit : IHitBit
         Reaction = r;
     }
 
+    public Reaction GetReactionFor(IActor r)
+    {
+        if (ReferenceEquals(Target, r))
+        {
+            return Reaction;
+        }
+        return null;
+    }
+
     public void RemoveReaction(IActor r)
     {
         if (ReferenceEquals(Target, r))
@@ -111,6 +120,7 @@ public interface IHitBit : IActionBit
     public event System.Action<Reaction> OnReactionAdded; //Reaction given is new reaction
     public event System.Action<Reaction> OnReactionRemoved; //Reaction is the removed;
     void SetReaction(Reaction r);
+    Reaction GetReactionFor(IActor actor); 
     void RemoveReaction(IActor actor);
 }
 

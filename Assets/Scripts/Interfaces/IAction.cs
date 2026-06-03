@@ -1,9 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface IAction : IHandlesInput, ICharacterResolvable
+public interface Action : IHandlesInput, ICharacterResolvable
 {
     string Name { get; }
     string Description { get; }
@@ -13,7 +14,7 @@ public interface IAction : IHandlesInput, ICharacterResolvable
     int TargetRange {get; }
     GameObject Token { get; }
     List<IActionBit> Bits { get; }
-    IAction Copy();
+    Action Copy(); 
 }
 
 public interface ICharacterResolvable : IResolvable

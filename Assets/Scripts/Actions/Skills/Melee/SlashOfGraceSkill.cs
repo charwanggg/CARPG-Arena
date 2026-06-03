@@ -12,12 +12,12 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Slash of Grace";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new SlashOfGrace(weaponObj, SkillToken, this);
     }
 
-    private class SlashOfGrace : IAction, SingleTarget
+    private class SlashOfGrace : Action, SingleTarget
     {
         private SlashOfGraceSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -102,7 +102,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             SlashOfGrace ret = new SlashOfGrace(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

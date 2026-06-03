@@ -18,12 +18,12 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new UpwardSwing(weaponObj, SkillToken, this);
     }
 
-    private class UpwardSwing : IAction, SingleTarget
+    private class UpwardSwing : Action, SingleTarget
     {
         private UpwardSwingSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -110,7 +110,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             UpwardSwing ret = new UpwardSwing(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

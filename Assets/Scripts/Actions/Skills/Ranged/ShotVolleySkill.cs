@@ -18,12 +18,12 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new ShotVolley(weaponObj, SkillToken, this);
     }
 
-    private class ShotVolley : IAction, SingleTarget
+    private class ShotVolley : Action, SingleTarget
     {
         private ShotVolleySkill skillObj;
         public string Name => skillObj.SkillName;
@@ -125,7 +125,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             ShotVolley ret = new ShotVolley(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

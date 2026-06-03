@@ -19,12 +19,12 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new TheMissileAction(weaponObj, this);
     }
 
-    private class TheMissileAction : IAction, SpaceTarget, RectangleAOE
+    private class TheMissileAction : Action, SpaceTarget, RectangleAOE
     {
         private TheMissileSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -125,7 +125,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             TheMissileAction ret = new TheMissileAction(weaponObj, skillObj);
             ret.TargetSpace(TargetedSpace);

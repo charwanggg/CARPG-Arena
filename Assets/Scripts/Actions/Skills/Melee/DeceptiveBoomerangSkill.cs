@@ -18,12 +18,12 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     {
         CustomUICanvas.enabled = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new DeceptiveBoomerang(weaponObj, this);
     }
     
-    private class DeceptiveBoomerang : IAction, SingleTarget
+    private class DeceptiveBoomerang : Action, SingleTarget
     {
         private DeceptiveBoomerangSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -195,7 +195,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             DeceptiveBoomerang ret = new DeceptiveBoomerang(weaponObj, skillObj);
             ret.TargetTargetable(Target);
@@ -230,14 +230,24 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                 TargetIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(t.BoardPosition));
             }
         }
+        public override void OnMouseUp(Vector2 pos)
+        {
+            ITargetable t = TargetBasedOnMode(pos);
+            DeceptiveBoomerang toAdd = (DeceptiveBoomerang) skillAction.Copy();
+            toAdd.Mode = 0;
+            toAdd.TargetTargetable(t);
+            TargetIndicator.Up();
+            pc.AddAction(toAdd);
+        }
 
         public override void OnAltUp(Vector2 pos)
         {
             ITargetable t = TargetBasedOnMode(pos);
-            skillAction.Mode = 1;
-            action.TargetTargetable(t);
-            pc.PlayerLocksInHovered();
-            TargetIndicator.Hide();
+            DeceptiveBoomerang toAdd = (DeceptiveBoomerang) skillAction.Copy();
+            toAdd.Mode = 1;
+            toAdd.TargetTargetable(t);
+            TargetIndicator.Up();
+            pc.AddAction(toAdd);
         }        
     }
 }

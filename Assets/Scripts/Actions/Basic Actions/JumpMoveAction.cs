@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.VFX;
-public class JumpMoveAction : IAction, Movement, SpaceTarget
+public class JumpMoveAction : Action, Movement, SpaceTarget
 {
     //IACTION
     public string Name => "Jump Move";
@@ -53,7 +53,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         }
     }
     public GameObject Token => TokenManager.Instance.MoveToken;
-    public IAction Copy()
+    public Action Copy()
     {
         return null;
     }

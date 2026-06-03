@@ -17,12 +17,12 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Crosscourt(weaponObj, SkillToken, this);
     }
 
-    private class Crosscourt : IAction, SingleTarget
+    private class Crosscourt : Action, SingleTarget
     {
         private CrosscourtSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -127,7 +127,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             Crosscourt ret = new Crosscourt(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

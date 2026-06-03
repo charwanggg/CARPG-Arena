@@ -15,7 +15,7 @@ public class CounterParryReaction : ParryReaction
     {
         otherWeapon = other;
     }
-    public override void ApplyReactionToHits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    public override void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
     {
         
         IActor enemyTarget = currHB.Actor; 

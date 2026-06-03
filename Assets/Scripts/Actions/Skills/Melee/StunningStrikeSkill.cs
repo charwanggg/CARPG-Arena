@@ -12,12 +12,12 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Stunning Strike";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new StunningStrike(weaponObj, SkillToken, this);
     }
 
-    private class StunningStrike : IAction, EndsTurn
+    private class StunningStrike : Action, EndsTurn
     {
         private StunningStrikeSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -78,7 +78,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             StunningStrike ret = new StunningStrike(weaponObj, Token, skillObj);
             return ret;
@@ -86,7 +86,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
         public void InitializeInput(PlayerController pc)
         {

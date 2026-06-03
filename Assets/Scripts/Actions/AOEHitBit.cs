@@ -72,7 +72,10 @@ public class AOEHit : IHitBit
         OnReactionAdded?.Invoke(r);
         Reactions[r.Reactor] = r;
     }
-
+    public Reaction GetReactionFor(IActor r)
+    {
+        return Reactions[r];
+    }
     public void RemoveReaction(IActor reactor)
     {
         OnReactionRemoved?.Invoke(Reactions[reactor]);

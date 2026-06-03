@@ -6167,7 +6167,7 @@ MonoBehaviour:
   turnDeclarationContent: {fileID: 803148571692020232}
   chl: {fileID: 3657250573582911418}
   turnDeclaration: {fileID: 6150038948659482819}
-  reactionCanvas: {fileID: 147748820143421093}
+  ReactionCanvas: {fileID: 147748820143421093}
   thisCamera: {fileID: 3333087862578744147}
   addTrail: {fileID: 1674409824673091384, guid: 9de4db7a24fac9d41843a97c6e6796d4, type: 3}
   removalBurst: {fileID: 2139420903820596147, guid: f90a2e6ad1a09ac4da71d070332b9471, type: 3}

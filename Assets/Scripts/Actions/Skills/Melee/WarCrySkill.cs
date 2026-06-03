@@ -20,12 +20,12 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new WarCry(weaponObj, SkillToken, this);
     }
 
-    private class WarCry : IAction, InstantResolution
+    private class WarCry : Action, InstantResolution
     {
         private WarCrySkill skillObj;
         public string Name => skillObj.SkillName;
@@ -96,14 +96,14 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             InstantResolveBuff = null;
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             return new WarCry(weaponObj, Token, skillObj);
         }
         public bool isInputComplete => true;
         public IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
         public void HandleInput(PlayerController pc) { }
         public void InitializeInput(PlayerController pc)
@@ -181,7 +181,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override bool AffectsAction(IAction a)
+        public override bool AffectsAction(Action a)
         {
             return a.IsAttack;
         }

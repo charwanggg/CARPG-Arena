@@ -2,13 +2,12 @@ using System.Collections;
 using UnityEngine;
 public class SpaceTargetInput : IInputHandler
 {
-    private SpaceTarget spaceTargetAction;
+    protected Action action;
     private PlayerController pc;
     private SquareIndicator spaceIndicator;
-
-    public SpaceTargetInput(SpaceTarget action)
+    public SpaceTargetInput(SpaceTarget spaceTarget)
     {
-        this.spaceTargetAction = action;
+        action = (Action) spaceTarget;
     }
 
     public void SetController(PlayerController c)
@@ -29,9 +28,10 @@ public class SpaceTargetInput : IInputHandler
     public virtual void OnMouseUp(Vector2 pos)
     {   
         Space s = pc.RaycastSpace(pos);
+        Action toAdd = action.Copy();
         if (s == null) return;
-        spaceTargetAction.TargetSpace(s.boardPosition);
-        pc.PlayerLocksInHovered();
+        ((SpaceTarget)toAdd).TargetSpace(s.boardPosition);
+        pc.AddAction(toAdd);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : IAction, Movement, MovementAim
+public class MoveAction : Action, Movement, MovementAim
 {
     //IACTION
     public string Name => "Move";
@@ -57,7 +57,7 @@ public class MoveAction : IAction, Movement, MovementAim
     }
     public GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public IAction Copy()
+    public Action Copy()
     {
         MoveAction copy = new MoveAction((Hero) Actor);
         // foreach (IActionBit b in Bits)

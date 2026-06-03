@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class SprintAction : IAction, Movement, MovementAim
+public class SprintAction : Action, Movement, MovementAim
 {
     //IACTION
     public string Name => "Move";
@@ -57,7 +57,7 @@ public class SprintAction : IAction, Movement, MovementAim
     }
     public GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public IAction Copy()
+    public Action Copy()
     {
         return new SprintAction((Hero) Actor);
     }

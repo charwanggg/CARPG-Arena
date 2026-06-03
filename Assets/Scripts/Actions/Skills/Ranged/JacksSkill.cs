@@ -16,12 +16,12 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Jacks(weaponObj, this);
     }
 
-    private class Jacks : IAction, Movement, MovementAim
+    private class Jacks : Action, Movement, MovementAim
     {
         private JacksSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -133,7 +133,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
 
 
-        public IAction Copy()
+        public Action Copy()
         {
             Jacks ret = new Jacks(weaponObj, skillObj);
             return ret;

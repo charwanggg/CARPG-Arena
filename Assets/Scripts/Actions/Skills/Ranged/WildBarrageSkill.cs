@@ -32,7 +32,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
     private int CurrentActionCost => totalCasts >= CastsBeforeReduction ? RActionCost : BActionCost;
     private int CurrentStmCost => totalCasts >= CastsBeforeReduction ? RStmCost : BStmCost;
 
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -74,12 +74,12 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerDeclareTurn(List<IAction> _)
+    private void OnOwnerDeclareTurn(List<Action> _)
     {
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerAddAction(IAction action)
+    private void OnOwnerAddAction(Action action)
     {
         if (action is WildBarrage wb && wb.IsFromSkill(this))
         {
@@ -87,7 +87,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private void OnOwnerRemoveAction(IAction action)
+    private void OnOwnerRemoveAction(Action action)
     {
         if (action is WildBarrage wb && wb.IsFromSkill(this))
         {
@@ -112,7 +112,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         totalCasts++;
     }
 
-    private class WildBarrage : IAction, SingleTarget
+    private class WildBarrage : Action, SingleTarget
     {
         private readonly WildBarrageSkill skillObj;
         private readonly int actionCost;
@@ -231,7 +231,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             WildBarrage ret = new WildBarrage(weaponObj, Token, skillObj, lockedStage, ActionCost, STMCost);

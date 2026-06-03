@@ -17,12 +17,12 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new GashingSteel(weaponObj, SkillToken, this);
     }
 
-    private class GashingSteel : IAction, SingleTarget
+    private class GashingSteel : Action, SingleTarget
     {
         private GashingSteelSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -109,7 +109,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             GashingSteel ret = new GashingSteel(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

@@ -14,12 +14,12 @@ public abstract class Reaction
     public FocusType ReactionType { get; protected set; }
     public abstract GameObject Token { get; }
     public List<IHitBit> AffectedHitBits = new List<IHitBit>();
-    public abstract List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits);
-    public virtual void ApplyReactionToHits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    public abstract List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits);
+    public virtual void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
     {
         currHB.SetReaction(this);
         AffectedHitBits.Add(currHB);
-        Debug.Log("Affected HitBit Count after adding " + AffectedHitBits.Count);
+
     }
     public void CancelReaction()
     {

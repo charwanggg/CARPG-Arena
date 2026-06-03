@@ -4,7 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
-public class SaveAction : IAction, EndsTurn
+public class SaveAction : Action, EndsTurn
 {
     public string Name => "Save";
     public string Description { get; private set; }
@@ -29,7 +29,7 @@ public class SaveAction : IAction, EndsTurn
         }
     }
 
-    public IAction Copy()
+    public Action Copy()
     {
         return new SaveAction(Actor);
     }
@@ -38,7 +38,7 @@ public class SaveAction : IAction, EndsTurn
 
     public IInputHandler GetInputHandler()
     {
-        return new ConfirmInput();
+        return new ConfirmInput(this);
     }
 
     public void HandleInput(PlayerController pc)

@@ -13,12 +13,12 @@ public class KickSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Kick";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Kick(weaponObj, SkillToken, this);
     }
 
-    private class Kick : IAction, SingleTarget
+    private class Kick : Action, SingleTarget
     {
         private KickSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -106,7 +106,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             Kick ret = new Kick(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

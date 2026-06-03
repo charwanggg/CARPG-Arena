@@ -23,7 +23,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         HitVFX.enabled = false;
         SlashVFX.enabled = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -62,12 +62,12 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerDeclareTurn(List<IAction> _)
+    private void OnOwnerDeclareTurn(List<Action> _)
     {
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerAddAction(IAction action)
+    private void OnOwnerAddAction(Action action)
     {
         if (action is UnendingSlash us && us.IsFromSkill(this))
         {
@@ -75,7 +75,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private void OnOwnerRemoveAction(IAction action)
+    private void OnOwnerRemoveAction(Action action)
     {
         if (action is UnendingSlash us && us.IsFromSkill(this))
         {
@@ -94,7 +94,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             }
         }
     }
-    private class UnendingSlash : IAction, SingleTarget
+    private class UnendingSlash : Action, SingleTarget
     {
         private UnendingSlashSkill skillObj;
         private int stage;
@@ -227,7 +227,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             UnendingSlash ret = new UnendingSlash(weaponObj, Token, skillObj, lockedStage);

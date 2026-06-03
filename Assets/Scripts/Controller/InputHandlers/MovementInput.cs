@@ -4,7 +4,7 @@ public class MovementInput : IInputHandler, IUndoableInput
 {
     protected Movement movementaction;
     protected PlayerController pc;
-    private DotIndicator spaceIndicator;
+    protected DotIndicator dotIndicator;
     protected LineIndicator pathIndicator;
 
     public MovementInput(Movement action)
@@ -12,13 +12,17 @@ public class MovementInput : IInputHandler, IUndoableInput
         this.movementaction = action;
     }
 
-    public void SetController(PlayerController c)
+    public virtual void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
+        movementaction = (Movement) ((Action) movementaction).Copy();
+        ((Action) movementaction).InitializeInput(c);
+        
+        dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
-        spaceIndicator.Show();  
+        dotIndicator.Show();  
         pathIndicator.Show();
+       
         pathIndicator.SetLineRenderer(movementaction);
     }
 
@@ -44,7 +48,10 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s == null) return;
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
-            pc.PlayerLocksInHovered();  
+            pc.AddAction((Action) movementaction);
+            movementaction = (Movement) ((Action) movementaction).Copy();
+            ((MovementAim) movementaction).Clear();            
+            pathIndicator.SetLineRenderer(movementaction);
             return;
         } 
         else
@@ -54,12 +61,6 @@ public class MovementInput : IInputHandler, IUndoableInput
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
                 pathIndicator.SetLineRenderer(movementaction);
             }
-            
-            // if (currSpace != s && !(s.onThisSpace is Terrain))
-            // {
-            //     currSpace = s;
-            //     //s.PunchScale(1.6f);
-            // }
         }
         currSpace = null;
     }
@@ -81,7 +82,7 @@ public class MovementInput : IInputHandler, IUndoableInput
 
         if (!(s.onThisSpace is Terrain))
         {
-            spaceIndicator.MoveIndicator(s.gameObject.transform.position);
+            dotIndicator.MoveIndicator(s.gameObject.transform.position);
         }
     }
 

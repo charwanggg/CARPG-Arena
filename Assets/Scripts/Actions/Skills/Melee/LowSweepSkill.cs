@@ -13,12 +13,12 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Low Sweep";
     public float stacks { get; private set; }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new LowSweep(weaponObj, SkillToken, this);
     }
 
-    private class LowSweep : IAction, SingleTarget
+    private class LowSweep : Action, SingleTarget
     {
         private LowSweepSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -108,7 +108,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             LowSweep ret = new LowSweep(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

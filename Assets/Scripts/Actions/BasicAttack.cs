@@ -6,7 +6,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class BasicAttack : IAction, SingleTarget
+public class BasicAttack : Action, SingleTarget
 {
     public string Name => "Basic Attack";
     public GameObject Token { get; set; }
@@ -69,7 +69,7 @@ public class BasicAttack : IAction, SingleTarget
         Target = t;
     }
 
-    public IAction Copy()
+    public Action Copy()
     {
         BasicAttack baCopy = new BasicAttack(Actor, weaponObj, weaponAttack, Token);
         baCopy.TargetTargetable(this.Target);
@@ -79,11 +79,54 @@ public class BasicAttack : IAction, SingleTarget
     public bool isInputComplete => (Target != null);
     public IInputHandler GetInputHandler()
     {
+        //FollowUpAttack fua = new FollowUpAttack((Hero) Actor, )
+        Hero hero = (Hero) Actor;
+        int otherHand = weaponObj.InHand == 0 ? 1 : 0;
+        
+        if (otherHand != -1 && hero.Hands[otherHand] != null)
+        {
+            IWeapon otherWeapon = hero.Hands[otherHand];
+            if (otherWeapon.WeaponInfo.weaponType == WeaponType.Melee)
+            {
+                // if (hero.DeclaredTurn.Count > 0 && hero.DeclaredTurn[hero.DeclaredTurn.Count -1] )
+                // {
+                   
+                // }
+                FollowUpAttack fua = new FollowUpAttack(hero, otherWeapon, otherWeapon.BasicAttack, Token);
+                return new MeleeBasicInput(this, fua);
+            }
+        }
         return new SingleTargetInput(this);
     }    
     
     public void InitializeInput(PlayerController pc)
     {
         pc.DefaultInitializeInput(this);
+    }
+}
+
+public class MeleeBasicInput : SingleTargetInput
+{
+    private SingleTarget followUp;
+    public MeleeBasicInput(SingleTarget basicAttack, SingleTarget fua) : base(basicAttack)
+    {
+        followUp = fua;
+    }
+    public override void OnAltUp(Vector2 pos)
+    {
+        Action toAdd = ((Action) followUp).Copy();
+        ((SingleTarget) toAdd).TargetTargetable(currentTarget);
+        TargetIndicator.Up();
+
+        pc.AddAction(toAdd);
+    }
+
+
+    public override void OnAltDown(Vector2 pos)
+    {
+        if (currentTarget != null)
+        {
+            TargetIndicator.Down();
+        }
     }
 }

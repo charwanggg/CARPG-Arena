@@ -6,7 +6,7 @@ using UnityEngine;
 public interface ISkillObj
 {
     string SkillName { get; }
-    IAction GetSkillAction(IWeapon weapon);
+    Action GetSkillAction(IWeapon weapon);
 }
 
 public interface IReactionSkillObj

@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9433fc72b697ee24893014009ee58ad2, type: 3}
   m_Name: Green
   m_EditorClassIdentifier: Assembly-CSharp::HuskData
+  Name: Doris Dour
   Icon: {fileID: 21300000, guid: 2ddc648f8f54a9e4d959c1be9de3d8c0, type: 3}
   material: {fileID: 2100000, guid: 8324d6c96c78f9d4ea373cafde977ccd, type: 2}

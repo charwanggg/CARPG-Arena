@@ -20,12 +20,12 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new GrandArc(weaponObj, this);
     }
 
-    private class GrandArc : IAction, SingleTarget
+    private class GrandArc : Action, SingleTarget
     {
         private GrandArcSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -197,7 +197,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             GrandArc ret = new GrandArc(weaponObj, skillObj);
             ret.TargetTargetable(Target);

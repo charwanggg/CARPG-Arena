@@ -16,7 +16,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     {
         vfx.Stop();
     }
-    public IAction GetSkillAction(int i, Hero a)
+    public Action GetSkillAction(int i, Hero a)
     {
         switch (i)
         {
@@ -24,7 +24,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             default: return new AirPoisonAction(a, this);
         }
     }
-    internal class AirPoisonAction : IAction, SingleTarget
+    internal class AirPoisonAction : Action, SingleTarget
     {
         private CS_AirPoison charSkillObj;
         public string Name => "Debuff";
@@ -86,7 +86,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             pc.DefaultInitializeInput(this);
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             return null;
         }

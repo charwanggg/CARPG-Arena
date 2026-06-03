@@ -6,9 +6,9 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class FollowUpAttack : IAction, SingleTarget
+public class FollowUpAttack : Action, SingleTarget, InstantResolution
 {
-    public string Name => "Basic Attack";
+    public string Name => "Follow-Up Attack";
     public GameObject Token { get; set; }
     public WeaponData weaponData { get; private set; }
     public string Description
@@ -20,7 +20,7 @@ public class FollowUpAttack : IAction, SingleTarget
             return "";
         }
     }
-    public int ActionCost => weaponData.baActionCount;
+    public int ActionCost => weaponData.baActionCount - 1;
     public int STMCost => 10;
     public int TargetRange => weaponObj.Range;
     public bool IsAttack => true;
@@ -41,7 +41,7 @@ public class FollowUpAttack : IAction, SingleTarget
             return _bits;
         }
     }
-    public FollowUpAttack(IActor a, IWeapon weapon, WeaponAttack wa, GameObject t)
+    public FollowUpAttack(Hero a, IWeapon weapon, WeaponAttack wa, GameObject t)
     {
         Actor = a;
         weaponObj = weapon;
@@ -69,9 +69,9 @@ public class FollowUpAttack : IAction, SingleTarget
         Target = t;
     }
 
-    public IAction Copy()
+    public Action Copy()
     {
-        BasicAttack baCopy = new BasicAttack(Actor, weaponObj, weaponAttack, Token);
+        FollowUpAttack baCopy = new FollowUpAttack((Hero)Actor, weaponObj, weaponAttack, Token);
         baCopy.TargetTargetable(this.Target);
         return baCopy;
     }
@@ -82,6 +82,15 @@ public class FollowUpAttack : IAction, SingleTarget
         return null;
     }    
     public void InitializeInput(PlayerController pc)
+    {
+        
+    }
+
+    public void InstantResolve()
+    {
+        Actor.ghost.AddFollowUpAttackStack();
+    }
+    public void Undo()
     {
         
     }

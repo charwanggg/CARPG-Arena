@@ -2,14 +2,14 @@ using System.Collections;
 using UnityEngine;
 public class SingleTargetInput : IInputHandler
 {
-    protected SingleTarget action;
+    protected Action action;
     protected PlayerController pc;
     protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
     protected RingIndicator TargetIndicator;
     protected ITargetable currentTarget;
     public SingleTargetInput(SingleTarget action)
     {
-        this.action = action;
+        this.action = (Action) action;
         TargetType = 1;
     }
 
@@ -34,7 +34,6 @@ public class SingleTargetInput : IInputHandler
         }
     }
 
-
     public virtual void OnMouseDown(Vector2 pos)
     {
         if (currentTarget != null)
@@ -45,9 +44,10 @@ public class SingleTargetInput : IInputHandler
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        action.TargetTargetable(currentTarget);
+        Action added = action.Copy();
+        ((SingleTarget)added).TargetTargetable(currentTarget);
         TargetIndicator.Up();
-        pc.PlayerLocksInHovered();
+        pc.AddAction(added);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {

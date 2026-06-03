@@ -20,7 +20,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -59,12 +59,12 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerDeclareTurn(List<IAction> _)
+    private void OnOwnerDeclareTurn(List<Action> _)
     {
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerAddAction(IAction action)
+    private void OnOwnerAddAction(Action action)
     {
         if (action is StellarBlitz sb && sb.IsFromSkill(this))
         {
@@ -72,7 +72,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private void OnOwnerRemoveAction(IAction action)
+    private void OnOwnerRemoveAction(Action action)
     {
         if (action is StellarBlitz sb && sb.IsFromSkill(this))
         {
@@ -91,7 +91,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 }
             }
         }
-    private class StellarBlitz : IAction, SingleTarget
+    private class StellarBlitz : Action, SingleTarget
     {
         private StellarBlitzSkill skillObj;
         private int stage;
@@ -217,7 +217,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             StellarBlitz ret = new StellarBlitz(weaponObj, Token, skillObj, lockedStage);

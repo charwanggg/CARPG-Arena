@@ -16,12 +16,12 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public AnimationCurve blendCurve;
     public string SkillName => "Hydrabane";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Hydrabane(weaponObj, this);
     }
 
-    private class Hydrabane : IAction, SingleTarget
+    private class Hydrabane : Action, SingleTarget
     {
         private HydrabaneSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -147,7 +147,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             Hydrabane ret = new Hydrabane(weaponObj, skillObj);
             ret.TargetTargetable(Target);

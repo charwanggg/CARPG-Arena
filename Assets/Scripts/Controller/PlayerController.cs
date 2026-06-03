@@ -16,7 +16,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
     [SerializeField] private bool isEnabled;
-    private IAction currAction => AssignedCharacter.HoveredAction;
+    private Action currAction;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
@@ -43,12 +43,7 @@ public class PlayerController : MonoBehaviour
     {
         playerCanvas.InitializeCanvas();
         playerCamera.Initialize(AssignedCharacter);
-        AssignedCharacter.OnHoverAction += (a) => {
-            im.HideAll();
-            a.InitializeInput(this);
-            currActionInput = a?.GetInputHandler();
-            currActionInput?.SetController(this);
-        };
+
         im.HideAll();
         ghost = AssignedCharacter.ghost;
 
@@ -117,15 +112,13 @@ public class PlayerController : MonoBehaviour
                     if (AssignedCharacter.DeclaredTurn.Count == 0) return;
                     AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
                     im.HideAll();
-                    AssignedCharacter.HoverAction(AssignedCharacter.HoveredAction.Copy());
-                    if (currAction != null)
-                    {    
-                        currAction.InitializeInput(this);
-                    }       
+                    SetUpInput();    
                 } 
                 else if (AssignedCharacter.CurrState == PCState.Reacting)
                 {
-                    AssignedCharacter.RefundReaction();
+                    if (AssignedCharacter.DeclaredReactions.Count == 0) return;
+                    Reaction removed = AssignedCharacter.RefundReaction();
+                    playerCanvas.ReactionCanvas.Select(removed.AffectedHitBits[0]);
                 }
                 
             }
@@ -191,6 +184,7 @@ public class PlayerController : MonoBehaviour
 
         input.Player.Zoom.performed += ctx =>
         {
+            if (isPointerOverGameObject) return;
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
             playerCamera.HandleZoom(zoomAmount.y);
         };
@@ -214,7 +208,7 @@ public class PlayerController : MonoBehaviour
     {
         pcInputMode = (PCInputMode) i;
     }
-    public void DefaultInitializeInput(IAction action)
+    public void DefaultInitializeInput(Action action)
     {
         HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
         defaultIndicator.Reset();  
@@ -241,14 +235,18 @@ public class PlayerController : MonoBehaviour
         im.gameObject.SetActive(b);
     }
 
-    public void OnAbilityPressed(IAction a)
+    public void OnAbilityPressed(Action a)
     {
+        currAction = a;
+        currActionInput = a.GetInputHandler();
         im.HideAll();
-        AssignedCharacter.HoverAction(a);
-        if (currAction != null)
-        {    
-            currAction.InitializeInput(this);
-        }
+        SetUpInput();
+    }
+
+    private void SetUpInput()
+    {
+        currAction.InitializeInput(this);
+        currActionInput?.SetController(this);
     }
 
     public void OnAbilityPressed(int id)
@@ -266,6 +264,7 @@ public class PlayerController : MonoBehaviour
         currReaction = reaction;
         Debug.Log("Reaction: " + reaction);
         AssignedCharacter.DeclareReaction(currReactingTo, reaction);
+        playerCanvas.ReactionCanvas.SelectNextNotReacted();
         if (currReaction is IHandlesInput h)
         {
             currActionInput = h.GetInputHandler();
@@ -299,11 +298,11 @@ public class PlayerController : MonoBehaviour
 
     public void CancelHoveredAction()
     {
-        AssignedCharacter.CancelHoverAction();
-        if (currAction is ICustomUI)
-        {
-            ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
-        }
+        currActionInput = null;
+        // if (currAction is ICustomUI)
+        // {
+        //     ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
+        // }
         im.HideAll();
         im.ResetAll();
     }
@@ -318,25 +317,23 @@ public class PlayerController : MonoBehaviour
     {
         if (AssignedCharacter.CurrState == PCState.Acting)
         {
-            if (currAction.isInputComplete)
-            {
-                AssignedCharacter.LockInHoveredAction();
-            }
         }
         else if (AssignedCharacter.CurrState == PCState.Reacting)
         {
-            if ((currReaction is IHandlesInput && ((IHandlesInput)currReaction).isInputComplete) ||
-            !(currAction is IHandlesInput))
-            {
-                // if (currAction is ICustomUI)
-                // {
-                //     ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
-                // }
-                
-            }
             currActionInput = null;
             im.HideAll();
         }
+    }
+
+    public void CompleteInput()
+    {
+        currActionInput = null;
+        im.HideAll();
+    }
+
+    public void AddAction(Action action)
+    {
+        AssignedCharacter.DeclareAction(action);
     }
 
     private bool playerUIopen = true;

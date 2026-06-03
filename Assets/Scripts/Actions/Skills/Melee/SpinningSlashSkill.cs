@@ -21,7 +21,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -46,7 +46,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class SpinningSlash : IAction, SingleTarget
+    private class SpinningSlash : Action, SingleTarget
     {
         private SpinningSlashSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -135,7 +135,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
             SpinningSlash ret = new SpinningSlash(weaponObj, skillObj);
             ret.TargetTargetable(Target);

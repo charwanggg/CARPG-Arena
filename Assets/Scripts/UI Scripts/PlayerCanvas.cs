@@ -39,7 +39,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Transform turnDeclarationContent;
     [SerializeField] private CustomHorizontalLayout chl;
     [SerializeField] private GameObject turnDeclaration;
-    [SerializeField] private ReactionCanvas reactionCanvas;
+    [SerializeField] public ReactionCanvas ReactionCanvas;
     [SerializeField] private Camera thisCamera;
     [SerializeField] private GameObject addTrail;
     [SerializeField] private GameObject removalBurst;
@@ -121,12 +121,12 @@ public class PlayerCanvas : MonoBehaviour
 
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
-            reactionCanvas.gameObject.SetActive(true);
-            reactionCanvas.InitiailzeReactionCanvas(a);
+            ReactionCanvas.gameObject.SetActive(true);
+            ReactionCanvas.InitiailzeReactionCanvas(a);
         };
         AssignedCharacter.OnDeclareReaction += (a) =>
         {
-            reactionCanvas.gameObject.SetActive(false);
+            ReactionCanvas.gameObject.SetActive(false);
         };
         DuelManager.Instance.OnActionOrderChanged += (a) =>
         {
@@ -148,7 +148,7 @@ public class PlayerCanvas : MonoBehaviour
 
         ownerNameCard.ActionCountContainer.InitializeActionCountContainer(AssignedCharacter);
 
-        pc.AssignedCharacter.OnHoverAction += (a) => cancelButton.Open();
+        //pc.AssignedCharacter.OnHoverAction += (a) => cancelButton.Open();
         pc.AssignedCharacter.OnDeclareTurn += (a) => cancelButton.Close();
         pc.AssignedCharacter.OnDeclareReaction += (a) => cancelButton.Close();
         cancelButton.Close();
@@ -298,7 +298,7 @@ public class PlayerCanvas : MonoBehaviour
     }
 
     Dictionary<GameObject, AddTokenTrail> tokenToTrail;
-    public void AddTurnDeclaration(IAction a)
+    public void AddTurnDeclaration(Action a)
     {
         if (a.Token == null)
         {
@@ -337,7 +337,7 @@ public class PlayerCanvas : MonoBehaviour
     public void UpdateTurnDeclaration()
     {
         ClearTurnDeclaration();
-        foreach (IAction a in AssignedCharacter.DeclaredTurn)
+        foreach (Action a in AssignedCharacter.DeclaredTurn)
         {
             AddTurnDeclaration(a);
         }

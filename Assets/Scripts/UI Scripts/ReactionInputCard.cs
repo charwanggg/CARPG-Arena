@@ -11,15 +11,17 @@ public class ReactionInputCard : MonoBehaviour
 
     [Header("Prefabs")]
     [SerializeField] private ReactionHitToken emptyReactSquare;
-    private IAction action;
+    private ReactionCanvas rc;
+    private Action action;
     private PlayerController pc;
-    private List<ReactionHitToken> reactSquares;
-    public void InitializeReactionInput(IAction a, PlayerController p)
+    public List<ReactionHitToken> reactHitTokens;
+    public void InitializeReactionInput(Action a, PlayerController p, ReactionCanvas r)
     {
         action = a;
         pc = p;
+        rc = r;
         int i = 0;
-        reactSquares = new List<ReactionHitToken>();
+        reactHitTokens = new List<ReactionHitToken>();
         foreach (IActionBit bit in action.Bits)
         {
             if (bit is IHitBit hb)
@@ -31,8 +33,8 @@ public class ReactionInputCard : MonoBehaviour
                     rht.isPhantom = true;
                 }
 
-                reactSquares.Add(rht);
-                rht.Initialize(p, hb);
+                reactHitTokens.Add(rht);
+                rht.Initialize(p, hb, rc);
 
                 int ind = i;
                 hb.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
@@ -43,21 +45,22 @@ public class ReactionInputCard : MonoBehaviour
         Instantiate(action.Token, attackContainer);
     }
 
-    public void SetFirstActive()
+    public void DeselectAll()
     {
-        if (reactSquares.Count > 0)
+        foreach (ReactionHitToken rht in reactHitTokens)
         {
-            //reactSquares.ElementAt(0).OnClick();
+            rht.Deselect();
         }
     }
+
 
     public void UpdateReactionInputBox(int ind, Reaction r)
     {
         if (ReferenceEquals(r.Reactor, pc.AssignedCharacter))
         {
-            GameObject g = Instantiate(r.Token, reactSquares.ElementAt(ind).transform);
+            GameObject g = Instantiate(r.Token, reactHitTokens.ElementAt(ind).transform);
             g.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
-            reactSquares.ElementAt(ind).Insert(g);
+            reactHitTokens.ElementAt(ind).Insert(g);
         }
     }
 
@@ -65,7 +68,7 @@ public class ReactionInputCard : MonoBehaviour
     {
         if (ReferenceEquals(r.Reactor, pc.AssignedCharacter))
         {
-            reactSquares.ElementAt(ind).RemoveReactToken();
+            reactHitTokens.ElementAt(ind).RemoveReactToken();
         }
     }
 }

@@ -1,12 +1,15 @@
+using System;
 using System.Collections;
 using UnityEngine;
 public class AxialDirectionInput : IInputHandler
 {
-    private AxialAiming action;
+    protected AxialAiming axialAim;
+    protected Action action;
     protected PlayerController pc;
-    public AxialDirectionInput(AxialAiming action)
+    public AxialDirectionInput(AxialAiming axial)
     {
-        this.action = action;
+        this.axialAim = axial;
+        action = (Action) axial;
     }
 
     protected AOEBuilderIndicator AOEIndicator;
@@ -25,8 +28,9 @@ public class AxialDirectionInput : IInputHandler
     private Vector2Int currDir;
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        action.TargetDirection(currDir);
-        pc.PlayerLocksInHovered();
+        Action toAdd = action.Copy();
+        ((AxialAiming) toAdd).TargetDirection(currDir);
+        pc.AddAction(toAdd);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {

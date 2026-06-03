@@ -44,7 +44,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         }
         
         
-        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
         {
             return new IHitBit[] { currHB }.ToList();
         }

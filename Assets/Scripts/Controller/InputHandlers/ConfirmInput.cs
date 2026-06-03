@@ -2,11 +2,11 @@ using System.Collections;
 using UnityEngine;
 public class ConfirmInput : IInputHandler
 {
-
+    protected Action action;
     private PlayerController pc;
-    public ConfirmInput()
+    public ConfirmInput(Action a)
     {
-        
+        action = a;
     }
 
     public void SetController(PlayerController c)
@@ -15,7 +15,8 @@ public class ConfirmInput : IInputHandler
     }
     public virtual void OnMouseDown(Vector2 pos)
     {
-        pc.PlayerLocksInHovered();
+        Action toAdd = action.Copy();
+        pc.AddAction(action);
     }
 
     public virtual void OnMouseUp(Vector2 pos)

@@ -17,12 +17,12 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
-        return new BladeBeam(weaponObj, SkillToken, this);
+        return new BladeBeam(weaponObj, this);
     }
 
-    private class BladeBeam : IAction, SingleTarget
+    private class BladeBeam : Action, SingleTarget
     {
         private BladeBeamSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -70,7 +70,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 _bits.Add(hb);
             }
         }
-        internal BladeBeam(IWeapon wObj, GameObject t, BladeBeamSkill skObj)
+        internal BladeBeam(IWeapon wObj, BladeBeamSkill skObj)
         {
             Actor = wObj.Owner;
             weaponObj = wObj;
@@ -113,10 +113,9 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public Action Copy()
         {
-            BladeBeam ret = new BladeBeam(weaponObj, Token, skillObj);
-            ret.TargetTargetable(Target);
+            BladeBeam ret = new BladeBeam(weaponObj, skillObj);
             return ret;
         }
 

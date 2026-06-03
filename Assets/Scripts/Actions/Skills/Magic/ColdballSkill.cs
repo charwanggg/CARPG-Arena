@@ -13,12 +13,12 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject ColdballPrefab;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Coldball";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new Coldball(weaponObj, SkillToken, this);
     }
 
-    private class Coldball : IAction, SingleTarget
+    private class Coldball : Action, SingleTarget
     {
         private ColdballSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -164,7 +164,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             Coldball ret = new Coldball(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);

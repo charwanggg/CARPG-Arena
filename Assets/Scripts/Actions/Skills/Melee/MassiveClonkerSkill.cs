@@ -12,12 +12,12 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Massive Clonker";
 
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public Action GetSkillAction(IWeapon weaponObj)
     {
         return new MassiveClonker(weaponObj, SkillToken, this);
     }
 
-    private class MassiveClonker : IAction, SingleTarget
+    private class MassiveClonker : Action, SingleTarget
     {
         private MassiveClonkerSkill skillObj;
         public string Name => skillObj.SkillName;
@@ -106,7 +106,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public Action Copy()
         {
             MassiveClonker ret = new MassiveClonker(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
