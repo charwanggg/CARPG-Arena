@@ -32,7 +32,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
     private int CurrentActionCost => totalCasts >= CastsBeforeReduction ? RActionCost : BActionCost;
     private int CurrentStmCost => totalCasts >= CastsBeforeReduction ? RStmCost : BStmCost;
 
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -74,12 +74,12 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerDeclareTurn(List<Action> _)
+    private void OnOwnerDeclareTurn(List<SimpleAction> _)
     {
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerAddAction(Action action)
+    private void OnOwnerAddAction(SimpleAction action)
     {
         if (action is WildBarrage wb && wb.IsFromSkill(this))
         {
@@ -87,7 +87,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private void OnOwnerRemoveAction(Action action)
+    private void OnOwnerRemoveAction(SimpleAction action)
     {
         if (action is WildBarrage wb && wb.IsFromSkill(this))
         {
@@ -112,21 +112,21 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         totalCasts++;
     }
 
-    private class WildBarrage : Action, SingleTarget
+    private class WildBarrage : SimpleAction, SingleTarget
     {
         private readonly WildBarrageSkill skillObj;
         private readonly int actionCost;
         private readonly int stmCost;
         private int stage;
 
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => actionCost;
-        public int STMCost => stmCost;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
-        public bool IsAttack => true;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => actionCost;
+        public override int STMCost => stmCost;
+        public override int TargetRange => weaponObj.WeaponInfo.Range;
+        public override bool IsAttack => true;
 
-        public string Description
+        public override string Description
         {
             get
             {
@@ -137,11 +137,11 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         private float AD => weaponObj.ATK;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
 
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -192,7 +192,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             return ReferenceEquals(skillObj, sk);
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -231,7 +231,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             WildBarrage ret = new WildBarrage(weaponObj, Token, skillObj, lockedStage, ActionCost, STMCost);
@@ -239,14 +239,15 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             return ret;
         }
 
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return null;
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

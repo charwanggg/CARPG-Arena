@@ -17,22 +17,22 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new BladeBeam(weaponObj, this);
     }
 
-    private class BladeBeam : Action, SingleTarget
+    private class BladeBeam : SimpleAction, SingleTarget
     {
         private BladeBeamSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 5;
-        public int STMCost => 25;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 5;
+        public override int STMCost => 25;
         private float damagePerHit => weaponObj.AD * 0.7f;
-        public int TargetRange => 9;
-        public bool IsAttack => true;
-        public string Description
+        public override int TargetRange => 9;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -42,10 +42,10 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -77,7 +77,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -113,21 +113,22 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             BladeBeam ret = new BladeBeam(weaponObj, skillObj);
             return ret;
         }
 
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

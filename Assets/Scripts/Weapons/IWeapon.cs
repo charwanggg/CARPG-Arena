@@ -27,6 +27,6 @@ public interface IWeapon
     IReadOnlyList<ISkillObj> SkillObjs { get; }
     IReadOnlyList<IReactionSkillObj> ReactionSkillObjs {get; }
     public void AddSkill(GameObject g);
-    Action GetAction(int i);
+    SimpleAction GetAction(int i);
     Reaction GetReaction(int i);
 }

@@ -284,9 +284,9 @@ public class CameraWrapper : MonoBehaviour
     void HandleCameraWork(IResolvable r)
     {
         List<Vector3> locations = new List<Vector3>();
-        if (r is Action)
+        if (r is SimpleAction)
         {
-            Action a = (Action)r;
+            SimpleAction a = (SimpleAction)r;
             locations.Add(BattleField.Instance.BoardToWorldSpace(a.Actor.BoardPosition));
         }
         if (r is Movement)

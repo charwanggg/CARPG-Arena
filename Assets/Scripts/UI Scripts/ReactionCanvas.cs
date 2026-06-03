@@ -19,7 +19,7 @@ public class ReactionCanvas : MonoBehaviour
     [SerializeField] private RectTransform ReactorHalf;
     [SerializeField] private RectTransform AttackerHalf;
     [SerializeField] private GameObject lockInButton;
-    private List<Action> currTurn;
+    private List<SimpleAction> currTurn;
     private List<ReactionInputCard> reactionInputCards;
     private int currHitInd;
 
@@ -38,7 +38,7 @@ public class ReactionCanvas : MonoBehaviour
     }
 
 
-    public void InitiailzeReactionCanvas(List<Action> turn)
+    public void InitiailzeReactionCanvas(List<SimpleAction> turn)
     {
         currTurn = turn;
         ClearChildren();
@@ -146,7 +146,7 @@ public class ReactionCanvas : MonoBehaviour
         }
     }
 
-    private IEnumerator ReactionIntializationCoroutine(List<Action> turn)
+    private IEnumerator ReactionIntializationCoroutine(List<SimpleAction> turn)
     {
 
         ReactorHalf.gameObject.SetActive(true);
@@ -196,7 +196,7 @@ public class ReactionCanvas : MonoBehaviour
         ReactorHalf.anchoredPosition = reactorEnd;
 
         reactionInputCards = new List<ReactionInputCard>();
-        foreach (Action action in turn)
+        foreach (SimpleAction action in turn)
         {
             bool needToReact = false;
             foreach (IActionBit b in action.Bits)

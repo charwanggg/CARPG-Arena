@@ -12,22 +12,22 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Headbutt";
 
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new Headbutt(weaponObj, SkillToken, this);
     }
 
-    private class Headbutt : Action, SingleTarget
+    private class Headbutt : SimpleAction, SingleTarget
     {
         private HeadbuttSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 20;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 20;
         private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
-        public int TargetRange => 1;
-        public bool IsAttack => true;
-        public string Description
+        public override int TargetRange => 1;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -37,10 +37,10 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -70,7 +70,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -110,18 +110,18 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             Headbutt ret = new Headbutt(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public void InitializeInput(PlayerController pc)
+        public override bool isInputComplete => (Target != null);
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
@@ -153,3 +153,4 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

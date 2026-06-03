@@ -12,10 +12,10 @@ public class ReactionInputCard : MonoBehaviour
     [Header("Prefabs")]
     [SerializeField] private ReactionHitToken emptyReactSquare;
     private ReactionCanvas rc;
-    private Action action;
+    private SimpleAction action;
     private PlayerController pc;
     public List<ReactionHitToken> reactHitTokens;
-    public void InitializeReactionInput(Action a, PlayerController p, ReactionCanvas r)
+    public void InitializeReactionInput(SimpleAction a, PlayerController p, ReactionCanvas r)
     {
         action = a;
         pc = p;

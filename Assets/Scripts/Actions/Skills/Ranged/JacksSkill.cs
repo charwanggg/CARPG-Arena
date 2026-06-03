@@ -16,21 +16,21 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new Jacks(weaponObj, this);
     }
 
-    private class Jacks : Action, Movement, MovementAim
+    private class Jacks : SimpleAction, Movement, MovementAim
     {
         private JacksSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int TargetRange => ((Hero)Actor).MoveSpeed;
-        public int ActionCost => 1;
-        public int STMCost => 15;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int TargetRange => ((Hero)Actor).MoveSpeed;
+        public override int ActionCost => 1;
+        public override int STMCost => 15;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -42,7 +42,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private float damage => 5; 
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public int spacesLeft => mhelper.SpacesLeft;
         public Vector2Int Destination => mhelper.Destination;
         public List<Vector2Int> path
@@ -60,7 +60,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
         private MovementHelper mhelper;
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -91,7 +91,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
             mhelper = new MovementHelper(Actor, ((Hero)Actor).MoveSpeed);
             AmimationMoveSpeed = (((Hero)Actor).MoveSpeed) * 5f / 3f;
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -133,18 +133,18 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
 
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             Jacks ret = new Jacks(weaponObj, skillObj);
             return ret;
         }
 
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
             return new MovementInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
@@ -202,3 +202,4 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

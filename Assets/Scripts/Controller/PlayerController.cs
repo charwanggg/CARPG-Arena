@@ -16,7 +16,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
     [SerializeField] private bool isEnabled;
-    private Action currAction;
+    private SimpleAction currAction;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
@@ -208,7 +208,7 @@ public class PlayerController : MonoBehaviour
     {
         pcInputMode = (PCInputMode) i;
     }
-    public void DefaultInitializeInput(Action action)
+    public void DefaultInitializeInput(SimpleAction action)
     {
         HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
         defaultIndicator.Reset();  
@@ -235,7 +235,7 @@ public class PlayerController : MonoBehaviour
         im.gameObject.SetActive(b);
     }
 
-    public void OnAbilityPressed(Action a)
+    public void OnAbilityPressed(SimpleAction a)
     {
         currAction = a;
         currActionInput = a.GetInputHandler();
@@ -331,7 +331,7 @@ public class PlayerController : MonoBehaviour
         im.HideAll();
     }
 
-    public void AddAction(Action action)
+    public void AddAction(SimpleAction action)
     {
         AssignedCharacter.DeclareAction(action);
     }

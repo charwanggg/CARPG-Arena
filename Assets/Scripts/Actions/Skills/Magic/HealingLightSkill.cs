@@ -21,7 +21,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -41,16 +41,16 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class HealingLight : Action, SingleTarget
+    private class HealingLight : SimpleAction, SingleTarget
     {
         private HealingLightSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 3;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 3;
+        public override int STMCost => 25;
+        public override int TargetRange => weaponObj.Range;
+        public override bool IsAttack => false;
+        public override string Description
         {
             get
             {
@@ -60,10 +60,10 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -85,7 +85,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -121,23 +121,24 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             HealingLight ret = new HealingLight(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             SingleTargetInput sti = new SingleTargetInput(this);
             sti.SetTargetType(2);
             return sti;
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

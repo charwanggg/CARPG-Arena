@@ -16,7 +16,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     {
         vfx.Stop();
     }
-    public Action GetSkillAction(int i, Hero a)
+    public SimpleAction GetSkillAction(int i, Hero a)
     {
         switch (i)
         {
@@ -24,20 +24,20 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             default: return new AirPoisonAction(a, this);
         }
     }
-    internal class AirPoisonAction : Action, SingleTarget
+    internal class AirPoisonAction : SimpleAction, SingleTarget
     {
         private CS_AirPoison charSkillObj;
-        public string Name => "Debuff";
-        public string Description => "";
-        public int ActionCost => 2;
-        public int STMCost => 20;
-        public bool IsAttack => false;
-        public int TargetRange => 3;
-        public IActor Actor { get; private set; }
+        public override string Name => "Debuff";
+        public override string Description => "";
+        public override int ActionCost => 2;
+        public override int STMCost => 20;
+        public override bool IsAttack => false;
+        public override int TargetRange => 3;
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
-        public GameObject Token => charSkillObj.Token;
+        public override GameObject Token => charSkillObj.Token;
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {   
@@ -52,7 +52,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         }
 
 
-         public IEnumerator ResolveCoroutine
+         public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -76,17 +76,17 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             }
         }
 
-        public bool isInputComplete => Target != null;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => Target != null;
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             return null;
         }
@@ -183,3 +183,4 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         
     }
 }
+

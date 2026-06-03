@@ -5,17 +5,17 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : Action, Movement, MovementAim
+public class MoveAction : SimpleAction, Movement, MovementAim
 {
     //IACTION
-    public string Name => "Move";
-    public string Description { get; private set; }
-    public int ActionCost => 1;
-    public int STMCost => 0;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
+    public override string Name => "Move";
+    public override string Description { get; }
+    public override int ActionCost => 1;
+    public override int STMCost => 0;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public IActor Actor { get; private set; }
+    public override IActor Actor { get; }
     public Vector2Int Destination => mhelper.Destination;
 
     public List<Vector2Int> path
@@ -43,7 +43,7 @@ public class MoveAction : Action, Movement, MovementAim
         moves = new List<MoveBit>();
         mhelper = new MovementHelper(a, a.MoveSpeed);
     }
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -55,9 +55,9 @@ public class MoveAction : Action, Movement, MovementAim
             return ret;
         }
     }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public Action Copy()
+    public override SimpleAction Copy()
     {
         MoveAction copy = new MoveAction((Hero) Actor);
         // foreach (IActionBit b in Bits)
@@ -67,12 +67,12 @@ public class MoveAction : Action, Movement, MovementAim
         return copy;
     }
 
-    public bool isInputComplete => true;
-    public IInputHandler GetInputHandler()
+    public override bool isInputComplete => true;
+    public override IInputHandler GetInputHandler()
     {
         return new MovementInput(this);
     }
-    public void InitializeInput(PlayerController pc)
+    public override void InitializeInput(PlayerController pc)
     {
         
     }
@@ -100,7 +100,7 @@ public class MoveAction : Action, Movement, MovementAim
         mhelper.AddBonusSpaces(bonus);
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -146,3 +146,4 @@ public class MoveAction : Action, Movement, MovementAim
         }
     }
 }
+

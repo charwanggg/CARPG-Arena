@@ -12,8 +12,8 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     [SerializeField] private UnderlineButton reactButton;
     public bool IsActionCard => isAction;
     private bool isAction;
-    public Action SkillAction => skillAction;
-    private Action skillAction;
+    public SimpleAction SkillAction => skillAction;
+    private SimpleAction skillAction;
     public Reaction SkillReaction => skillReaction;
     private Reaction skillReaction;
     private PlayerController playerController;

@@ -298,7 +298,7 @@ public class PlayerCanvas : MonoBehaviour
     }
 
     Dictionary<GameObject, AddTokenTrail> tokenToTrail;
-    public void AddTurnDeclaration(Action a)
+    public void AddTurnDeclaration(SimpleAction a)
     {
         if (a.Token == null)
         {
@@ -337,7 +337,7 @@ public class PlayerCanvas : MonoBehaviour
     public void UpdateTurnDeclaration()
     {
         ClearTurnDeclaration();
-        foreach (Action a in AssignedCharacter.DeclaredTurn)
+        foreach (SimpleAction a in AssignedCharacter.DeclaredTurn)
         {
             AddTurnDeclaration(a);
         }

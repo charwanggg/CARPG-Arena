@@ -16,21 +16,21 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Battle Scream";
     void Awake() { }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new BattleScream(weaponObj, SkillToken, this);
     }
 
-    private class BattleScream : Action, InstantResolution
+    private class BattleScream : SimpleAction, InstantResolution
     {
         private BattleScreamSKill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 25;
-        public int TargetRange => 0;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 25;
+        public override int TargetRange => 0;
+        public override bool IsAttack => false;
+        public override string Description
         {
             get
             {
@@ -41,10 +41,10 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         private IActor buffTarget => Actor;
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -58,7 +58,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             weaponObj = wObj;
             skillObj = skObj;
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -85,13 +85,13 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             Actor.ghost.ReceiveBuff(buff);
             Actor.ghost.ReceiveBuff(wcib);
         }
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             return new BattleScream(weaponObj, Token, skillObj);
         }
-        public bool isInputComplete => true;
+        public override bool isInputComplete => true;
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return null;
         }
@@ -102,7 +102,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             InstantResolveBuff = null;
         }
         public void HandleInput(PlayerController pc) { }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
@@ -178,7 +178,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override bool AffectsAction(Action a)
+        public override bool AffectsAction(SimpleAction a)
         {
             return a is MoveAction || a is SprintAction 
             || a is JumpMoveAction || a is JumpSprintAction;
@@ -203,3 +203,4 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         }
     }
 }
+

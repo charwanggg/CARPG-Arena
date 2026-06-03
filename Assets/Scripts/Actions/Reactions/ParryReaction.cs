@@ -26,7 +26,7 @@ public class ParryReaction : Reaction
 
     }
 
-    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
         return new IHitBit[] { currHB }.ToList();
     }

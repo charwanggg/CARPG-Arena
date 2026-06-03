@@ -33,7 +33,7 @@ public abstract class Buff
 
 public abstract class ActionAffectingBuff : Buff
 {
-    public abstract bool AffectsAction(Action a);
+    public abstract bool AffectsAction(SimpleAction a);
 }
 
 public abstract class ReactionActionCountAffectingBuff : Buff

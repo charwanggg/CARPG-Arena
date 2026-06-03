@@ -17,22 +17,22 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new GashingSteel(weaponObj, SkillToken, this);
     }
 
-    private class GashingSteel : Action, SingleTarget
+    private class GashingSteel : SimpleAction, SingleTarget
     {
         private GashingSteelSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 3;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 3;
         private float damage => weaponObj.ATK * 1.5f;
-        public int TargetRange => weaponObj.Range;
-        public int STMCost => 20;
-        public bool IsAttack => true;
-        public string Description
+        public override int TargetRange => weaponObj.Range;
+        public override int STMCost => 20;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -42,10 +42,10 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -75,7 +75,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -109,18 +109,18 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             GashingSteel ret = new GashingSteel(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
@@ -188,3 +188,4 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         
     }
 }
+

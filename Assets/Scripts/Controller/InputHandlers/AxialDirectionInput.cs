@@ -4,12 +4,12 @@ using UnityEngine;
 public class AxialDirectionInput : IInputHandler
 {
     protected AxialAiming axialAim;
-    protected Action action;
+    protected SimpleAction action;
     protected PlayerController pc;
     public AxialDirectionInput(AxialAiming axial)
     {
         this.axialAim = axial;
-        action = (Action) axial;
+        action = (SimpleAction) axial;
     }
 
     protected AOEBuilderIndicator AOEIndicator;
@@ -28,7 +28,7 @@ public class AxialDirectionInput : IInputHandler
     private Vector2Int currDir;
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        Action toAdd = action.Copy();
+        SimpleAction toAdd = action.Copy();
         ((AxialAiming) toAdd).TargetDirection(currDir);
         pc.AddAction(toAdd);
     }

@@ -42,7 +42,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
             ReactionType = FocusType.Dodge;
         }
 
-        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
+        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
         {
             int startIndex = bits.IndexOf(currHB);
             if (startIndex == -1) return new List<IHitBit>();
@@ -50,7 +50,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
             return affected;
         }
 
-        public override void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
+        public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
         {
             AffectedHitBits = GetListOfAffectedBits(currHB, actions, bits);
             foreach (IHitBit hb in AffectedHitBits)

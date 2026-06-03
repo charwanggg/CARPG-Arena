@@ -20,7 +20,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         if (!subscribed)
         {
@@ -59,12 +59,12 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerDeclareTurn(List<Action> _)
+    private void OnOwnerDeclareTurn(List<SimpleAction> _)
     {
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerAddAction(Action action)
+    private void OnOwnerAddAction(SimpleAction action)
     {
         if (action is StellarBlitz sb && sb.IsFromSkill(this))
         {
@@ -72,7 +72,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private void OnOwnerRemoveAction(Action action)
+    private void OnOwnerRemoveAction(SimpleAction action)
     {
         if (action is StellarBlitz sb && sb.IsFromSkill(this))
         {
@@ -91,17 +91,17 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 }
             }
         }
-    private class StellarBlitz : Action, SingleTarget
+    private class StellarBlitz : SimpleAction, SingleTarget
     {
         private StellarBlitzSkill skillObj;
         private int stage;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 15;
-        public int TargetRange => weaponObj.WeaponInfo.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 15;
+        public override int TargetRange => weaponObj.WeaponInfo.Range;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -112,11 +112,11 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         private float AD => weaponObj.AD;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -177,7 +177,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             return ReferenceEquals(skillObj, sk);
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -217,22 +217,23 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
             StellarBlitz ret = new StellarBlitz(weaponObj, Token, skillObj, lockedStage);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

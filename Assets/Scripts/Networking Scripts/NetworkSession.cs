@@ -112,7 +112,7 @@ public class NetworkSession : MonoBehaviour
 
     // ----------- Turn lock submission & handling -----------
 
-    public void SubmitTurnLock(List<Action> actions, int duelID)
+    public void SubmitTurnLock(List<SimpleAction> actions, int duelID)
     {
         if (!IsConnected)
         {

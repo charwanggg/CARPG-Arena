@@ -2,23 +2,23 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-public class JumpAction : Action
+public class JumpAction : SimpleAction
 {
-    public string Name => "Jump";
-    public string Description { get; private set; }
-    public int ActionCost => 1;
-    public int STMCost => 0;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
-    public IActor Actor { get; private set; }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override string Name => "Jump";
+    public override string Description { get; }
+    public override int ActionCost => 1;
+    public override int STMCost => 0;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
+    public override IActor Actor { get; }
+    public override GameObject Token => TokenManager.Instance.MoveToken;
 
     public JumpAction(IActor a)
     {
         Actor = a;
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -27,14 +27,14 @@ public class JumpAction : Action
         }
     }
 
-    public Action Copy()
+    public override SimpleAction Copy()
     {
         return new JumpAction(Actor);
     }
 
-    public bool isInputComplete => true;
+    public override bool isInputComplete => true;
 
-    public IInputHandler GetInputHandler()
+    public override IInputHandler GetInputHandler()
     {
         return new JumpInput(Actor);
     }
@@ -43,12 +43,12 @@ public class JumpAction : Action
     {
 
     }
-    public void InitializeInput(PlayerController pc)
+    public override void InitializeInput(PlayerController pc)
     {
         
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -97,3 +97,4 @@ public class JumpInput : SpaceTargetInput
         
     }
 }
+

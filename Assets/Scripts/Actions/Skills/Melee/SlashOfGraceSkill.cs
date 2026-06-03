@@ -12,21 +12,21 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Slash of Grace";
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new SlashOfGrace(weaponObj, SkillToken, this);
     }
 
-    private class SlashOfGrace : Action, SingleTarget
+    private class SlashOfGrace : SimpleAction, SingleTarget
     {
         private SlashOfGraceSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => weaponObj.WeaponInfo.baActionCount;
+        public override int STMCost => 25;
+        public override int TargetRange => weaponObj.Range;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -37,10 +37,10 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         }
         private float damage => weaponObj.AD * 1.0f;
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -71,7 +71,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -102,20 +102,21 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             SlashOfGrace ret = new SlashOfGrace(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

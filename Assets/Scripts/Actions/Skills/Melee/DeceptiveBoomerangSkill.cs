@@ -18,21 +18,21 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     {
         CustomUICanvas.enabled = false;
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new DeceptiveBoomerang(weaponObj, this);
     }
     
-    private class DeceptiveBoomerang : Action, SingleTarget
+    private class DeceptiveBoomerang : SimpleAction, SingleTarget
     {
         private DeceptiveBoomerangSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 25;
-        public int TargetRange => 5;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 25;
+        public override int TargetRange => 5;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -47,11 +47,11 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private float highDamage => weaponObj.AD * 1.25f;
         private float trueDamage => weaponObj.AD * 0.5f; 
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public int Mode = 0;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -99,7 +99,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -195,19 +195,19 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             DeceptiveBoomerang ret = new DeceptiveBoomerang(weaponObj, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
 
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new DeceptiveBoomerangInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
@@ -251,3 +251,4 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         }        
     }
 }
+

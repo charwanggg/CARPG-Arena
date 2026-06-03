@@ -17,20 +17,20 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new Crosscourt(weaponObj, SkillToken, this);
     }
 
-    private class Crosscourt : Action, SingleTarget
+    private class Crosscourt : SimpleAction, SingleTarget
     {
         private CrosscourtSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int STMCost => 25;
-        public bool IsAttack => true;
-        public int TargetRange => weaponObj.Range;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => weaponObj.Range;
+        public override string Description
         {
             get
             {
@@ -40,7 +40,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public int ActionCost => 2;
+        public override int ActionCost => 2;
         private float damage => weaponObj.ATK * 1.3f;
         private bool IsValidTarget(ITargetable target)
         {
@@ -57,10 +57,10 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
 
             return true;
         }
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -91,7 +91,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -127,20 +127,21 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             Crosscourt ret = new Crosscourt(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

@@ -18,7 +18,7 @@ public interface IActor : ITargetable
     bool IsDead {get;}
     bool HasEndedRound { get; }
     CharacterAnimator CharAnimator { get; }
-    IEnumerable<Action> GetAvailableActions();
+    IEnumerable<SimpleAction> GetAvailableActions();
     IReadOnlyList<Buff> Buffs { get; }
     void ReceiveBuff(Buff b);
     void RemoveBuff(Buff b);
@@ -38,7 +38,7 @@ public interface IActor : ITargetable
     void EndRound(int roundNum);
     void AssignDuelID(int id);
     void PromptTurn();
-    void PromptReaction(List<IHitBit> toR, List<Action> turn);
+    void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn);
     void Airborne();
     void Stun(int a);
     event System.Action<int, int> OnActionCountChanged;
@@ -48,7 +48,7 @@ public interface IActor : ITargetable
     event System.Action<int> OnRoundEnd;
     event System.Action OnTurnEnd;
     event System.Action OnTurnStart;
-    event System.Action<List<Action>> OnDeclareTurn;
+    event System.Action<List<SimpleAction>> OnDeclareTurn;
     event System.Action<List<Reaction>> OnDeclareReaction;
     event System.Action<ITargetable> OnHit;
     event System.Action<int> OnTakeDamage; //Damage Taken post mitigation

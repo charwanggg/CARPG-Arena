@@ -18,21 +18,21 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new HolyRitual(weaponObj, SkillToken, this);
     }
 
-    private class HolyRitual : Action, SingleTarget
+    private class HolyRitual : SimpleAction, SingleTarget
     {
         private HolyRitualSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 4;
-        public int STMCost => 30;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 4;
+        public override int STMCost => 30;
+        public override int TargetRange => weaponObj.Range;
+        public override bool IsAttack => false;
+        public override string Description
         {
             get
             {
@@ -42,10 +42,10 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
             }
         }
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -60,7 +60,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -86,19 +86,19 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             HolyRitual ret = new HolyRitual(weaponObj, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public void InitializeInput(PlayerController pc)
+        public override bool isInputComplete => (Target != null);
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             SingleTargetInput sti = new SingleTargetInput(this);
             sti.SetTargetType(2);
@@ -159,3 +159,4 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

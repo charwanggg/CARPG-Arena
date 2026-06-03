@@ -15,8 +15,8 @@ public class MovementInput : IInputHandler, IUndoableInput
     public virtual void SetController(PlayerController c)
     {
         pc = c;
-        movementaction = (Movement) ((Action) movementaction).Copy();
-        ((Action) movementaction).InitializeInput(c);
+        movementaction = (Movement) ((SimpleAction) movementaction).Copy();
+        ((SimpleAction) movementaction).InitializeInput(c);
         
         dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
@@ -48,8 +48,8 @@ public class MovementInput : IInputHandler, IUndoableInput
         if (s == null) return;
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
-            pc.AddAction((Action) movementaction);
-            movementaction = (Movement) ((Action) movementaction).Copy();
+            pc.AddAction((SimpleAction) movementaction);
+            movementaction = (Movement) ((SimpleAction) movementaction).Copy();
             ((MovementAim) movementaction).Clear();            
             pathIndicator.SetLineRenderer(movementaction);
             return;

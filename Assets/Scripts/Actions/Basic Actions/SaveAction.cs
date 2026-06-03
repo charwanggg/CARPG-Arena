@@ -4,23 +4,23 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
-public class SaveAction : Action, EndsTurn
+public class SaveAction : SimpleAction, EndsTurn
 {
-    public string Name => "Save";
-    public string Description { get; private set; }
-    public int ActionCost => 0;
-    public int STMCost => 0;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
-    public IActor Actor { get; private set; }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override string Name => "Save";
+    public override string Description { get; }
+    public override int ActionCost => 0;
+    public override int STMCost => 0;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
+    public override IActor Actor { get; }
+    public override GameObject Token => TokenManager.Instance.MoveToken;
 
     public SaveAction(IActor a)
     {
         Actor = a;
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -29,14 +29,14 @@ public class SaveAction : Action, EndsTurn
         }
     }
 
-    public Action Copy()
+    public override SimpleAction Copy()
     {
         return new SaveAction(Actor);
     }
 
-    public bool isInputComplete => true;
+    public override bool isInputComplete => true;
 
-    public IInputHandler GetInputHandler()
+    public override IInputHandler GetInputHandler()
     {
         return new ConfirmInput(this);
     }
@@ -44,12 +44,12 @@ public class SaveAction : Action, EndsTurn
     public void HandleInput(PlayerController pc)
     {
     }
-    public void InitializeInput(PlayerController pc)
+    public override void InitializeInput(PlayerController pc)
     {
         
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -65,3 +65,4 @@ public class SaveAction : Action, EndsTurn
         }
     }
 }
+

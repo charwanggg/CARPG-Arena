@@ -12,21 +12,21 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Stunning Strike";
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new StunningStrike(weaponObj, SkillToken, this);
     }
 
-    private class StunningStrike : Action, EndsTurn
+    private class StunningStrike : SimpleAction, EndsTurn
     {
         private StunningStrikeSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 20;
-        public int TargetRange => 0;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 20;
+        public override int TargetRange => 0;
+        public override bool IsAttack => false;
+        public override string Description
         {
             get
             {
@@ -37,9 +37,9 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -61,7 +61,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -78,17 +78,17 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             StunningStrike ret = new StunningStrike(weaponObj, Token, skillObj);
             return ret;
         }
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
             return new ConfirmInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
@@ -143,3 +143,4 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

@@ -40,14 +40,14 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
             yield return null;
         }
     }
-    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
         int startIndex = bits.IndexOf(currHB);
         if (startIndex == -1) return new List<IHitBit>();
         List<IHitBit> affected = bits.GetRange(startIndex, bits.Count - startIndex);
         return affected;
     }
-    public override void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
+    public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
         AffectedHitBits = GetListOfAffectedBits(currHB, actions, bits);
         foreach (IHitBit hb in AffectedHitBits)
@@ -75,7 +75,7 @@ public class DodgeMoveInput : MovementInput
     public override void SetController(PlayerController c)
     {
         pc = c;
-        ((Action) movementaction).InitializeInput(c);
+        ((SimpleAction) movementaction).InitializeInput(c);
         
         dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);

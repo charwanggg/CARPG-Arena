@@ -12,22 +12,22 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Almighty Shove";
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new AlmightyShove(weaponObj, this);
     }
 
-    private class AlmightyShove : Action, SingleTarget, SpaceTarget
+    private class AlmightyShove : SimpleAction, SingleTarget, SpaceTarget
     {
         private AlmightyShoveSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 20;
-        public int TargetRange => 1;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 20;
+        public override int TargetRange => 1;
         private float damage => weaponObj.ATK * 0.6f;
-        public bool IsAttack => false;
-        public string Description
+        public override bool IsAttack => false;
+        public override string Description
         {
             get
             {
@@ -38,11 +38,11 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         private List<IActionBit> _bits;
         public ITargetable Target { get; private set; }
         private Vector2Int targetLocation;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -68,7 +68,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             inputState = 0;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -134,22 +134,23 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             AlmightyShove ret = new AlmightyShove(weaponObj, skillObj);
             ret.TargetTargetable(Target);
             ret.TargetSpace(targetLocation);
             return ret;
         }
-        public bool isInputComplete => (inputState == 2);
+        public override bool isInputComplete => (inputState == 2);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

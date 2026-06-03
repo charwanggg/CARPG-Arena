@@ -16,21 +16,21 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public AnimationCurve blendCurve;
     public string SkillName => "Hydrabane";
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new Hydrabane(weaponObj, this);
     }
 
-    private class Hydrabane : Action, SingleTarget
+    private class Hydrabane : SimpleAction, SingleTarget
     {
         private HydrabaneSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 20;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 20;
+        public override int TargetRange => weaponObj.Range;
+        public override bool IsAttack => true;
+        public override string Description
         {
             get
             {
@@ -42,10 +42,10 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         private float damage => weaponObj.ATK * 0.5f;
         private float bonusMaxHpPercent => 0.10f;
         private IWeapon weaponObj;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -84,7 +84,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -147,18 +147,18 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             Hydrabane ret = new Hydrabane(weaponObj, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
@@ -215,3 +215,4 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

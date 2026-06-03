@@ -17,22 +17,22 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new BulletLance(weaponObj, SkillToken, this);
     }
-    private class BulletLance : Action, FrontBackAim, Originate, RectangleAOE
+    private class BulletLance : SimpleAction, FrontBackAim, Originate, RectangleAOE
     {
         private BulletLanceSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => WeaponData.baActionCount;
-        public int STMCost => 20;
-        public int TargetRange => 20;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => WeaponData.baActionCount;
+        public override int STMCost => 20;
+        public override int TargetRange => 20;
         private float damage => weaponObj.AD * 1.15f;
-        public bool IsAttack => true;
+        public override bool IsAttack => true;
         public Vector2Int Size => new Vector2Int(20, 1);
-        public string Description
+        public override string Description
         {
             get 
             {
@@ -43,12 +43,12 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         private Vector2Int origin;
         private List<IActionBit> _bits;
 
         private int direction;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -86,7 +86,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -125,20 +125,21 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             origin = og;
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             BulletLance ret = new BulletLance(weaponObj, Token, skillObj);
             ret.TargetFrontBack(direction);
             return ret;
         }
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
             return null;
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             pc.DefaultInitializeInput(this);
         }
     }
 }
+

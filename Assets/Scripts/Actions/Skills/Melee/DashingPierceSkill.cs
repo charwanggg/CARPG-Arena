@@ -14,25 +14,25 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Dashing Pierce";
     public float stacks { get; private set; }
-    public Action GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon weaponObj)
     {
         return new DashingPierce(weaponObj, this);
     }
 
-    private class DashingPierce : Action, AxialAiming, SpaceTarget, RectangleAOE, Movement
+    private class DashingPierce : SimpleAction, AxialAiming, SpaceTarget, RectangleAOE, Movement
     {
         private readonly DashingPierceSkill skillObj;
         private readonly IWeapon weaponObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 3;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
+        public override int ActionCost => 3;
+        public override int STMCost => 25;
+        public override int TargetRange => weaponObj.Range;
+        public override bool IsAttack => true;
         public Vector2Int Size => new Vector2Int(1, ((Hero)Actor).MoveSpeed * 2);
         private int damage => weaponObj.ATK + ((Hero)Actor).SPD;
-        public string Description
+        public override string Description
         {
             get
             {
@@ -49,7 +49,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 return Mathf.Max(0, dashRange - used);
             }
         }
-        public IActor Actor { get; private set; }
+        public override IActor Actor { get; }
         private List<Vector2Int> _path;
         private List<IActionBit> _bits;
         private int dashRange;
@@ -67,7 +67,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             _path = new List<Vector2Int> { Actor.BoardPosition };
         }
 
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -117,7 +117,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 Actor.ghost.MoveTo(targetSpace);
             }
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -169,7 +169,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public Action Copy()
+        public override SimpleAction Copy()
         {
             DashingPierce ret = new DashingPierce(weaponObj, skillObj);
             // ret.TargetDirection(targetDirection);
@@ -177,14 +177,14 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             return ret;
         }
 
-        public bool isInputComplete => targetSpace != null;
+        public override bool isInputComplete => targetSpace != null;
         private PlayerController pc;
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new DashingPierceInput(this);
         }
-        public void InitializeInput(PlayerController pc)
+        public override void InitializeInput(PlayerController pc)
         {
             //pc.DefaultInitializeInput(this);
         }
@@ -317,3 +317,4 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

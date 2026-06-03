@@ -6,12 +6,12 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class FollowUpAttack : Action, SingleTarget, InstantResolution
+public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
 {
-    public string Name => "Follow-Up Attack";
-    public GameObject Token { get; set; }
+    public override string Name => "Follow-Up Attack";
+    public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
-    public string Description
+    public override string Description
     {
         get
         {
@@ -20,17 +20,17 @@ public class FollowUpAttack : Action, SingleTarget, InstantResolution
             return "";
         }
     }
-    public int ActionCost => weaponData.baActionCount - 1;
-    public int STMCost => 10;
-    public int TargetRange => weaponObj.Range;
-    public bool IsAttack => true;
-    public IActor Actor { get; private set; }
+    public override int ActionCost => weaponData.baActionCount - 1;
+    public override int STMCost => 10;
+    public override int TargetRange => weaponObj.Range;
+    public override bool IsAttack => true;
+    public override IActor Actor { get; }
     public ITargetable Target { get; private set; }
     private int AD;
     private WeaponAttack weaponAttack;
     private List<IActionBit> _bits;
     private IWeapon weaponObj;
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -63,25 +63,25 @@ public class FollowUpAttack : Action, SingleTarget, InstantResolution
         _bits.Add(hb);
     }
 
-    public IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(weaponObj, Bits);
+    public override IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(weaponObj, Bits);
     public void TargetTargetable(ITargetable t)
     {
         Target = t;
     }
 
-    public Action Copy()
+    public override SimpleAction Copy()
     {
         FollowUpAttack baCopy = new FollowUpAttack((Hero)Actor, weaponObj, weaponAttack, Token);
         baCopy.TargetTargetable(this.Target);
         return baCopy;
     }
 
-    public bool isInputComplete => (Target != null);
-    public IInputHandler GetInputHandler()
+    public override bool isInputComplete => (Target != null);
+    public override IInputHandler GetInputHandler()
     {
         return null;
     }    
-    public void InitializeInput(PlayerController pc)
+    public override void InitializeInput(PlayerController pc)
     {
         
     }
@@ -95,3 +95,4 @@ public class FollowUpAttack : Action, SingleTarget, InstantResolution
         
     }
 }
+

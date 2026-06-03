@@ -138,7 +138,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
 
-    public Action GetAction(int i)
+    public SimpleAction GetAction(int i)
     {
         if (i == 0)
         {

@@ -298,7 +298,7 @@ public class Hero : MonoBehaviour, IActor
 
         this.GetComponentInChildren<TokenCircle>().Initialize(TeamID);
 
-        declaredTurn = new List<Action>();
+        declaredTurn = new List<SimpleAction>();
     }
 
     public void AssignDuelID(int id)
@@ -392,12 +392,12 @@ public class Hero : MonoBehaviour, IActor
     public event System.Action<int> OnParryFocusChanged;
 
     //Player Input
-    public event System.Action<List<Action>> OnDeclareTurn;
+    public event System.Action<List<SimpleAction>> OnDeclareTurn;
     public event System.Action<List<Reaction>> OnDeclareReaction;
     public event System.Action OnTurnPrompt;
-    public event System.Action<List<Action>> OnReactionPrompt;
-    public event System.Action<Action> OnAddAction;
-    public event System.Action<Action> OnRemoveAction;
+    public event System.Action<List<SimpleAction>> OnReactionPrompt;
+    public event System.Action<SimpleAction> OnAddAction;
+    public event System.Action<SimpleAction> OnRemoveAction;
     public event System.Action<int> OnTakeDamage;
     public void StartTurn()
     {
@@ -407,7 +407,7 @@ public class Hero : MonoBehaviour, IActor
     {
         OnTurnEnd?.Invoke();
     }
-    public void EndDeclaration(List<Action> l)
+    public void EndDeclaration(List<SimpleAction> l)
     {
         OnDeclareTurn?.Invoke(l);
         CurrState = PCState.Waiting; 
@@ -535,18 +535,18 @@ public class Hero : MonoBehaviour, IActor
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
     private List<IHitBit> toReact;
-    private List<Action> toReactTurn;
-    private List<Action> declaredTurn;
-    public IReadOnlyList<Action> DeclaredTurn => declaredTurn;
+    private List<SimpleAction> toReactTurn;
+    private List<SimpleAction> declaredTurn;
+    public IReadOnlyList<SimpleAction> DeclaredTurn => declaredTurn;
     private List<Reaction> declaredReactions;
     public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     private int currReacting;
-    public Action HoveredAction {get; private set;}
+    public SimpleAction HoveredAction {get; private set;}
     public void PromptTurn()
     {
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
-        declaredTurn = new List<Action>();
+        declaredTurn = new List<SimpleAction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
         
@@ -557,7 +557,7 @@ public class Hero : MonoBehaviour, IActor
     // {
     //     HoveredAction = null;
     // }
-    public void DeclareAction(Action action)
+    public void DeclareAction(SimpleAction action)
     {
         if (CurrState == PCState.Acting)
         {
@@ -601,7 +601,7 @@ public class Hero : MonoBehaviour, IActor
         if (i < declaredTurn.Count && i >= 0)
         {
            
-            Action action = declaredTurn.ElementAt(i);
+            SimpleAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
@@ -625,7 +625,7 @@ public class Hero : MonoBehaviour, IActor
     }
 
 
-    public Action GetCharacterSkillAction(int ID)
+    public SimpleAction GetCharacterSkillAction(int ID)
     {
         return CharacterSkill.GetSkillAction(ID, this);
     }
@@ -637,9 +637,9 @@ public class Hero : MonoBehaviour, IActor
         IWeapon weapon = Inventory[wID];
         return weapon.GetReaction(skillID);
     }
-    public Action GetBasicAction(int ID)
+    public SimpleAction GetBasicAction(int ID)
     {
-        Action ret;
+        SimpleAction ret;
         switch (ID)
         {
             case 0: ret = new MoveAction(this); break; // MOVE ACTION
@@ -653,19 +653,19 @@ public class Hero : MonoBehaviour, IActor
         return ret;
     }
 
-    public IEnumerable<Action> GetAvailableActions()
+    public IEnumerable<SimpleAction> GetAvailableActions()
     {
-        List<Action> actions = new List<Action>();
+        List<SimpleAction> actions = new List<SimpleAction>();
         return actions;
     }
     public void SendTurnToDM()
     {
-        List<Action> sentTurn = new List<Action>();
-        foreach (Action a in declaredTurn)
+        List<SimpleAction> sentTurn = new List<SimpleAction>();
+        foreach (SimpleAction a in declaredTurn)
         {
             sentTurn.Add(a);
         }
-        declaredTurn = new List<Action>();
+        declaredTurn = new List<SimpleAction>();
         EndDeclaration(sentTurn);
         // Route through NetworkSession when networked. Offline call falls through to DuelManager directly.
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
@@ -680,7 +680,7 @@ public class Hero : MonoBehaviour, IActor
     }
 
     //REACTIONS
-    public void PromptReaction(List<IHitBit> toR, List<Action> turn)
+    public void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
     {
         OnReactionPrompt?.Invoke(turn);
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");

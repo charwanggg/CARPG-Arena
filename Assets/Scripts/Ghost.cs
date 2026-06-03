@@ -110,7 +110,7 @@ public class Ghost : MonoBehaviour
         FollowUpAttackStacks += 1;
     }
 
-    public bool TryPerformAction(Action hovered)
+    public bool TryPerformAction(SimpleAction hovered)
     {
         int actualActionCost = hovered.ActionCost;
         
@@ -158,7 +158,7 @@ public class Ghost : MonoBehaviour
         return false;
     }
 
-    public bool TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<Action> actions)
+    public bool TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<SimpleAction> actions)
     {
         int actualActionCost = r.ActionCost;
         int actualFocusCost = 1;

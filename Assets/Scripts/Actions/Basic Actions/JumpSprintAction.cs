@@ -4,17 +4,17 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.VFX;
-public class JumpSprintAction : Action, Movement, SpaceTarget
+public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
 {
     //IACTION
-    public string Name => "Jump Move";
-    public string Description { get; private set; }
-    public int ActionCost => 2;
-    public int STMCost => 10;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
+    public override string Name => "Jump Move";
+    public override string Description { get; }
+    public override int ActionCost => 2;
+    public override int STMCost => 10;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
     public int spacesLeft {get; private set; }
-    public IActor Actor { get; private set; }
+    public override IActor Actor { get; }
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
     public List<Vector2Int> path
@@ -41,7 +41,7 @@ public class JumpSprintAction : Action, Movement, SpaceTarget
         Destination = Actor.ghost.BoardPosition;
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -50,24 +50,24 @@ public class JumpSprintAction : Action, Movement, SpaceTarget
             return ret;
         }
     }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public Action Copy()
+    public override SimpleAction Copy()
     {
         return new JumpSprintAction(Actor);
     }
 
-    public bool isInputComplete => true;
-    public IInputHandler GetInputHandler()
+    public override bool isInputComplete => true;
+    public override IInputHandler GetInputHandler()
     {
         return null;
     }
-    public void InitializeInput(PlayerController pc)
+    public override void InitializeInput(PlayerController pc)
     {
         
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -110,3 +110,4 @@ public class JumpSprintAction : Action, Movement, SpaceTarget
         }
     }
 }
+

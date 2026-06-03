@@ -5,17 +5,17 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class SprintAction : Action, Movement, MovementAim
+public class SprintAction : SimpleAction, Movement, MovementAim
 {
     //IACTION
-    public string Name => "Move";
-    public string Description { get; private set; }
-    public int ActionCost => 1;
-    public int STMCost => 10;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
+    public override string Name => "Move";
+    public override string Description { get; }
+    public override int ActionCost => 1;
+    public override int STMCost => 10;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public IActor Actor { get; private set; }
+    public override IActor Actor { get; }
     public Vector2Int Destination => mhelper.Destination;
     public List<Vector2Int> path
     {
@@ -43,7 +43,7 @@ public class SprintAction : Action, Movement, MovementAim
         mhelper = new MovementHelper(a, a.MoveSpeed + 2);
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -55,20 +55,20 @@ public class SprintAction : Action, Movement, MovementAim
             return ret;
         }
     }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public Action Copy()
+    public override SimpleAction Copy()
     {
         return new SprintAction((Hero) Actor);
     }
 
-    public bool isInputComplete => true;
+    public override bool isInputComplete => true;
 
-    public IInputHandler GetInputHandler()
+    public override IInputHandler GetInputHandler()
     {
         return new MovementInput(this);
     }
-    public void InitializeInput(PlayerController pc)
+    public override void InitializeInput(PlayerController pc)
     {
         
     }
@@ -84,7 +84,7 @@ public class SprintAction : Action, Movement, MovementAim
         return mhelper.Starting;
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -124,3 +124,4 @@ public class SprintAction : Action, Movement, MovementAim
         }
     }
 }
+

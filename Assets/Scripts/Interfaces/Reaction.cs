@@ -14,8 +14,8 @@ public abstract class Reaction
     public FocusType ReactionType { get; protected set; }
     public abstract GameObject Token { get; }
     public List<IHitBit> AffectedHitBits = new List<IHitBit>();
-    public abstract List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<Action> actions, List<IHitBit> bits);
-    public virtual void ApplyReactionToHits(IHitBit currHB, List<Action> actions, List<IHitBit> bits)
+    public abstract List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits);
+    public virtual void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
         currHB.SetReaction(this);
         AffectedHitBits.Add(currHB);
