@@ -36,7 +36,7 @@ public class MoveAction : Action, Movement, MovementAim
     private float AmimationMoveSpeed;
     private Vector3 forward;
     private MovementHelper mhelper;
-    public MoveAction(Hero a)
+    public MoveAction(IActor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 5f / 3f;
         Actor = a;

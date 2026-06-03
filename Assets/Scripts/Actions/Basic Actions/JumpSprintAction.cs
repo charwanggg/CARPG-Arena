@@ -32,7 +32,7 @@ public class JumpSprintAction : Action, Movement, SpaceTarget
     //PRIVATE
     private float AmimationMoveSpeed;
     private Vector3 forward;
-    public JumpSprintAction(Hero a)
+    public JumpSprintAction(IActor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
@@ -54,7 +54,7 @@ public class JumpSprintAction : Action, Movement, SpaceTarget
     private List<MoveBit> moves;
     public Action Copy()
     {
-        return null;
+        return new JumpSprintAction(Actor);
     }
 
     public bool isInputComplete => true;
@@ -97,12 +97,11 @@ public class JumpSprintAction : Action, Movement, SpaceTarget
 
     public void TargetSpace(Vector2Int boardSpace)
     {
-        if (BattleField.InStepRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
+        if (BattleField.InRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {
-                Destination = boardSpace;                   
-                Actor.ghost.MoveTo(boardSpace);
+                Destination = boardSpace;
             }
         }
         else

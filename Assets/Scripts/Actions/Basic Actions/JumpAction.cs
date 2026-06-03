@@ -36,7 +36,7 @@ public class JumpAction : Action
 
     public IInputHandler GetInputHandler()
     {
-        return new ConfirmInput(this);
+        return new JumpInput(Actor);
     }
 
     public void HandleInput(PlayerController pc)
@@ -70,6 +70,30 @@ public class JumpAction : Action
             yield return new WaitForSeconds(0.5f);
         }
     }
+}
 
 
+public class JumpInput : SpaceTargetInput
+{
+    bool modeIsJumpMove;
+    protected IActor actor;
+    public JumpInput(IActor a) : base(new JumpMoveAction(a))
+    {
+        modeIsJumpMove = true;
+        actor = a;
+    }
+
+    public override void OnAltUp(Vector2 pos)
+    {
+        modeIsJumpMove = !modeIsJumpMove;
+        if (modeIsJumpMove)
+        {
+            action = new JumpMoveAction(actor);
+        }
+        else
+        {
+            action = new JumpSprintAction(actor);
+        }
+        
+    }
 }

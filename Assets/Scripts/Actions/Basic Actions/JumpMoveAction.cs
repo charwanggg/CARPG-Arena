@@ -33,7 +33,7 @@ public class JumpMoveAction : Action, Movement, SpaceTarget
     //PRIVATE
     private float AmimationMoveSpeed;
     private Vector3 forward;
-    public JumpMoveAction(Hero a)
+    public JumpMoveAction(IActor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
@@ -55,7 +55,7 @@ public class JumpMoveAction : Action, Movement, SpaceTarget
     public GameObject Token => TokenManager.Instance.MoveToken;
     public Action Copy()
     {
-        return null;
+        return new JumpMoveAction(Actor);
     }
 
     public bool isInputComplete => true;
@@ -101,8 +101,7 @@ public class JumpMoveAction : Action, Movement, SpaceTarget
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {
-                Destination = boardSpace;                   
-                Actor.ghost.MoveTo(boardSpace);
+                Destination = boardSpace; 
             }
         }
         else

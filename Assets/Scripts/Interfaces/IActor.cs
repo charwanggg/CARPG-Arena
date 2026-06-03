@@ -11,6 +11,7 @@ public interface IActor : ITargetable
     int MaxSTM { get; }
     int Poise { get; }
     int MaxPoise { get; }
+    int MoveSpeed { get; }
     string Name { get; set; }
     bool canReact { get; }
     int ActionCount { get;}
