@@ -16,20 +16,25 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public AnimationCurve blendCurve;
     public string SkillName => "Hydrabane";
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Hydrabane(weaponObj, this);
+        return new Hydrabane(Weapon, this);
     }
 
-    private class Hydrabane : SimpleAction, SingleTarget
+    private class Hydrabane : WeaponAction, SingleTarget
     {
         private HydrabaneSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 2;
         public override int STMCost => 20;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.ATK * 0.5f;
+        private float bonusMaxHpPercent => 0.1f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -39,12 +44,6 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private float damage => weaponObj.ATK * 0.5f;
-        private float bonusMaxHpPercent => 0.10f;
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -62,6 +61,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             IHitBit firstHit = new SingleTargetHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target,
@@ -70,6 +70,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             IHitBit secondHit = new SingleTargetHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target,
@@ -80,7 +81,8 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         internal Hydrabane(IWeapon wObj, HydrabaneSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -89,11 +91,11 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, Weapon));
                 Actor.FaceTransform(Target.ObjectTransform);
                 Debug.Log(Target + " " + Target.ObjectTransform.position);
                 yield return new WaitForSeconds(0.7f);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, weaponObj), 1f, skillObj.blendCurve);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, Weapon), 1f, skillObj.blendCurve);
                 yield return new WaitForSeconds(0.3f);
 
                 skillObj.AntiHealSlash.Play();
@@ -110,10 +112,8 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(new HealingPrevention(1));
                     }
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
-
-                // yield return new WaitForSeconds(0.0f);
 
                 yield return new WaitForSeconds(0.7f);
 
@@ -127,7 +127,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 secondHit.Resolve(out info);
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
             }
         }
@@ -149,7 +149,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            Hydrabane ret = new Hydrabane(weaponObj, skillObj);
+            Hydrabane ret = new Hydrabane(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -158,11 +158,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     private class HealingPrevention : Buff
     {

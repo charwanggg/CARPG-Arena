@@ -43,12 +43,7 @@ public class JumpAction : SimpleAction
     {
 
     }
-    public override void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public override IEnumerator ResolveCoroutine
+public override IEnumerator ResolveCoroutine
     {
         get
         {

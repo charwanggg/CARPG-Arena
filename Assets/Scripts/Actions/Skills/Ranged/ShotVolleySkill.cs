@@ -18,20 +18,25 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new ShotVolley(weaponObj, SkillToken, this);
+        return new ShotVolley(Weapon, SkillToken, this);
     }
 
-    private class ShotVolley : SimpleAction, SingleTarget
+    private class ShotVolley : WeaponAction, SingleTarget
     {
         private ShotVolleySkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 3;
         public override int STMCost => 25;
-        public override int TargetRange => 3;
         public override bool IsAttack => true;
+        public override int TargetRange => 3;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float damage => Weapon.ATK * 0.3f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -42,13 +47,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float damage => weaponObj.ATK * 0.3f;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        
         public override List<IActionBit> Bits
         {
             get
@@ -79,6 +77,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                     IHitBit hb = new SingleTargetHit()
                     {
                         Actor = Actor,
+                        Weapon = Weapon,
                         Damage = damage * damageMultiplyer,
                         Range = 3,
                         Target = Target
@@ -91,7 +90,8 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         internal ShotVolley(IWeapon wObj, GameObject t, ShotVolleySkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -100,7 +100,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(0.25f);
 
@@ -110,7 +110,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                     yield return new WaitForSeconds(0.25f);
                 }
@@ -127,7 +127,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            ShotVolley ret = new ShotVolley(weaponObj, Token, skillObj);
+            ShotVolley ret = new ShotVolley(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -137,10 +137,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

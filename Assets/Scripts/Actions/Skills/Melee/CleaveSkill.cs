@@ -16,21 +16,25 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Cleave(weaponObj, this);
+        return new Cleave(Weapon, this);
     }
-    private class Cleave : SimpleAction, AxialAiming, RectangleAOE
+    private class Cleave : WeaponAction, AxialAiming, RectangleAOE
     {
         private CleaveSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => weaponObj.WeaponInfo.baActionCount;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
         public override int STMCost => 20;
-        private float damage => weaponObj.AD * 1.15f;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
-        public Vector2Int Size => new Vector2Int(weaponObj.Range * 2 + 1, weaponObj.Range + 1);
+        public override int TargetRange => Weapon.Range;
+        public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);
+        private float damage => Weapon.AD * 1.15f;
+        public override IActor Actor { get; }
+        private Vector2Int targetDirection;
+        internal Vector2Int origin;
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -40,11 +44,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        private Vector2Int targetDirection;
-        internal Vector2Int origin;
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -56,18 +55,19 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-        internal void CreateBits()
+        public void CreateBits()
         {
             _bits = new List<IActionBit>();
             origin = Actor.ghost.BoardPosition;
             AOEHit cleaveHit = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             _bits.Add(cleaveHit);
 
-            List<Vector2Int> potential = BattleField.Instance.GetAreaOfEffect(weaponObj.Range);
+            List<Vector2Int> potential = BattleField.Instance.GetAreaOfEffect(Weapon.Range);
             Vector3 targetDirectionWorld =
                 BattleField.Instance.BoardToWorldDirection(targetDirection).normalized;
 
@@ -84,7 +84,8 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         internal Cleave(IWeapon wObj, CleaveSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -93,7 +94,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 ((Hero)Actor).FaceDirection(targetDirection);
                 yield return new WaitForSeconds(0.83f);
                 skillObj.SlashVFX.Play();
@@ -101,7 +102,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 skillObj.SlashVFX.transform.localScale = new Vector3(TargetRange, TargetRange, TargetRange);
                 float rot = (BattleField.HexRotations.TryGetValue(targetDirection, out var r) ? r : 0f) + 90f;
                 
-                if (weaponObj.InHand == 0)
+                if (Weapon.InHand == 0)
                 {
                     skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 180f);
                 }
@@ -120,7 +121,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                     hb.HitOn(s, out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
                     }
                 }
                 yield return new WaitForSeconds(0.5f);
@@ -135,7 +136,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Cleave ret = new Cleave(weaponObj, skillObj);
+            Cleave ret = new Cleave(Weapon, skillObj);
             ret.TargetDirection(targetDirection);
             return ret;
         }
@@ -144,11 +145,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         {
             return new CleaveInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            //pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     private class CleaveInput : AxialDirectionInput
     {
@@ -181,7 +178,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
             Debug.Log("OVERRIDE CALLED");
         }
-
     }
 }
 

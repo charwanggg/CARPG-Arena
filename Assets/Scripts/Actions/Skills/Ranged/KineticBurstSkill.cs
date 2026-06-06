@@ -19,21 +19,24 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new KineticBurstAction(weaponObj, this);
+        return new KineticBurstAction(Weapon, this);
     }
 
-    private class KineticBurstAction : SimpleAction, SpaceTarget, RectangleAOE
+    private class KineticBurstAction : WeaponAction, SpaceTarget, RectangleAOE
     {
         private KineticBurstSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => weaponObj.WeaponInfo.baActionCount;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
         public override int STMCost => 25;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.AD * 1.25f;
         public Vector2Int Size => new Vector2Int(1, 5);
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -43,15 +46,11 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float damage => weaponObj.AD * 1.25f; 
-        public override IActor Actor { get; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
             {
-                if(_bits == null)
+                if (_bits == null)
                 {
                     CreateBits();
                 }
@@ -64,6 +63,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             AOEHit hb = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             _bits.Add(hb);
@@ -79,7 +79,8 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         internal KineticBurstAction(IWeapon wObj, KineticBurstSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
         public override IEnumerator ResolveCoroutine
@@ -87,7 +88,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
@@ -96,7 +97,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            KineticBurstAction ret = new KineticBurstAction(weaponObj, skillObj);
+            KineticBurstAction ret = new KineticBurstAction(Weapon, skillObj);
             ret.TargetSpace(TargetedSpace);
             return ret;
         }
@@ -116,10 +117,6 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    } 
+} 
 }
 

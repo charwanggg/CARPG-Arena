@@ -47,7 +47,7 @@ public class ProjectileAttack : WeaponAttack
         hb.Resolve(out info);
         if (info == "hit")
         {
-            weapon.TriggerHitVFX(end + new Vector3(0, 1.4f, 0));
+            weapon.TriggerHitVFX(end);
         }
         Destroy(bullet);
 

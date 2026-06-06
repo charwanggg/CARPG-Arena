@@ -44,6 +44,8 @@ public interface IActor : ITargetable
     event System.Action<int, int> OnActionCountChanged;
     event System.Action<int> OnSTMChanged;
     event System.Action<int> OnPoiseChanged;
+    event System.Action<int> OnTakeDamage; //Damage Taken post mitigation
+
     event System.Action<int> OnRoundStart;
     event System.Action<int> OnRoundEnd;
     event System.Action OnTurnEnd;
@@ -51,7 +53,13 @@ public interface IActor : ITargetable
     event System.Action<List<SimpleAction>> OnDeclareTurn;
     event System.Action<List<Reaction>> OnDeclareReaction;
     event System.Action<ITargetable> OnHit;
-    event System.Action<int> OnTakeDamage; //Damage Taken post mitigation
+    event System.Action<IHitBit> OnBeforeHit;
+    event System.Action<SimpleAction> OnBeforeAction;
+    event System.Action<SimpleAction> OnAfterAction;
+    event System.Action<HitInfo> OnGetsHit;
+    void HandleOnBeforeHit(IHitBit hb);
+    void HandleBeforeAction(SimpleAction a);
+    void HandleAfterAction(SimpleAction a);
     void HandleOnHit(ITargetable target);
     Ghost ghost { get; }
     Sprite Icon {get; }

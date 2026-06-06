@@ -20,11 +20,11 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            if (weaponObj.Owner is Hero h)
+            if (Weapon.Owner is Hero h)
             {
                 h.OnTurnEnd += OnOwnerTurnEnd;
                 h.OnTurnStart += OnOwnerTurnStart;
@@ -35,7 +35,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             subscribed = true;
         }
         int lockedStage = GetCurrentDeclarationStage();
-        return new StellarBlitz(weaponObj, SkillToken, this, lockedStage);
+        return new StellarBlitz(Weapon, SkillToken, this, lockedStage);
     }
 
     private int GetCurrentDeclarationStage()
@@ -91,7 +91,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 }
             }
         }
-    private class StellarBlitz : SimpleAction, SingleTarget
+    private class StellarBlitz : WeaponAction, SingleTarget
     {
         private StellarBlitzSkill skillObj;
         private int stage;
@@ -99,8 +99,12 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 15;
-        public override int TargetRange => weaponObj.WeaponInfo.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.WeaponInfo.Range;
+        private float AD => Weapon.AD;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -110,12 +114,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float AD => weaponObj.AD;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        
         public override List<IActionBit> Bits
         {
             get
@@ -140,6 +138,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 SingleTargetHit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
+                    Weapon = Weapon,
                     Damage = AD * mult,
                     Range = TargetRange,
                     Target = Target,
@@ -167,7 +166,8 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         internal StellarBlitz(IWeapon wObj, GameObject t, StellarBlitzSkill skObj, int lockedStage)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
             stage = lockedStage;
         }
@@ -197,7 +197,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
 
@@ -220,7 +220,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
-            StellarBlitz ret = new StellarBlitz(weaponObj, Token, skillObj, lockedStage);
+            StellarBlitz ret = new StellarBlitz(Weapon, Token, skillObj, lockedStage);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -230,10 +230,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

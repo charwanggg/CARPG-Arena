@@ -18,20 +18,24 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new UpwardSwing(weaponObj, SkillToken, this);
+        return new UpwardSwing(Weapon, SkillToken, this);
     }
 
-    private class UpwardSwing : SimpleAction, SingleTarget
+    private class UpwardSwing : WeaponAction, SingleTarget
     {
         private UpwardSwingSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 25;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.ATK * 0.7f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -41,11 +45,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float damage => weaponObj.ATK * 0.7f;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -63,6 +62,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
@@ -72,7 +72,8 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         internal UpwardSwing(IWeapon wObj, GameObject t, UpwardSwingSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -81,7 +82,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -94,7 +95,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is Hero) {
                         ((Hero)Target).Airborne();
                     }
@@ -112,7 +113,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            UpwardSwing ret = new UpwardSwing(weaponObj, Token, skillObj);
+            UpwardSwing ret = new UpwardSwing(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -121,10 +122,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

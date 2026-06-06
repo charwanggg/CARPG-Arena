@@ -6,7 +6,7 @@ using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
-//MAYBE DO WEAPONObj.AD + 6
+//MAYBE DO Weapon.AD + 6
 //ADDBUFFS TO ENEMY PLAYERS WHERE ONHIT THEY TAKE 6 more damage from the current player.
 public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 {
@@ -19,20 +19,22 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new AngerIssues(weaponObj, this);
+        return new AngerIssues(Weapon, this);
     }
 
-    private class AngerIssues : SimpleAction
+    private class AngerIssues : WeaponAction
     {
         private AngerIssuesSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 25;
-        public override int TargetRange => 0;
         public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -42,9 +44,6 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -56,7 +55,8 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         internal AngerIssues(IWeapon wObj, AngerIssuesSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -65,7 +65,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();
@@ -77,15 +77,11 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         }
         public override SimpleAction Copy()
         {
-            AngerIssues ret = new AngerIssues(weaponObj, skillObj);
+            AngerIssues ret = new AngerIssues(Weapon, skillObj);
             return ret;
         }
         public override bool isInputComplete => true;
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-        public override IInputHandler GetInputHandler()
+public override IInputHandler GetInputHandler()
         {
             return new ConfirmInput(this);
         }

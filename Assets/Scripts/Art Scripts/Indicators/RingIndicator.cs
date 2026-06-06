@@ -85,7 +85,15 @@ public class RingIndicator : Indicator
             StopCoroutine(current);
         }
         isDown = false;
-        current = StartCoroutine(RaiseRingCoroutine());
+        if (this.gameObject.activeSelf)
+        {
+            current = StartCoroutine(RaiseRingCoroutine());
+        }
+        else
+        {
+            ring.localPosition = Vector3.zero;
+        }
+        
     }
     private IEnumerator LowerRingCoroutine()
     {

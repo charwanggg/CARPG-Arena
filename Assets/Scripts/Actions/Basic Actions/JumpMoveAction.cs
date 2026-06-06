@@ -63,12 +63,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     {
         return new SpaceTargetInput(this);
     }
-    public override void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public override IEnumerator ResolveCoroutine
+public override IEnumerator ResolveCoroutine
     {
         get
         {

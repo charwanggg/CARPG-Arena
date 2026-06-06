@@ -13,21 +13,24 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject ColdballPrefab;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Coldball";
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Coldball(weaponObj, SkillToken, this);
+        return new Coldball(Weapon, SkillToken, this);
     }
 
-    private class Coldball : SimpleAction, SingleTarget
+    private class Coldball : WeaponAction, SingleTarget
     {
         private ColdballSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => weaponObj.WeaponInfo.baActionCount;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
         public override int STMCost => 25;
-        public override int TargetRange => weaponObj.Range;
-        private float damage => 1.2f * weaponObj.AD; 
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.AD * 1.2f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -37,10 +40,6 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -58,6 +57,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
@@ -67,7 +67,8 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         internal Coldball(IWeapon wObj, GameObject t, ColdballSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -76,7 +77,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(0.8f);
                 IActionBit bit = Bits.ElementAt(0);
@@ -84,7 +85,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 GameObject coldballObj = Instantiate(skillObj.ColdballPrefab);
 
                 Transform arrow = coldballObj.transform;
-                Vector3 start = weaponObj.ObjectTransform.position;
+                Vector3 start = Weapon.ObjectTransform.position;
                 Vector3 end   = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
                 float arcHeight = 0.5f;
                 float gravity = -35;
@@ -149,7 +150,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is IActor tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);
@@ -166,7 +167,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Coldball ret = new Coldball(weaponObj, Token, skillObj);
+            Coldball ret = new Coldball(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -176,10 +177,6 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

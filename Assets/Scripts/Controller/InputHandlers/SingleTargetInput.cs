@@ -18,7 +18,19 @@ public class SingleTargetInput : IInputHandler
         TargetType = t;
     }
 
-    public void SetController(PlayerController c)
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        string targetText = TargetType switch
+        {
+            1 => "Target Enemy",
+            2 => "Target Ally",
+            _ => "Target"
+        };
+
+        pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {targetText}");
+    }
+    public virtual void SetController(PlayerController c)
     {
         pc = c;
         TargetIndicator = (RingIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
@@ -47,7 +59,7 @@ public class SingleTargetInput : IInputHandler
         SimpleAction added = action.Copy();
         ((SingleTarget)added).TargetTargetable(currentTarget);
         TargetIndicator.Up();
-        pc.AddAction(added);
+        if (added.isInputComplete) pc.AddAction(added);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
@@ -72,6 +84,10 @@ public class SingleTargetInput : IInputHandler
     public virtual void OnAltDown(Vector2 pos)
     {
         
+    }
+    public virtual void InitializeInput()
+    {
+        pc.DefaultInitializeInput(action);
     }
 
     protected ITargetable TargetBasedOnMode(Vector2 pos)

@@ -221,10 +221,6 @@ public class Hero : MonoBehaviour, IActor
             {
                 flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
                 msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
-                if (b.isType(BuffType.MoveSpeedPercent) || b.isType(BuffType.MoveSpeedInt))
-                {
-                    b.OnTrigger();
-                }
             }
 
             int ms = ((int) (((float)baseMS) * msPercent)) + flatMS;
@@ -378,12 +374,17 @@ public class Hero : MonoBehaviour, IActor
     public event System.Action<int, int, int> OnHealthChanged; // (current, max)
     public event System.Action<int, int> OnActionCountChanged; // (before, after)
     public event System.Action<int> OnSTMChanged;
+    public event System.Action<int> OnTakeDamage;
     public event System.Action<int> OnRoundStart;
     public event System.Action<int> OnRoundEnd;
     public event System.Action OnTurnEnd;
     public event System.Action OnTurnStart;
     public event System.Action<int> OnPoiseChanged;
     public event System.Action<ITargetable> OnHit;
+    public event System.Action<IHitBit> OnBeforeHit;
+    public event System.Action<SimpleAction> OnBeforeAction;
+    public event System.Action<SimpleAction> OnAfterAction;
+    public event System.Action<HitInfo> OnGetsHit;
     public event System.Action OnBlock; 
     public event System.Action OnDodge;
     public event System.Action OnParry;
@@ -398,7 +399,7 @@ public class Hero : MonoBehaviour, IActor
     public event System.Action<List<SimpleAction>> OnReactionPrompt;
     public event System.Action<SimpleAction> OnAddAction;
     public event System.Action<SimpleAction> OnRemoveAction;
-    public event System.Action<int> OnTakeDamage;
+    
     public void StartTurn()
     {
         OnTurnStart?.Invoke();
@@ -478,6 +479,8 @@ public class Hero : MonoBehaviour, IActor
         {
             DMGMult = Mathf.Clamp(1 - ((hit.Reaction != null) ? hit.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
         }
+
+        OnGetsHit?.Invoke(hit);
         
         float actualDMGMult = DMGMult * (1 - hit.NegationPen);
         int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
@@ -702,7 +705,7 @@ public class Hero : MonoBehaviour, IActor
         Reaction prevReaction = currHB.GetReactionFor(this);
         if (prevReaction != null)
         {
-            
+            return;
         }
         bool success = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
         Debug.Log("REACTION SUCCESS: " + success);
@@ -828,6 +831,26 @@ public class Hero : MonoBehaviour, IActor
     public void HandleOnHit(ITargetable target)
     {
         OnHit?.Invoke(target);
+    }
+
+    public void HandleBeforeAttack(ITargetable target)
+    {
+        OnHit?.Invoke(target);
+    }
+
+    public void HandleOnBeforeHit(IHitBit hb)
+    {
+        Debug.Log("Handling On Before Hit");
+        OnBeforeHit?.Invoke(hb);
+    }
+
+    public void HandleBeforeAction(SimpleAction action)
+    {
+        OnBeforeAction?.Invoke(action);
+    }
+    public void HandleAfterAction(SimpleAction action)
+    {
+        OnAfterAction?.Invoke(action);
     }
     public void ConsumeFocus(FocusType type, int cost)
     {

@@ -16,7 +16,6 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
     public abstract List<IActionBit> Bits { get; }
     public abstract SimpleAction Copy();
     public abstract IInputHandler GetInputHandler();
-    public abstract void InitializeInput(PlayerController pc);
     public abstract bool isInputComplete { get; }
     public abstract IActor Actor { get; }
     public abstract IEnumerator ResolveCoroutine { get; }
@@ -24,8 +23,14 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
 
 public abstract class WeaponAction : SimpleAction
 {
-    public abstract IWeapon Weapon { get; }
-    public abstract Hero Hero { get; }
+    public IWeapon Weapon { get; protected set; }
+    public Hero Owner {get; protected set; }
+}
+
+public abstract class SpellAction : WeaponAction
+{
+    public float SpellEffectiveness {get; protected set; }
+    public abstract void ApplySpellChargeEffect();
 }
 
 public interface ICharacterResolvable : IResolvable

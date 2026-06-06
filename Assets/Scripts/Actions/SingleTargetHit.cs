@@ -13,6 +13,7 @@ public class SingleTargetHit : IHitBit
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
     public float DamageBonus {get; set; } = 0f;
+    public IWeapon Weapon {get; set; }
     public int Range { get; set; }
     public Reaction Reaction { get; private set; }
     public event System.Action<Reaction> OnReactionAdded;
@@ -53,6 +54,7 @@ public class SingleTargetHit : IHitBit
     public virtual void Resolve(out string info)
     {
         info = "";
+        Actor.HandleOnBeforeHit(this);
         if (!BattleField.InRange(Range, Actor.BoardPosition, Target.BoardPosition))
         {
             info = "miss";
@@ -113,10 +115,11 @@ public interface IHitBit : IActionBit
 {
     IActor Actor { get; }
     float Damage { get; }
-    bool IsDeft { get;}
-    float NegationPen { get;}
-    float TrueStrike { get;}
+    bool IsDeft { get; }
+    float NegationPen { get; }
+    float TrueStrike { get; }
     float DamageBonus {get; }
+    IWeapon Weapon {get; }
     public event System.Action<Reaction> OnReactionAdded; //Reaction given is new reaction
     public event System.Action<Reaction> OnReactionRemoved; //Reaction is the removed;
     void SetReaction(Reaction r);

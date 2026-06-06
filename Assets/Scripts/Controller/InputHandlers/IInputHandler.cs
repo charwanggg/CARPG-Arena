@@ -14,6 +14,9 @@ public interface IInputHandler
     {
         
     }
+    void FirstInitialize();
+
+    void InitializeInput();
     //bool isInputComplete { get; }
 }
 

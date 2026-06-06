@@ -81,12 +81,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-        
-        public override SimpleAction Copy()
+public override SimpleAction Copy()
         {
             return null;
         }

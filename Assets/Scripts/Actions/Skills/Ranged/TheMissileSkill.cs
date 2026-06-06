@@ -19,21 +19,24 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new TheMissileAction(weaponObj, this);
+        return new TheMissileAction(Weapon, this);
     }
 
-    private class TheMissileAction : SimpleAction, SpaceTarget, RectangleAOE
+    private class TheMissileAction : WeaponAction, SpaceTarget, RectangleAOE
     {
         private TheMissileSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 5;
         public override int STMCost => 20;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+         private float damage => Weapon.ATK * 0.9f;
         public Vector2Int Size => new Vector2Int(3, 3);
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -43,15 +46,11 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float damage => weaponObj.ATK; 
-        public override IActor Actor { get; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
             {
-                if(_bits == null)
+                if (_bits == null)
                 {
                     CreateBits();
                 }
@@ -65,6 +64,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             AOEHit centerHit = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             centerHit.AddSpace(TargetedSpace); // Center 1x1 area
@@ -74,6 +74,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             AOEHit surroundingHit = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             _bits.Add(surroundingHit);
@@ -91,6 +92,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             AOEHit surroundingHit2 = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             _bits.Add(surroundingHit2);
@@ -108,7 +110,8 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         internal TheMissileAction(IWeapon wObj, TheMissileSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
         public override IEnumerator ResolveCoroutine
@@ -116,7 +119,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits[0].Resolve(out info);
@@ -127,7 +130,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            TheMissileAction ret = new TheMissileAction(weaponObj, skillObj);
+            TheMissileAction ret = new TheMissileAction(Weapon, skillObj);
             ret.TargetSpace(TargetedSpace);
             return ret;
         }
@@ -145,13 +148,44 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override bool isInputComplete => true;
         public override IInputHandler GetInputHandler()
         {
-            return new SpaceTargetInput(this);
-        }
-        // Implement IHandlesInput.InitializeInput(PlayerController)
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
+            return new TheMissileInput(this);
         }
     } 
+
+    public class TheMissileInput : SpaceTargetInput
+    {
+        AOEBuilderIndicator aoe1;
+        AOEBuilderIndicator aoe2;
+        public TheMissileInput (SpaceTarget missile) : base(missile)
+        {
+            
+        }
+
+        public override void SetController(PlayerController c)
+        {
+            pc = c;
+            spaceIndicator = (HexIndicator) pc.im.GetIndicatorOfType("Square", IndicatorType.Hex);
+            spaceIndicator.Show();
+            aoe1 = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
+            aoe2 = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE 2", IndicatorType.AOEBuilder);
+            aoe1.Reset();
+            aoe2.Reset();
+            aoe1.Show();
+            aoe2.Show();
+            aoe1.IndicateRadius(new Vector2Int(0, 0), 1);
+            aoe2.IndicateRadius(new Vector2Int(0, 0), 2);
+        }
+
+        public override void OnMouseMove(Vector2 pos)
+        {
+            Space s = pc.RaycastSpace(pos);
+            if (s == null) return;
+            Vector3 position = s.gameObject.transform.position;
+            spaceIndicator.IndicateSquare(position, 1f);
+            aoe1.MoveIndicator(position);
+            aoe2.MoveIndicator(position);
+        }
+
+    }
 }
 

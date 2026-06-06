@@ -3,17 +3,23 @@ using UnityEngine;
 public class SpaceTargetInput : IInputHandler
 {
     protected SimpleAction action;
-    private PlayerController pc;
-    private SquareIndicator spaceIndicator;
+    protected PlayerController pc;
+    protected HexIndicator spaceIndicator;
     public SpaceTargetInput(SpaceTarget spaceTarget)
     {
         action = (SimpleAction) spaceTarget;
     }
 
-    public void SetController(PlayerController c)
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Select");
+    }
+
+    public virtual void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("Square", IndicatorType.Hex);
+        spaceIndicator = (HexIndicator) pc.im.GetIndicatorOfType("Hex", IndicatorType.Hex);
         spaceIndicator.Show();
     }
 
@@ -22,7 +28,6 @@ public class SpaceTargetInput : IInputHandler
     {
         Space s = pc.RaycastSpace(pos);
         downedPos = s.boardPosition;
-        //spaceIndicator
     }
 
     public virtual void OnMouseUp(Vector2 pos)
@@ -49,6 +54,12 @@ public class SpaceTargetInput : IInputHandler
     {
         
     }
+
+    public virtual void InitializeInput()
+    {
+        pc.DefaultInitializeInput(action);
+    }
+
     public void Enter() {}
     public void Exit() {}
 }

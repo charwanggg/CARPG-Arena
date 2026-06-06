@@ -95,9 +95,5 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         {
             return new DodgeMoveInput(dodgeMove);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            
-        }
-    }
+}
 }

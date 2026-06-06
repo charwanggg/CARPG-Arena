@@ -33,7 +33,6 @@ public class AOEBuilderIndicator : Indicator
     public void IndicateRadius(Vector2Int origin, int radius)
     {
         AreaToIndicate = BattleField.Instance.GetAreaOfEffect(radius);
-
         for (int i = 0; i < AreaToIndicate.Count; i++)
             AreaToIndicate[i] += origin;
 
@@ -187,6 +186,7 @@ public class AOEBuilderIndicator : Indicator
             pool.Push(obj);
         }
         activeIndicators.Clear();
+        AreaToIndicate = null;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(new Vector2Int(0, 0));
     }
 

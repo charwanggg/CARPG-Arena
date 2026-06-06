@@ -17,19 +17,24 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Crosscourt(weaponObj, SkillToken, this);
+        return new Crosscourt(Weapon, SkillToken, this);
     }
 
-    private class Crosscourt : SimpleAction, SingleTarget
+    private class Crosscourt : WeaponAction, SingleTarget
     {
         private CrosscourtSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
         public override int STMCost => 25;
         public override bool IsAttack => true;
-        public override int TargetRange => weaponObj.Range;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.ATK * 1.3f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -39,27 +44,6 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override int ActionCost => 2;
-        private float damage => weaponObj.ATK * 1.3f;
-        private bool IsValidTarget(ITargetable target)
-        {
-            if (target == null || Actor == null) return false;
-
-            Vector2Int actorPos = Actor.BoardPosition;
-            Vector2Int targetPos = target.BoardPosition;
-
-            if (actorPos.x == targetPos.x) return false;
-
-            if (Mathf.Abs(actorPos.x - targetPos.x) <= 1) return false;
-
-            if (Mathf.Abs(actorPos.y - targetPos.y) <= 3) return false;
-
-            return true;
-        }
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -77,6 +61,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target,
@@ -87,7 +72,8 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         internal Crosscourt(IWeapon wObj, GameObject t, CrosscourtSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -96,7 +82,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -105,13 +91,30 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
 
                 yield return new WaitForSeconds(1f);
             }
         }
+        private bool IsValidTarget(ITargetable target)
+        {
+            if (target == null)
+            {
+                return false;
+            }
 
+            Vector2Int actorPosition = Actor.ghost.BoardPosition;
+            Vector2Int targetPosition = target.BoardPosition;
+            Vector2Int delta = targetPosition - actorPosition;
+
+            bool isStraightLine = delta.x == 0 || delta.y == 0 || delta.x + delta.y == 0;
+
+            return !isStraightLine
+                && BattleField.Distance(actorPosition, targetPosition) > 3
+                && BattleField.InRange(TargetRange, actorPosition, targetPosition);
+        }
+        
         public void TargetTargetable(ITargetable target)
         {
             if (IsValidTarget(target))
@@ -129,7 +132,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Crosscourt ret = new Crosscourt(weaponObj, Token, skillObj);
+            Crosscourt ret = new Crosscourt(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -138,10 +141,6 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

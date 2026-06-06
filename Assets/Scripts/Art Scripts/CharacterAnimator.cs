@@ -95,7 +95,6 @@ public class CharacterAnimator : MonoBehaviour
         else
         {
             // Ping pong
-            
             targetSlot = (_currentSlot == 1) ? 2 : 1;
             Debug.Log("Current slot: " + _currentSlot + ", target slot: " + targetSlot); 
         }
@@ -104,8 +103,9 @@ public class CharacterAnimator : MonoBehaviour
         newPlayable.SetDuration(clip.length);
 
         SafeDisconnect(targetSlot);
-        _mixer.ConnectInput(targetSlot, newPlayable, 0);
         _mixer.SetInputWeight(targetSlot, 0f);
+        _mixer.ConnectInput(targetSlot, newPlayable, 0);
+        
 
         if (_blendRoutine != null)
             StopCoroutine(_blendRoutine);
@@ -177,14 +177,17 @@ public class CharacterAnimator : MonoBehaviour
         _mixer.SetInputWeight(fromSlot, 0f);
         _mixer.SetInputWeight(toSlot, 1f);
 
-        // Destroy old clip
+        SafeDisconnect(fromSlot);
+
         if (fromSlot == 1 && _slot1Clip.IsValid())
         {
             _slot1Clip.Destroy();
+            _slot1Clip = default;
         }
         else if (fromSlot == 2 && _slot2Clip.IsValid())
         {
             _slot2Clip.Destroy();
+            _slot2Clip = default;
         }
 
         SafeDisconnect(fromSlot);
@@ -209,14 +212,28 @@ public class CharacterAnimator : MonoBehaviour
 
     private void StopCurrentClip()
     {
-        _playingClip = false;
-        _isBlending = true;
+        if (!_playingClip) return;
 
-        StartCoroutine(BlendBack());
+        _playingClip = false;
+
+        if (_blendRoutine != null)
+            StopCoroutine(_blendRoutine);
+
+        _blendRoutine = StartCoroutine(BlendBack());
     }
 
     private System.Collections.IEnumerator BlendBack()
     {
+        if (_blendRoutine != null)
+        {
+            StopCoroutine(_blendRoutine);
+            _blendRoutine = null;
+        }
+
+        int slot = _currentSlot;
+        if (slot != 1 && slot != 2)
+            yield break;
+
         float time = 0f;
 
         while (time < _blendDuration)
@@ -225,18 +242,34 @@ public class CharacterAnimator : MonoBehaviour
             float t = Mathf.Clamp01(time / _blendDuration);
 
             _mixer.SetInputWeight(0, t);
-            _mixer.SetInputWeight(_currentSlot, 1f - t);
+            _mixer.SetInputWeight(slot, 1f - t);
+
+            // Make sure the unused slot is not contributing
+            _mixer.SetInputWeight(slot == 1 ? 2 : 1, 0f);
 
             yield return null;
         }
 
-        _mixer.DisconnectInput(1);
-
-        if (_currentClipPlayable.IsValid())
-            _currentClipPlayable.Destroy();
-
         _mixer.SetInputWeight(0, 1f);
         _mixer.SetInputWeight(1, 0f);
+        _mixer.SetInputWeight(2, 0f);
+
+        SafeDisconnect(slot);
+
+        if (slot == 1 && _slot1Clip.IsValid())
+        {
+            _slot1Clip.Destroy();
+            _slot1Clip = default;
+        }
+        else if (slot == 2 && _slot2Clip.IsValid())
+        {
+            _slot2Clip.Destroy();
+            _slot2Clip = default;
+        }
+
+        _currentSlot = -1;
+        _currentClipPlayable = default;
+        _isBlending = false;
     }
 
     private void OnDestroy()

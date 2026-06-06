@@ -9,6 +9,12 @@ public class ConfirmInput : IInputHandler
         action = a;
     }
 
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Confirm");
+    }
+
     public void SetController(PlayerController c)
     {
         pc = c;
@@ -37,6 +43,13 @@ public class ConfirmInput : IInputHandler
     {
         
     }
+
+    public virtual void InitializeInput()
+    {
+        RingIndicator selfIndicator = (RingIndicator) pc.im.GetIndicatorOfType("Self", IndicatorType.Ring);
+        selfIndicator.MoveIndicator(action.Actor.BoardPosition);
+    }
+
 
     public void Enter() {}
     public void Exit() {}

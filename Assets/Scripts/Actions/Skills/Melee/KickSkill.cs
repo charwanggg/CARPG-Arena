@@ -13,20 +13,25 @@ public class KickSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Kick";
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Kick(weaponObj, SkillToken, this);
+        return new Kick(Weapon, SkillToken, this);
     }
 
-    private class Kick : SimpleAction, SingleTarget
+    private class Kick : WeaponAction, SingleTarget
     {
         private KickSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 10;
-        public override int TargetRange => WeaponData.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => WeaponData.Range;
+         private float damage => Owner.STR;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -36,12 +41,6 @@ public class KickSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float damage => ((Hero)Actor).STR; 
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -59,6 +58,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
@@ -68,7 +68,8 @@ public class KickSkill : MonoBehaviour, ISkillObj
         internal Kick(IWeapon wObj, GameObject t, KickSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -77,7 +78,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -91,7 +92,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                   weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                   Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is IActor c)
                     {
                         c.TakePoiseDamage(40);
@@ -108,7 +109,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Kick ret = new Kick(weaponObj, Token, skillObj);
+            Kick ret = new Kick(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -119,10 +120,6 @@ public class KickSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

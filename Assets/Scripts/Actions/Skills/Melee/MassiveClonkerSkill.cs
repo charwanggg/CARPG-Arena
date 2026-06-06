@@ -12,21 +12,24 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Massive Clonker";
 
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new MassiveClonker(weaponObj, SkillToken, this);
+        return new MassiveClonker(Weapon, SkillToken, this);
     }
 
-    private class MassiveClonker : SimpleAction, SingleTarget
+    private class MassiveClonker : WeaponAction, SingleTarget
     {
         private MassiveClonkerSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 2;
         public override int STMCost => 25;
-        private float damage => weaponObj.ATK;
-        public override int TargetRange => 1;
         public override bool IsAttack => true;
+        public override int TargetRange => 1;
+        private float damage => Weapon.ATK;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -36,10 +39,6 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -57,6 +56,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             SingleTargetHit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
@@ -66,7 +66,8 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         internal MassiveClonker(IWeapon wObj, GameObject t, MassiveClonkerSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -75,7 +76,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.8f);
 
                 //skillObj.SlashVFX.Play();
@@ -88,7 +89,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is Hero targetHero)
                     {
                         targetHero.Stun(3);
@@ -108,7 +109,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            MassiveClonker ret = new MassiveClonker(weaponObj, Token, skillObj);
+            MassiveClonker ret = new MassiveClonker(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -117,10 +118,6 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

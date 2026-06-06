@@ -3,7 +3,8 @@
 public abstract class Buff
 {
     GameObject Icon { get; }
-    public virtual bool isRemoveable => true;
+    public IActor AfflictedCharacter {get; protected set; }
+    public bool isRemoveable {get; protected set;} = true;
     public virtual bool isType(BuffType t)
     {
         return false;

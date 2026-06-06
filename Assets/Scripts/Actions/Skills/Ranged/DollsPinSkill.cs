@@ -18,20 +18,25 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new DollsPin(weaponObj, SkillToken, this);
+        return new DollsPin(Weapon, SkillToken, this);
     }
 
-    private class DollsPin : SimpleAction, SingleTarget
+    private class DollsPin : WeaponAction, SingleTarget
     {
         private DollsPinSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 3;
         public override int STMCost => 15;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float damage => Weapon.AD * 1.25f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -41,13 +46,6 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float damage => weaponObj.AD * 1.25f;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        
         public override List<IActionBit> Bits
         {
             get
@@ -65,6 +63,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
@@ -75,7 +74,8 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         internal DollsPin(IWeapon wObj, GameObject t, DollsPinSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -84,7 +84,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(0.25f);
 
@@ -94,7 +94,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                         // Apply the immobilize debuff if the target is a character
                         if (Target is IActor character)
                         {
@@ -116,7 +116,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            DollsPin ret = new DollsPin(weaponObj, Token, skillObj);
+            DollsPin ret = new DollsPin(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -125,11 +125,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     private class RoundImmobilize : Buff
     {

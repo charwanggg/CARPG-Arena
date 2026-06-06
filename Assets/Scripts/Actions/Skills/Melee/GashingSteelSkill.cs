@@ -17,21 +17,24 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new GashingSteel(weaponObj, SkillToken, this);
+        return new GashingSteel(Weapon, SkillToken, this);
     }
 
-    private class GashingSteel : SimpleAction, SingleTarget
+    private class GashingSteel : WeaponAction, SingleTarget
     {
         private GashingSteelSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 3;
-        private float damage => weaponObj.ATK * 1.5f;
-        public override int TargetRange => weaponObj.Range;
         public override int STMCost => 20;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.ATK * 1.5f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -41,10 +44,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -62,6 +61,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
@@ -71,7 +71,8 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         internal GashingSteel(IWeapon wObj, GameObject t, GashingSteelSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -80,7 +81,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
@@ -97,7 +98,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(b);
                     }
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     
                 }
             }
@@ -111,7 +112,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            GashingSteel ret = new GashingSteel(weaponObj, Token, skillObj);
+            GashingSteel ret = new GashingSteel(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -120,11 +121,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
     private class Bleed : Buff, ITriggeredEvent
     {
         public GameObject Icon { get; }
@@ -140,7 +137,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
-        private IActor afflictedCharacter;
+
         public Bleed(float d, int dur)
         {
             maxHPdamage = d;
@@ -149,7 +146,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         }
         public override void OnApply(IActor c)
         {
-            afflictedCharacter = c;
+            AfflictedCharacter = c;
             c.OnTurnStart += OnTrigger;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
             Debug.Log("Bleed Applied");
@@ -157,7 +154,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            afflictedCharacter.OnTurnStart -= OnTrigger;
+            AfflictedCharacter.OnTurnStart -= OnTrigger;
         }
 
         public override void OnTrigger()
@@ -170,7 +167,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             Debug.Log("Bleed Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                OnRemove();
+                AfflictedCharacter.RemoveBuff(this);
                 Debug.Log("Bleed Removed");
             }
         }
@@ -180,7 +177,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHP));
+                AfflictedCharacter.TakeDamage((int)(maxHPdamage * AfflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }

@@ -21,17 +21,17 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            weaponObj.Owner.OnRoundEnd += (d) => ResetStacks(weaponObj);
+            Weapon.Owner.OnRoundEnd += (d) => ResetStacks(Weapon);
             subscribed = true;
         }
-        return new HealingLight(weaponObj, SkillToken, this);
+        return new HealingLight(Weapon, SkillToken, this);
     }
 
-    public void ResetStacks(IWeapon weaponObj)
+    public void ResetStacks(IWeapon Weapon)
     {
         isUsedLastRound = false;
 
@@ -41,15 +41,18 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class HealingLight : SimpleAction, SingleTarget
+    private class HealingLight : WeaponAction, SingleTarget
     {
         private HealingLightSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 3;
         public override int STMCost => 25;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => false;
+        public override int TargetRange => Weapon.Range;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -59,10 +62,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -81,7 +80,8 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         internal HealingLight(IWeapon wObj, GameObject t, HealingLightSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -90,7 +90,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.HealVFX.Play();
@@ -123,7 +123,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            HealingLight ret = new HealingLight(weaponObj, Token, skillObj);
+            HealingLight ret = new HealingLight(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -135,10 +135,6 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             sti.SetTargetType(2);
             return sti;
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

@@ -12,21 +12,26 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Almighty Shove";
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new AlmightyShove(weaponObj, this);
+        return new AlmightyShove(Weapon, this);
     }
 
-    private class AlmightyShove : SimpleAction, SingleTarget, SpaceTarget
+    private class AlmightyShove : WeaponAction, SingleTarget, SpaceTarget
     {
         private AlmightyShoveSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 2;
         public override int STMCost => 20;
-        public override int TargetRange => 1;
-        private float damage => weaponObj.ATK * 0.6f;
         public override bool IsAttack => false;
+        public override int TargetRange => 1;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float damage => Weapon.ATK * 0.6f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private Vector2Int targetLocation;
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -36,12 +41,6 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public override IActor Actor { get; }
-        private List<IActionBit> _bits;
-        public ITargetable Target { get; private set; }
-        private Vector2Int targetLocation;
         public override List<IActionBit> Bits
         {
             get
@@ -63,7 +62,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         internal AlmightyShove(IWeapon wObj, AlmightyShoveSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
             inputState = 0;
         }
@@ -136,7 +136,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            AlmightyShove ret = new AlmightyShove(weaponObj, skillObj);
+            AlmightyShove ret = new AlmightyShove(Weapon, skillObj);
             ret.TargetTargetable(Target);
             ret.TargetSpace(targetLocation);
             return ret;
@@ -147,10 +147,6 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

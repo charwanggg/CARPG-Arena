@@ -43,6 +43,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Camera thisCamera;
     [SerializeField] private GameObject addTrail;
     [SerializeField] private GameObject removalBurst;
+
     [Header("Other Stuff")]
     [SerializeField] private TotalDamageTally totalDamageTally;
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
@@ -50,6 +51,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private List<BasicActionButton> basicActionButtons;
     public SelectableButtonGroup menuButtonGroup;
     [SerializeField] private EndTurnButton endTurnButton;
+    [SerializeField] public InputInfo inputInfo;
 
     //Private
     private Hero AssignedCharacter;

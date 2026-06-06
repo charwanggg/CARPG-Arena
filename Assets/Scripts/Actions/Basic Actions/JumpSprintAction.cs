@@ -62,12 +62,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     {
         return null;
     }
-    public override void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public override IEnumerator ResolveCoroutine
+public override IEnumerator ResolveCoroutine
     {
         get
         {

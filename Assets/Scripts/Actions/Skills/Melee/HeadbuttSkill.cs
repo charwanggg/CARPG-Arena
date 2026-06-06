@@ -12,21 +12,24 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Headbutt";
 
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Headbutt(weaponObj, SkillToken, this);
+        return new Headbutt(Weapon, this);
     }
 
-    private class Headbutt : SimpleAction, SingleTarget
+    private class Headbutt : WeaponAction, SingleTarget
     {
         private HeadbuttSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 20;
-        private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
-        public override int TargetRange => 1;
         public override bool IsAttack => true;
+        public override int TargetRange => 1;
+        private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -36,10 +39,6 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -57,16 +56,18 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             SingleTargetHit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
         }
-        internal Headbutt(IWeapon wObj, GameObject t, HeadbuttSkill skObj)
+        internal Headbutt(IWeapon wObj, HeadbuttSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -75,7 +76,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.8f);
 
                 string info = "";
@@ -85,7 +86,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is Hero targetHero)
                     {
                         targetHero.Stun(2);
@@ -112,16 +113,12 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Headbutt ret = new Headbutt(weaponObj, Token, skillObj);
+            Headbutt ret = new Headbutt(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
         public override bool isInputComplete => (Target != null);
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-        public override IInputHandler GetInputHandler()
+public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }

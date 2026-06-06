@@ -18,20 +18,22 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Galestep(weaponObj, SkillToken, this);
+        return new Galestep(Weapon, SkillToken, this);
     }
 
-    private class Galestep : SimpleAction
+    private class Galestep : WeaponAction
     {
         private GalestepSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 2;
         public override int STMCost => 25;
-        public override int TargetRange => 0;
         public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -41,9 +43,6 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -55,7 +54,8 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         internal Galestep(IWeapon wObj, GameObject t, GalestepSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -64,7 +64,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 //NEED VFX
                 yield return new WaitForSeconds(0.25f);
                 Actor.ReceiveBuff(new GalestepBuff(2, 2));
@@ -73,7 +73,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
         public override SimpleAction Copy()
         {
-            Galestep ret = new Galestep(weaponObj, Token, skillObj);
+            Galestep ret = new Galestep(Weapon, Token, skillObj);
             return ret;
         }
         public override bool isInputComplete => true;
@@ -84,12 +84,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public void HandleInput(PlayerController pc)
         {
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-        
-    }
+}
     
     private class GalestepBuff : Buff
     {

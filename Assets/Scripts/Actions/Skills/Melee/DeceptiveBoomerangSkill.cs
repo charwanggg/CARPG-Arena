@@ -18,20 +18,27 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     {
         CustomUICanvas.enabled = false;
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new DeceptiveBoomerang(weaponObj, this);
+        return new DeceptiveBoomerang(Weapon, this);
     }
     
-    private class DeceptiveBoomerang : SimpleAction, SingleTarget
+    private class DeceptiveBoomerang : WeaponAction, SingleTarget
     {
         private DeceptiveBoomerangSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 2;
         public override int STMCost => 25;
-        public override int TargetRange => 5;
         public override bool IsAttack => true;
+        public override int TargetRange => 5;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float highDamage => Weapon.AD * 1.25f;
+        private float trueDamage => Weapon.AD * 0.5f;
+        public int Mode;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -43,14 +50,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float highDamage => weaponObj.AD * 1.25f;
-        private float trueDamage => weaponObj.AD * 0.5f; 
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public int Mode = 0;
         public override List<IActionBit> Bits
         {
             get
@@ -68,6 +67,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             IHitBit hbTrueDamage = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = trueDamage,
                 TrueStrike = 1f,
                 Range = TargetRange,
@@ -77,6 +77,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             IHitBit hbHighDamage = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = highDamage,
                 Range = TargetRange,
                 Target = Target
@@ -95,7 +96,8 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         internal DeceptiveBoomerang(IWeapon wObj, DeceptiveBoomerangSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -104,7 +106,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 Actor.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.8f);
@@ -147,7 +149,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             bit.Resolve(out info);
                             if (info == "hit")
                             {
-                                weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                                Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                             }
                         }
                     }
@@ -178,7 +180,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             bit.Resolve(out info);
                             if (info == "hit")
                             {
-                                weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                                Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                             }
                         }
                     }
@@ -197,7 +199,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            DeceptiveBoomerang ret = new DeceptiveBoomerang(weaponObj, skillObj);
+            DeceptiveBoomerang ret = new DeceptiveBoomerang(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -207,11 +209,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         {
             return new DeceptiveBoomerangInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     private class DeceptiveBoomerangInput : SingleTargetInput
     {
@@ -221,14 +219,21 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             skillAction = deceptiveBoomerang;
         }
 
+        public override void FirstInitialize()
+        {
+            pc.PlayerCanvas.inputInfo.Open();
+            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Forward   <sprite name=\"RightClick\"> Reverse");
+        }
+
         public override void OnAltDown(Vector2 pos)
         {
             TargetIndicator.Show(); 
             ITargetable t = TargetBasedOnMode(pos);
             if (t != null)
             {
-                TargetIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(t.BoardPosition));
+                TargetIndicator.Down();
             }
+            
         }
         public override void OnMouseUp(Vector2 pos)
         {

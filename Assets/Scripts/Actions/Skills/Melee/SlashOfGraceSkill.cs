@@ -12,20 +12,24 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Slash of Grace";
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new SlashOfGrace(weaponObj, SkillToken, this);
+        return new SlashOfGrace(Weapon, SkillToken, this);
     }
 
-    private class SlashOfGrace : SimpleAction, SingleTarget
+    private class SlashOfGrace : WeaponAction, SingleTarget
     {
         private SlashOfGraceSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => weaponObj.WeaponInfo.baActionCount;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
         public override int STMCost => 25;
-        public override int TargetRange => weaponObj.Range;
         public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.AD * 1.0f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -35,11 +39,6 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private float damage => weaponObj.AD * 1.0f;
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -57,6 +56,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
                 Target = Target,
@@ -67,7 +67,8 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         internal SlashOfGrace(IWeapon wObj, GameObject t, SlashOfGraceSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -76,7 +77,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(1f);
 
@@ -90,7 +91,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
             }
@@ -104,7 +105,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            SlashOfGrace ret = new SlashOfGrace(weaponObj, Token, skillObj);
+            SlashOfGrace ret = new SlashOfGrace(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -113,10 +114,6 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

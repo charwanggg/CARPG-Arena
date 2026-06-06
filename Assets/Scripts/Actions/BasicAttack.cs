@@ -6,30 +6,27 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class BasicAttack : SimpleAction, SingleTarget
+public class BasicAttack : WeaponAction, SingleTarget
 {
     public override string Name => "Basic Attack";
     public override GameObject Token { get; }
-    public WeaponData weaponData { get; private set; }
-    public override string Description
-    {
-        get
-        {
-            // StringBuilder desc = new StringBuilder();
-            // desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + AD + " DMG");
-            return "";
-        }
-    }
     public override int ActionCost => weaponData.baActionCount;
     public override int STMCost => 0;
-    public override int TargetRange => weaponObj.Range;
+    public override int TargetRange => Weapon.Range;
+    public WeaponData weaponData { get; private set; }
     public override bool IsAttack => true;
     public override IActor Actor { get; }
     public ITargetable Target { get; private set; }
     private int AD;
     private WeaponAttack weaponAttack;
     private List<IActionBit> _bits;
-    private IWeapon weaponObj;
+    public override string Description
+    {
+        get
+        {
+            return "";
+        }
+    }
     public override List<IActionBit> Bits
     {
         get
@@ -41,10 +38,11 @@ public class BasicAttack : SimpleAction, SingleTarget
             return _bits;
         }
     }
-    public BasicAttack(IActor a, IWeapon weapon, WeaponAttack wa, GameObject t)
+    public BasicAttack(IWeapon weapon, WeaponAttack wa, GameObject t)
     {
-        Actor = a;
-        weaponObj = weapon;
+        Actor = weapon.Owner;
+        Owner = weapon.Owner;
+        Weapon = weapon;
         weaponData = weapon.WeaponInfo;
         AD = weapon.AD;
         Token = t;
@@ -57,13 +55,14 @@ public class BasicAttack : SimpleAction, SingleTarget
         {
             Actor = Actor,
             Damage = AD,
+            Weapon = Weapon,
             Range = TargetRange,
             Target = this.Target,
         };
         _bits.Add(hb);
     }
 
-    public override IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(weaponObj, Bits);
+    public override IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(Weapon, Bits);
     public void TargetTargetable(ITargetable t)
     {
         Target = t;
@@ -71,8 +70,7 @@ public class BasicAttack : SimpleAction, SingleTarget
 
     public override SimpleAction Copy()
     {
-        BasicAttack baCopy = new BasicAttack(Actor, weaponObj, weaponAttack, Token);
-        baCopy.TargetTargetable(this.Target);
+        BasicAttack baCopy = new BasicAttack(Weapon, weaponAttack, Token);
         return baCopy;
     }
 
@@ -81,46 +79,63 @@ public class BasicAttack : SimpleAction, SingleTarget
     {
         //FollowUpAttack fua = new FollowUpAttack((Hero) Actor, )
         Hero hero = (Hero) Actor;
-        int otherHand = weaponObj.InHand == 0 ? 1 : 0;
+        int otherHand = Weapon.InHand == 0 ? 1 : 0;
         
-        if (otherHand != -1 && hero.Hands[otherHand] != null)
-        {
-            IWeapon otherWeapon = hero.Hands[otherHand];
-            if (otherWeapon.WeaponInfo.weaponType == WeaponType.Melee)
+        if (Weapon.WeaponInfo.weaponType == WeaponType.Melee) {
+            if (otherHand != -1 && hero.Hands[otherHand] != null)
             {
-                // if (hero.DeclaredTurn.Count > 0 && hero.DeclaredTurn[hero.DeclaredTurn.Count -1] )
-                // {
-                   
-                // }
-                FollowUpAttack fua = new FollowUpAttack(hero, otherWeapon, otherWeapon.BasicAttack, Token);
-                return new MeleeBasicInput(this, fua);
+                IWeapon otherWeapon = hero.Hands[otherHand];
+                if (otherWeapon.WeaponInfo.weaponType == WeaponType.Melee)
+                {
+                    FollowUpAttack fua = new FollowUpAttack(hero, otherWeapon, otherWeapon.BasicAttack, Token);
+                    return new MeleeBasicInput(Owner, this, fua);
+                }
             }
+        }
+        else if (Weapon.WeaponInfo.weaponType == WeaponType.Ranged)
+        {
+            ConcentratedAttack ca = new ConcentratedAttack(Weapon, Token);
+            return new RangedBasicInput(this, ca);
         }
         return new SingleTargetInput(this);
     }    
-    
-    public override void InitializeInput(PlayerController pc)
-    {
-        pc.DefaultInitializeInput(this);
-    }
 }
 
 public class MeleeBasicInput : SingleTargetInput
 {
-    private SingleTarget followUp;
-    public MeleeBasicInput(SingleTarget basicAttack, SingleTarget fua) : base(basicAttack)
+    private Hero hero;
+    private BasicAttack ba;
+    private FollowUpAttack fua;
+    public MeleeBasicInput(Hero h, BasicAttack basicAttack, FollowUpAttack followUpAttack) : base(basicAttack)
     {
-        followUp = fua;
+        hero = h;
+        fua = followUpAttack;
+        ba = basicAttack;
+    }
+
+    public override void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Follow Up");
     }
     public override void OnAltUp(Vector2 pos)
     {
-        SimpleAction toAdd = ((SimpleAction) followUp).Copy();
-        ((SingleTarget) toAdd).TargetTargetable(currentTarget);
+        if (hero.DeclaredTurn.Count > 0)
+        {
+            SimpleAction lastDeclared = hero.DeclaredTurn[hero.DeclaredTurn.Count - 1];
+            Debug.Log("Last declared: " + lastDeclared);
+            if (lastDeclared is WeaponAction wa && wa.Weapon == ba.Weapon)
+            {
+                SimpleAction toAdd = fua.Copy();
+                ((SingleTarget) toAdd).TargetTargetable(currentTarget);
+                TargetIndicator.Up();
+
+                pc.AddAction(toAdd);
+            }
+        }
         TargetIndicator.Up();
-
-        pc.AddAction(toAdd);
+       
     }
-
 
     public override void OnAltDown(Vector2 pos)
     {
@@ -128,6 +143,120 @@ public class MeleeBasicInput : SingleTargetInput
         {
             TargetIndicator.Down();
         }
+    }
+}
+
+public class RangedBasicInput : SingleTargetInput, IUndoableInput
+{
+    protected ConcentratedAttack currConcentratedAttack;
+    private int mode; //Mode 0 = Attack/Start Concentrate. Mode 1 = Confirm/Add Concentration
+    public RangedBasicInput(BasicAttack ba, ConcentratedAttack ca) : base(ba)
+    {
+        currConcentratedAttack = ca;
+    }
+
+    public override void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
+    }
+
+    private void ChangeModeTo(int i)
+    {
+        if (i != 0 && i != 1) return;
+        mode = i;
+        if (mode == 0) 
+        {
+            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
+            pc.DefaultInitializeInput(action);
+        } 
+        else if (mode == 1)
+        {
+            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Confirm   <sprite name=\"RightClick\"> Add Concentration");
+            pc.im.HideAll();
+            TargetIndicator.Show();
+            TargetIndicator.MoveIndicator(action.Actor.BoardPosition);
+        }
+
+    }
+    public override void SetController(PlayerController c)
+    {
+        pc = c;
+        TargetIndicator = (RingIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
+        ChangeModeTo(0);
+        if (currentTarget != null)
+        {
+            TargetIndicator.Show(); 
+            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+        } 
+        else
+        {
+            TargetIndicator.Hide();
+        }
+    }
+
+    public override void OnMouseDown(Vector2 pos)
+    {
+        if (mode == 0)
+        {
+            base.OnMouseDown(pos);
+        }
+        else
+        {
+            TargetIndicator.Down();
+        }
+        
+    }
+
+    public override void OnMouseUp(Vector2 pos)
+    {   
+        if (mode == 0)
+        {
+            // SimpleAction added = action.Copy();
+            // ((SingleTarget)added).TargetTargetable(currentTarget);
+            // TargetIndicator.Up();
+            // if (added.isInputComplete) pc.AddAction(added);
+            base.OnMouseUp(pos);
+        } 
+        else
+        {
+            pc.AddAction(currConcentratedAttack);
+            currConcentratedAttack = (ConcentratedAttack) currConcentratedAttack.Copy();
+            ChangeModeTo(0);
+        }
+        
+    }
+    public override void OnMouseMove(Vector2 pos)
+    {
+        if (mode == 0)
+        {
+            base.OnMouseMove(pos);
+        }
+    }
+
+    public override void OnAltDown(Vector2 pos)
+    {
+        if (mode == 1) {
+            TargetIndicator.Down();
+        }
+    }
+    public override void OnAltUp(Vector2 pos)
+    {
+        if (mode == 0)
+        {
+            ChangeModeTo(1);
+        }
+        else
+        {
+            currConcentratedAttack.SetStack(currConcentratedAttack.Stacks + 1);
+            TargetIndicator.Up();
+        }
+    }
+
+    public bool canUndo => mode == 1;
+    public void Undo()
+    {
+        ChangeModeTo(0);
     }
 }
 

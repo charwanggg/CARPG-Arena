@@ -68,12 +68,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim
     {
         return new MovementInput(this);
     }
-    public override void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public Vector2Int PathTo(Vector2Int v)
+public Vector2Int PathTo(Vector2Int v)
     {
         return mhelper.DefaultPathTo(v);
     }

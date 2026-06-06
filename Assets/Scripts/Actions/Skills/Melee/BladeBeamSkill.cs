@@ -17,21 +17,24 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new BladeBeam(weaponObj, this);
+        return new BladeBeam(Weapon, this);
     }
 
-    private class BladeBeam : SimpleAction, SingleTarget
+    private class BladeBeam : WeaponAction, SingleTarget
     {
         private BladeBeamSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 5;
         public override int STMCost => 25;
-        private float damagePerHit => weaponObj.AD * 0.7f;
-        public override int TargetRange => 9;
         public override bool IsAttack => true;
+        public override int TargetRange => 9;
+        private float damagePerHit => Weapon.AD * 0.7f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -41,10 +44,6 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -63,6 +62,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 IHitBit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
+                    Weapon = Weapon,
                     Damage = damagePerHit,
                     Range = TargetRange,
                     Target = Target
@@ -73,7 +73,8 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         internal BladeBeam(IWeapon wObj, BladeBeamSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -83,7 +84,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.FaceTransform(Target.ObjectTransform);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.6f);
 
                 skillObj.BeamVFX.Play();
@@ -100,7 +101,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                     yield return new WaitForSeconds(0.25f);
                 }
@@ -115,7 +116,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            BladeBeam ret = new BladeBeam(weaponObj, skillObj);
+            BladeBeam ret = new BladeBeam(Weapon, skillObj);
             return ret;
         }
 
@@ -125,10 +126,6 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

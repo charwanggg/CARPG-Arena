@@ -142,7 +142,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         if (i == 0)
         {
-            return new BasicAttack(Owner, this, basicAttack, weaponData.basicAttackToken);
+            return new BasicAttack(this, basicAttack, weaponData.basicAttackToken);
         }
         else
         {

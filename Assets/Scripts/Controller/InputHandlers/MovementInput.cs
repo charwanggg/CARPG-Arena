@@ -12,11 +12,16 @@ public class MovementInput : IInputHandler, IUndoableInput
         this.movementaction = action;
     }
 
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Move");
+    }
+
     public virtual void SetController(PlayerController c)
     {
         pc = c;
         movementaction = (Movement) ((SimpleAction) movementaction).Copy();
-        ((SimpleAction) movementaction).InitializeInput(c);
         
         dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
@@ -110,6 +115,12 @@ public class MovementInput : IInputHandler, IUndoableInput
         downedPos = new Vector2Int(-1, -1);
         pathIndicator.SetLineRenderer(movementaction);
     }
+
+    public virtual void InitializeInput()
+    {
+        
+    }
+
 
     public void Enter() {}
     public void Exit() {}

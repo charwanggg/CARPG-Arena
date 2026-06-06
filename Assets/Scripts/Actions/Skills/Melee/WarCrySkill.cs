@@ -20,20 +20,22 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new WarCry(weaponObj, SkillToken, this);
+        return new WarCry(Weapon, SkillToken, this);
     }
 
-    private class WarCry : SimpleAction, InstantResolution
+    private class WarCry : WeaponAction, InstantResolution
     {
         private WarCrySkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 2;
         public override int STMCost => 25;
-        public override int TargetRange => 0;
         public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -44,10 +46,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;        
-        public override IActor Actor { get; }
-        private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
             get
@@ -55,11 +53,12 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 return new List<IActionBit>();
             }
         }
-        
+        public WeaponData WeaponData => Weapon.WeaponInfo;        
         internal WarCry(IWeapon wObj, GameObject t, WarCrySkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -68,7 +67,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();
@@ -98,7 +97,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            return new WarCry(weaponObj, Token, skillObj);
+            return new WarCry(Weapon, Token, skillObj);
         }
         public override bool isInputComplete => true;
         public override IInputHandler GetInputHandler()
@@ -106,11 +105,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             return new ConfirmInput(this);
         }
         public void HandleInput(PlayerController pc) { }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
     private class WarCryBuff : Buff
     {
         public GameObject Icon { get; }

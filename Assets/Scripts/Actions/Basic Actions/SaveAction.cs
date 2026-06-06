@@ -44,12 +44,7 @@ public class SaveAction : SimpleAction, EndsTurn
     public void HandleInput(PlayerController pc)
     {
     }
-    public override void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public override IEnumerator ResolveCoroutine
+public override IEnumerator ResolveCoroutine
     {
         get
         {

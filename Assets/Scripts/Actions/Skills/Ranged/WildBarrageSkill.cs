@@ -32,11 +32,11 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
     private int CurrentActionCost => totalCasts >= CastsBeforeReduction ? RActionCost : BActionCost;
     private int CurrentStmCost => totalCasts >= CastsBeforeReduction ? RStmCost : BStmCost;
 
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            if (weaponObj.Owner is Hero h)
+            if (Weapon.Owner is Hero h)
             {
                 h.OnTurnEnd += OnOwnerTurnEnd;
                 h.OnTurnStart += OnOwnerTurnStart;
@@ -50,7 +50,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         int lockedStage = GetCurrentDeclarationStage();
         int lockedActionCost = CurrentActionCost;
         int lockedStmCost = CurrentStmCost;
-        return new WildBarrage(weaponObj, SkillToken, this, lockedStage, lockedActionCost, lockedStmCost);
+        return new WildBarrage(Weapon, SkillToken, this, lockedStage, lockedActionCost, lockedStmCost);
     }
 
     private int GetCurrentDeclarationStage()
@@ -112,20 +112,22 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         totalCasts++;
     }
 
-    private class WildBarrage : SimpleAction, SingleTarget
+    private class WildBarrage : WeaponAction, SingleTarget
     {
         private readonly WildBarrageSkill skillObj;
         private readonly int actionCost;
         private readonly int stmCost;
         private int stage;
-
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => actionCost;
         public override int STMCost => stmCost;
-        public override int TargetRange => weaponObj.WeaponInfo.Range;
         public override bool IsAttack => true;
-
+        public override int TargetRange => Weapon.WeaponInfo.Range;
+        private float AD => Weapon.ATK;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -135,12 +137,6 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float AD => weaponObj.ATK;
-        public override IActor Actor { get; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-
         public override List<IActionBit> Bits
         {
             get
@@ -167,6 +163,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
                 SingleTargetHit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
+                    Weapon = Weapon,
                     Damage = AD * mult,
                     Range = TargetRange,
                     Target = Target,
@@ -180,7 +177,8 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         internal WildBarrage(IWeapon wObj, GameObject t, WildBarrageSkill skObj, int lockedStage, int lockedActionCost, int lockedStmCost)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
             stage = lockedStage;
             actionCost = lockedActionCost;
@@ -211,7 +209,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
 
@@ -234,7 +232,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
-            WildBarrage ret = new WildBarrage(weaponObj, Token, skillObj, lockedStage, ActionCost, STMCost);
+            WildBarrage ret = new WildBarrage(Weapon, Token, skillObj, lockedStage, ActionCost, STMCost);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -244,10 +242,6 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

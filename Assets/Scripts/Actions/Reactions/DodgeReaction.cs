@@ -60,10 +60,6 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
     {
         return new DodgeMoveInput(dodgeMove);
     }
-    public void InitializeInput(PlayerController pc)
-    {
-        
-    }
 }
 
 public class DodgeMoveInput : MovementInput
@@ -75,7 +71,6 @@ public class DodgeMoveInput : MovementInput
     public override void SetController(PlayerController c)
     {
         pc = c;
-        ((SimpleAction) movementaction).InitializeInput(c);
         
         dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);

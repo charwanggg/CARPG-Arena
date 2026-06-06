@@ -1,35 +1,28 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using UnityEngine;
-using UnityEngine.VFX;
 
-public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
+public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
 {
     public override string Name => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
+    public override int ActionCost => weaponData.baActionCount - 1;
+    public override int STMCost => 10;
+    public override int TargetRange => Weapon.Range;
+    public override bool IsAttack => true;
+    private int AD;
+    public override IActor Actor { get; }
+    public ITargetable Target { get; private set; }
+    private WeaponAttack weaponAttack;
     public override string Description
     {
-        get
-        {
-            // StringBuilder desc = new StringBuilder();
-            // desc.AppendLine(actor.Name + " " + name + " | " + ActionCost + "A | " + AD + " DMG");
+        get {
             return "";
         }
     }
-    public override int ActionCost => weaponData.baActionCount - 1;
-    public override int STMCost => 10;
-    public override int TargetRange => weaponObj.Range;
-    public override bool IsAttack => true;
-    public override IActor Actor { get; }
-    public ITargetable Target { get; private set; }
-    private int AD;
-    private WeaponAttack weaponAttack;
     private List<IActionBit> _bits;
-    private IWeapon weaponObj;
     public override List<IActionBit> Bits
     {
         get
@@ -44,7 +37,8 @@ public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
     public FollowUpAttack(Hero a, IWeapon weapon, WeaponAttack wa, GameObject t)
     {
         Actor = a;
-        weaponObj = weapon;
+        Weapon = weapon;
+        Owner = weapon.Owner;
         weaponData = weapon.WeaponInfo;
         AD = weapon.AD;
         Token = t;
@@ -56,6 +50,7 @@ public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
         IHitBit hb = new SingleTargetHit()
         {
             Actor = Actor,
+            Weapon = this.Weapon,
             Damage = AD,
             Range = TargetRange,
             Target = this.Target,
@@ -63,7 +58,7 @@ public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
         _bits.Add(hb);
     }
 
-    public override IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(weaponObj, Bits);
+    public override IEnumerator ResolveCoroutine => weaponAttack.BasicAttackCoroutine(Weapon, Bits);
     public void TargetTargetable(ITargetable t)
     {
         Target = t;
@@ -71,9 +66,8 @@ public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
 
     public override SimpleAction Copy()
     {
-        FollowUpAttack baCopy = new FollowUpAttack((Hero)Actor, weaponObj, weaponAttack, Token);
-        baCopy.TargetTargetable(this.Target);
-        return baCopy;
+        FollowUpAttack copy = new FollowUpAttack(Owner, Weapon, weaponAttack, Token);
+        return copy;
     }
 
     public override bool isInputComplete => (Target != null);
@@ -81,12 +75,7 @@ public class FollowUpAttack : SimpleAction, SingleTarget, InstantResolution
     {
         return null;
     }    
-    public override void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public void InstantResolve()
+public void InstantResolve()
     {
         Actor.ghost.AddFollowUpAttackStack();
     }

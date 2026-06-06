@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class SquareIndicator : Indicator
+public class HexIndicator : Indicator
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private Color Blue;
@@ -25,7 +25,7 @@ public class SquareIndicator : Indicator
         
     }
 
-    public void MoveSquareIndicator(Vector2Int boardPosition)
+    public void MoveIndicator(Vector2Int boardPosition)
     {
         if (Locked) return;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
@@ -35,23 +35,6 @@ public class SquareIndicator : Indicator
         if (Locked) return;
         this.transform.position = worldPosition;
         this.transform.localScale = new Vector3(scale * BattleField.Instance.meter, 1f, scale * BattleField.Instance.meter);
-    }
-
-    public void IndicateSquare(Vector3 worldPosition, Vector3 scale)
-    {
-        if (Locked) return;
-        this.transform.position = worldPosition;
-        this.transform.localScale = new Vector3(scale.x * BattleField.Instance.meter, 1f, scale.z * BattleField.Instance.meter);
-    }
-    public void MoveSquare(Vector3 pos)
-    {
-        if (Locked) return;
-        this.transform.position = pos;
-        Debug.Log("AFTER MOVE: " + this.transform.position);
-    }
-    public void RotateSquare(Quaternion q)
-    {
-        this.transform.rotation = q;
     }
 
     public void SetColor(IndicatorColor color)

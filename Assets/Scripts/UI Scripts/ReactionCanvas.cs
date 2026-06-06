@@ -94,7 +94,6 @@ public class ReactionCanvas : MonoBehaviour
     {
         int upTo = 0;
         currHitInd = ind;
-        Debug.Log("React input count" + reactionInputCards.Count);
         foreach (ReactionInputCard reactionInputCard in reactionInputCards)
         {
             int prevUpTo = upTo;
@@ -107,12 +106,10 @@ public class ReactionCanvas : MonoBehaviour
                     if (i == trueId)
                     {
                         reactionInputCard.reactHitTokens[i].Select();
-                        Debug.Log("A SELECT WAS CALLED in Select(ind)");
                     }
                     else
                     {
                         reactionInputCard.reactHitTokens[i].Deselect();
-                        Debug.Log("Deselect");
                     }
                 }
                 break;

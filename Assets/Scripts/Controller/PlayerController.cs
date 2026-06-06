@@ -16,7 +16,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
     [SerializeField] private bool isEnabled;
-    private SimpleAction currAction;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
@@ -208,14 +207,6 @@ public class PlayerController : MonoBehaviour
     {
         pcInputMode = (PCInputMode) i;
     }
-    public void DefaultInitializeInput(SimpleAction action)
-    {
-        HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
-        defaultIndicator.Reset();  
-        defaultIndicator.IndicateRadius(AssignedCharacter.ghost.BoardPosition, action.TargetRange);
-        defaultIndicator.Show();
-    }
-    
     public void PlayerLocksInReaction()
     {
         DuelManager.Instance.LockInReaction(AssignedCharacter);
@@ -223,7 +214,6 @@ public class PlayerController : MonoBehaviour
         im.HideAll();
         im.ResetAll();
     }
-
     
     public void SetEnabled(bool b)
     {
@@ -237,16 +227,24 @@ public class PlayerController : MonoBehaviour
 
     public void OnAbilityPressed(SimpleAction a)
     {
-        currAction = a;
         currActionInput = a.GetInputHandler();
         im.HideAll();
         SetUpInput();
+        currActionInput.FirstInitialize();
     }
 
     private void SetUpInput()
     {
-        currAction.InitializeInput(this);
         currActionInput?.SetController(this);
+        currActionInput.InitializeInput();
+    }
+
+    public void DefaultInitializeInput(SimpleAction action)
+    {
+        HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
+        defaultIndicator.Reset();  
+        defaultIndicator.IndicateRadius(AssignedCharacter.ghost.BoardPosition, action.TargetRange);
+        defaultIndicator.Show();
     }
 
     public void OnAbilityPressed(int id)
@@ -271,17 +269,6 @@ public class PlayerController : MonoBehaviour
             currActionInput?.SetController(this);
         }
     }
-
-    public void OnMovePressed()
-    {
-        OnAbilityPressed(0);
-    }
-
-    public void OnSprintPressed()
-    {
-        OnAbilityPressed(1);
-    }
-
     public void EndTurn()
     {
         if (AssignedCharacter.DeclaredTurn.Count > 0)
@@ -299,10 +286,6 @@ public class PlayerController : MonoBehaviour
     public void CancelHoveredAction()
     {
         currActionInput = null;
-        // if (currAction is ICustomUI)
-        // {
-        //     ((ICustomUI)currAction).OnCloseUI(playerCamera.main);
-        // }
         im.HideAll();
         im.ResetAll();
     }

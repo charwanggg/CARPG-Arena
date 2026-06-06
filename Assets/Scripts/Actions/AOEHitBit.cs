@@ -16,6 +16,7 @@ public class AOEHit : IHitBit
     public float DamageBonus {get; set; } = 0f;
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
+    public IWeapon Weapon { get; set; }
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
     private Dictionary<IActor, Reaction> Reactions;
@@ -74,15 +75,24 @@ public class AOEHit : IHitBit
     }
     public Reaction GetReactionFor(IActor r)
     {
-        return Reactions[r];
+        Reaction outReaction;
+        if (Reactions.TryGetValue(r, out outReaction))
+        {
+            return outReaction;
+        } 
+        else
+        {
+            return null;
+        }
     }
     public void RemoveReaction(IActor reactor)
     {
         OnReactionRemoved?.Invoke(Reactions[reactor]);
         Reactions[reactor] = null;
     }
-    public void HitOn(Vector2Int coord, out string info)
+    public void HitOn(Vector2Int coord, out string info, bool HandleBeforeHit = true)
     {
+        if (HandleBeforeHit) Actor.HandleOnBeforeHit(this);
         IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
@@ -131,10 +141,11 @@ public class AOEHit : IHitBit
     }
     public virtual void Resolve(out string info)
     {
+        Actor.HandleOnBeforeHit(this);
         foreach (Vector2Int coord in TargetSpaces)
         {
             info = "";
-            HitOn(coord, out info);           
+            HitOn(coord, out info, false);           
         }
         info = "hmm";
     }

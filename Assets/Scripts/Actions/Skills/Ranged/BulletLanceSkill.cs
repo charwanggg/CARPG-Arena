@@ -17,21 +17,26 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public SimpleAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new BulletLance(weaponObj, SkillToken, this);
+        return new BulletLance(Weapon, SkillToken, this);
     }
-    private class BulletLance : SimpleAction, FrontBackAim, Originate, RectangleAOE
+    private class BulletLance : WeaponAction, FrontBackAim, Originate, RectangleAOE
     {
         private BulletLanceSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => WeaponData.baActionCount;
         public override int STMCost => 20;
-        public override int TargetRange => 20;
-        private float damage => weaponObj.AD * 1.15f;
         public override bool IsAttack => true;
+        public override int TargetRange => 20;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
         public Vector2Int Size => new Vector2Int(20, 1);
+        private float damage => Weapon.AD * 1.15f;
+        public override IActor Actor { get; }
+        private int direction;
+        private Vector2Int origin;
+        private List<IActionBit> _bits;
         public override string Description
         {
             get 
@@ -41,13 +46,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public override IActor Actor { get; }
-        private Vector2Int origin;
-        private List<IActionBit> _bits;
-
-        private int direction;
         public override List<IActionBit> Bits
         {
             get
@@ -67,6 +65,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             AOEHit aoeHit = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             Debug.Log(Actor.BoardPosition);
@@ -82,7 +81,8 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         internal BulletLance(IWeapon wObj, GameObject t, BulletLanceSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
@@ -91,7 +91,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.83f);
                 skillObj.BeamVFX.Play();
                 skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + new Vector3(1.5f, 1.5f, 0f);
@@ -127,7 +127,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            BulletLance ret = new BulletLance(weaponObj, Token, skillObj);
+            BulletLance ret = new BulletLance(Weapon, Token, skillObj);
             ret.TargetFrontBack(direction);
             return ret;
         }
@@ -136,10 +136,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-        public override void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 }
 

@@ -12,6 +12,12 @@ public class AxialDirectionInput : IInputHandler
         action = (SimpleAction) axial;
     }
 
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Confirm");
+    }
+
     protected AOEBuilderIndicator AOEIndicator;
     public virtual void SetController(PlayerController c)
     {
@@ -47,6 +53,11 @@ public class AxialDirectionInput : IInputHandler
         float rot = BattleField.HexRotations.TryGetValue(currDir, out var r) ? r : 0f;
         AOEIndicator.RotateAround(playerPos, rot); 
     }
+
+    public virtual void InitializeInput()
+    {
+    }
+
     
     public virtual void OnAltUp(Vector2 pos)
     {
