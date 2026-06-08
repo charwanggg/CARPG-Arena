@@ -18,10 +18,10 @@ public class NetworkSession : MonoBehaviour
     public bool IsConnected { get; private set; }
     public bool MatchStarted { get; private set; }
 
-    public event Action OnMatchReady;
-    public event Action OnDisconnected;
-    public event Action OnLocalTurnBegan;
-    public event Action OnLocalTurnEnded;
+    public event System.Action OnMatchReady;
+    public event System.Action OnDisconnected;
+    public event System.Action OnLocalTurnBegan;
+    public event System.Action OnLocalTurnEnded;
 
     [SerializeField] private Server server;
     [SerializeField] private Client client;
@@ -279,7 +279,7 @@ public class NetworkSession : MonoBehaviour
 
     // ----------- Turn lock submission & handling -----------
 
-    public void SubmitTurnLock(List<IAction> actions, int duelID)
+    public void SubmitTurnLock(List<SimpleAction> actions, int duelID)
     {
         if (!IsConnected)
         {
@@ -376,7 +376,7 @@ public class NetworkSession : MonoBehaviour
 
             if (rl.reactionID >= 0)
             {
-                reactor.DeclareReaction(rl.reactionID);
+                //reactor.DeclareReaction(rl.reactionID);
             }
             DuelManager.Instance.LockInReaction(reactor);
         }

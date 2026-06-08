@@ -5,16 +5,18 @@ public class Space : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public IBoardEntity onThisSpace;
     public Vector2Int boardPosition;
-    public IFieldCondition fieldCondition {get; private set;}
-    [SerializeField] private Material mat1;
-    [SerializeField] private Material mat2;
 
+    //No practical use in Runtime.
+    public Terrain terrainOnThisSpace;
+    public bool hasTerrain; //This is a flag for Battlefield to spawn terrain on this space.
+    public IFieldCondition fieldCondition {get; private set;}
     public System.Action<IBoardEntity> OnEnterEvent;
     public System.Action<IBoardEntity> OnExitEvent;
-    private bool hoverActive;
+    public bool Occupied;
     void Start()
     {
-        
+        normalScale = transform.localScale;
+        normalPosition = transform.position;
     }
     private Vector3 normalScale;
     private Vector3 normalPosition;
@@ -44,34 +46,24 @@ public class Space : MonoBehaviour
                 punched = false;
             }
         }
+        Occupied = onThisSpace != null;
     }
 
     public void PunchScale(float multiplier)
     {
-        Debug.Log("PUNCHED");
         transform.localScale = normalScale * multiplier;
         transform.position = new Vector3(transform.position.x, transform.position.y + 0.5f, transform.position.z);
         punched = true;
-
     }
 
-    public void InitializeTile(Vector2Int bp)
+    public void CalibrateTile()
     {
-        this.transform.position = new Vector3(bp.y * BattleField.Instance.meter, 0, bp.x * BattleField.Instance.distBetweenLanes);
+        onThisSpace = terrainOnThisSpace;
+    }
+    public void InitializeTile(Vector2Int bp, Vector3 pos)
+    {
         boardPosition = bp;
-        // if ((boardPosition.x / 5) % 2 == 0)
-        if ((boardPosition.y % 2 == 0 && boardPosition.x % 2 == 0) ||
-        (boardPosition.y % 2 == 1 && boardPosition.x % 2 == 1))
-        {
-            this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat1 };
-        }
-        else
-        {
-            this.GetComponentInChildren<MeshRenderer>().materials = new Material[] { mat2 };
-        }
-        normalScale = transform.localScale;
-        normalPosition = transform.position;
-        Debug.Log(normalPosition);
+        transform.position = pos;
     }
 
     public void ApplyFieldCondition(IFieldCondition fc)

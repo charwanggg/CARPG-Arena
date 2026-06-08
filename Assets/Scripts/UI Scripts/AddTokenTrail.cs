@@ -10,8 +10,6 @@ public class AddTokenTrail : MonoBehaviour
     Vector2 end;
     GameObject token;
     Vector2 control;
-    float duration = 0.5f;
-    float time;
     private float arcHeight = 100f; // bigger because UI units are pixels
     public bool Arrived;
     [SerializeField] private GameObject AddPopRing;

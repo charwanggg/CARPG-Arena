@@ -21,17 +21,17 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     {
         subscribed = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            weaponObj.Owner.OnRoundEnd += (d) => ResetStacks(weaponObj);
+            Weapon.Owner.OnRoundEnd += (d) => ResetStacks(Weapon);
             subscribed = true;
         }
-        return new SpinningSlash(weaponObj, this);
+        return new SpinningSlash(Weapon, this);
     }
 
-    public void ResetStacks(IWeapon weaponObj)
+    public void ResetStacks(IWeapon Weapon)
     {
         Debug.Log("Try Resetting Stacks");
         if (!isUsedThisRound && !isUsedLastRound)
@@ -46,16 +46,20 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class SpinningSlash : IAction, SingleTarget
+    private class SpinningSlash : WeaponAction, SingleTarget
     {
         private SpinningSlashSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int TargetRange => weaponObj.Range;
-        public int ActionCost => 1;
-        public int STMCost => 10;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 10;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.ATK * 0.5f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -64,13 +68,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float damage => weaponObj.ATK * 0.5f;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -87,8 +85,9 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
-                Damage = damage * (1f + 0.5f * skillObj.stacks),
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Weapon = Weapon,
+                Damage = damage,
+                Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
@@ -96,20 +95,22 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         internal SpinningSlash(IWeapon wObj, SpinningSlashSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.FaceTransform(Target.ObjectTransform);
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 
-                //Debug.Log(skillObj.stacks + "Stacks");
+                Debug.Log("Spinning Slash: " + skillObj.stacks + "Stacks");
                 yield return new WaitForSeconds(0.7f);
 
                 skillObj.SlashVFX.Play();
@@ -123,7 +124,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
                 //yield return new WaitForSeconds(0.25f);
             }
@@ -135,20 +136,17 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            SpinningSlash ret = new SpinningSlash(weaponObj, skillObj);
+            SpinningSlash ret = new SpinningSlash(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

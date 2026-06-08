@@ -16,21 +16,26 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         
     }
 
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new HeavyBallistics(weaponObj, SkillToken, this);
+        return new HeavyBallistics(Weapon, SkillToken, this);
     }
 
-    private class HeavyBallistics : IAction, SingleTarget
+    private class HeavyBallistics : WeaponAction, SingleTarget
     {
         private HeavyBallisticsSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float damage => Weapon.AD * 1.5f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -40,26 +45,23 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float damage => weaponObj.AD * 1.5f;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public HeavyBallistics(IWeapon wObj, GameObject t, HeavyBallisticsSkill skObj)
-        {
-            Actor = wObj.Owner;
-            weaponObj = wObj;
-            skillObj = skObj;
-        }
-
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
-                if (_bits == null) CreateBits();
+                if (_bits == null)
+                {
+                    CreateBits();
+                }
                 return _bits;
             }
+        }
+        public HeavyBallistics(IWeapon wObj, GameObject t, HeavyBallisticsSkill skObj)
+        {
+            Actor = wObj.Owner;
+            Weapon = wObj;
+            Owner = wObj.Owner;
+            skillObj = skObj;
         }
 
         private void CreateBits()
@@ -69,20 +71,21 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target,
                 NegationPen = 0.5f
             };
             _bits.Add(hb);
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -96,28 +99,19 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                     yield return new WaitForSeconds(0.1f);
                 }
             }
         }
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void HandleInput(PlayerController pc)
+public override SimpleAction Copy()
         {
-            pc.HandleSingleTarget(this);
-        }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-
-        public IAction Copy()
-        {
-            return new HeavyBallistics(weaponObj, Token, skillObj);
+            return new HeavyBallistics(Weapon, Token, skillObj);
         }
 
         public void TargetTargetable(ITargetable target)
@@ -125,6 +119,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             Target = target;
             CreateBits();
         }
-        public bool isInputComplete => true;
+        public override bool isInputComplete => true;
     }
 }
+

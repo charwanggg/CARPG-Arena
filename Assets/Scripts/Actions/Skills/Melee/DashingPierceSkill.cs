@@ -14,33 +14,32 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Dashing Pierce";
     public float stacks { get; private set; }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new DashingPierce(weaponObj, this);
+        return new DashingPierce(Weapon, this);
     }
 
-    private class DashingPierce : IAction, CardinalAiming, SpaceTarget, RectangleAOE, Movement
+    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, RectangleAOE, Movement
     {
         private readonly DashingPierceSkill skillObj;
-        private readonly IWeapon weaponObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public int ActionCost => 3;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 3;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
         public Vector2Int Size => new Vector2Int(1, ((Hero)Actor).MoveSpeed * 2);
-        private int damage => weaponObj.ATK + ((Hero)Actor).SPD;
-        public string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        private int damage => Weapon.ATK + ((Hero)Actor).SPD;
+        public override IActor Actor { get; }
+        private int dashRange;
+        private Vector2Int targetDirection;
+        private Vector2Int targetSpace;
+        private bool hasTargetSpace;
+        private List<Vector2Int> _path;
+        public int DashRange => dashRange;
+        public Vector2Int Destination => targetSpace;
+        public List<Vector2Int> path => _path ?? new List<Vector2Int> { Actor.BoardPosition };
         public int spacesLeft
         {
             get
@@ -49,25 +48,17 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 return Mathf.Max(0, dashRange - used);
             }
         }
-        public ICharacter Actor { get; private set; }
-        private List<Vector2Int> _path;
         private List<IActionBit> _bits;
-        private int dashRange;
-        private Vector2Int targetDirection;
-        private Vector2Int targetSpace;
-        public Vector2Int Destination => targetSpace;
-        public List<Vector2Int> path => _path ?? new List<Vector2Int> { Actor.BoardPosition };
-
-        internal DashingPierce(IWeapon wObj, DashingPierceSkill skObj)
+        public override string Description
         {
-            Actor = wObj.Owner;
-            weaponObj = wObj;
-            skillObj = skObj;
-            dashRange = Mathf.Max(2, (((Hero)Actor).SPD / 5) * 2);
-            _path = new List<Vector2Int> { Actor.BoardPosition };
+            get
+            {
+                StringBuilder desc = new StringBuilder();
+                desc.AppendLine("");
+                return desc.ToString();
+            }
         }
-
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -78,6 +69,15 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
+        public DashingPierce(IWeapon wObj, DashingPierceSkill skObj)
+        {
+            Actor = wObj.Owner;
+            Weapon = wObj;
+            Owner = wObj.Owner;
+            skillObj = skObj;
+            dashRange = ((Hero)Actor).MoveSpeed * 2;
+            _path = new List<Vector2Int> { Actor.BoardPosition };
+        }
 
         private void CreateBits()
         {
@@ -87,6 +87,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             AOEHit hb = new AOEHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             _bits.Add(hb);
@@ -102,32 +103,38 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public void TargetDirection(Vector2Int dir)
         {
             targetDirection = dir;
+            _bits = null;
             // CreateBits();
         }
 
         public void TargetSpace(Vector2Int coords)
         {
-            Vector2 dir = (coords - Actor.ghost.BoardPosition);
-            int dist = Mathf.RoundToInt(dir.magnitude);
-            dir.Normalize();
-            if (Mathf.RoundToInt(dir.x) == targetDirection.x && Mathf.RoundToInt(dir.y) == targetDirection.y)
+            if (targetDirection == Vector2Int.zero) return;
+
+            Vector2Int origin = Actor.ghost.BoardPosition;
+            Vector2Int delta = coords - origin;
+            int dist = BattleField.Distance(origin, coords);
+            if (dist <= 0 || dist > dashRange) return;
+
+            if (delta == targetDirection * dist)
             {
                 targetSpace = coords;
+                hasTargetSpace = true;
                 CreateBits();
-                Actor.ghost.MoveTo(targetSpace);
             }
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
+                yield return new WaitForSeconds(0.8f);
                 Actor.ConsumeSTM(STMCost);
+                Owner.FaceDirection(targetDirection);
                 IgnoreUnits buff = new IgnoreUnits();
                 Actor.ReceiveBuff(buff);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.45f);
-               
-
+            
                 // move to destination
                 skillObj.dashParticles.StartPlaying(Actor.ObjectTransform);
                 AOEHit hb = (AOEHit) Bits[0];
@@ -139,7 +146,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
                     Vector2Int startLoc = Actor.BoardPosition;
                     Vector3 start = Actor.ObjectTransform.position;
-                    Vector3 end = BattleField.BoardToWorldSpace(moveBit.destination);
+                    Vector3 end = BattleField.Instance.BoardToWorldSpace(moveBit.destination);
 
                     moveBit.Resolve(out info);
                     if (info == "fail")
@@ -159,131 +166,180 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                     hb.HitOn(startLoc, out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(BattleField.BoardToWorldSpace(startLoc) + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(startLoc) + new Vector3(0, 1.4f, 0));
                     }
                     Debug.Log(info + startLoc);
                     Actor.ObjectTransform.position = end;
                 }
                 Actor.RemoveBuff(buff);
                 skillObj.dashParticles.StopPlaying();
+                yield return new WaitForSeconds(1f);
             }
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            DashingPierce ret = new DashingPierce(weaponObj, skillObj);
-            // ret.TargetDirection(targetDirection);
-            // ret.TargetSpace(targetSpace);
+            DashingPierce ret = new DashingPierce(Weapon, skillObj);
+            ret.TargetDirection(targetDirection);
+            if (hasTargetSpace)
+            {
+                ret.TargetSpace(targetSpace);
+            }
             return ret;
         }
 
-        public bool isInputComplete => targetSpace != null;
+        public override bool isInputComplete => hasTargetSpace;
         private PlayerController pc;
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new DashingPierceInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            //pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
-    private class DashingPierceInput : IInputHandler
+    private class DashingPierceInput : AxialDirectionInput
     {
-        private CardinalAiming action;
-        private SpaceTarget spaceTarget;
-        private PlayerController pc;
-        public DashingPierceInput(DashingPierce action)
+        private DashingPierce skillAction;
+        private DotIndicator targetIndicator;
+        private Vector2Int currentDirection = new Vector2Int(1, 0);
+        private Vector2Int currentTargetSpace;
+        private bool hasCurrentTarget;
+
+        public DashingPierceInput(DashingPierce dp) : base (dp as AxialAiming)
         {
-            this.action = action as CardinalAiming;
-            spaceTarget = action as SpaceTarget;   
+            skillAction = dp;
         }
 
-        SquareIndicator AOEIndicator;
-        SquareIndicator SpaceIndicator;
-        public void SetController(PlayerController c)
+
+        public override void SetController(PlayerController c)
         {
             pc = c;
-            AOEIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.Square);
+            AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
+            targetIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
+            skillAction.TargetDirection(new Vector2Int(1, 0));
+
             AOEIndicator.Show();
-            AOEIndicator.UnlockSquare();
-            SpaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("SpaceTarget", IndicatorType.Square);
-            SpaceIndicator.Show();   
+            targetIndicator.Show();
+            AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
         }
 
-        public virtual void OnMouseDown(Vector2 pos)
+        public override void OnMouseUp(Vector2 pos)
         {
+            AimBasedOnInput(pos);
+            if (!hasCurrentTarget) return;
+
+            SimpleAction toAdd = skillAction.Copy();
+            ((AxialAiming)toAdd).TargetDirection(currentDirection);
+            ((SpaceTarget)toAdd).TargetSpace(currentTargetSpace);
             
+            if (toAdd.isInputComplete) pc.AddAction(toAdd);
         }
 
-        private Vector2Int currDir;
-        private Vector2Int currSpace;
-        
-        public virtual void OnMouseMove(Vector2 pos)
+        public override void OnMouseMove(Vector2 pos)
         {
-            //Try Hover
-            currDir = pc.RayCastCardinalDirection(pos, pc.AssignedCharacter.ghost.transform.position);
-            
-            Space hoverSpace = pc.RaycastSpace(pos);
-            if (hoverSpace != null)
-            {
-                Vector2 dir = hoverSpace.boardPosition - pc.AssignedCharacter.BoardPosition;
-                float mag =  Vector2.Dot(dir, currDir);
-                Vector2Int actualPos = pc.AssignedCharacter.ghost.BoardPosition + currDir * Mathf.RoundToInt(mag);
-                currSpace = actualPos;
-                SpaceIndicator.IndicateSquare(BattleField.BoardToWorldSpace(actualPos), 1f);
-            }
-                
-            Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
+            AimBasedOnInput(pos);
+        }
 
-            if (action is RectangleAOE rect)
+        protected new void AimBasedOnInput(Vector2 pos)
+        {
+            Space hoveredSpace = pc.RaycastSpace(pos);
+            Vector2Int origin = skillAction.Actor.ghost.BoardPosition;
+            hasCurrentTarget = hoveredSpace != null && TryGetDashTarget(hoveredSpace.boardPosition, origin, out currentDirection, out currentTargetSpace);
+
+            if (!hasCurrentTarget)
             {
-                Vector2Int size = rect.Size;
-                Vector3 position = playerPos + Vector3.right * (size.y / 2f * BattleField.Instance.meter - BattleField.Instance.meter * 0.5f);
-                AOEIndicator.SquareResetRotation();
-                AOEIndicator.UnlockSquare();
-                AOEIndicator.IndicateSquare(position, new Vector3(size.y, 0, size.x));
-                switch ((currDir.x, currDir.y))
+                Vector2Int projectedDirection = pc.RayCastAxialDirection(pos, pc.AssignedCharacter.ghost.transform.position);
+                if (projectedDirection != Vector2Int.zero)
                 {
-                    case (0, 1): AOEIndicator.SquareRotateAround(playerPos, 0); break;
-                    case (-1, 0): AOEIndicator.SquareRotateAround(playerPos, 90);break;
-                    case (0, -1): AOEIndicator.SquareRotateAround(playerPos, 180); break;
-                    case (1, 0): AOEIndicator.SquareRotateAround(playerPos, 270); break;
-                    default: break;
+                    currentDirection = projectedDirection;
+                }
+
+                int projectedDistance = hoveredSpace != null
+                    ? Mathf.Clamp(BattleField.Distance(origin, hoveredSpace.boardPosition), 1, skillAction.DashRange)
+                    : skillAction.DashRange;
+
+                hasCurrentTarget = TryProjectDashTarget(origin, currentDirection, projectedDistance, out currentTargetSpace);
+            }
+
+            int length = hasCurrentTarget ? BattleField.Distance(origin, currentTargetSpace) : 0;
+            DrawDashIndicator(length);
+
+            if (hasCurrentTarget)
+            {
+                targetIndicator.Show();
+                targetIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(currentTargetSpace));
+            }
+            else
+            {
+                targetIndicator.Hide();
+            }
+        }
+
+        private bool TryGetDashTarget(Vector2Int boardPosition, Vector2Int origin, out Vector2Int direction, out Vector2Int targetSpace)
+        {
+            Vector2Int delta = boardPosition - origin;
+            int distance = BattleField.Distance(origin, boardPosition);
+            direction = Vector2Int.zero;
+            targetSpace = boardPosition;
+
+            if (distance <= 0 || distance > skillAction.DashRange)
+            {
+                return false;
+            }
+
+            foreach (Vector2Int axialDirection in BattleField.AxialDirections)
+            {
+                if (delta == axialDirection * distance)
+                {
+                    direction = axialDirection;
+                    return true;
                 }
             }
+
+            return false;
         }
 
-        public virtual void OnMouseUp(Vector2 pos)
-        {   
-            action.TargetDirection(currDir);
-            spaceTarget.TargetSpace(currSpace);
-            pc.PlayerLocksInHovered();
-            AOEIndicator.LockSquare();
-        }
-
-        public virtual void OnAltUp(Vector2 pos)
+        private bool TryProjectDashTarget(Vector2Int origin, Vector2Int direction, int distance, out Vector2Int targetSpace)
         {
-            
+            targetSpace = origin;
+            if (direction == Vector2Int.zero) return false;
+
+            for (int i = Mathf.Min(distance, skillAction.DashRange); i > 0; i--)
+            {
+                Vector2Int projectedSpace = origin + direction * i;
+                if (BattleField.Instance.WithinBounds(projectedSpace))
+                {
+                    targetSpace = projectedSpace;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
-
-        public virtual void OnAltDown(Vector2 pos)
+        private void DrawDashIndicator(int length)
         {
-            
-        }
+            AOEIndicator.Reset();
+            AOEIndicator.ResetRotation();
 
-        public void Enter() {}
-        public void Exit() {}
+            for (int i = 1; i <= length; i++)
+            {
+                AOEIndicator.AddSpace(new Vector2Int(i, 0));
+            }
+
+            AOEIndicator.BuildIndicator();
+            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.Actor.ghost.BoardPosition));
+
+            float rot = BattleField.HexRotations.TryGetValue(currentDirection, out var r) ? r : 0f;
+            AOEIndicator.RotateAround(skillAction.Actor.ghost.transform.position, rot);
+        }
     }
 
     private class IgnoreUnits : Buff
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;
-        private ICharacter afflictedCharacter;
+        private IActor afflictedCharacter;
         System.Action<object> buffRemover;
         public IgnoreUnits()
         {
@@ -303,7 +359,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             afflictedCharacter = c;
         }
@@ -317,3 +373,4 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

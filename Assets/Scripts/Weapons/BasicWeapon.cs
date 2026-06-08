@@ -48,7 +48,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public float ScalingFactor => weaponData.scalingFactor;
     public Stat ScalingStat => weaponData.scalingStat;
     public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
-    public float ParryNegation => weaponData.parryNeg; 
+    public int ParryReduction => weaponData.parryRed; 
     public int MaxSkillsKnown
     {
         get
@@ -71,15 +71,15 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         get
         {
-            if (Owner.Hands.ElementAt(0) == this && Owner.Hands.ElementAt(1) == this)
+            if (ReferenceEquals(Owner.Hands[0], this) && ReferenceEquals(Owner.Hands[1], this))
             {
                 return 2;
             }
-            else if (Owner.Hands.ElementAt(0) == this)
+            else if (ReferenceEquals(Owner.Hands[0], this))
             {
                 return 0;
             }
-            else if (Owner.Hands.ElementAt(1) == this)
+            else if (ReferenceEquals(Owner.Hands[1], this))
             {
                 return 1;
             }
@@ -138,11 +138,11 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
 
-    public IAction GetAction(int i)
+    public SimpleAction GetAction(int i)
     {
         if (i == 0)
         {
-            return new BasicAttack(Owner, this, basicAttack, weaponData.basicAttackToken);
+            return new BasicAttack(this, basicAttack, weaponData.basicAttackToken);
         }
         else
         {
@@ -150,7 +150,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
 
-    public IReaction GetReaction(int i)
+    public Reaction GetReaction(int i)
     {
         if (i == 0)
         {
@@ -203,13 +203,13 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             }
             else return 0f;
         }
-        private ICharacter affectedCharacter;
+        private IActor affectedCharacter;
         private IWeapon sourceWeapon;
         public LightBuff(IWeapon weapon)
         {
             sourceWeapon = weapon;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             affectedCharacter = c;
         }
@@ -238,13 +238,13 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             }
             else return 0f;
         }
-        private ICharacter affectedCharacter;
+        private IActor affectedCharacter;
         private IWeapon sourceWeapon;
         public HeavyBuff(IWeapon weapon)
         {
             sourceWeapon = weapon;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             affectedCharacter = c;
         }

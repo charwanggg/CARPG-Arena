@@ -1,22 +1,24 @@
+using TMPro;
 using UnityEngine;
 
 public class ActionCountContainer : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    private ActionCounter[] actionCounters;
+    [SerializeField] private ActionCounter[] actionCounters;
+    [SerializeField] private TextMeshProUGUI actionCountText;
     private int total;
     private int active;
-    private int hovered;
-    public void InitializeActionCountContainer()
+    private int remaining;
+    private IActor AssignedCharacter;
+    public void InitializeActionCountContainer(Hero c)
     {
-        total = 12;
-        actionCounters = new ActionCounter[total];
-        for (int i = 0; i < total; i++)
-        {
-            GameObject g = Instantiate(TokenManager.Instance.ActionCounter, this.transform);
-            actionCounters[i] = g.GetComponent<ActionCounter>();
-            actionCounters[i].SetAuraActive(false);
-        }
+        AssignedCharacter = c;
+        total = 9;
+        UpdateActionCount(c.ActionCount);
+
+        actionCountText.text = c.ActionCount.ToString();
+        c.OnActionCountChanged  += (b, a) => {UpdateActionCount(a); actionCountText.text = a.ToString();};
+        c.ghost.OnActionCountChanged += (b, a) => UpdateHoveredActionCount(a);
     }
     public void UpdateActionCount(int a)
     {
@@ -25,27 +27,27 @@ public class ActionCountContainer : MonoBehaviour
         {
             if (i < a)
             {
-                actionCounters[i].SetTokenActive(true);
+                actionCounters[i].SetState(1);
             }
             else
             {
-                actionCounters[i].SetTokenActive(false);
+                actionCounters[i].SetState(0);
             }
         }
     }
 
-    public void UpdateHoveredActionCount(int b, int a)
+    public void UpdateHoveredActionCount(int after)
     {
-        hovered = a;
-        for (int i = 0; i < total; i++)
+        remaining = after;
+        for (int i = 0; i < active; i++)
         {
-            if (i >= a && i < active)
+            if (i >= after)
             {
-                actionCounters[i].SetAuraActive(true);
+                actionCounters[i].SetState(2);
             }
             else
             {
-                actionCounters[i].SetAuraActive(false);
+                actionCounters[i].SetState(1);
             }
         }
     }

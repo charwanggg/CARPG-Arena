@@ -13,7 +13,7 @@ using UnityEngine;
 // skillIndex = 1 + (position of skill in weapon's skill list).
 public static class ActionSerializer
 {
-    public static ActionPayload ToPayload(IAction action)
+    public static ActionPayload ToPayload(SimpleAction action)
     {
         if (action == null) return ActionPayload.Empty(ActionKind.Unknown, -1);
 
@@ -40,7 +40,7 @@ public static class ActionSerializer
         }
     }
 
-    public static IAction FromPayload(ActionPayload p)
+    public static SimpleAction FromPayload(ActionPayload p)
     {
         Hero actor = HeroByDuelID(p.actorDuelID);
         if (actor == null)
@@ -67,7 +67,7 @@ public static class ActionSerializer
             {
                 if (p.weaponSlot < 0 || p.weaponSlot >= actor.Inventory.Length) return null;
                 IWeapon weapon = actor.Inventory[p.weaponSlot];
-                IAction ba = weapon.GetAction(0);
+                SimpleAction ba = weapon.GetAction(0);
                 if (ba is BasicAttack bAttack)
                 {
                     Hero target = HeroByDuelID(p.targetDuelID);
@@ -84,19 +84,19 @@ public static class ActionSerializer
         }
     }
 
-    public static List<IAction> ListFromPayloads(ActionPayload[] payloads)
+    public static List<SimpleAction> ListFromPayloads(ActionPayload[] payloads)
     {
-        var list = new List<IAction>();
+        var list = new List<SimpleAction>();
         if (payloads == null) return list;
         foreach (var p in payloads)
         {
-            IAction a = FromPayload(p);
+            SimpleAction a = FromPayload(p);
             if (a != null) list.Add(a);
         }
         return list;
     }
 
-    public static ActionPayload[] ListToPayloads(List<IAction> actions)
+    public static ActionPayload[] ListToPayloads(List<SimpleAction> actions)
     {
         if (actions == null) return new ActionPayload[0];
         ActionPayload[] arr = new ActionPayload[actions.Count];
@@ -104,7 +104,7 @@ public static class ActionSerializer
         return arr;
     }
 
-    private static int ActorDuelID(ICharacter c) => c is Hero h ? (int)h.DuelID : -1;
+    private static int ActorDuelID(IActor c) => c is Hero h ? (int)h.DuelID : -1;
 
     private static int TargetDuelID(ITargetable t) => t is Hero h ? (int)h.DuelID : -1;
 

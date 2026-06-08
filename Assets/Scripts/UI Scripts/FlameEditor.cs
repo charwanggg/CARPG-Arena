@@ -31,7 +31,7 @@ public class FlameEditor : MonoBehaviour
         blackFlame.GetComponent<Image>().material = blackMatInstance;
         blackMat = blackFlame.GetComponent<Image>().material;
 
-        originalSpeed = mat.GetVector("_PerlinSpeed");
+
         currWidth = 485f;
 
         canvasToggler.onToggle += (ind) =>
@@ -84,7 +84,7 @@ public class FlameEditor : MonoBehaviour
 
         Color originalColor = mat.GetColor("_Color");
         Vector2 originalManualOffset = mat.GetVector("_ManualOffset");
-
+        
 
         float velocity = 5f;
         float accum = originalManualOffset.x;

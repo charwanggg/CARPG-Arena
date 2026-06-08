@@ -20,7 +20,7 @@ public class Client : MonoBehaviour
     private bool isActive = false;
     private const float keepAliveTickRate = 20.0f;
     private float lastKeepAlive;
-    public Action connectionDropped;
+    public System.Action connectionDropped;
 
     // Set by server reply to NetWelcome. -1 until handshake completes.
     // Phase 1 NetworkSession will own this; for now Client holds it.

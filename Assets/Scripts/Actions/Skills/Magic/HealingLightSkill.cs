@@ -12,7 +12,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationData animData;
     [SerializeField] public VisualEffect HealVFX;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Healing Light";
+    public string SkillName => "Nature's Light";
     public bool isUsedThisRound;
     private bool isUsedLastRound;
     private bool subscribed;
@@ -20,19 +20,18 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
         subscribed = false;
-        HealVFX.enabled = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            weaponObj.Owner.OnRoundEnd += (d) => ResetStacks(weaponObj);
+            Weapon.Owner.OnRoundEnd += (d) => ResetStacks(Weapon);
             subscribed = true;
         }
-        return new HealingLight(weaponObj, SkillToken, this);
+        return new HealingLight(Weapon, SkillToken, this);
     }
 
-    public void ResetStacks(IWeapon weaponObj)
+    public void ResetStacks(IWeapon Weapon)
     {
         isUsedLastRound = false;
 
@@ -42,29 +41,28 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class HealingLight : IAction, SingleTarget
+    private class HealingLight : WeaponAction, SingleTarget
     {
         private HealingLightSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 3;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 3;
+        public override int STMCost => 25;
+        public override bool IsAttack => false;
+        public override int TargetRange => Weapon.Range;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
+                desc.AppendLine("Target yourself or an ally. You heal them by 2x MAG. If you healed them already this round or the last, the healing is reduced by 25%.");
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -82,20 +80,21 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         internal HealingLight(IWeapon wObj, GameObject t, HealingLightSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.HealVFX.Play();
-                skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.6f, 0);
+                skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.3f, 0);
 
                 if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
                 {
@@ -104,7 +103,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                     {
                         heal *= 0.75f;
                     }
-                    if (Target is ICharacter c)
+                    if (Target is IActor c)
                     {
                         c.ReceiveHealing((int) heal);
                     }
@@ -115,35 +114,27 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is ICharacter c && c.TeamID == Actor.TeamID)
+            if (target is IActor c && c.TeamID == Actor.TeamID)
             {
                 Target = target;
             }
             CreateBits();
         }
         
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            HealingLight ret = new HealingLight(weaponObj, Token, skillObj);
+            HealingLight ret = new HealingLight(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             SingleTargetInput sti = new SingleTargetInput(this);
             sti.SetTargetType(2);
             return sti;
         }
-
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTargetAlly(this);
-        }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

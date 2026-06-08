@@ -12,7 +12,7 @@ public class WandAttack : WeaponAttack
     public float windup = 1f;
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-        ICharacter Actor = weapon.Owner;
+        IActor Actor = weapon.Owner;
         Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
 
         SingleTargetHit hb = (SingleTargetHit) Bits[0];

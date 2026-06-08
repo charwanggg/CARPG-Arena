@@ -1,0 +1,153 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class SpellChargedAttack: WeaponAction
+{
+    public override string Name => "Spell Charged Attack";
+    public override GameObject Token { get; }
+    public WeaponData weaponData { get; private set; }
+    public override int ActionCost => weaponData.baActionCount;
+    public override int STMCost => 10;
+    public override int TargetRange => Weapon.Range;
+    public override bool IsAttack => true;
+    public override IActor Actor { get; }
+    private SpellAction spell;
+    private IWeapon targetWeapon;
+    public override string Description
+    {
+        get {
+            return "";
+        }
+    }
+    private List<IActionBit> _bits;
+    public override List<IActionBit> Bits
+    {
+        get
+        {
+            return new List<IActionBit>();
+        }
+    }
+    public SpellChargedAttack(IWeapon targetW, SpellAction sp, GameObject t)
+    {
+        targetWeapon = targetW;
+        Actor = targetWeapon.Owner;
+        Owner = targetWeapon.Owner;
+        spell = sp;
+        Weapon = spell.Weapon;
+        weaponData = Weapon.WeaponInfo;
+        Token = t;
+    }
+
+    public override IEnumerator ResolveCoroutine
+    {
+        get
+        {
+            yield return new WaitForSeconds(0.5f);
+            Owner.ReceiveBuff(new SpellChargedBuff(targetWeapon, spell));
+        }
+    }
+    public override SimpleAction Copy()
+    {
+        return new SpellChargedAttack(targetWeapon, spell, Token);
+    }
+
+    public override bool isInputComplete => true;
+    public override IInputHandler GetInputHandler()
+    {
+        return null;
+    }
+    
+    public class SpellChargedBuff : Buff
+    {
+        private Hero hero;
+        private IWeapon spellChargedWeapon;
+        private SpellAction spell;
+        public SpellChargedBuff(IWeapon targetWeapon, SpellAction sp)
+        {
+            hero = targetWeapon.Owner;
+            spell = sp;
+            AfflictedCharacter = hero;
+            spellChargedWeapon = targetWeapon;
+        }
+
+        Action<SimpleAction> buffEffectHandler;
+        public override void OnApply(IActor c)
+        {
+            Debug.Log("On Apply called");
+            AfflictedCharacter = c;
+        
+            buffEffectHandler = (action) =>
+            {
+                if (action is WeaponAction wa && wa.Weapon == spellChargedWeapon) {
+                    spell.ApplySpellChargeEffect();
+                    foreach (IActionBit ab in action.Bits)
+                    {
+                        if (ab is IHitBit hb)
+                        {
+                            hb.Damage += spell.Damage;
+                            break;
+                        }
+                    }
+                    AfflictedCharacter.RemoveBuff(this);
+                }
+            };
+
+            hero.OnBeforeAction += buffEffectHandler;
+        }
+
+        public override void OnRemove()
+        {
+            Debug.Log("Remove called");
+            hero.OnBeforeAction -= buffEffectHandler;
+        }
+    } 
+}
+
+public class SpellInput : SingleTargetInput
+{
+    private SpellAction spell;
+    private Hero hero;
+    private IWeapon TargetWeapon;
+    public SpellInput(SpellAction sp) : base(sp as SingleTarget)
+    {
+        spell = sp;
+        hero = spell.Owner; 
+        int otherHand = spell.Weapon.InHand == 0 ? 1 : 0;
+        TargetWeapon = hero.Hands[otherHand];
+    }
+
+    public override void OnAltUp(Vector2 pos)
+    {
+        if (TargetWeapon != null)
+        {
+            Debug.Log("Target Weapon owner" + TargetWeapon.Owner);
+            SpellChargedAttack toAdd = new SpellChargedAttack(TargetWeapon, spell, spell.Token);
+            pc.AddAction(toAdd);
+            TargetIndicator.Up();
+            TargetIndicator.Hide();
+        }
+    }
+
+    public override void OnAltDown(Vector2 pos)
+    {
+        TargetIndicator.Show();
+        TargetIndicator.MoveIndicator(action.Actor.BoardPosition);
+        TargetIndicator.Down();
+    }
+
+    public override void FirstInitialize()
+    {
+        if (TargetWeapon != null)
+        {
+            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Target   <sprite name=\"RightClick\"> Spell Charge");
+            pc.DefaultInitializeInput(action);
+        } 
+        else
+        {
+            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Target");
+            pc.DefaultInitializeInput(action);
+        }
+    }
+}

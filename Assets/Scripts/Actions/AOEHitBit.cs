@@ -6,21 +6,23 @@ using UnityEngine.VFX;
 
 public class AOEHit : IHitBit
 {
-    public ICharacter Actor { get; set; }
+    public IActor Actor { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
-    public event System.Action<IReaction> OnReactToHit;
+    public event System.Action<Reaction> OnReactionAdded;
+    public event System.Action<Reaction> OnReactionRemoved;
     public bool HitsAllies {get; set;} = false;
     public bool IsDeft { get; set; } = false;
     public float DamageBonus {get; set; } = 0f;
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
+    public IWeapon Weapon { get; set; }
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
-    private Dictionary<Hero, IReaction> Reactions;
+    private Dictionary<IActor, Reaction> Reactions;
     public AOEHit()
     {
-        Reactions = new Dictionary<Hero, IReaction>();
+        Reactions = new Dictionary<IActor, Reaction>();
         _targetSpaces = new List<Vector2Int>();
     }
 
@@ -34,7 +36,7 @@ public class AOEHit : IHitBit
         List<ITargetable> ret = new List<ITargetable>();
         foreach (Vector2Int coord in TargetSpaces)
         {
-            IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
+            IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
             if (be is ITargetable t)
             {
                 ret.Add(t);
@@ -62,22 +64,40 @@ public class AOEHit : IHitBit
         }
     }
 
-    public IReaction GetReactionFor(Hero h)
+    public Reaction GetReactionFor(Hero h)
     {
         return Reactions[h];
     }
-    public void SetReaction(IReaction r)
+    public void SetReaction(Reaction r)
     {
-        OnReactToHit?.Invoke(r);
+        OnReactionAdded?.Invoke(r);
         Reactions[r.Reactor] = r;
     }
-    public void HitOn(Vector2Int coord, out string info)
+    public Reaction GetReactionFor(IActor r)
     {
-        IBoardEntity be = BattleField.Instance.Board[coord.x, coord.y].onThisSpace;
-        Debug.Log(be);
+        Reaction outReaction;
+        if (Reactions.TryGetValue(r, out outReaction))
+        {
+            return outReaction;
+        } 
+        else
+        {
+            return null;
+        }
+    }
+    public void RemoveReaction(IActor reactor)
+    {
+        OnReactionRemoved?.Invoke(Reactions[reactor]);
+        Reactions[reactor] = null;
+    }
+    public void HitOn(Vector2Int coord, out string info, bool HandleBeforeHit = true)
+    {
+        if (HandleBeforeHit) Actor.HandleOnBeforeHit(this);
+        IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
+        // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {
-            if (target is ICharacter c && c.TeamID == Actor.TeamID && !HitsAllies)
+            if (target is IActor c && c.TeamID == Actor.TeamID && !HitsAllies)
             {
                 info = "same team";
                 return;
@@ -87,7 +107,7 @@ public class AOEHit : IHitBit
                 info = "same team";
                 return;
             }
-            IReaction reaction = null;
+            Reaction reaction = null;
             if (be is Hero h && Reactions.ContainsKey(h))
             {
                 reaction = Reactions[h];
@@ -121,15 +141,16 @@ public class AOEHit : IHitBit
     }
     public virtual void Resolve(out string info)
     {
+        Actor.HandleOnBeforeHit(this);
         foreach (Vector2Int coord in TargetSpaces)
         {
             info = "";
-            HitOn(coord, out info);           
+            HitOn(coord, out info, false);           
         }
         info = "hmm";
     }
 
-    public HitInfo MakeHitInfo(IReaction r)
+    public HitInfo MakeHitInfo(Reaction r)
     {
         float UniqueMultiplier = 1f;
         float HitDamageBonus = 1f + this.DamageBonus;

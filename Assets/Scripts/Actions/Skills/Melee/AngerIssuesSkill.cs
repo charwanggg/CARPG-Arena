@@ -6,7 +6,7 @@ using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
-//MAYBE DO WEAPONObj.AD + 6
+//MAYBE DO Weapon.AD + 6
 //ADDBUFFS TO ENEMY PLAYERS WHERE ONHIT THEY TAKE 6 more damage from the current player.
 public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 {
@@ -19,21 +19,23 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new AngerIssues(weaponObj, this);
+        return new AngerIssues(Weapon, this);
     }
 
-    private class AngerIssues : IAction
+    private class AngerIssues : WeaponAction
     {
         private AngerIssuesSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 25;
-        public int TargetRange => 0;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 25;
+        public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -42,10 +44,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -56,16 +55,17 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         internal AngerIssues(IWeapon wObj, AngerIssuesSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();
@@ -75,19 +75,15 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(1f);
             }
         }
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            AngerIssues ret = new AngerIssues(weaponObj, skillObj);
+            AngerIssues ret = new AngerIssues(Weapon, skillObj);
             return ret;
         }
-        public bool isInputComplete => true;
-        public void InitializeInput(PlayerController pc)
+        public override bool isInputComplete => true;
+public override IInputHandler GetInputHandler()
         {
-            pc.DefaultInitializeInput(this);
-        }
-        public IInputHandler GetInputHandler()
-        {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
     }
     private class AngerIssuesBuff : Buff
@@ -105,7 +101,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration;
-        private ICharacter buffedCharacter;
+        private IActor buffedCharacter;
         private System.Action<ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur)
         {
@@ -113,12 +109,12 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = dur;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             buffedCharacter = c;
             OnHitEffect = (t) =>
             {
-                if (t is ICharacter h)
+                if (t is IActor h)
                 {
                     h.TakeDamageMitigated(FlatDamageBonus);
                 }
@@ -147,8 +143,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             Debug.Log("Battle Ready Round Ticks Down");
             if (roundsRemaining <= 0)
             {
-                OnRemove();
-                Debug.Log("Battle Ready Removed");
+                buffedCharacter.RemoveBuff(this);
             }
         }
 
@@ -158,3 +153,4 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

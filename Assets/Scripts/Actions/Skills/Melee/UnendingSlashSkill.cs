@@ -23,11 +23,11 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         HitVFX.enabled = false;
         SlashVFX.enabled = false;
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            if (weaponObj.Owner is Hero h)
+            if (Weapon.Owner is Hero h)
             {
                 h.OnTurnEnd += OnOwnerTurnEnd;
                 h.OnTurnStart += OnOwnerTurnStart;
@@ -38,7 +38,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             subscribed = true;
         }
         int lockedStage = GetCurrentDeclarationStage();
-        return new UnendingSlash(weaponObj, SkillToken, this, lockedStage);
+        return new UnendingSlash(Weapon, SkillToken, this, lockedStage);
     }
 
     private int GetCurrentDeclarationStage()
@@ -62,12 +62,12 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerDeclareTurn(List<IAction> _)
+    private void OnOwnerDeclareTurn(List<SimpleAction> _)
     {
         declaredCountThisTurn = 0;
     }
 
-    private void OnOwnerAddAction(IAction action)
+    private void OnOwnerAddAction(SimpleAction action)
     {
         if (action is UnendingSlash us && us.IsFromSkill(this))
         {
@@ -75,7 +75,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private void OnOwnerRemoveAction(IAction action)
+    private void OnOwnerRemoveAction(SimpleAction action)
     {
         if (action is UnendingSlash us && us.IsFromSkill(this))
         {
@@ -94,17 +94,21 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             }
         }
     }
-    private class UnendingSlash : IAction, SingleTarget
+    private class UnendingSlash : WeaponAction, SingleTarget
     {
         private UnendingSlashSkill skillObj;
         private int stage;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
-        public int STMCost => 10;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
+        public override int STMCost => 10;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float AD => Weapon.ATK;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -113,13 +117,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float AD => weaponObj.ATK;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -143,8 +141,9 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                 SingleTargetHit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
+                    Weapon = Weapon,
                     Damage = AD * mult,
-                    Range = new Vector2Int(TargetRange, TargetRange),
+                    Range = TargetRange,
                     Target = Target,
                 };
                 if (deft) hb.IsDeft = true;
@@ -178,7 +177,8 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         internal UnendingSlash(IWeapon wObj, GameObject t, UnendingSlashSkill skObj, int lockedStage)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
             stage = lockedStage;
         }
@@ -188,12 +188,12 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             return ReferenceEquals(skillObj, sk);
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                //Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                //Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -209,7 +209,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                 }
 
@@ -227,21 +227,18 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
             int lockedStage = skillObj.GetCurrentDeclarationStage();
-            UnendingSlash ret = new UnendingSlash(weaponObj, Token, skillObj, lockedStage);
+            UnendingSlash ret = new UnendingSlash(Weapon, Token, skillObj, lockedStage);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

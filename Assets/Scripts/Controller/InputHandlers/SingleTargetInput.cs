@@ -2,14 +2,14 @@ using System.Collections;
 using UnityEngine;
 public class SingleTargetInput : IInputHandler
 {
-    private SingleTarget action;
-    private PlayerController pc;
-    private int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
-    private CylinderIndicator TargetIndicator;
-
+    protected SimpleAction action;
+    protected PlayerController pc;
+    protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
+    protected RingIndicator TargetIndicator;
+    protected ITargetable currentTarget;
     public SingleTargetInput(SingleTarget action)
     {
-        this.action = action;
+        this.action = (SimpleAction) action;
         TargetType = 1;
     }
 
@@ -18,33 +18,61 @@ public class SingleTargetInput : IInputHandler
         TargetType = t;
     }
 
-    public void SetController(PlayerController c)
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        string targetText = TargetType switch
+        {
+            1 => "Target Enemy",
+            2 => "Target Ally",
+            _ => "Target"
+        };
+
+        pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {targetText}");
+    }
+    public virtual void SetController(PlayerController c)
     {
         pc = c;
-        TargetIndicator = (CylinderIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Cylinder);
-        TargetIndicator.Hide();
+        TargetIndicator = (RingIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
+        currentTarget = TargetBasedOnMode(pc.mousePosAction.ReadValue<Vector2>());
+        if (currentTarget != null)
+        {
+            TargetIndicator.Show(); 
+            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+        } 
+        else
+        {
+            TargetIndicator.Hide();
+        }
     }
 
     public virtual void OnMouseDown(Vector2 pos)
     {
-        TargetIndicator.Show(); 
-        ITargetable t = TargetBasedOnMode(pos);
-        if (t != null)
+        if (currentTarget != null)
         {
-            TargetIndicator.IndicateSquare(BattleField.BoardToWorldSpace(t.BoardPosition), 0.6f);
+            TargetIndicator.Down();
         }
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        ITargetable t = TargetBasedOnMode(pos);
-        action.TargetTargetable(t);
-        pc.PlayerLocksInHovered();
-        TargetIndicator.Hide();
+        SimpleAction added = action.Copy();
+        ((SingleTarget)added).TargetTargetable(currentTarget);
+        TargetIndicator.Up();
+        if (added.isInputComplete) pc.AddAction(added);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
         //Try Hover
+        currentTarget = TargetBasedOnMode(pos);
+        if (currentTarget != null)
+        {
+            TargetIndicator.Show(); 
+            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+        } else
+        {
+            TargetIndicator.Hide();
+        }
     }
 
     public virtual void OnAltUp(Vector2 pos)
@@ -57,8 +85,12 @@ public class SingleTargetInput : IInputHandler
     {
         
     }
+    public virtual void InitializeInput()
+    {
+        pc.DefaultInitializeInput(action);
+    }
 
-    private ITargetable TargetBasedOnMode(Vector2 pos)
+    protected ITargetable TargetBasedOnMode(Vector2 pos)
     {
         ITargetable t = null;
         switch (TargetType) {

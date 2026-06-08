@@ -64,7 +64,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         get => HpField.Value;
         private set => HpField.Set(value);
     }
-    public int MaxHealth => HpField.Max;
+    public int MaxHP => HpField.Max;
     public int STM
     {
         get => StmField.Value;
@@ -475,7 +475,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         TakePoiseDamage(finalDamage);
         TakeDamage(finalDamage);
 
-        float percentMaxHPTaken = (float) finalDamage / MaxHealth;
+        float percentMaxHPTaken = (float) finalDamage / MaxHP;
         if (hit.Reaction == null)
         {
             if (finalDamage > 0.25f)
@@ -954,6 +954,21 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     public void HandleOnHit(ITargetable target)
     {
         OnHit?.Invoke(target);
+    }
+
+    public void HandleOnBeforeHit(IHitBit hb)
+    {
+        OnBeforeHit?.Invoke(hb);
+    }
+
+    public void HandleBeforeAction(SimpleAction action)
+    {
+        OnBeforeAction?.Invoke(action);
+    }
+
+    public void HandleAfterAction(SimpleAction action)
+    {
+        OnAfterAction?.Invoke(action);
     }
 
     // Network-side entry: invoked on guest when a NetAnimationTrigger arrives, so the

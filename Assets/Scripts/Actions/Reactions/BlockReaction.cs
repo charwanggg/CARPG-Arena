@@ -2,38 +2,36 @@ using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 
-public class BlockReaction : IReaction
+public class BlockReaction : Reaction
 {
-    public Hero Reactor {get; private set; }
-    public string Name => "Block";
-    public string ResolutionInfo => "block";
-    public int ActionCost => 1;
-    public float DMGmult => 1;
-    public float BonusNegation => _neg; private float _neg;    
-    public FocusType ReactionType => FocusType.Block;
-    public GameObject Token => TokenManager.Instance.BlockToken;
+    public override GameObject Token => TokenManager.Instance.BlockToken;
     private IWeapon weapon;
     public BlockReaction(Hero p, IWeapon w)
     {
+        Name = "Block";
+        ResolutionInfo = "block";
+        ActionCost = 1;
+        BonusNegation = w.BlockNegation;
+        ReactionType = FocusType.Block;
+
         Reactor = p;
         weapon = w;
-        _neg = w.BlockNegation;
     }
 
-    public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
-        if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
-        currHB.SetReaction(this);
-        return true;
+        return new IHitBit[] { currHB }.ToList();
     }
     
-    public IEnumerator ReactionResolveCoroutine
+    public override IEnumerator ReactionResolveCoroutine
     {
         get
         {
             Reactor.HandleOnBlock();
+
             if (weapon.InHand == 0)
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Block L");
@@ -41,8 +39,10 @@ public class BlockReaction : IReaction
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Block R");
             }
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
             yield return null;
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            
         }
     }
 

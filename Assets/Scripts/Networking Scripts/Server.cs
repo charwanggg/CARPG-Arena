@@ -25,7 +25,7 @@ public class Server : MonoBehaviour
     private float lastKeepAlive;
     private int welcomedCount = 0;
 
-    public Action connectionDropped;
+    public System.Action connectionDropped;
 
     public void Init(ushort port)
     {

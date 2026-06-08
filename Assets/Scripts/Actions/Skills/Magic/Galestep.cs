@@ -18,21 +18,23 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Galestep(weaponObj, SkillToken, this);
+        return new Galestep(Weapon, SkillToken, this);
     }
 
-    private class Galestep : IAction
+    private class Galestep : WeaponAction
     {
         private GalestepSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 25;
-        public int TargetRange => 0;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 25;
+        public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -41,10 +43,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -55,41 +54,37 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         internal Galestep(IWeapon wObj, GameObject t, GalestepSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 //NEED VFX
                 yield return new WaitForSeconds(0.25f);
                 Actor.ReceiveBuff(new GalestepBuff(2, 2));
                 yield return new WaitForSeconds(1f);
             }
         }
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            Galestep ret = new Galestep(weaponObj, Token, skillObj);
+            Galestep ret = new Galestep(Weapon, Token, skillObj);
             return ret;
         }
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
         public void HandleInput(PlayerController pc)
         {
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-        
-    }
+}
     
     private class GalestepBuff : Buff
     {
@@ -111,14 +106,14 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration; //Rounds
-        private ICharacter buffedCharacter;
+        private IActor buffedCharacter;
         public GalestepBuff(int moveSpeed, int dur)
         {
             MoveSpeedInt = moveSpeed;
             duration = dur;
             roundsRemaining = duration;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
@@ -143,3 +138,4 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

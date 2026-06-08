@@ -13,22 +13,25 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Low Sweep";
     public float stacks { get; private set; }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new LowSweep(weaponObj, SkillToken, this);
+        return new LowSweep(Weapon, SkillToken, this);
     }
 
-    private class LowSweep : IAction, SingleTarget
+    private class LowSweep : WeaponAction, SingleTarget
     {
         private LowSweepSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 20;
-        private float damage => weaponObj.ATK * 1.3f;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 20;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.ATK * 1.3f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -37,11 +40,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -58,8 +57,9 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             SingleTargetHit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
@@ -67,16 +67,17 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         internal LowSweep(IWeapon wObj, GameObject t, LowSweepSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.8f);
 
                 skillObj.SlashVFX.enabled = true;
@@ -90,8 +91,8 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
-                    if (Target is ICharacter targetChar)
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    if (Target is IActor targetChar)
                     {
                         targetChar.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
                         DuelManager.Instance.Delay(targetChar, 1);
@@ -108,22 +109,18 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            LowSweep ret = new LowSweep(weaponObj, Token, skillObj);
+            LowSweep ret = new LowSweep(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     private class LowSweepSlowDebuff : Buff
     {
@@ -132,7 +129,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
         private readonly float slowPercent;
         private int roundsRemaining;
-        private ICharacter afflictedCharacter;
+        private IActor afflictedCharacter;
 
         public LowSweepSlowDebuff(float slowPercent, int duration)
         {
@@ -140,7 +137,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             roundsRemaining = duration;
         }
 
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             afflictedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
@@ -179,3 +176,4 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

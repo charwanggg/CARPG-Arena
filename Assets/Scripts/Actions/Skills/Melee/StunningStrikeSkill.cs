@@ -12,21 +12,24 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Stunning Strike";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new StunningStrike(weaponObj, SkillToken, this);
+        return new StunningStrike(Weapon, SkillToken, this);
     }
 
-    private class StunningStrike : IAction, EndsTurn
+    private class StunningStrike : WeaponAction, EndsTurn
     {
         private StunningStrikeSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 20;
-        public int TargetRange => 0;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 20;
+        public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -35,11 +38,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -57,16 +56,17 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         internal StunningStrike(IWeapon wObj, GameObject t, StunningStrikeSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(0.25f);
                 StunningStrikeBuff b = new StunningStrikeBuff(3);
@@ -78,21 +78,17 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            StunningStrike ret = new StunningStrike(weaponObj, Token, skillObj);
+            StunningStrike ret = new StunningStrike(Weapon, Token, skillObj);
             return ret;
         }
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     private class StunningStrikeBuff : Buff
     {
@@ -107,14 +103,14 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
         public override bool IsBuff => true;
         private int stunAmount;
-        private ICharacter buffedCharacter;
+        private IActor buffedCharacter;
         private System.Action<ITargetable> OnTriggerEffect;
         public StunningStrikeBuff(int stunA)
         {
             stunAmount = stunA;
         }
 
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             buffedCharacter = c;
             OnTriggerEffect = (t) => 
@@ -143,3 +139,4 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

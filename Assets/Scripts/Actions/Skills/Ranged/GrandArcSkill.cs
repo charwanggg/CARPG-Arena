@@ -20,21 +20,26 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new GrandArc(weaponObj, this);
+        return new GrandArc(Weapon, this);
     }
 
-    private class GrandArc : IAction, SingleTarget
+    private class GrandArc : WeaponAction, SingleTarget
     {
         private GrandArcSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
-        public int STMCost => 20;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
+        public override int STMCost => 20;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float damage => Weapon.AD * 1.25f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -42,13 +47,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float damage => weaponObj.AD * 1.25f;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -65,8 +64,9 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target
             };       
             _bits.Add(hb);     
@@ -74,16 +74,17 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         internal GrandArc(IWeapon wObj, GrandArcSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 int minX = Mathf.Min(Actor.BoardPosition.x, Target.BoardPosition.x);
                 int maxX = Mathf.Max(Actor.BoardPosition.x, Target.BoardPosition.x);
@@ -95,7 +96,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                 {
                     for (int j = minY; j <= maxY; j++)
                     {
-                        if (BattleField.Instance.Board[i, j].onThisSpace != null)
+                        if (BattleField.Instance.SpaceAt(i, j).onThisSpace != null)
                         {
                             inBetweenUnits++;
                         }
@@ -116,8 +117,8 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                     arrowObj = Instantiate(skillObj.ArrowPrefab);
                 }
                 Transform arrow = arrowObj.transform;
-                Vector3 start = BattleField.BoardToWorldSpace(Actor.BoardPosition) + Vector3.up * 1f;
-                Vector3 end   = BattleField.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
+                Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + Vector3.up * 1f;
+                Vector3 end   = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
                 float arcHeight = 7f;
                 float gravity = -35;
                 arrow.position = start;
@@ -186,7 +187,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                     {
                         h.ChangeActionCount(-1);
                     } 
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
             }
         }
@@ -197,21 +198,18 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            GrandArc ret = new GrandArc(weaponObj, skillObj);
+            GrandArc ret = new GrandArc(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

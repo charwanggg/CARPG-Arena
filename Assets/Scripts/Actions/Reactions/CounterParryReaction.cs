@@ -8,13 +8,19 @@ using System.Linq;
 public class CounterParryReaction : ParryReaction
 {
     private CounterAttack ca;
+    private IWeapon otherWeapon;
     public CounterParryReaction(Hero p, IWeapon w) : base(p, w) {}
-    public override bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
+
+    public CounterParryReaction(IActor p, IWeapon parrier, IWeapon other) : base(p, parrier)
+    {
+        otherWeapon = other;
+    }
+    public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
         
-        ICharacter enemyTarget = currHB.Actor; 
-        ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, base.Reactor.Hands.ElementAt(1));
-        return base.ActivateReaction(currHB, actions, bits);
+        IActor enemyTarget = currHB.Actor; 
+        ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, otherWeapon);
+        base.ApplyReactionToHits(currHB, actions, bits);
     }
 
     public override IEnumerator ReactionResolveCoroutine
@@ -27,16 +33,16 @@ public class CounterParryReaction : ParryReaction
             yield return null;
         }
     }
-    internal class CounterAttack : IResolvable
+    internal class CounterAttack : ICharacterResolvable
     {
-        private Hero actor;
-        private ICharacter enemyTarget;
+        public IActor Actor {get; private set;}
+        private IActor enemyTarget;
         private IWeapon primWeapon;
         private IWeapon secondaryWeapon;
         private IHitBit hb;
-        public CounterAttack(Hero a, ICharacter e, IWeapon p, IWeapon s)
+        public CounterAttack(IActor a, IActor e, IWeapon p, IWeapon s)
         {
-            actor = a;
+            Actor = a;
             enemyTarget = e;
             primWeapon = p;
             secondaryWeapon = s;
@@ -44,17 +50,17 @@ public class CounterParryReaction : ParryReaction
             if (secondaryWeapon != null) { counterdmg += 0.25f * secondaryWeapon.ATK; }
             hb = new SingleTargetHit()
             {
-                Actor = actor,
+                Actor = Actor,
                 Target = enemyTarget,
                 Damage = counterdmg,
-                Range = new Vector2Int(primWeapon.Range, primWeapon.Range)
+                Range = primWeapon.Range
             };
         }
         public IEnumerator ResolveCoroutine
         {
             get
             {
-                actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);

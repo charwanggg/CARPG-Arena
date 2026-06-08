@@ -17,34 +17,34 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new BladeBeam(weaponObj, SkillToken, this);
+        return new BladeBeam(Weapon, this);
     }
 
-    private class BladeBeam : IAction, SingleTarget
+    private class BladeBeam : WeaponAction, SingleTarget
     {
         private BladeBeamSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 5;
-        public int STMCost => 25;
-        private float damagePerHit => weaponObj.AD * 0.7f;
-        public int TargetRange => 9;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 5;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => 9;
+        private float damagePerHit => Weapon.AD * 0.7f;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
                 StringBuilder desc = new StringBuilder();
+                desc.AppendLine("You fire a beam at a target in Range 9 dealing multiple instances of damage.");
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -62,35 +62,37 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 IHitBit hb = new SingleTargetHit()
                 {
                     Actor = Actor,
+                    Weapon = Weapon,
                     Damage = damagePerHit,
-                    Range = new Vector2Int(TargetRange, TargetRange),
+                    Range = TargetRange,
                     Target = Target
                 };
                 _bits.Add(hb);
             }
         }
-        internal BladeBeam(IWeapon wObj, GameObject t, BladeBeamSkill skObj)
+        internal BladeBeam(IWeapon wObj, BladeBeamSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.FaceTransform(Target.ObjectTransform);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.6f);
 
                 skillObj.BeamVFX.Play();
-                Vector3 dir = (BattleField.BoardToWorldSpace(Target.BoardPosition) -  BattleField.BoardToWorldSpace(Actor.BoardPosition)).normalized;
+                Vector3 dir = (BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) -  BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition)).normalized;
 
                 skillObj.BeamVFX.transform.rotation = Quaternion.LookRotation(dir);
 
-                skillObj.BeamVFX.transform.position = BattleField.BoardToWorldSpace(Actor.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
+                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
                
 
                 foreach (IActionBit bit in Bits)
@@ -99,7 +101,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     }
                     yield return new WaitForSeconds(0.25f);
                 }
@@ -112,22 +114,18 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
         
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            BladeBeam ret = new BladeBeam(weaponObj, Token, skillObj);
-            ret.TargetTargetable(Target);
+            BladeBeam ret = new BladeBeam(Weapon, skillObj);
             return ret;
         }
 
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

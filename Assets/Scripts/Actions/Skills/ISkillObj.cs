@@ -6,13 +6,13 @@ using UnityEngine;
 public interface ISkillObj
 {
     string SkillName { get; }
-    IAction GetSkillAction(IWeapon weapon);
+    SimpleAction GetSkillAction(IWeapon weapon);
 }
 
 public interface IReactionSkillObj
 {
     string SkillName { get; }
-    IReaction GetSkillReaction(IWeapon weapon);
+    Reaction GetSkillReaction(IWeapon weapon);
 }
 
 public interface ICustomUI

@@ -3,7 +3,8 @@
 public abstract class Buff
 {
     GameObject Icon { get; }
-    public virtual bool isRemoveable => true;
+    public IActor AfflictedCharacter {get; protected set; }
+    public bool isRemoveable {get; protected set;} = true;
     public virtual bool isType(BuffType t)
     {
         return false;
@@ -13,7 +14,7 @@ public abstract class Buff
         return 0f;
     }
     public virtual bool IsBuff => true;
-    public virtual void OnApply(ICharacter c)
+    public virtual void OnApply(IActor c)
     {
         
     }
@@ -33,7 +34,12 @@ public abstract class Buff
 
 public abstract class ActionAffectingBuff : Buff
 {
-    public abstract bool AffectsAction(IAction a);
+    public abstract bool AffectsAction(SimpleAction a);
+}
+
+public abstract class ReactionActionCountAffectingBuff : Buff
+{
+    public abstract bool AffectsReaction(Reaction r);
 }
 
 public enum BuffType

@@ -20,21 +20,23 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     {
 
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new WarCry(weaponObj, SkillToken, this);
+        return new WarCry(Weapon, SkillToken, this);
     }
 
-    private class WarCry : IAction, InstantResolution
+    private class WarCry : WeaponAction, InstantResolution
     {
         private WarCrySkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 25;
-        public int TargetRange => 0;
-        public bool IsAttack => false;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 25;
+        public override bool IsAttack => false;
+        public override int TargetRange => 0;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -44,31 +46,28 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;        
-        public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
                 return new List<IActionBit>();
             }
         }
-        
+        public WeaponData WeaponData => Weapon.WeaponInfo;        
         internal WarCry(IWeapon wObj, GameObject t, WarCrySkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();
@@ -96,21 +95,17 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             InstantResolveBuff = null;
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            return new WarCry(weaponObj, Token, skillObj);
+            return new WarCry(Weapon, Token, skillObj);
         }
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
-            return new ConfirmInput();
+            return new ConfirmInput(this);
         }
         public void HandleInput(PlayerController pc) { }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
     private class WarCryBuff : Buff
     {
         public GameObject Icon { get; }
@@ -128,13 +123,13 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             return 0f;
         }
         private int roundsRemaining;
-        private ICharacter buffedCharacter;
+        private IActor buffedCharacter;
         private bool isActive = false;
         public WarCryBuff()
         {
             roundsRemaining = 2;
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
@@ -181,7 +176,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override bool AffectsAction(IAction a)
+        public override bool AffectsAction(SimpleAction a)
         {
             return a.IsAttack;
         }
@@ -202,6 +197,8 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public override void OnTrigger()
         {
             buffedCharacterGhost.RemoveBuff(this);
+            Debug.Log("WOW");
         }
     }
 }
+

@@ -12,8 +12,8 @@ public class MovementHelper
     public int SpacesLeft { get; private set; }
     public Vector2Int Starting { get; private set; }
     public Vector2Int Destination { get; private set; }
-    public ICharacter Actor { get; private set; }
-    public MovementHelper(ICharacter a, int spaces)
+    public IActor Actor { get; private set; }
+    public MovementHelper(IActor a, int spaces)
     {
         Actor = a;
         moves = new List<MoveBit>();
@@ -24,17 +24,7 @@ public class MovementHelper
     }
     public bool Add(MoveBit m)
     {
-        if (isCrossLane(m))
-        {
-            if (SpacesLeft >= 1)
-            {
-                SpacesLeft -= 1;
-                moves.Add(m);
-                Destination = m.destination;
-                return true;
-            }
-        }
-        else if (SpacesLeft > 0)
+        if (SpacesLeft > 0)
         {
             SpacesLeft--;
             moves.Add(m);
@@ -44,76 +34,13 @@ public class MovementHelper
         return false;
     }
 
-    private bool isCrossLane(MoveBit m)
-    {
-        if ((Destination - m.destination).x != 0)
-        {
-            return true;
-        }
-        return false;
-    }
 
     public Vector2Int DefaultPathTo(Vector2Int v)
     {
-        int startY = Destination.y;
-        bool broken = false;
-        if (BattleField.Instance.WithinBounds(v))
+        List<Vector2Int> path = BattleField.DrawStraightLine(Destination, v);
+        for (int i = 1; i < path.Count; i++)
         {
-            if (startY <= v.y)
-            {
-                for (int i = startY; i < v.y; i++)
-                {
-                    Vector2Int d = new Vector2Int(Destination.x, i + 1);
-                    if (!BattleField.Instance.WithinBounds(d))
-                    {
-                        broken = true;
-                        break;
-                    }
-                    Add(new MoveBit(Actor, d));
-                }
-            }
-            else
-            {
-                for (int i = startY; i > v.y; i--)
-                {
-                    Vector2Int d = new Vector2Int(Destination.x, i - 1);
-                    if (!BattleField.Instance.WithinBounds(d))
-                    {
-                        broken = true;
-                        break;
-                    }
-                    Add(new MoveBit(Actor, d));
-                }
-            }
-
-            int startX = Destination.x;
-            if (!broken)
-            {
-                if (startX <= v.x)
-                {
-                    for (int i = startX; i < v.x; i++)
-                    {
-                        Vector2Int d = new Vector2Int(i + 1, Destination.y);
-                        if (!BattleField.Instance.WithinBounds(d))
-                        {
-                            break;
-                        }
-                        Add(new MoveBit(Actor, d));
-                    }
-                }
-                else
-                {
-                    for (int i = startX; i > v.x; i--)
-                    {
-                        Vector2Int d = new Vector2Int(i - 1, Destination.y);
-                        if (!BattleField.Instance.WithinBounds(d))
-                        {
-                            break;
-                        }
-                        Add(new MoveBit(Actor, new Vector2Int(i - 1, Destination.y)));
-                    }
-                }
-            }
+            Add(new MoveBit(Actor, path[i]));
         }
         return Destination;
     }

@@ -1,0 +1,166 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ConcentratedAttack : WeaponAction, EndsTurn
+{
+    public override string Name => "Follow-Up Attack";
+    public override GameObject Token { get; }
+    public WeaponData weaponData { get; private set; }
+    public override int ActionCost => 1 * Stacks;
+    public override int STMCost => 5 + 5 * Stacks;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
+    public override IActor Actor { get; }
+    public int Stacks => _stacks;
+    private int _stacks = 1;
+    public override string Description
+    {
+        get {
+            return "";
+        }
+    }
+    private List<IActionBit> _bits;
+    public override List<IActionBit> Bits
+    {
+        get
+        {
+            if (_bits == null)
+            {
+                CreateBits();
+            }
+            return _bits;
+        }
+    }
+    public ConcentratedAttack(IWeapon w, GameObject t)
+    {
+        Actor = w.Owner;
+        Owner = w.Owner;
+        Weapon = w;
+        Token = t;
+    }
+
+    public void SetStack(int i)
+    {
+        _stacks = Mathf.Clamp(i, 1, 4);
+    }
+
+    private void CreateBits()
+    {
+        _bits = new List<IActionBit>();
+    }
+
+    public override IEnumerator ResolveCoroutine
+    {
+        get
+        {
+            yield return new WaitForSeconds(0.5f);
+            Debug.Log("Final Stacks " + _stacks);
+            Owner.ReceiveBuff(new ConcentrationBuff(Weapon, Stacks));
+        }
+    }
+    
+    public override SimpleAction Copy()
+    {
+        return new ConcentratedAttack(Weapon, Token);
+    }
+
+    public override bool isInputComplete => true;
+    public override IInputHandler GetInputHandler()
+    {
+        return null;
+    }    
+
+    public class ConcentrationBuff : Buff
+    {
+        private int remainingTurns;
+        private int stacks;
+        private Hero hero;
+        private IWeapon concenWeapon;
+        private bool lostConcentrationThisTurn;
+
+        public ConcentrationBuff(IWeapon weapon, int stacks)
+        {
+            remainingTurns = 2;
+            hero = weapon.Owner;
+            AfflictedCharacter = weapon.Owner;
+            concenWeapon = weapon;
+            this.stacks = stacks;
+        }
+
+        Action<HitInfo> getsHitHandler;
+        Action<IHitBit> buffEffectHandler;
+        Action turnDurationHandler;
+        Action<IActor> concentrationLossCooldownHandler;
+        public override void OnApply(IActor c)
+        {
+            Debug.Log("On Apply called");
+            AfflictedCharacter = c;
+
+            turnDurationHandler = () =>
+            {
+                remainingTurns--;
+                if (remainingTurns <= 0)
+                {
+                    AfflictedCharacter.RemoveBuff(this);
+                }
+                Debug.Log("Turn Ticks down, remaining turns " + remainingTurns);
+            };
+            
+            buffEffectHandler = (hb) =>
+            {
+                if (hb.Weapon == concenWeapon) {
+                    if (hb is SingleTargetHit st)
+                    {
+                        st.Damage += hero.DEX * 0.5f * stacks;
+                        st.TrueStrike += 0.25f * stacks;
+                    } 
+                    else if (hb is AOEHit aoe)
+                    {
+                        aoe.Damage += hero.DEX * 0.25f * stacks;
+                        aoe.TrueStrike += 0.25f * Mathf.Max(stacks - 1, 0);
+                    }
+                    AfflictedCharacter.RemoveBuff(this);
+                    Debug.Log("Consumed Concentration " + stacks);
+                }
+                Debug.Log("Wrong weapon didn't consume");
+            };
+            
+
+            //This resets the cooldown for losing concentration
+            concentrationLossCooldownHandler = (a) => {
+                lostConcentrationThisTurn = false;
+            };
+            
+            getsHitHandler = (_) =>
+            {
+                if (!lostConcentrationThisTurn)
+                {
+                    stacks = Mathf.Max(stacks - 1, 0);
+                    lostConcentrationThisTurn = true;
+                    if (stacks == 0)
+                    {
+                        AfflictedCharacter.RemoveBuff(this);
+                    }
+                    Debug.Log("Lost Concentration, now " + stacks);
+                }  
+                Debug.Log("Already lost concentration this turn");
+            };
+
+            hero.OnBeforeHit += buffEffectHandler;
+            hero.OnTurnEnd += turnDurationHandler;
+            hero.OnGetsHit += getsHitHandler;
+            DuelManager.Instance.OnResolutionEnded += concentrationLossCooldownHandler;
+        }
+
+        public override void OnRemove()
+        {
+            Debug.Log("Remove called");
+            hero.OnBeforeHit -= buffEffectHandler;
+            hero.OnTurnEnd -= turnDurationHandler;
+            hero.OnGetsHit -= getsHitHandler;
+            DuelManager.Instance.OnResolutionEnded -= concentrationLossCooldownHandler;
+        }
+    } 
+}

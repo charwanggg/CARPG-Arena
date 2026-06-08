@@ -5,17 +5,17 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class SprintAction : IAction, Movement, MovementAim
+public class SprintAction : SimpleAction, Movement, MovementAim
 {
     //IACTION
-    public string Name => "Move";
-    public string Description { get; private set; }
-    public int ActionCost => 1;
-    public int STMCost => 10;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
+    public override string Name => "Move";
+    public override string Description { get; }
+    public override int ActionCost => 1;
+    public override int STMCost => 10;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public ICharacter Actor { get; private set; }
+    public override IActor Actor { get; }
     public Vector2Int Destination => mhelper.Destination;
     public List<Vector2Int> path
     {
@@ -43,7 +43,7 @@ public class SprintAction : IAction, Movement, MovementAim
         mhelper = new MovementHelper(a, a.MoveSpeed + 2);
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -55,29 +55,20 @@ public class SprintAction : IAction, Movement, MovementAim
             return ret;
         }
     }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public IAction Copy()
+    public override SimpleAction Copy()
     {
-        return null;
+        return new SprintAction((Hero) Actor);
     }
 
-    public bool isInputComplete => true;
+    public override bool isInputComplete => true;
 
-    public IInputHandler GetInputHandler()
+    public override IInputHandler GetInputHandler()
     {
         return new MovementInput(this);
     }
-    public void HandleInput(PlayerController pc)
-    {
-        pc.HandleMovementInput(this);
-    }
-    public void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public Vector2Int PathTo(Vector2Int v)
+public Vector2Int PathTo(Vector2Int v)
     {
         return mhelper.DefaultPathTo(v);
     }
@@ -88,7 +79,7 @@ public class SprintAction : IAction, Movement, MovementAim
         return mhelper.Starting;
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -100,13 +91,18 @@ public class SprintAction : IAction, Movement, MovementAim
                 string info;
                 MoveBit mBit = (MoveBit)bit;
                 bit.Resolve(out info);
+                if (info == "fail")
+                {
+                    Actor.CharAnimator.Animator.SetBool("isSprinting", false);
+                    yield break;
+                }
                 float ResolveDuration = 0.2f;
                 if (AmimationMoveSpeed != 0)
                 {
                     ResolveDuration = 1 / AmimationMoveSpeed;
                 }
                 Vector3 start = Actor.ObjectTransform.position;
-                Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
                 while (elapsed < ResolveDuration)
                 {
@@ -123,3 +119,4 @@ public class SprintAction : IAction, Movement, MovementAim
         }
     }
 }
+

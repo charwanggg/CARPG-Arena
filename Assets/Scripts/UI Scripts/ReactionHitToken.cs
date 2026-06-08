@@ -13,6 +13,7 @@ public class ReactionHitToken : MonoBehaviour,
     public bool isPhantom;
     public float speed;
     public Transform container;
+    public IHitBit HitBit => hb;
     private IHitBit hb;
     private PlayerController pc;
     [SerializeField] private CanvasGroup cg;
@@ -27,6 +28,7 @@ public class ReactionHitToken : MonoBehaviour,
     private Color originalColor;
     private bool selected;
     private Vector3 targetScale;
+    private ReactionCanvas rc;
     void Awake()
     {
         originalScale = transform.localScale;
@@ -37,10 +39,11 @@ public class ReactionHitToken : MonoBehaviour,
 
         frame.SetActive(false);
     }
-    public void Initialize(PlayerController p, IHitBit hitBit)
+    public void Initialize(PlayerController p, IHitBit hitBit, ReactionCanvas r)
     {
         hb = hitBit;
         pc = p;   
+        rc = r;
     }
     void Start()
     {
@@ -60,21 +63,23 @@ public class ReactionHitToken : MonoBehaviour,
             targetScale,
             Time.deltaTime * scaleSpeed
         );
-
-        if (selected && Input.GetMouseButtonDown(0))
-        {
-            if (!IsPointerOverThis)
-                Deselect();
-        }
     }
 
     public void Insert(GameObject reactionToken)
     {
         if (container.childCount > 0)
         {
-            Destroy(container.GetChild(0));
+            Destroy(container.GetChild(0).gameObject);
         }
         reactionToken.transform.SetParent(container);
+    }
+
+    public void RemoveReactToken()
+    {
+        if (container.childCount > 0)
+        {
+            Destroy(container.GetChild(0).gameObject);
+        }
     }
 
     private bool IsPointerOverThis = false;
@@ -95,11 +100,7 @@ public class ReactionHitToken : MonoBehaviour,
         }
     }
 
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        OnClick();
-    }
-    public void OnClick()
+    public void Select()
     {
         selected = true;
         frame.SetActive(true);
@@ -108,6 +109,12 @@ public class ReactionHitToken : MonoBehaviour,
         SetFrameColor(selectedColor);
         pc.SetCurrReactingTo(hb);
     }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        rc.Select(HitBit);
+    }
+
     public void Deselect()
     {
         selected = false;

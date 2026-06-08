@@ -10,6 +10,13 @@ public interface IInputHandler
     void SetController(PlayerController c);
     void Enter();
     void Exit();
+    virtual void Reset()
+    {
+        
+    }
+    void FirstInitialize();
+
+    void InitializeInput();
     //bool isInputComplete { get; }
 }
 

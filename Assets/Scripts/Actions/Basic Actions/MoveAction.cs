@@ -5,17 +5,17 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : IAction, Movement, MovementAim
+public class MoveAction : SimpleAction, Movement, MovementAim
 {
     //IACTION
-    public string Name => "Move";
-    public string Description { get; private set; }
-    public int ActionCost => 1;
-    public int STMCost => 0;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
+    public override string Name => "Move";
+    public override string Description { get; }
+    public override int ActionCost => 1;
+    public override int STMCost => 0;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public ICharacter Actor { get; private set; }
+    public override IActor Actor { get; }
     public Vector2Int Destination => mhelper.Destination;
 
     public List<Vector2Int> path
@@ -36,14 +36,14 @@ public class MoveAction : IAction, Movement, MovementAim
     private float AmimationMoveSpeed;
     private Vector3 forward;
     private MovementHelper mhelper;
-    public MoveAction(Hero a)
+    public MoveAction(IActor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 5f / 3f;
         Actor = a;
         moves = new List<MoveBit>();
         mhelper = new MovementHelper(a, a.MoveSpeed);
     }
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -55,9 +55,9 @@ public class MoveAction : IAction, Movement, MovementAim
             return ret;
         }
     }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => TokenManager.Instance.MoveToken;
     private List<MoveBit> moves;
-    public IAction Copy()
+    public override SimpleAction Copy()
     {
         MoveAction copy = new MoveAction((Hero) Actor);
         // foreach (IActionBit b in Bits)
@@ -67,21 +67,12 @@ public class MoveAction : IAction, Movement, MovementAim
         return copy;
     }
 
-    public bool isInputComplete => true;
-    public IInputHandler GetInputHandler()
+    public override bool isInputComplete => true;
+    public override IInputHandler GetInputHandler()
     {
         return new MovementInput(this);
     }
-    public void HandleInput(PlayerController pc)
-    {
-        pc.HandleMovementInput(this);
-    }
-    public void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public Vector2Int PathTo(Vector2Int v)
+public Vector2Int PathTo(Vector2Int v)
     {
         return mhelper.DefaultPathTo(v);
     }
@@ -104,7 +95,7 @@ public class MoveAction : IAction, Movement, MovementAim
         mhelper.AddBonusSpaces(bonus);
     }
 
-    public IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -127,7 +118,7 @@ public class MoveAction : IAction, Movement, MovementAim
 
                 //Physically Moving the model
                 Vector3 start = Actor.ObjectTransform.position;
-                Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
 
                 while (elapsed < ResolveDuration)
@@ -150,3 +141,4 @@ public class MoveAction : IAction, Movement, MovementAim
         }
     }
 }
+

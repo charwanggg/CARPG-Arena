@@ -12,28 +12,16 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Blunt End Strike";
-    public float stacks { get; private set; }
-    void Awake()
+    public float stacks { get; private set; }    
+    public Reaction GetSkillReaction(IWeapon weaponObj)
     {
-    }
-    
-    public IReaction GetSkillReaction(IWeapon weaponObj)
-    {
-        return new BluntEndStrike(weaponObj, SkillToken, this);
+        return new BluntEndStrike(weaponObj, this);
     }
 
-    private class BluntEndStrike : IReaction
+    private class BluntEndStrike : Reaction
     {
-        public Hero Reactor {get; private set; }
-        public string Name => skillObj.SkillName;
-        public string ResolutionInfo => "parry";
         private BluntEndStrikeSkill skillObj;
-        public int ActionCost => 0;
-        public int STMCost => 20;
-        public float DMGmult => mult; private float mult;
-        public float BonusNegation => 0f;
-        public FocusType ReactionType => FocusType.Parry;
-        public GameObject Token => TokenManager.Instance.ParryToken;
+        public override GameObject Token => TokenManager.Instance.ParryToken;
         public string description
         {
             get
@@ -45,41 +33,66 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private ICharacter enemyTarget;
+        private IActor enemyTarget;
         private BluntEndStrikeResolvable ba;
-        public bool ActivateReaction(IHitBit currHB, List<IAction> actions, List<IHitBit> bits)
-        {
-            if (!FocusEconomy.TryChargeForHit(Reactor, ReactionType, currHB)) return false;
-            enemyTarget = currHB.Actor;
-            ba = new BluntEndStrikeResolvable(Reactor, enemyTarget, weaponObj, skillObj);
-            currHB.SetReaction(this);
-            return true;
-        }
-
-        public IEnumerator ReactionResolveCoroutine
-        {
-            get
-            {
-                DuelManager.Instance.InsertActionFront(ba);
-                yield return null;
-            }
-        }
-        internal BluntEndStrike(IWeapon wObj, GameObject t, BluntEndStrikeSkill skObj)
+        internal BluntEndStrike(IWeapon wObj, BluntEndStrikeSkill skObj)
         {
             Reactor = wObj.Owner;
             weaponObj = wObj;
             skillObj = skObj;
-            mult = 1 - wObj.ParryNegation;
+
+            Name = skillObj.SkillName;
+            ResolutionInfo = "parry";
+            ActionCost = 0;
+            STMCost = 20;
+            FlatReduction = weaponObj.WeaponInfo.parryRed;
+            if (Reactor is Hero hero)
+            {
+                FlatReduction += hero.RES;
+            }
+
+            ReactionType = FocusType.Parry;            
         }
+
+        public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
+        {
+            return new IHitBit[] { currHB }.ToList();
+        }
+        public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
+        {
+            base.ApplyReactionToHits(currHB, actions, bits);
+            enemyTarget = currHB.Actor;
+            ba = new BluntEndStrikeResolvable((Hero)Reactor, enemyTarget, weaponObj, skillObj);
+        }
+
+        public override IEnumerator ReactionResolveCoroutine
+        {
+            get
+            {
+                DuelManager.Instance.InsertActionFront(ba);
+                Reactor.HandleOnParry();
+                if (weaponObj.InHand == 0)
+                {
+                    Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+                } else
+                {
+                    Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+                }
+                ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+                DuelManager.Instance.Rally(Reactor);
+                yield return null;
+            }
+        }
+        
     }
     
     internal class BluntEndStrikeResolvable : IResolvable
     {
         private Hero actor;
-        private ICharacter enemyTarget;
+        private IActor enemyTarget;
         private BluntEndStrikeSkill skillObj;
         private IWeapon primWeapon;
-        public BluntEndStrikeResolvable(Hero a, ICharacter e, IWeapon p, BluntEndStrikeSkill bes)
+        public BluntEndStrikeResolvable(Hero a, IActor e, IWeapon p, BluntEndStrikeSkill bes)
         {
             actor = a;
             enemyTarget = e;

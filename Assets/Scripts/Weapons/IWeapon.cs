@@ -18,7 +18,7 @@ public interface IWeapon
     int Range {get; }
     int InHand {get; } //0 Left, 1 Right, 2 Both, -1 Neither
     float BlockNegation { get; }
-    float ParryNegation { get; }
+    int ParryReduction { get; }
     int MaxSkillsKnown { get; }
     void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
@@ -27,6 +27,6 @@ public interface IWeapon
     IReadOnlyList<ISkillObj> SkillObjs { get; }
     IReadOnlyList<IReactionSkillObj> ReactionSkillObjs {get; }
     public void AddSkill(GameObject g);
-    IAction GetAction(int i);
-    IReaction GetReaction(int i);
+    SimpleAction GetAction(int i);
+    Reaction GetReaction(int i);
 }

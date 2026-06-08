@@ -17,21 +17,24 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new BeartrapAction(weaponObj, SkillToken, this);
+        return new BeartrapAction(Weapon, SkillToken, this);
     }
 
-    private class BeartrapAction : IAction, SpaceTarget
+    private class BeartrapAction : WeaponAction, SpaceTarget
     {
         private BeartrapSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 1;
-        public int STMCost => 25;
-        public int TargetRange => 3;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => 3;
+        private int health => 1;
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -40,12 +43,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private int health => 1;
-        private int damage => weaponObj.ATK; 
-        public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -53,14 +51,16 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
+        private int damage => Weapon.ATK; 
         internal BeartrapAction(IWeapon wObj, GameObject t, BeartrapSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
             spawnLocations = new List<Vector2Int>();
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -87,9 +87,9 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
             } 
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            BeartrapAction ret = new BeartrapAction(weaponObj, Token, skillObj);
+            BeartrapAction ret = new BeartrapAction(Weapon, Token, skillObj);
             return ret;
         }
 
@@ -105,18 +105,11 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         }
 
         private int currState = 0;
-        public bool isInputComplete => currState == 2;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => currState == 2;
+        public override IInputHandler GetInputHandler()
         {
             return null;
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSpaceSelection(this);
-        }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    } 
+} 
 }
+

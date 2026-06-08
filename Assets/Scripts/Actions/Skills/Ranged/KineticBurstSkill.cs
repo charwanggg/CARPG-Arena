@@ -19,22 +19,25 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
     {
         
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new KineticBurstAction(weaponObj, this);
+        return new KineticBurstAction(Weapon, this);
     }
 
-    private class KineticBurstAction : IAction, SpaceTarget, RectangleAOE
+    private class KineticBurstAction : WeaponAction, SpaceTarget, RectangleAOE
     {
         private KineticBurstSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => weaponObj.WeaponInfo.baActionCount;
-        public int STMCost => 25;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        private float damage => Weapon.AD * 1.25f;
         public Vector2Int Size => new Vector2Int(1, 5);
-        public string Description
+        public override IActor Actor { get; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -43,15 +46,11 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        private float damage => weaponObj.AD * 1.25f; 
-        public ICharacter Actor { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
-                if(_bits == null)
+                if (_bits == null)
                 {
                     CreateBits();
                 }
@@ -64,6 +63,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             AOEHit hb = new AOEHit()
             {
                 Actor = this.Actor,
+                Weapon = Weapon,
                 Damage = damage,
             };
             _bits.Add(hb);
@@ -79,24 +79,25 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         internal KineticBurstAction(IWeapon wObj, KineticBurstSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
             }
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            KineticBurstAction ret = new KineticBurstAction(weaponObj, skillObj);
+            KineticBurstAction ret = new KineticBurstAction(Weapon, skillObj);
             ret.TargetSpace(TargetedSpace);
             return ret;
         }
@@ -111,14 +112,11 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
                 CreateBits();
             }
         }
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
             return null;
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    } 
+} 
 }
+

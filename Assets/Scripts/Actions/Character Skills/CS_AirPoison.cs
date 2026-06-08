@@ -16,7 +16,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     {
         vfx.Stop();
     }
-    public IAction GetSkillAction(int i, Hero a)
+    public SimpleAction GetSkillAction(int i, Hero a)
     {
         switch (i)
         {
@@ -24,20 +24,20 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             default: return new AirPoisonAction(a, this);
         }
     }
-    internal class AirPoisonAction : IAction, SingleTarget
+    internal class AirPoisonAction : SimpleAction, SingleTarget
     {
         private CS_AirPoison charSkillObj;
-        public string Name => "Debuff";
-        public string Description => "";
-        public int ActionCost => 2;
-        public int STMCost => 20;
-        public bool IsAttack => false;
-        public int TargetRange => 3;
-        public ICharacter Actor { get; private set; }
+        public override string Name => "Debuff";
+        public override string Description => "";
+        public override int ActionCost => 2;
+        public override int STMCost => 20;
+        public override bool IsAttack => false;
+        public override int TargetRange => 3;
+        public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
-        public GameObject Token => charSkillObj.Token;
+        public override GameObject Token => charSkillObj.Token;
         private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {   
@@ -45,14 +45,14 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
                 return _bits;
             }
         }
-        internal AirPoisonAction(ICharacter a, CS_AirPoison csap)
+        internal AirPoisonAction(IActor a, CS_AirPoison csap)
         {
             charSkillObj = csap;
             Actor = a;
         }
 
 
-         public IEnumerator ResolveCoroutine
+         public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -61,7 +61,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
                 charSkillObj.vfx.Play();
                 charSkillObj.vfx.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 AirPoison ap = new AirPoison(2);
-                if (Target is ICharacter c)
+                if (Target is IActor c)
                 {
                     c.ReceiveBuff(ap);
                 }
@@ -70,27 +70,18 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is ICharacter c)
+            if (target is IActor c)
             {
                 Target = c;
             }
         }
 
-        public bool isInputComplete => Target != null;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => Target != null;
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void HandleInput(PlayerController pc)
-        {
-            pc.HandleSingleTarget(this);
-        }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-        
-        public IAction Copy()
+public override SimpleAction Copy()
         {
             return null;
         }
@@ -112,7 +103,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         private float maxHPdamage = 0.07f;
         private float STMConsumeDamage = 0.003f;
         private int duration;
-        private ICharacter afflictedCharacter;
+        private IActor afflictedCharacter;
         private System.Action<int> STMDamageHandler;
         private System.Action<int> PoisonDamageHandler;
         public AirPoison(int dur)
@@ -122,7 +113,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             STMDamageHandler = (x) => OnSTMTrigger(x);
             PoisonDamageHandler = (x) => OnTrigger();
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             afflictedCharacter = c;
             c.OnRoundStart += PoisonDamageHandler;
@@ -165,7 +156,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHealth));
+                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -176,7 +167,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
             get
             {
                 Debug.Log("LAST STM ON TRIGGER " + lastSTM);
-                int damage = (int) (lastSTM * STMConsumeDamage * afflictedCharacter.MaxHealth);
+                int damage = (int) (lastSTM * STMConsumeDamage * afflictedCharacter.MaxHP);
                 lastSTM = 0;
                 yield return new WaitForSeconds(0.5f);
                 afflictedCharacter.TakeDamage(damage);
@@ -187,3 +178,4 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         
     }
 }
+

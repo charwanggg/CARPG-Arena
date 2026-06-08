@@ -2,33 +2,36 @@ using System.Collections;
 using UnityEngine;
 public class ConfirmInput : IInputHandler
 {
-
+    protected SimpleAction action;
     private PlayerController pc;
-    public ConfirmInput()
+    public ConfirmInput(SimpleAction a)
     {
-        
+        action = a;
+    }
+
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Confirm");
     }
 
     public void SetController(PlayerController c)
     {
         pc = c;
     }
-    private bool confirm;
     public virtual void OnMouseDown(Vector2 pos)
     {
-        confirm = true;
+        SimpleAction toAdd = action.Copy();
+        pc.AddAction(action);
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        if (confirm)
-        {
-            pc.PlayerLocksInHovered();
-        }   
+        //pc.PlayerLocksInHovered();
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
-        confirm = false;
+        
     }
 
     public virtual void OnAltUp(Vector2 pos)
@@ -40,6 +43,13 @@ public class ConfirmInput : IInputHandler
     {
         
     }
+
+    public virtual void InitializeInput()
+    {
+        RingIndicator selfIndicator = (RingIndicator) pc.im.GetIndicatorOfType("Self", IndicatorType.Ring);
+        selfIndicator.MoveIndicator(action.Actor.BoardPosition);
+    }
+
 
     public void Enter() {}
     public void Exit() {}

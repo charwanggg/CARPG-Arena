@@ -2,23 +2,23 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-public class JumpAction : IAction
+public class JumpAction : SimpleAction
 {
-    public string Name => "Jump";
-    public string Description { get; private set; }
-    public int ActionCost => 1;
-    public int STMCost => 0;
-    public int TargetRange => 0;
-    public bool IsAttack => false;
-    public ICharacter Actor { get; private set; }
-    public GameObject Token => TokenManager.Instance.MoveToken;
+    public override string Name => "Jump";
+    public override string Description { get; }
+    public override int ActionCost => 1;
+    public override int STMCost => 0;
+    public override int TargetRange => 0;
+    public override bool IsAttack => false;
+    public override IActor Actor { get; }
+    public override GameObject Token => TokenManager.Instance.MoveToken;
 
-    public JumpAction(ICharacter a)
+    public JumpAction(IActor a)
     {
         Actor = a;
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -27,28 +27,23 @@ public class JumpAction : IAction
         }
     }
 
-    public IAction Copy()
+    public override SimpleAction Copy()
     {
         return new JumpAction(Actor);
     }
 
-    public bool isInputComplete => true;
+    public override bool isInputComplete => true;
 
-    public IInputHandler GetInputHandler()
+    public override IInputHandler GetInputHandler()
     {
-        return new ConfirmInput();
+        return new JumpInput(Actor);
     }
 
     public void HandleInput(PlayerController pc)
     {
 
     }
-    public void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public IEnumerator ResolveCoroutine
+public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -56,7 +51,7 @@ public class JumpAction : IAction
             float elapsed = 0f;
             float arcHeight = 1f;
             float time = 1f;
-            Vector3 start = BattleField.BoardToWorldSpace(Actor.BoardPosition);
+            Vector3 start = Actor.ObjectTransform.position;
             while (elapsed < time)
             {
                 float t = elapsed / time;
@@ -70,6 +65,31 @@ public class JumpAction : IAction
             yield return new WaitForSeconds(0.5f);
         }
     }
-
-
 }
+
+
+public class JumpInput : SpaceTargetInput
+{
+    bool modeIsJumpMove;
+    protected IActor actor;
+    public JumpInput(IActor a) : base(new JumpMoveAction(a))
+    {
+        modeIsJumpMove = true;
+        actor = a;
+    }
+
+    public override void OnAltUp(Vector2 pos)
+    {
+        modeIsJumpMove = !modeIsJumpMove;
+        if (modeIsJumpMove)
+        {
+            action = new JumpMoveAction(actor);
+        }
+        else
+        {
+            action = new JumpSprintAction(actor);
+        }
+        
+    }
+}
+

@@ -8,7 +8,7 @@ public class Beartrap : Summon
     private int damage;
     public override bool IsObstacleTo(IBoardEntity entity)
     {
-        if (entity is ICharacter c)
+        if (entity is IActor c)
         {
             Debug.Log("NOT AN OBSTACLE");
             return c.TeamID == Owner.TeamID;
@@ -19,7 +19,7 @@ public class Beartrap : Summon
         }
         return true;
     }
-    public void InitializeBeartrap(ICharacter o, int health, int dmg)
+    public void InitializeBeartrap(IActor o, int health, int dmg)
     {
         base.Initialize(o, health);
         damage = dmg;
@@ -29,18 +29,18 @@ public class Beartrap : Summon
     public override void Spawn(Vector2Int boardLoc)
     {
         BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(Owner.BoardPosition);
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(Owner.BoardPosition);
         StartCoroutine(SpawnCoroutine(this.transform, Owner.BoardPosition, boardLoc));
         TriggerAction = (be) => TriggerTrap(be);
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent += TriggerAction;
+        BattleField.Instance.SpaceAt(BoardPosition).OnEnterEvent += TriggerAction;
         
     }
 
     public IEnumerator SpawnCoroutine(Transform transform, Vector2Int s, Vector2Int e)
     {
-        Vector3 start = BattleField.BoardToWorldSpace(s) + Vector3.up * 0.5f;
-        Vector3 end   = BattleField.BoardToWorldSpace(e) + Vector3.up * 0.5f;
+        Vector3 start = BattleField.Instance.BoardToWorldSpace(s) + Vector3.up * 0.5f;
+        Vector3 end   = BattleField.Instance.BoardToWorldSpace(e) + Vector3.up * 0.5f;
 
         float time = 1f;
         float elapsed = 0f;
@@ -79,9 +79,9 @@ public class Beartrap : Summon
 
     public override void MoveTo(Vector2Int boardLoc, out string info)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent -= TriggerAction;
+        BattleField.Instance.SpaceAt(BoardPosition).OnEnterEvent -= TriggerAction;
         base.MoveTo(boardLoc, out info);
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].OnEnterEvent += TriggerAction;
+        BattleField.Instance.SpaceAt(BoardPosition).OnEnterEvent += TriggerAction;
     }
 
     public void TriggerTrap(IBoardEntity be)
@@ -91,7 +91,7 @@ public class Beartrap : Summon
             {
                 Actor = Owner,
                 Damage = damage ,
-                Range = new Vector2Int(10000, 10000),
+                Range = 10000,
                 Target = target
             };
             ActionImmobilize im = new ActionImmobilize();
@@ -115,16 +115,16 @@ public class Beartrap : Summon
         }
         public override bool IsBuff => false;
         private System.Action<IResolvable> OnEnd;
-        private ICharacter appliedChar;
+        private IActor appliedChar;
         public ActionImmobilize()
         {
         }
-        public override void OnApply(ICharacter c)
+        public override void OnApply(IActor c)
         {
             appliedChar = c;
             c.OnTurnStart += OnTrigger;
             OnEnd = (r) => {
-                if (r is IAction)
+                if (r is SimpleAction)
                 {
                     OnRemove();
                 }

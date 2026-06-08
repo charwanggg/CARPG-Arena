@@ -13,21 +13,25 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Sparking Firework";
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new SparklingFirework(weaponObj, SkillToken, this);
+        return new SparklingFirework(Weapon, SkillToken, this);
     }
 
-    private class SparklingFirework : IAction, SingleTarget
+    private class SparklingFirework : WeaponAction, SingleTarget
     {
         private SparklingFireworkSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 15;
-        public int TargetRange => weaponObj.Range;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 15;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        private float damage => Weapon.ATK;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        public override string Description
         {
             get
             {
@@ -36,13 +40,8 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private float damage => weaponObj.ATK;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;        
-        public List<IActionBit> Bits
+        private List<IActionBit> _bits;
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -59,8 +58,9 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
@@ -68,16 +68,17 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         internal SparklingFirework(IWeapon wObj, GameObject t, SparklingFireworkSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -90,7 +91,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
 
                     if (Target is Hero heroTarget) {
                         heroTarget.Airborne();
@@ -106,21 +107,18 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            SparklingFirework ret = new SparklingFirework(weaponObj, Token, skillObj);
+            SparklingFirework ret = new SparklingFirework(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
+        public override bool isInputComplete => (Target != null);
 
-        public IInputHandler GetInputHandler()
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

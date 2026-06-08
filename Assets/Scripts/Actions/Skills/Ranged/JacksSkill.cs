@@ -16,21 +16,25 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     void Awake()
     {
     }
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Jacks(weaponObj, this);
+        return new Jacks(Weapon, this);
     }
 
-    private class Jacks : IAction, Movement, MovementAim
+    private class Jacks : WeaponAction, Movement, MovementAim
     {
         private JacksSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int TargetRange => ((Hero)Actor).MoveSpeed;
-        public int ActionCost => 1;
-        public int STMCost => 15;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 1;
+        public override int STMCost => 15;
+        public override bool IsAttack => true;
+        public override int TargetRange => ((Hero)Actor).MoveSpeed;
+        public WeaponData WeaponData => Weapon.WeaponInfo;
+        public override IActor Actor { get; }
+        public Vector2Int Destination => mhelper.Destination;
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -39,12 +43,20 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public WeaponData WeaponData => weaponObj.WeaponInfo;
+        public override List<IActionBit> Bits
+        {
+            get
+            {
+                List<IActionBit> ret = new List<IActionBit>();
+                foreach (MoveBit m in mhelper.Moves)
+                {
+                    ret.Add((IActionBit)m);
+                }
+                return ret;
+            }
+        }
         private float damage => 5; 
-        public ICharacter Actor { get; private set; }
         public int spacesLeft => mhelper.SpacesLeft;
-        public Vector2Int Destination => mhelper.Destination;
         public List<Vector2Int> path
         {
             get
@@ -59,19 +71,6 @@ public class JacksSkill : MonoBehaviour, ISkillObj
             }
         }
         private MovementHelper mhelper;
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
-        {
-            get
-            {
-                List<IActionBit> ret = new List<IActionBit>();
-                foreach (MoveBit m in mhelper.Moves)
-                {
-                    ret.Add((IActionBit)m);
-                }
-                return ret;
-            }
-        }
 
         public Vector2Int PathTo(Vector2Int v)
         {
@@ -86,12 +85,13 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         internal Jacks(IWeapon wObj, JacksSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
             mhelper = new MovementHelper(Actor, ((Hero)Actor).MoveSpeed);
             AmimationMoveSpeed = (((Hero)Actor).MoveSpeed) * 5f / 3f;
         }
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
@@ -112,7 +112,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                         ResolveDuration = 1 / AmimationMoveSpeed;
                     }
                     Vector3 start = Actor.ObjectTransform.position;
-                    Vector3 end = BattleField.BoardToWorldSpace(mBit.destination);
+                    Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                     float elapsed = 0f;
                     while (elapsed < ResolveDuration)
                     {
@@ -123,7 +123,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                     }
                     Actor.ObjectTransform.position = end;
 
-                    BattleField.Instance.Board[putJacksHere.x, putJacksHere.y].ApplyFieldCondition(
+                    BattleField.Instance.SpaceAt(putJacksHere).ApplyFieldCondition(
                         new JacksField(skillObj, 5, 2)
                     );
                 }
@@ -133,22 +133,18 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
 
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            Jacks ret = new Jacks(weaponObj, skillObj);
+            Jacks ret = new Jacks(Weapon, skillObj);
             return ret;
         }
 
-        public bool isInputComplete => true;
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => true;
+        public override IInputHandler GetInputHandler()
         {
-            return null;
+            return new MovementInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
+}
 
     internal class JacksField : IFieldCondition
     {
@@ -183,13 +179,13 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         {
             space = on;
             _fieldConditionObject = Instantiate(skillObj.FieldConditionPrefab, 
-                BattleField.BoardToWorldSpace(on.boardPosition) + Vector3.up * 0.1f, Quaternion.identity);
+                BattleField.Instance.BoardToWorldSpace(on.boardPosition) + Vector3.up * 0.1f, Quaternion.identity);
         }
         public void HandleEnter(IBoardEntity unit, Space from)
         {
-            if (unit is ICharacter)
+            if (unit is IActor)
             {
-                ((ICharacter) unit).TakeDamage(damage);
+                ((IActor) unit).TakeDamage(damage);
             }   
         }
         public void HandleExit(IBoardEntity unit, Space to)
@@ -202,3 +198,4 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+

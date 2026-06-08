@@ -69,7 +69,7 @@ public class ReactionBang : MonoBehaviour
             }
         }
     }
-    public void InitializeBang(IReaction reaction)
+    public void InitializeBang(Reaction reaction)
     {
         matInstance = this.transform.GetChild(0).GetComponent<MeshRenderer>().materials.ElementAt(1);
         if (reaction.ReactionType == FocusType.Block)

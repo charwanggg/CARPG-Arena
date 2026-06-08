@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public interface CardinalAiming
+public interface AxialAiming
 {
     void TargetDirection(Vector2Int dir);
 }

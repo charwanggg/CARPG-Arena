@@ -12,22 +12,25 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Massive Clonker";
 
-    public IAction GetSkillAction(IWeapon weaponObj)
+    public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new MassiveClonker(weaponObj, SkillToken, this);
+        return new MassiveClonker(Weapon, SkillToken, this);
     }
 
-    private class MassiveClonker : IAction, SingleTarget
+    private class MassiveClonker : WeaponAction, SingleTarget
     {
         private MassiveClonkerSkill skillObj;
-        public string Name => skillObj.SkillName;
-        public GameObject Token => skillObj.SkillToken;
-        public int ActionCost => 2;
-        public int STMCost => 25;
-        private float damage => weaponObj.ATK;
-        public int TargetRange => 1;
-        public bool IsAttack => true;
-        public string Description
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => 2;
+        public override int STMCost => 25;
+        public override bool IsAttack => true;
+        public override int TargetRange => 1;
+        private float damage => Weapon.ATK;
+        public override IActor Actor { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
         {
             get
             {
@@ -36,11 +39,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
                 return desc.ToString();
             }
         }
-        private IWeapon weaponObj;
-        public ICharacter Actor { get; private set; }
-        public ITargetable Target { get; private set; }
-        private List<IActionBit> _bits;
-        public List<IActionBit> Bits
+        public override List<IActionBit> Bits
         {
             get
             {
@@ -57,8 +56,9 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             SingleTargetHit hb = new SingleTargetHit()
             {
                 Actor = Actor,
+                Weapon = Weapon,
                 Damage = damage,
-                Range = new Vector2Int(TargetRange, TargetRange),
+                Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
@@ -66,16 +66,17 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         internal MassiveClonker(IWeapon wObj, GameObject t, MassiveClonkerSkill skObj)
         {
             Actor = wObj.Owner;
-            weaponObj = wObj;
+            Weapon = wObj;
+            Owner = wObj.Owner;
             skillObj = skObj;
         }
 
-        public IEnumerator ResolveCoroutine
+        public override IEnumerator ResolveCoroutine
         {
             get
             {
                 Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, weaponObj));
+                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.8f);
 
                 //skillObj.SlashVFX.Play();
@@ -88,7 +89,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    weaponObj.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is Hero targetHero)
                     {
                         targetHero.Stun(3);
@@ -98,7 +99,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         }
         public void TargetTargetable(ITargetable target)
         {
-            if (target is ICharacter targetCharacter && targetCharacter.TeamID != Actor.TeamID
+            if (target is IActor targetCharacter && targetCharacter.TeamID != Actor.TeamID
                 && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
             {
                 Target = target;
@@ -106,20 +107,17 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public IAction Copy()
+        public override SimpleAction Copy()
         {
-            MassiveClonker ret = new MassiveClonker(weaponObj, Token, skillObj);
+            MassiveClonker ret = new MassiveClonker(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
-        public bool isInputComplete => (Target != null);
-        public IInputHandler GetInputHandler()
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-        public void InitializeInput(PlayerController pc)
-        {
-            pc.DefaultInitializeInput(this);
-        }
-    }
 }
+}
+

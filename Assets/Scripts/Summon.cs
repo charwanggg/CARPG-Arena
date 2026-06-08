@@ -3,19 +3,20 @@ using System.Collections.Generic;
 using UnityEngine;
 public abstract class Summon : MonoBehaviour, ITargetable
 {
-    public ICharacter Owner {get; protected set;}
+    public IActor Owner {get; protected set;}
     public int HP {get; protected set; }
-    public int MaxHealth {get; protected set; }
+    public int MaxHP {get; protected set; }
     public Vector2Int BoardPosition {get; protected set; }
     public Transform ObjectTransform => this.transform;
+    public event System.Action<int, int, int> OnHealthChanged;
 
     public bool canMove {get; private set;}
 
-    public virtual void Initialize(ICharacter o, int health)
+    public virtual void Initialize(IActor o, int health)
     {
         Owner = o;
         HP = health;
-        MaxHealth = health;
+        MaxHP = health;
     }
 
     public virtual bool IsObstacleTo(IBoardEntity entity)
@@ -25,14 +26,14 @@ public abstract class Summon : MonoBehaviour, ITargetable
     public bool IsGhosted {get; protected set; }
     public virtual void Spawn(Vector2Int boardLoc)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        this.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
+        this.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
     public virtual void MoveTo(Vector2Int boardLoc, out string info)
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
         info = "success";
     }
 
@@ -47,7 +48,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
 
     public int TakeDamage(int damage)
     {
-        HP = Mathf.Clamp(HP - damage, 0, MaxHealth);
+        HP = Mathf.Clamp(HP - damage, 0, MaxHP);
         if (HP <= 0)
         {
             Destroy();
@@ -56,7 +57,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
     } 
     public void Destroy()
     {
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         StartCoroutine(WaitBeforeDestroy());
     }
 

@@ -4,17 +4,17 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.VFX;
-public class JumpMoveAction : IAction, Movement, SpaceTarget
+public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
 {
     //IACTION
-    public string Name => "Jump Move";
-    public string Description { get; private set; }
-    public int ActionCost => 2;
-    public int STMCost => 0;
-    public int TargetRange {get; private set;}
-    public bool IsAttack => false;
+    public override string Name => "Jump Move";
+    public override string Description { get; }
+    public override int ActionCost => 2;
+    public override int STMCost => 0;
+    public override int TargetRange {get; }
+    public override bool IsAttack => false;
     public int spacesLeft {get; private set; }
-    public ICharacter Actor { get; private set; }
+    public override IActor Actor { get; }
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
     public List<Vector2Int> path
@@ -33,7 +33,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
     //PRIVATE
     private float AmimationMoveSpeed;
     private Vector3 forward;
-    public JumpMoveAction(Hero a)
+    public JumpMoveAction(IActor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
@@ -43,7 +43,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         Destination = Actor.ghost.BoardPosition;
     }
 
-    public List<IActionBit> Bits
+    public override List<IActionBit> Bits
     {
         get
         {
@@ -52,28 +52,18 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
             return ret;
         }
     }
-    public GameObject Token => TokenManager.Instance.MoveToken;
-    public IAction Copy()
+    public override GameObject Token => TokenManager.Instance.MoveToken;
+    public override SimpleAction Copy()
     {
-        return null;
+        return new JumpMoveAction(Actor);
     }
 
-    public bool isInputComplete => true;
-    public IInputHandler GetInputHandler()
+    public override bool isInputComplete => true;
+    public override IInputHandler GetInputHandler()
     {
         return new SpaceTargetInput(this);
     }
-    public void HandleInput(PlayerController pc)
-    {
-        pc.HandleSpaceSelection(this);
-    }
-
-    public void InitializeInput(PlayerController pc)
-    {
-        
-    }
-
-    public IEnumerator ResolveCoroutine
+public override IEnumerator ResolveCoroutine
     {
         get
         {
@@ -81,8 +71,8 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
             float elapsed = 0f;
             float arcHeight = 4f;
             float time = 1f;
-            Vector3 start = BattleField.BoardToWorldSpace(Actor.BoardPosition);
-            Vector3 end = BattleField.BoardToWorldSpace(Destination);
+            Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+            Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
             Bits.ElementAt(0).Resolve(out _);
             while (elapsed < time)
@@ -106,8 +96,7 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {
-                Destination = boardSpace;                   
-                Actor.ghost.MoveTo(boardSpace);
+                Destination = boardSpace; 
             }
         }
         else
@@ -116,3 +105,4 @@ public class JumpMoveAction : IAction, Movement, SpaceTarget
         }
     }
 }
+

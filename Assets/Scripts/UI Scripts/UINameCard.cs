@@ -13,6 +13,8 @@ public class UINameCard : MonoBehaviour
     public Slider poiseSlider;
     public TextMeshProUGUI nameText;
     public ActionCountContainer ActionCountContainer;
+    public TextMeshProUGUI HPText;
+    public TextMeshProUGUI STMText;
     
     void Start()
     {
@@ -34,8 +36,8 @@ public class UINameCard : MonoBehaviour
             poiseSlider.value = 1f;
             PotentialSTMSlider.value = 1f;
 
-            ActionCountContainer.UpdateActionCount(h.ActionCount);
-            ActionCountContainer.UpdateHoveredActionCount(0, 13);
+            // ActionCountContainer.UpdateActionCount(h.ActionCount);
+            // ActionCountContainer.UpdateHoveredActionCount(0, 13);
         }
 
     }

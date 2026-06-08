@@ -10,6 +10,12 @@ public class CameraWrapper : MonoBehaviour
     [SerializeField] private AnimationCurve animationCurve;
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Camera UICamera;
+    [SerializeField] private float panSpeed = 0.02f;
+    [SerializeField] private float zoomSpeed = 10f;
+    [SerializeField] private float minZoomDistance = 2f;
+    [SerializeField] private float maxZoomDistance = 50f;
+    // [SerializeField] private float rubberStrength = 8f;
+    // [SerializeField] private float rubberDamping = 12f;
     [Header("Camera Movement")]
     public float maxMoveSpeed = 6f;
     public float maxRotateSpeed = 90f;
@@ -23,113 +29,48 @@ public class CameraWrapper : MonoBehaviour
     private Transform CameraTransform => mainCamera.transform;
     public Camera main => mainCamera;
     private IBoardEntity assignedUnit;
-    private Stack<CameraView> stateStack;
+    private Stack<CameraState> stateStack;
     private Coroutine active;
-    private bool isDrifting = true;
-    private bool isResolving = false; 
-    private bool isFreeControl = false;
+    private bool isDrifting = false;
     float seedX;
     float seedY;
     private float CameraChangeCD = 2f;
     private float lastCameraChange = 0f;
     private float range = 1f;
+    private float zoomDist;
+    private Vector3 targetPos;
+    private Vector3 targetDir;
+    private Vector3 panVelocity;
+    private CameraState currentState;
     public void Initialize(IBoardEntity au)
     {
         assignedUnit = au;
-        stateStack = new Stack<CameraView>();
+        stateStack = new Stack<CameraState>();
 
         DuelManager.Instance.OnResolvable += (r) =>
         {
-            isResolving = true;
+            if (!this.gameObject.activeSelf) return;   
+            currentState = CameraState.Resolving;
             HandleCameraWork(r);
-            
         };
         DuelManager.Instance.OnResolutionEnded += (c) =>
         {
-            isResolving = false;
-            Reset();
+            if (!this.gameObject.activeSelf) return;    
+            StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)));
         };
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
 
-        // Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        // targetRot *= Quaternion.Euler(21f, 90f, 0f);
-        // Vector3 localPos = new Vector3(-9f, 5f, 0f);
-        // this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
-        // this.transform.rotation = targetRot;
-        range = 2f;
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(40f, 67f, 0f);
-        Vector3 localPos = new Vector3(-6.4f, 9f, -1.56f)  + new Vector3(-2.2f, 2f, -1f) * range;
-        this.transform.position = assignedUnit.ObjectTransform.TransformPoint(localPos);
-        this.transform.rotation = targetRot;
-        //Temporary
-    }
-
-    public void Reset()
-    {
-        stateStack = new Stack<CameraView>();
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        }
-        GoToView(CameraView.Default);
-    }
-
-    public void BackToPrev()
-    {
-        if (stateStack.Count > 1)
-        {
-            CameraView nextView = stateStack.Pop();
-            SetCameraViewTo(stateStack.Peek());
-        } 
-    }
-    public void CopyTopView()
-    {
-        GoToView(stateStack.Peek());
-    }
-
-    public void GoToView(int i)
-    {
-        GoToView((CameraView)i);
-    }
-
-    public void GoToView(CameraView cv)
-    {
-        if (!isResolving && gameObject.activeSelf)
-        {
-            stateStack.Push(cv);
-            SetCameraViewTo(cv);
-        }
+        targetPos = BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition);
+        targetDir = this.transform.forward;
+        zoomDist = Vector3.Distance(this.transform.position, Vector3.zero);
+        this.transform.position = targetPos + targetDir * -zoomDist;
+        currentState = CameraState.FreeControl;
     }
 
     public void SetRange(float r)
     {
         range = Mathf.Clamp(r, 0, 5);
-    }
-    private void SetCameraViewTo(CameraView cv)
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        }
-        switch (cv)
-        {
-            case CameraView.Default: CameraBehindRightAndUp(); break; //CameraBehindCharacterCenter(); break;
-            case CameraView.TopLeft: CameraBehindLeftAndUp(); break;
-            case CameraView.TopRight: CameraBehindRightAndUp(); break;
-            case CameraView.BehindCharLeft: CameraBehindCharacterLeft(); break;
-            case CameraView.BehindCharRight: CameraBehindCharacterRight(); break;
-            case CameraView.InFrontChar: CameraInFrontOfCharacter(); break;
-            case CameraView.CombatResolution: active = StartCoroutine(LerpTransform(this.transform, CameraManager.Instance.TopDown.position, CameraManager.Instance.TopDown.rotation, 0.35f, false)); break;
-        }
-    }
-    
-    void Start()
-    {
-        
     }
 
     // Update is called once per frame
@@ -151,112 +92,94 @@ public class CameraWrapper : MonoBehaviour
             CameraTransform.localPosition = driftOffset;
         }
 
-        if (isFreeControl)
-        {
-            if (Input.GetMouseButton(0))
-            {
-                float mouseX = Input.GetAxis("Mouse X");
-                float angle = mouseX * orbitSpeed * Time.deltaTime;
-
-                // Rotate camera around center on world Y axis
-                transform.RotateAround(assignedUnit.ObjectTransform.position, Vector3.up, angle);
-            }
-        }
-
         if (Input.GetKeyDown(KeyCode.M) && mainCamera.gameObject.activeSelf)
         {
-            List<Vector3> vs = new List<Vector3>() { BattleField.BoardToWorldSpace(assignedUnit.BoardPosition)};
+            List<Vector3> vs = new List<Vector3>() { BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)};
             Debug.Log(AreAllPointsInView(vs));
         }
-    }
-    private void CameraBehindLeftAndUp()
-    {
-        if (active != null)
+        if (currentState == CameraState.FreeControl)
         {
-            StopCoroutine(active);
-            active = null;
+            UpdateCameraPosition();
         }
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(40f, 114f, 0f);
-        Vector3 localPos = new Vector3(-6.4f, 9f, 1.56f) + new Vector3(-2.2f, 2f, 1f) * range;;
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, true));
-        range = 1f;
     }
-    private void CameraBehindRightAndUp()
+    private Vector2 lastMousePos = new Vector2(-1, -1);
+
+    public void UpdateCameraPosition()
     {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        } 
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(40f, 67f, 0f);
-        Vector3 localPos = new Vector3(-6.4f, 9f, -1.56f)  + new Vector3(-2.2f, 2f, -1f) * range;
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, true));
-        range = 1f;
+        ApplyRubberBand();
+        this.transform.position = targetPos + targetDir * -zoomDist;
+    }
+    private IEnumerator CameraPointCoroutine(Vector3 position)
+    {
+        targetPos = new Vector3(position.x, 0, position.z);
+        Vector3 to = new Vector3(position.x, 0, position.z) + targetDir * -zoomDist;
+        yield return StartCoroutine(LerpTransform(this.transform, to, Quaternion.LookRotation(targetDir), 0.5f));
+        currentState = CameraState.FreeControl;
+    }
+
+    private void ApplyRubberBand()
+    {
+        float minX = BattleField.Instance.xBounds.x;
+        float maxX = BattleField.Instance.xBounds.y;
+        float minZ = BattleField.Instance.zBounds.x;
+        float maxZ = BattleField.Instance.zBounds.y;
+        Vector3 correction = Vector3.zero;
+        targetPos = new Vector3(
+            Mathf.Clamp(targetPos.x, minX, maxX),
+            targetPos.y,
+            Mathf.Clamp(targetPos.z, minZ, maxZ)
+        );
+
+        // if (targetPos.x < minX)
+        //     correction.x = minX - targetPos.x;
+
+        // else if (targetPos.x > maxX)
+        //     correction.x = maxX - targetPos.x;
+
+        // if (targetPos.z < minZ)
+        //     correction.z = minZ - targetPos.z;
+
+        // else if (targetPos.z > maxZ)
+        //     correction.z = maxZ - targetPos.z;
+
+        // // Spring force
+        // panVelocity += correction * rubberStrength * Time.deltaTime;
+
+        // // Damping
+        // panVelocity *= Mathf.Exp(-rubberDamping * Time.deltaTime);
+
+        // targetPos += panVelocity * Time.deltaTime;
+    }
+    public void HandleMouseDown(Vector2 pos)
+    {
+        lastMousePos = pos;
+    }
+    public void HandleMouseMove(Vector2 pos)
+    {
+        if (currentState != CameraState.FreeControl) return;
+        Vector2 delta = pos - lastMousePos;
+        lastMousePos = pos;
+
+        // Move opposite of mouse drag
+        Vector3 movement = new Vector3(
+            -delta.x * panSpeed,
+            0f,
+            -delta.y * panSpeed
+        );
+
+        targetPos += movement;
+
+        lastMousePos = pos;
+    }
+
+    public void HandleZoom(float zoomAmount)
+    {
+        if (currentState != CameraState.FreeControl) return;
+        zoomDist -= zoomAmount * zoomSpeed * Time.deltaTime;
+        zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
     
-    
-
-    private void CameraBehindCharacterCenter()
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        } 
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(21f, 90f, 0f);
-        Vector3 localPos = new Vector3(-9f, 5f, 0f);
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, false));
-    }
-
-    private void CameraBehindCharacterLeft()
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        } 
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(5f, 114f, 0f);
-        Vector3 localPos = new Vector3(-3.84f, 3f, 1.56f);
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, false));
-    }
-
-    private void CameraBehindCharacterRight()
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        } 
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(5f, 67f, 0f);
-        Vector3 localPos = new Vector3(-3.84f, 3f, -1.56f);
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, false));
-    }
-
-    private void CameraInFrontOfCharacter()
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-            active = null;
-        } 
-        Quaternion targetRot = assignedUnit.ObjectTransform.rotation;
-        targetRot *= Quaternion.Euler(10f, -60f, 0f);
-        Vector3 localPos = new Vector3(4f, 2.42f, -1.45f);
-        active = StartCoroutine(LerpTransform(this.transform, assignedUnit.ObjectTransform.TransformPoint(localPos)
-                            , targetRot, transitionDur, false));
-    }
-
-    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration, bool b)
+    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
     {
         Vector3 startPos = moved.position;
         Quaternion startRot = moved.rotation;
@@ -285,7 +208,6 @@ public class CameraWrapper : MonoBehaviour
         // Snap exactly at the end
         moved.position = targetPos;
         moved.rotation = targetRot;
-        isFreeControl = false;
     }
 
     private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
@@ -356,25 +278,25 @@ public class CameraWrapper : MonoBehaviour
         Vector3 targetPos = new Vector3(x, y, z) + centroid;
         Quaternion targetRot = Quaternion.LookRotation(
             centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
-        StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, 0.35f, false));
+        StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, transitionDur));
     }
 
     void HandleCameraWork(IResolvable r)
     {
         List<Vector3> locations = new List<Vector3>();
-        if (r is IAction)
+        if (r is SimpleAction)
         {
-            IAction a = (IAction)r;
-            locations.Add(BattleField.BoardToWorldSpace(a.Actor.BoardPosition));
+            SimpleAction a = (SimpleAction)r;
+            locations.Add(BattleField.Instance.BoardToWorldSpace(a.Actor.BoardPosition));
         }
         if (r is Movement)
         {
             Movement m = (Movement)r;
-            locations.Add(BattleField.BoardToWorldSpace(m.Destination));
+            locations.Add(BattleField.Instance.BoardToWorldSpace(m.Destination));
         }
         if (r is SingleTarget st)
         {
-            locations.Add(BattleField.BoardToWorldSpace(st.Target.BoardPosition));
+            locations.Add(BattleField.Instance.BoardToWorldSpace(st.Target.BoardPosition));
         }
         if (r is RectangleAOE)
         {
@@ -393,13 +315,9 @@ public class CameraWrapper : MonoBehaviour
 }
 
 
-public enum CameraView
+public enum CameraState
 {
-    Default,
-    TopLeft,
-    TopRight,
-    BehindCharLeft,
-    BehindCharRight,
-    InFrontChar,
-    CombatResolution,
+    Resolving,
+    FreeControl,
+    Focusing,
 }

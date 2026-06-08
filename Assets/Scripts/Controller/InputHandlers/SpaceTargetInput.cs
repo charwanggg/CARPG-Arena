@@ -2,39 +2,41 @@ using System.Collections;
 using UnityEngine;
 public class SpaceTargetInput : IInputHandler
 {
-    private SpaceTarget spaceTargetAction;
-    private PlayerController pc;
-    private SquareIndicator spaceIndicator;
-
-    public SpaceTargetInput(SpaceTarget action)
+    protected SimpleAction action;
+    protected PlayerController pc;
+    protected HexIndicator spaceIndicator;
+    public SpaceTargetInput(SpaceTarget spaceTarget)
     {
-        this.spaceTargetAction = action;
+        action = (SimpleAction) spaceTarget;
     }
 
-    public void SetController(PlayerController c)
+    public virtual void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Select");
+    }
+
+    public virtual void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = (SquareIndicator) pc.im.GetIndicatorOfType("Square", IndicatorType.Square);
+        spaceIndicator = (HexIndicator) pc.im.GetIndicatorOfType("Hex", IndicatorType.Hex);
         spaceIndicator.Show();
     }
 
-    private bool leftClick = false;
     private Vector2Int downedPos;
     public virtual void OnMouseDown(Vector2 pos)
     {
-        leftClick = true;
         Space s = pc.RaycastSpace(pos);
         downedPos = s.boardPosition;
-        //spaceIndicator
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        leftClick = false;
         Space s = pc.RaycastSpace(pos);
+        SimpleAction toAdd = action.Copy();
         if (s == null) return;
-        spaceTargetAction.TargetSpace(s.boardPosition);
-        pc.PlayerLocksInHovered();
+        ((SpaceTarget)toAdd).TargetSpace(s.boardPosition);
+        pc.AddAction(toAdd);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
@@ -52,6 +54,12 @@ public class SpaceTargetInput : IInputHandler
     {
         
     }
+
+    public virtual void InitializeInput()
+    {
+        pc.DefaultInitializeInput(action);
+    }
+
     public void Enter() {}
     public void Exit() {}
 }

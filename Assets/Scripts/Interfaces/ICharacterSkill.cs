@@ -7,5 +7,5 @@ public interface ICharacterSkill
 {
     string Name { get; }
     int NumberOfActions {get; }
-    IAction GetSkillAction(int i, Hero a);
+    SimpleAction GetSkillAction(int i, Hero a);
 }
