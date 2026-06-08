@@ -114,7 +114,7 @@ public class SingleTargetHit : IHitBit
 public interface IHitBit : IActionBit
 {
     IActor Actor { get; }
-    float Damage { get; }
+    float Damage { get; set; }
     bool IsDeft { get; }
     float NegationPen { get; }
     float TrueStrike { get; }

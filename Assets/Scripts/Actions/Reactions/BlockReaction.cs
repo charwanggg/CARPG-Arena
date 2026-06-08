@@ -9,7 +9,6 @@ public class BlockReaction : Reaction
 {
     public override GameObject Token => TokenManager.Instance.BlockToken;
     private IWeapon weapon;
-    private IActor attacker;
     public BlockReaction(Hero p, IWeapon w)
     {
         Name = "Block";
@@ -40,7 +39,7 @@ public class BlockReaction : Reaction
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Block R");
             }
-            Reactor.FaceTransform(attacker.ObjectTransform);
+            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
             yield return null;
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             

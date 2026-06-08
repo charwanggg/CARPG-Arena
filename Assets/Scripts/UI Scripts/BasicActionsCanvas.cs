@@ -19,6 +19,7 @@ public class BasicActionsCanvas : MonoBehaviour
         pc = p;
         InitializeDodgeButton();
         StartCoroutine(SelectAfterFrame());
+        pc.AssignedCharacter.OnTurnPrompt += OnEnable;
     }
 
     private IEnumerator SelectAfterFrame()
@@ -44,6 +45,7 @@ public class BasicActionsCanvas : MonoBehaviour
     {
         if (initialized)
         {
+            Debug.Log("CALLED ON Enalbe");
             buttonGroup.Select(0);
         }
     }

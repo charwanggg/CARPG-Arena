@@ -31,7 +31,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         public override int STMCost => 15;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float damage => Weapon.AD;
+        public override int Damage => Weapon.AD;
         public override IActor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -62,7 +62,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             {
                 Actor = Actor,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage,
                 Range = TargetRange,
                 Target = Target
             };
@@ -173,7 +173,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         public override bool isInputComplete => (Target != null);
         public override IInputHandler GetInputHandler()
         {
-            return new SingleTargetInput(this);
+            return new SpellInput(this);
         }
         public IEnumerator BurnApplication(IActor BurnedTarget)
         {
@@ -232,7 +232,6 @@ public class InfernoBurn : Buff
         DuelManager.Instance.OnRoundEnd -= triggerHandler;
         DuelManager.Instance.OnRoundEnd -= durationHandler;
     }
-
 
     public IEnumerator EventCoroutine
     {

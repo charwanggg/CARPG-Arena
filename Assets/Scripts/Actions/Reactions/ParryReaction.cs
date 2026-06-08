@@ -44,6 +44,7 @@ public class ParryReaction : Reaction
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Parry R");
             }
+            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
             yield return null;

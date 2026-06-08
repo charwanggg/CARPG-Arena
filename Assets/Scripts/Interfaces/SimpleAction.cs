@@ -30,6 +30,7 @@ public abstract class WeaponAction : SimpleAction
 public abstract class SpellAction : WeaponAction
 {
     public float SpellEffectiveness {get; protected set; }
+    public virtual int Damage {get;}
     public abstract void ApplySpellChargeEffect();
 }
 

@@ -13,8 +13,6 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override IActor Actor { get; }
-    public ITargetable Target { get; private set; }
-    private WeaponAttack weaponAttack;
     public int Stacks => _stacks;
     private int _stacks = 1;
     public override string Description

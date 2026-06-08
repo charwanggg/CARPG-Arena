@@ -31,7 +31,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public override IActor Actor { get; }
-        private IActor buffTarget => Actor;
         private List<IActionBit> _bits;
         public override string Description
         {

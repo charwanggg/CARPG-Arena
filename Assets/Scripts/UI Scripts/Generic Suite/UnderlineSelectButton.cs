@@ -133,7 +133,7 @@ public class UnderlineSelectButton : SelectableButton,
         }
 
         // --- UNDERLINE ---
-        float targetWidth = IsSelected ? text.preferredWidth : 0f;
+        float targetWidth = (IsSelected && interactable) ? text.preferredWidth : 0f;
 
         underline.sizeDelta = new Vector2(
             Mathf.Lerp(underline.sizeDelta.x, targetWidth, Time.deltaTime * underlineAnimSpeed),
@@ -158,7 +158,14 @@ public class UnderlineSelectButton : SelectableButton,
 
     public override void SetSelected(bool selected)
     {
-        if (!interactable) return; 
+        if (!interactable)
+        {
+            if (selected)
+            {
+                PreSelect();
+                return;
+            }
+        } 
         if (selected)
         {
             OnSelectEvent.Invoke();
@@ -167,6 +174,12 @@ public class UnderlineSelectButton : SelectableButton,
         IsSelected = selected;
 
         RefreshSprite();
+    }
+
+    private bool preselect;
+    public void PreSelect()
+    {
+        preselect = true;
     }
 
     void RefreshSprite()
@@ -201,7 +214,16 @@ public class UnderlineSelectButton : SelectableButton,
     public void SetInteractable(bool value)
     {
         interactable = value;
-        RefreshSprite();
+        if (preselect && interactable)
+        {
+            preselect = false;
+            SetSelected(true);
+        } 
+        else
+        {
+            RefreshSprite();
+        }
+        
     }
 
     IEnumerator ClickAnim()

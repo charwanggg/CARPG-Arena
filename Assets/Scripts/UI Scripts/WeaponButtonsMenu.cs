@@ -23,6 +23,7 @@ public class WeaponButtonsMenu : MonoBehaviour
         InitializeActions();
         InitializeReactions();
         initialized = true;
+        pc.AssignedCharacter.OnTurnPrompt += OnEnable;
     }
 
     public void InitializeActions()
@@ -70,7 +71,7 @@ public class WeaponButtonsMenu : MonoBehaviour
 
     void OnEnable()
     {
-        if (initialized)
+        if (initialized && gameObject.activeSelf)
         {
             buttonGroupActions.Select(0);
         }

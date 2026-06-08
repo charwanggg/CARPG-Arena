@@ -371,6 +371,10 @@ public class DuelManager : MonoBehaviour
                 continue;
             }
             OnResolvable?.Invoke(curr);
+            if (curr is SimpleAction sa)
+            {
+                sa.Actor.HandleBeforeAction(sa);
+            }
             
             yield return StartCoroutine(curr.ResolveCoroutine);
            

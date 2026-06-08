@@ -260,3 +260,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput
     }
 }
 
+public class SpellBasicInput
+{
+    
+}
