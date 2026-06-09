@@ -53,10 +53,10 @@ public class CameraWrapper : MonoBehaviour
             currentState = CameraState.Resolving;
             HandleCameraWork(r);
         };
-        DuelManager.Instance.OnResolutionEnded += (c) =>
+        DuelManager.Instance.OnTurnStarted += (c) =>
         {
             if (!this.gameObject.activeSelf) return;    
-            StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)));
+            active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)));
         };
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
@@ -178,6 +178,31 @@ public class CameraWrapper : MonoBehaviour
         zoomDist -= zoomAmount * zoomSpeed * Time.deltaTime;
         zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
+
+    public void PointAndZoom(Vector3 position)
+    {
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+
+        currentState = CameraState.Focusing;
+        active = StartCoroutine(PointAndZoomCoroutine(position));
+    }
+
+    private IEnumerator PointAndZoomCoroutine(Vector3 position)
+    {
+        zoomDist = Mathf.Clamp(10f, minZoomDistance, maxZoomDistance);
+        targetPos = position;
+
+        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
+        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
+
+        yield return StartCoroutine(LerpTransform(this.transform, cameraPos, cameraRot, transitionDur));
+
+        active = null;
+        currentState = CameraState.FreeControl;
+    }
     
     private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
     {
@@ -208,6 +233,7 @@ public class CameraWrapper : MonoBehaviour
         // Snap exactly at the end
         moved.position = targetPos;
         moved.rotation = targetRot;
+        active = null;
     }
 
     private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
@@ -254,7 +280,7 @@ public class CameraWrapper : MonoBehaviour
             maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
         }
 
-        float halfFovRad = 60f * 0.5f * Mathf.Deg2Rad;
+        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
         float aspect = mainCamera.aspect;
 
         // Vertical
@@ -278,7 +304,7 @@ public class CameraWrapper : MonoBehaviour
         Vector3 targetPos = new Vector3(x, y, z) + centroid;
         Quaternion targetRot = Quaternion.LookRotation(
             centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
-        StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, transitionDur));
+        active = StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, transitionDur));
     }
 
     void HandleCameraWork(IResolvable r)
@@ -301,6 +327,14 @@ public class CameraWrapper : MonoBehaviour
         if (r is RectangleAOE)
         {
             
+        }
+
+        if (r is ConditionTrigger ct)
+        {
+            //StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)));
+
+            PointAndZoom(BattleField.Instance.BoardToWorldSpace(ct.Actor.BoardPosition));
+            return;
         }
 
         bool needsChange = !AreAllPointsInView(locations);

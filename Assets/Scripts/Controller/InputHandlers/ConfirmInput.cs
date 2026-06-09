@@ -22,7 +22,7 @@ public class ConfirmInput : IInputHandler
     public virtual void OnMouseDown(Vector2 pos)
     {
         SimpleAction toAdd = action.Copy();
-        pc.AddAction(action);
+        pc.AddAction(toAdd);
     }
 
     public virtual void OnMouseUp(Vector2 pos)

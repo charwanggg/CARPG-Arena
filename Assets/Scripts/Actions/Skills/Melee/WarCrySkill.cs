@@ -138,7 +138,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         public override void OnRemove()
         {
-            buffedCharacter.RemoveBuff(this);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= activateBuff;
         }

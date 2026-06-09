@@ -6,7 +6,6 @@ using Unity.VisualScripting;
 public class Round
 {
     private IActor[] initialOrder;
-    private int l;
     private List<IActor> nextRoundOrder;
     public TurnEvent CurrentTurn;
     private LinkedList<TurnEvent> turnOrder;
@@ -14,7 +13,6 @@ public class Round
     public Round(IActor[] io)
     {
         initialOrder = io;
-        l = initialOrder.Length;
         turnOrder = new LinkedList<TurnEvent>();
         nextRoundOrder = new List<IActor>();
         foreach (IActor c in io)

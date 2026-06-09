@@ -44,6 +44,11 @@ public interface IResolvable
     IEnumerator ResolveCoroutine { get; }
 }
 
+public interface ConditionTrigger : IResolvable
+{
+    IActor Actor {get; }
+}
+
 public interface InstantResolution
 {
     void InstantResolve();

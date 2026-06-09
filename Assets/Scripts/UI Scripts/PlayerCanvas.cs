@@ -53,6 +53,8 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private EndTurnButton endTurnButton;
     [SerializeField] public InputInfo inputInfo;
 
+    [SerializeField] public RoundBanner roundBanner;
+
     //Private
     private Hero AssignedCharacter;
     private Hero[] players;
@@ -134,11 +136,12 @@ public class PlayerCanvas : MonoBehaviour
         {
             actionOrder.UpdateTurnOrder();
         };
-        DuelManager.Instance.OnNewRound += (a) =>
+        DuelManager.Instance.OnRoundStart += (a) =>
         {
             actionOrder.MakeNewRound(a);
         };
 
+        roundBanner.Initialize();
         basicActionsCanvas.Initialize(pc);
         totalDamageTally.Initialize();
         actionReactionWaitDisplay.Initialize(this.pc);
@@ -167,7 +170,6 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
         ToggleNameCardTo(-1);
 
-        tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
     }
     void Update()
     {
@@ -299,42 +301,37 @@ public class PlayerCanvas : MonoBehaviour
         whiteBarCoroutine[playerID] = null;
     }
 
-    Dictionary<GameObject, AddTokenTrail> tokenToTrail;
+    Dictionary<GameObject, AddTokenTrail> tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
     public void AddTurnDeclaration(SimpleAction a)
     {
-        if (a.Token == null)
-        {
-            Instantiate(TokenManager.Instance.GenericToken, turnDeclarationContent);
-        }
-        else
-        {
-            GameObject token = Instantiate(a.Token, turnDeclarationContent);
-            chl.Add(token);
-            GameObject trail = Instantiate(addTrail, this.transform);
-            AddTokenTrail att = trail.GetComponent<AddTokenTrail>();
-            tokenToTrail[token] = att;
+        GameObject tokenPrefab = a.Token != null ? a.Token : TokenManager.Instance.GenericToken;
+        GameObject token = Instantiate(tokenPrefab, turnDeclarationContent);
+        chl.Add(token);
 
-            RectTransform rect = this.GetComponent<RectTransform>();
-            Vector2 start;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                rect,
-                Input.mousePosition,
-                thisCamera,
-                out start
-            );
+        GameObject trail = Instantiate(addTrail, this.transform);
+        AddTokenTrail att = trail.GetComponent<AddTokenTrail>();
+        tokenToTrail[token] = att;
 
-            Vector2 end;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                rect,
-                RectTransformUtility.WorldToScreenPoint(null, token.transform.position),
-                null,
-                out end
-            );
-            // Vector2 end = token.GetComponent<RectTransform>().position;
-            //Debug.Log(start + " "  + end);
-            att.Init(start, end, token);
-            token.SetActive(false);
-        }
+        RectTransform rect = this.GetComponent<RectTransform>();
+        Vector2 start;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            rect,
+            Input.mousePosition,
+            thisCamera,
+            out start
+        );
+
+        Vector2 end;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            rect,
+            RectTransformUtility.WorldToScreenPoint(null, token.transform.position),
+            null,
+            out end
+        );
+        // Vector2 end = token.GetComponent<RectTransform>().position;
+        //Debug.Log(start + " "  + end);
+        att.Init(start, end, token);
+        token.SetActive(false);
     }
     public void UpdateTurnDeclaration()
     {
@@ -351,20 +348,17 @@ public class PlayerCanvas : MonoBehaviour
         {
             GameObject toRemove = turnDeclarationContent.GetChild(turnDeclarationContent.childCount - 1).gameObject;
             GameObject removalParticles = Instantiate(removalBurst, this.transform);
-            if (tokenToTrail[toRemove] != null)
+            if (tokenToTrail.TryGetValue(toRemove, out AddTokenTrail trail) && trail != null)
             {
-                removalParticles.transform.position = tokenToTrail[toRemove].transform.position;
-                tokenToTrail[toRemove].Stop();
+                removalParticles.transform.position = trail.transform.position;
+                trail.Stop();
             } 
             else
             {
                 removalParticles.transform.position = toRemove.transform.position;
             }
 
-            if (tokenToTrail.ContainsKey(toRemove))
-            {
-                tokenToTrail.Remove(toRemove);
-            }
+            tokenToTrail.Remove(toRemove);
 
             chl.RemoveLast();
         }
@@ -372,7 +366,16 @@ public class PlayerCanvas : MonoBehaviour
 
     public void ClearTurnDeclaration()
     {
+        foreach (AddTokenTrail trail in tokenToTrail.Values)
+        {
+            if (trail != null)
+            {
+                trail.Stop();
+            }
+        }
+
         chl.Clear();
+        tokenToTrail.Clear();
     }
 }
 

@@ -184,13 +184,14 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
     }
 }
 
-public class InfernoBurn : Buff
+public class InfernoBurn : Buff, ConditionTrigger
 {
     private int duration;
     private int roundsRemaining;
     private float MaxHPDamage;
     private VisualEffect BurnVFX;
     public override bool IsBuff => false;
+    public IActor Actor => AfflictedCharacter;
 
     public InfernoBurn(float maxHP, int rounds, VisualEffect burn)
     {
@@ -218,7 +219,7 @@ public class InfernoBurn : Buff
 
         triggerHandler = () =>
         {
-            DuelManager.Instance.QueueTurnEvent(EventCoroutine);
+            DuelManager.Instance.AddRoundEndResolvable(this);
         };
 
         DuelManager.Instance.OnRoundEnd += triggerHandler;
@@ -233,7 +234,7 @@ public class InfernoBurn : Buff
         DuelManager.Instance.OnRoundEnd -= durationHandler;
     }
 
-    public IEnumerator EventCoroutine
+    public IEnumerator ResolveCoroutine
     {
         get
         {

@@ -511,7 +511,7 @@ public class Hero : MonoBehaviour, IActor
         if (HP <= 0 && !IsDead)
         {
             IsDead = true;
-            DuelManager.Instance.InsertActionEnd(new HeroDeath(this));
+            DuelManager.Instance.AddEventQueue(new HeroDeath(this));
         }
         return damage;
     }
@@ -554,7 +554,6 @@ public class Hero : MonoBehaviour, IActor
         ghost.UpdateGhost(this);
         
         Debug.Log(Name + " is Acting");
-        StartTurn();
     }
     // public void CancelHoverAction()
     // {
@@ -598,6 +597,15 @@ public class Hero : MonoBehaviour, IActor
             _buffs.Remove(b);
             b.OnRemove();
         }
+    }
+
+    public void RemoveAllBuffs()
+    {
+        foreach (Buff b in Buffs)
+        {
+            b.OnRemove();
+        }
+        _buffs.Clear();
     }
     public void RefundAction(int i)
     {
@@ -968,6 +976,7 @@ public class Hero : MonoBehaviour, IActor
         {
             get {
                 hero.VFXController.Dissolve(2f);
+                hero.RemoveAllBuffs();
                 yield return new WaitForSeconds(2f);
                 DuelManager.Instance.RemoveCharacterFromPlay(hero);
                 hero.ObjectTransform.gameObject.SetActive(false);

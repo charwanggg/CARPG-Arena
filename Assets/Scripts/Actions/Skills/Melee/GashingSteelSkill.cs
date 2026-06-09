@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -122,7 +123,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             return new SingleTargetInput(this);
         }
 }
-    private class Bleed : Buff, ITriggeredEvent
+    private class Bleed : Buff, ConditionTrigger
     {
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
@@ -137,7 +138,10 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
+        public IActor Actor {get; private set; }
 
+        Action durationHandler;
+        Action triggerHandler;
         public Bleed(float d, int dur)
         {
             maxHPdamage = d;
@@ -147,32 +151,32 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public override void OnApply(IActor c)
         {
             AfflictedCharacter = c;
-            c.OnTurnStart += OnTrigger;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
+            Actor = c;
+
+            durationHandler = () =>
+            {
+                roundsRemaining--;
+                if (roundsRemaining <= 0)
+                {
+                    AfflictedCharacter.RemoveBuff(this);
+                }
+            };
+
+            triggerHandler = () =>
+            {
+                DuelManager.Instance.AddTurnStartResolvable(this);
+            };
+
+            c.OnTurnStart += triggerHandler;
+            DuelManager.Instance.OnRoundEnd += durationHandler;
             Debug.Log("Bleed Applied");
         }
         public override void OnRemove()
         {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            AfflictedCharacter.OnTurnStart -= OnTrigger;
+            DuelManager.Instance.OnRoundEnd -= durationHandler;
+            AfflictedCharacter.OnTurnStart -= triggerHandler;
         }
-
-        public override void OnTrigger()
-        {
-            DuelManager.Instance.QueueTurnEvent(EventCoroutine);
-        }
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            Debug.Log("Bleed Round Ticks Down");
-            if (roundsRemaining <= 0)
-            {
-                AfflictedCharacter.RemoveBuff(this);
-                Debug.Log("Bleed Removed");
-            }
-        }
-        
-        public IEnumerator EventCoroutine
+        public IEnumerator ResolveCoroutine
         {
             get
             {

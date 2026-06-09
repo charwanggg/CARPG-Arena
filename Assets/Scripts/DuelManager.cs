@@ -52,21 +52,30 @@ public class DuelManager : MonoBehaviour
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<IActor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
+
+    public event System.Action<IActor> OnTurnStarted;
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
-    public event System.Action<Round> OnNewRound;
+    public event System.Action<Round> OnRoundStart;
     public event System.Action<IActor, int> OnCharacterTakeDamage; //character, damage taken
     public enum State
     {
         Turn,
         Reaction,
         Resolve,
-        Event,
+        InBetweenTurns
     }
     private State currState;
     public State CurrentState => currState;
     private List<SimpleAction> declaredActions;
     private List<IResolvable> resolveQueue;
+    private List<IResolvable> eventQueue {get; set;}
+    private List<IResolvable> turnStartEventQueue = new List<IResolvable>();
+    private List<IResolvable> turnEndEventQueue = new List<IResolvable>();
+    private List<IResolvable> roundStartEventQueue = new List<IResolvable>();
+    private List<IResolvable> roundEndEventQueue = new List<IResolvable>();
+
+
     public int RoundNumber { get; private set; }
 
     private IActor[] initialOrder;
@@ -239,7 +248,7 @@ public class DuelManager : MonoBehaviour
             pc.SetEnabled(false);
         }
 
-        NextTurn();
+        StartNextTurn();
         RoundNumber = 1;
     }
 
@@ -359,7 +368,10 @@ public class DuelManager : MonoBehaviour
     IEnumerator ResolveActions()
     {
         OnBeginResolve?.Invoke();
+        
         resolveQueue = declaredActions.Cast<IResolvable>().ToList();
+        eventQueue = resolveQueue;
+
         currIndex = 0;
         yield return new WaitForSeconds(0.5f);
         for (int i = 0; i < resolveQueue.Count; i++)
@@ -380,26 +392,20 @@ public class DuelManager : MonoBehaviour
            
             if (i < resolveQueue.Count - 1)
             {
-                
                 IResolvable next = resolveQueue.ElementAt(i + 1);
                 if (curr is Movement)
                 {
                     
                 } else
                 {
-                    if (curr.GetType() == next.GetType())
-                    {
-                        yield return new WaitForSeconds(0.5f);                       
-                    }
-                    else
-                    {
-                        yield return new WaitForSeconds(1f);
-                    }
+                    yield return new WaitForSeconds(0.75f);
                 }
-                
             }
+            else
+            {
+                yield return new WaitForSeconds(1f);
+            }            
         }
-        yield return new WaitForSeconds(1f);
         OnResolutionEnded?.Invoke(activeChar);
         EndCurrentTurn();
     }
@@ -429,55 +435,117 @@ public class DuelManager : MonoBehaviour
 
     public void RemoveCharacterFromPlay(IActor c)
     {
-        bool b = EndRoundQueue.Remove(c);
+        if (activeChar == c)
+        {
+            c.ghost.SetGhostActive(false);
+            StartNextTurn();
+        }
+        bool b = ExhaustQueue.Remove(c);
         if (b) Debug.Log("Removed from EndRoundQueue" + c);
         round.RemoveCharacterTurnFromRound(c);
     }
 
-    private void EndCurrentTurn()
-    {
-        activeChar.EndTurn();
-        round.Requeue();
-        foreach (IActor c in EndRoundQueue)
-        {
-            round.Exhaust(c);
-        }
-        EndRoundQueue = new List<IActor>();   
-        NextTurn();
-    }
-
-    public void NextTurn()
-    {
-        if (round.isOver())
-        {
-            Debug.Log("Round " + RoundNumber + " is over");
-            NewRound();
-            return;
-        }
-
-        TurnEvent t = round.Pop();
-        if (t is CharacterTurn)
-        {
-            activeChar = ((CharacterTurn)t).character;
-        }
-        else { activeChar = null; }
-        t.Execute();
-
-        currState = State.Turn;
-        OnActionOrderChanged?.Invoke(t);
-    }
-    private List<IActor> EndRoundQueue = new List<IActor>();
+    //This is the queue that stores the list of characters that should exhaust this turn. The queue is dumped at the end of every turn.
+    private List<IActor> ExhaustQueue = new List<IActor>();
     public void ExhaustPlayer(IActor c)
     {
         OnActionOrderChanged?.Invoke(null);
         c.Exhaust();
         Debug.Log(c.Name + " has exhausted");
-        EndRoundQueue.Add(c);
+        ExhaustQueue.Add(c);
+    }
+    public Hero[] PlayerArray()
+    {
+        return players;
+    }
+    
+    
+
+    public void AddRoundEndResolvable(IResolvable r)
+    {
+        roundEndEventQueue.Add(r);
+    }
+    public void AddRoundStartResolvable(IResolvable r)
+    {
+        roundStartEventQueue.Add(r);
+    }
+    public void AddTurnStartResolvable(IResolvable r)
+    {
+        turnStartEventQueue.Add(r);
+    }
+    public void AddTurnEndResolvable(IResolvable r)
+    {
+        turnEndEventQueue.Add(r);
     }
 
-    private void NewRound()
+    public void AddEventQueue(IResolvable r)
+    {
+        eventQueue.Add(r);
+    }
+
+
+
+    private void EndCurrentTurn()
+    {
+        activeChar.EndTurn();
+        round.Requeue();
+        foreach (IActor c in ExhaustQueue)
+        {
+            round.Exhaust(c);
+        }
+        ExhaustQueue = new List<IActor>(); 
+        OnActionOrderChanged?.Invoke(null);
+
+        StartCoroutine(ResolveTurnEnd());
+    }
+    private IEnumerator ResolveTurnEnd()
+    {
+        yield return StartCoroutine(ResolveQueue(turnEndEventQueue));
+        if (round.isOver())
+        {
+            Debug.Log("Round " + RoundNumber + " is over");
+            EndCurrentRound();
+        }
+        else
+        {
+            StartNextTurn();
+        }
+    }
+
+    private void StartNextTurn()
+    {
+        TurnEvent t = round.Pop();
+        if (t is CharacterTurn)
+        {
+            activeChar = ((CharacterTurn)t).character;
+            activeChar.StartTurn();
+        }
+        else 
+        { 
+            activeChar = null; 
+        }
+        OnActionOrderChanged?.Invoke(null);
+        StartCoroutine(ResolveTurnStart(t));
+    }
+    private IEnumerator ResolveTurnStart(TurnEvent t)
+    {
+        yield return StartCoroutine(ResolveQueue(turnStartEventQueue));
+        t.Execute();
+        OnTurnStarted?.Invoke(activeChar);
+        currState = State.Turn; 
+    }  
+    
+    //==================================================
+    // Round End
+    //==================================================
+    private void EndCurrentRound()
     {
         OnRoundEnd?.Invoke();
+        currState = State.InBetweenTurns;
+        StartCoroutine(ResolveRoundEnd());
+    }
+    private void NextRoundStart()
+    {
         RoundNumber++;
         Debug.Log("Round " + RoundNumber + " begins");
         round = new Round(round.NextRoundInitalOrder());
@@ -485,21 +553,42 @@ public class DuelManager : MonoBehaviour
         {
             c.StartRound(RoundNumber);
         }
-        OnNewRound?.Invoke(round);
-        EndRoundQueue = new List<IActor>();
-        NextTurn();
+        OnRoundStart?.Invoke(round);
+        ExhaustQueue = new List<IActor>();
+        StartNextTurn();
     }
-    public Hero[] PlayerArray()
+
+    IEnumerator ResolveRoundEnd()
     {
-        return players;
+        yield return new WaitForSeconds(2f);
+        yield return StartCoroutine(ResolveQueue(roundEndEventQueue));
+        NextRoundStart();
+        yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
+        OnResolutionEnded?.Invoke(null);
     }
-    
+
+    IEnumerator ResolveQueue(List<IResolvable> r)
+    {
+        eventQueue = r;
+        for (int i = 0; i < eventQueue.Count; i++)
+        {
+            IResolvable resolvable = eventQueue[i];
+            OnResolvable?.Invoke(resolvable);
+            yield return StartCoroutine(resolvable.ResolveCoroutine);
+        }
+        eventQueue = null;
+        r.Clear();
+    }
+
+
+    //==================================================
+    // Turn Events (May be Deprecated Soon)
+    //==================================================
     public void QueueTurnEvent(IEnumerator coroutine)
     {
         events.Enqueue(coroutine);
         StartCoroutine(RunEvents());
     }
-
     private IEnumerator RunEvents()
     {
         while (events.Count > 0)
@@ -509,6 +598,9 @@ public class DuelManager : MonoBehaviour
         yield return null;
     }
 
+    //==================================================
+    // Turn Manipulation
+    //==================================================
     public void Rally(IActor player)
     {
         round.Rally(player);
@@ -528,6 +620,9 @@ public class DuelManager : MonoBehaviour
         OnActionOrderChanged?.Invoke(null);
     }
 
+    //==================================================
+    // Cosmetic/Visual Only
+    //==================================================
     private void CharacterTakesDamage(IActor character, int damage)
     {
         OnCharacterTakeDamage?.Invoke(character, damage);
@@ -545,8 +640,9 @@ public class DuelManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    //Networking stuff
-
+    //==================================================
+    // Networking
+    //==================================================
     private int playerCount = -1;
     private int currentTeam = -1;
 

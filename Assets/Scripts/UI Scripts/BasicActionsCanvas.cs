@@ -45,7 +45,6 @@ public class BasicActionsCanvas : MonoBehaviour
     {
         if (initialized)
         {
-            Debug.Log("CALLED ON Enalbe");
             buttonGroup.Select(0);
         }
     }
