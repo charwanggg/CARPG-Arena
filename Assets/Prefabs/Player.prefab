@@ -1071,68 +1071,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &513067043790871515
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4391012835749095100}
-  - component: {fileID: 1592535350401826771}
-  m_Layer: 5
-  m_Name: AllyUIContainer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &4391012835749095100
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 513067043790871515}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2402415818410206485}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 1998, y: 979}
-  m_SizeDelta: {x: 900, y: 120}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1592535350401826771
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 513067043790871515}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 0
-  m_Spacing: 0
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
 --- !u!1 &563232359109488276
 GameObject:
   m_ObjectHideFlags: 0
@@ -5183,7 +5121,7 @@ MonoBehaviour:
   m_HorizontalAlignment: 4
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: 26.1
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
@@ -6509,9 +6447,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3712835821357233854}
-  - component: {fileID: 1003404907262024796}
   m_Layer: 5
-  m_Name: EnemyUIContainer
+  m_Name: HealthBarContainer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6531,37 +6468,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2402415818410206485}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -80.200195, y: -100}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1003404907262024796
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3669544716435066394}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 2
-  m_Spacing: 0
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
 --- !u!1 &3761672581750632550
 GameObject:
   m_ObjectHideFlags: 0
@@ -6671,7 +6582,6 @@ RectTransform:
   m_Children:
   - {fileID: 1675789014268436944}
   - {fileID: 3712835821357233854}
-  - {fileID: 4391012835749095100}
   - {fileID: 3466116843987692932}
   - {fileID: 5188142822585553991}
   - {fileID: 5172002238729812813}
@@ -6700,21 +6610,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pc: {fileID: 1730951238909788183}
   HoverInfoBox: {fileID: 2814842785615046665}
-  ownerNameCard: {fileID: 3086884944511607165}
-  EnemyUIPrefab: {fileID: 1526423057483579559, guid: 38769ed9a420ef742ad71ffbac2be226, type: 3}
-  EnemyUIContainer: {fileID: 3669544716435066394}
-  playerAlerts: {fileID: 8878880510267380762}
-  basicActionsCanvas: {fileID: 7882527066918204883}
+  uiCamera: {fileID: 3333087862578744147}
+  mainCamera: {fileID: 2677853569026011420}
+  ReactionCanvas: {fileID: 147748820143421093}
+  maincanvas: {fileID: 2402415818410206485}
   weaponCanvas: {fileID: 1068059037626009140}
+  basicActionsCanvas: {fileID: 7882527066918204883}
+  ownerNameCard: {fileID: 3086884944511607165}
   blockFocusText: {fileID: 1338640358216966055}
   dodgeFocusText: {fileID: 3672679291493381934}
   parryFocusText: {fileID: 591281478317589883}
+  menuButtonGroup: {fileID: 8237749449434192778}
+  endTurnButton: {fileID: 3612922986434680024}
+  inputInfo: {fileID: 8649754468776781640}
+  HealthBar: {fileID: 1576554360036563623, guid: cb8afe10ed7a4bd4b9c1926e8fdba4c7, type: 3}
+  WorldSpaceHealthBarContainer: {fileID: 3712835821357233854}
   actionOrder: {fileID: 3302897945313236074}
   turnDeclarationContent: {fileID: 803148571692020232}
   chl: {fileID: 3657250573582911418}
   turnDeclaration: {fileID: 6150038948659482819}
-  ReactionCanvas: {fileID: 147748820143421093}
-  thisCamera: {fileID: 3333087862578744147}
   addTrail: {fileID: 1674409824673091384, guid: 9de4db7a24fac9d41843a97c6e6796d4, type: 3}
   removalBurst: {fileID: 2139420903820596147, guid: f90a2e6ad1a09ac4da71d070332b9471, type: 3}
   totalDamageTally: {fileID: 877443789594941762}
@@ -6725,10 +6639,8 @@ MonoBehaviour:
   - {fileID: 9179142080197619253}
   - {fileID: 175388748071702423}
   - {fileID: 8325444466876012195}
-  menuButtonGroup: {fileID: 8237749449434192778}
-  endTurnButton: {fileID: 3612922986434680024}
-  inputInfo: {fileID: 8649754468776781640}
   roundBanner: {fileID: 5823984561884277724}
+  playerAlerts: {fileID: 8878880510267380762}
 --- !u!223 &5738405669825865545
 Canvas:
   m_ObjectHideFlags: 0
@@ -7241,7 +7153,7 @@ MonoBehaviour:
   UICamera: {fileID: 3333087862578744147}
   panSpeed: 0.02
   zoomSpeed: 180
-  minZoomDistance: 4
+  minZoomDistance: 15
   maxZoomDistance: 50
   maxMoveSpeed: 80
   maxRotateSpeed: 360

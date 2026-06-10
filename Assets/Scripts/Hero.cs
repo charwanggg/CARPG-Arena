@@ -201,7 +201,7 @@ public class Hero : MonoBehaviour, IActor
 
         _buffs = new List<Buff>();
 
-        worldSpaceHealthBar.Initialize(this);
+
 
         LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
         RightHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.R");
@@ -307,6 +307,7 @@ public class Hero : MonoBehaviour, IActor
     }
     public void AssignHuskData(HuskData huskData)
     {
+        _name = huskData.name;
         ModelRenderer.material = huskData.material;
         icon = huskData.Icon;
     }

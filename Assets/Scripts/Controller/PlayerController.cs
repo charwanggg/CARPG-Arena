@@ -37,7 +37,7 @@ public class PlayerController : MonoBehaviour
 
     private bool isPointerOverGameObject;
     private bool isControllingCamera;
-    private IActor highlighted;
+    
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
@@ -144,26 +144,12 @@ public class PlayerController : MonoBehaviour
                 if (t != null) {
                     if (t is IActor actor)
                     {
-                        if (actor != highlighted)
-                        {
-                            if (highlighted != null)
-                            {
-                                highlighted.Highlight(false);
-                                highlighted = null;
-                            }
-                            actor.Highlight(true);
-                            highlighted = actor;
-                        }
-                        
+                        playerCanvas.Highlight(actor);
                     }
                 } 
                 else
                 {
-                    if (highlighted != null)
-                    {
-                        highlighted.Highlight(false);
-                        highlighted = null;
-                    }
+                    playerCanvas.Highlight(null);
                 }
 
             if (midClickAction.IsPressed())

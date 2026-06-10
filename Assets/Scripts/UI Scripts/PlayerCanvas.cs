@@ -13,24 +13,26 @@ public class PlayerCanvas : MonoBehaviour
     [Header("References")]
     [SerializeField] private PlayerController pc;
     public HoverInfoBox HoverInfoBox;
+    [SerializeField] private Camera uiCamera;
+    [SerializeField] private Camera mainCamera;
+    [SerializeField] public ReactionCanvas ReactionCanvas;
+    [SerializeField] private RectTransform maincanvas;
 
-    [Header("Prefabs")]
-    [SerializeField] private UINameCard ownerNameCard;
-    [SerializeField] private GameObject EnemyUIPrefab;
-    [SerializeField] private GameObject EnemyUIContainer;
-    [SerializeField] private PlayerAlerts playerAlerts;
-    [SerializeField] private BasicActionsCanvas basicActionsCanvas;
-
-    [Header("Weapon Canvas")]
+    [Header("Action Canvas")]
     [SerializeField] private WeaponCanvas weaponCanvas;
+    [SerializeField] private BasicActionsCanvas basicActionsCanvas;
+    [SerializeField] private UINameCard ownerNameCard;
     //[SerializeField] private WeaponCanvas weaponSelectorForReactions;
     [SerializeField] private TextMeshProUGUI blockFocusText;
     [SerializeField] private TextMeshProUGUI dodgeFocusText;
     [SerializeField] private TextMeshProUGUI parryFocusText;
+    public SelectableButtonGroup menuButtonGroup;
+    [SerializeField] private EndTurnButton endTurnButton;
+    [SerializeField] public InputInfo inputInfo;
 
-    // [Header("Soul Flare")]
-    // [SerializeField] private Transform soulflareLayout;
-    // [SerializeField] private TextMeshProUGUI soulFlareText;
+    [Header("World Space Healthbars")]
+    [SerializeField] private WorldSpaceHealthBar HealthBar;
+    [SerializeField] private Transform WorldSpaceHealthBarContainer;
 
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
@@ -39,8 +41,6 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Transform turnDeclarationContent;
     [SerializeField] private CustomHorizontalLayout chl;
     [SerializeField] private GameObject turnDeclaration;
-    [SerializeField] public ReactionCanvas ReactionCanvas;
-    [SerializeField] private Camera thisCamera;
     [SerializeField] private GameObject addTrail;
     [SerializeField] private GameObject removalBurst;
 
@@ -49,65 +49,64 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
     [SerializeField] private BasicCanvas cancelButton;
     [SerializeField] private List<BasicActionButton> basicActionButtons;
-    public SelectableButtonGroup menuButtonGroup;
-    [SerializeField] private EndTurnButton endTurnButton;
-    [SerializeField] public InputInfo inputInfo;
-
     [SerializeField] public RoundBanner roundBanner;
+    [SerializeField] private PlayerAlerts playerAlerts;
 
     //Private
     private Hero AssignedCharacter;
     private Hero[] players;
-    private UINameCard[] nameCards;
-    private float[] whiteDelay;
-    private Coroutine[] whiteBarCoroutine;
     private int ownerID;
+    public IActor highlighted;
+    private Dictionary<IActor, WorldSpaceHealthBar> ActorHealthBar;
     public void InitializeCanvas()
     {
         AssignedCharacter = pc.AssignedCharacter;
         dm = DuelManager.Instance;
         players = dm.PlayerArray();
         ownerID = (int)AssignedCharacter.DuelID;
-        nameCards = new UINameCard[players.Length];
-        whiteDelay = new float[players.Length];
-        whiteBarCoroutine = new Coroutine[players.Length];
+
+        ActorHealthBar = new Dictionary<IActor, WorldSpaceHealthBar>();
 
         for (int i = 0; i < players.Length; i++)
         {
-            whiteDelay[i] = Mathf.Infinity;
-            if (i != ownerID)
-            {
-                GameObject g = Instantiate(EnemyUIPrefab, EnemyUIContainer.transform);
-                nameCards[i] = g.GetComponent<UINameCard>();
-            }
-            else
-            {
-                nameCards[i] = ownerNameCard;
-            }
-            int d = i;
-            players[i].OnHealthChanged += (a, b, c) => UpdateHPSlider(d);
-            nameCards[i].nameText.text = players[i].Name;
-            nameCards[i].Icon.sprite = players[i].Icon; 
-            //nameCards[i].ActionCountContainer.InitializeActionCountContainer();
-            
-            players[i].OnSTMChanged += (a) => UpdateSTMSlider(d);
-            players[i].OnPoiseChanged += (a) => UpdatePoiseSlider(d);
-
-            // players[i].OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateActionCount(a);
-            // players[i].ghost.OnActionCountChanged += (b, a) => nameCards[d].ActionCountContainer.UpdateHoveredActionCount(b, a);
-            players[i].ghost.OnSTMChanged += (a) => { UpdatePotentialSTMSlider(d); };
-            
-            blockFocusText.text = AssignedCharacter.BlockFocus + "";
-            dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
-            parryFocusText.text = AssignedCharacter.ParryFocus + "";
-            players[i].OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
-            players[i].OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
-            players[i].OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
-            nameCards[i].ResetSliders(players[i]);
+            WorldSpaceHealthBar wsh = Instantiate(HealthBar, WorldSpaceHealthBarContainer);
+            wsh.Initialize(players[i], mainCamera, uiCamera, maincanvas);
+            ActorHealthBar[players[i]] = wsh;
         }
 
-        weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
+        //==================================================
+        // Action Canvas Set Up
+        //==================================================
+        ownerNameCard.Initialize(AssignedCharacter);        
+        actionReactionWaitDisplay.Initialize(this.pc);
 
+        //Reaction Focus
+        blockFocusText.text = AssignedCharacter.BlockFocus + "";
+        dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
+        parryFocusText.text = AssignedCharacter.ParryFocus + "";
+        AssignedCharacter.OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
+        AssignedCharacter.OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
+        AssignedCharacter.OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
+        
+        weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
+        basicActionsCanvas.Initialize(pc);
+
+        //Action Declaration
+        AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
+        AssignedCharacter.OnRemoveAction += (a) => RemoveTurnDeclaration();
+        AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
+
+        pc.AssignedCharacter.OnDeclareTurn += (a) => cancelButton.Close();
+        pc.AssignedCharacter.OnDeclareReaction += (a) => cancelButton.Close();
+        cancelButton.Close();
+
+        menuButtonGroup.Select(0);
+
+        endTurnButton.Initialize(pc);
+
+        //==================================================
+        // Class/Character Skill Stuff
+        //==================================================
         if (AssignedCharacter.CharacterSkill != null)
         {
             // for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
@@ -118,20 +117,21 @@ public class PlayerCanvas : MonoBehaviour
             // }
             // soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
         }
- 
-        AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
-        AssignedCharacter.OnRemoveAction += (a) => RemoveTurnDeclaration();
-        AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
-
+    
         AssignedCharacter.OnReactionPrompt += (a) =>
         {
             ReactionCanvas.gameObject.SetActive(true);
             ReactionCanvas.InitiailzeReactionCanvas(a);
         };
+
         AssignedCharacter.OnDeclareReaction += (a) =>
         {
             ReactionCanvas.gameObject.SetActive(false);
         };
+
+        //==================================================
+        // Action Order
+        //==================================================
         DuelManager.Instance.OnActionOrderChanged += (a) =>
         {
             actionOrder.UpdateTurnOrder();
@@ -142,25 +142,7 @@ public class PlayerCanvas : MonoBehaviour
         };
 
         roundBanner.Initialize();
-        basicActionsCanvas.Initialize(pc);
         totalDamageTally.Initialize();
-        actionReactionWaitDisplay.Initialize(this.pc);
-
-        ownerNameCard.STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; 
-        ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP;
-        AssignedCharacter.ghost.OnSTMChanged += (a) => {ownerNameCard.STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
-        AssignedCharacter.OnHealthChanged += (a, b, c) => {ownerNameCard.HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP; };
-
-        ownerNameCard.ActionCountContainer.InitializeActionCountContainer(AssignedCharacter);
-
-        //pc.AssignedCharacter.OnHoverAction += (a) => cancelButton.Open();
-        pc.AssignedCharacter.OnDeclareTurn += (a) => cancelButton.Close();
-        pc.AssignedCharacter.OnDeclareReaction += (a) => cancelButton.Close();
-        cancelButton.Close();
-
-        menuButtonGroup.Select(0);
-
-        endTurnButton.Initialize(pc);
 
         foreach(BasicActionButton b in basicActionButtons)
         {
@@ -168,138 +150,51 @@ public class PlayerCanvas : MonoBehaviour
         }
 
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
-        ToggleNameCardTo(-1);
-
     }
     void Update()
     {
     }
 
-    public void ToggleNameCardTo(int DuelID)
+    public void Highlight(IActor a)
     {
-        for (int i = 0; i < nameCards.Length; i++)
+        if (a == null)
         {
-            if (i == DuelID || i == AssignedCharacter.DuelID)
+            if (highlighted != null) 
             {
-                nameCards[i].gameObject.SetActive(true);
-            } 
-            else
-            {
-                nameCards[i].gameObject.SetActive(false);
+                ActorHealthBar[highlighted].ToggleTo(false);
+                highlighted = null;
+                return;
             }
+        }
+        else
+        {
+            if (ActorHealthBar.ContainsKey(a))
+            {
+                if (highlighted != null)
+                {
+                    ActorHealthBar[highlighted].ToggleTo(false);
+                }
+                ActorHealthBar[a].ToggleTo(true);
+                highlighted = a;
+            }
+        }
+    }
+
+    // public void ToggleNameCardTo(int DuelID)
+    // {
+    //     for (int i = 0; i < nameCards.Length; i++)
+    //     {
+    //         if (i == DuelID || i == AssignedCharacter.DuelID)
+    //         {
+    //             nameCards[i].gameObject.SetActive(true);
+    //         } 
+    //         else
+    //         {
+    //             nameCards[i].gameObject.SetActive(false);
+    //         }
             
-        }
-    }
-
-    public void UpdateSTMSlider(int playerID)
-    {
-        StartCoroutine(LerpSTMSlider(nameCards[playerID].STMSlider, players[playerID], 0.4f));
-    }
-
-    private Coroutine pSTMco;
-    public void UpdatePotentialSTMSlider(int playerID)
-    {
-        if (pSTMco != null) StopCoroutine(pSTMco);
-        pSTMco = StartCoroutine(LerpPotentialSTMSlider(nameCards[playerID].PotentialSTMSlider, players[playerID], 0.25f));
-    }
-    private IEnumerator LerpPotentialSTMSlider(Slider s, Hero p, float duration)
-    {
-        yield return new WaitForSeconds(0.2f);
-        float a = s.value;
-        float b = ((float)p.ghost.STM) / ((float)p.MaxSTM);
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            s.value = Mathf.Lerp(a, b, elapsed / duration);
-            yield return null;
-        }
-        s.value = b;
-        pSTMco = null;
-    }
-    public void UpdatePoiseSlider(int playerID)
-    {
-        StartCoroutine(LerpPoiseSlider(nameCards[playerID].poiseSlider, players[playerID], 0.1f));
-    }
-
-    public void UpdateHPSlider(int playerID)
-    {
-        whiteDelay[playerID] = 0.5f;
-        if (whiteBarCoroutine[playerID] != null)
-        {
-            StopCoroutine(whiteBarCoroutine[playerID]);
-        }
-        whiteBarCoroutine[playerID] = StartCoroutine(LerpWhiteSlider(playerID, players[playerID]));
-        StartCoroutine(LerpPrimarySlider(nameCards[playerID].HPRedSlider, playerID, 0.15f));
-    }
-
-    private IEnumerator LerpPoiseSlider(Slider s, Hero p, float duration)
-    {
-        float a = s.value;
-        float b = (float)p.Poise / (float)p.MaxPoise;
-        while (s.value > b)
-        {
-            b = (float)p.Poise / (float)p.MaxPoise;
-            s.value -= 1f * Time.deltaTime;
-            yield return null;
-        }
-        s.value = b;
-    }
-
-    private IEnumerator LerpSTMSlider(Slider s, Hero p, float duration)
-    {
-        float a = s.value;
-        float b = (float)p.STM / (float)p.MaxSTM;
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            s.value = Mathf.Lerp(a, b, elapsed / duration);
-            yield return null;
-        }
-        s.value = b;
-    }
-    
-    private IEnumerator LerpPrimarySlider(Slider s1, int playerID, float duration)
-    {
-        Hero p = players[playerID];
-        float a = s1.value;
-        float b = (float)p.HP / (float)p.MaxHP;
-        float elapsed = 0f;
-        s1.value = a;
-
-        while (elapsed < duration)
-        {
-            elapsed += Time.deltaTime;
-            s1.value = Mathf.Lerp(a, b, elapsed / duration);
-            yield return null;
-        }
-        s1.value = b; // Ensure it ends exactly at b
-        //UpdatePoiseSlider(playerID);
-    }
-    private IEnumerator LerpWhiteSlider(int playerID, Hero p)
-    {
-        while (whiteDelay[playerID] > 0)
-        {
-            whiteDelay[playerID] -= Time.deltaTime;
-            yield return null;
-        }
-
-        Slider s2 = nameCards[playerID].HPWhiteSlider;
-        float a = s2.value;
-        float b = (float)p.HP / (float)p.MaxHP;
-        s2.value = a;
-        //yield return new WaitForSeconds(0.6f);
-        while (s2.value > b)
-        {
-            s2.value -= 0.4f * Time.deltaTime;
-            yield return null;
-        }
-
-        s2.value = b;
-        whiteDelay[playerID] = Mathf.Infinity;
-        whiteBarCoroutine[playerID] = null;
-    }
+    //     }
+    // }
 
     Dictionary<GameObject, AddTokenTrail> tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
     public void AddTurnDeclaration(SimpleAction a)
@@ -317,7 +212,7 @@ public class PlayerCanvas : MonoBehaviour
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
             rect,
             Input.mousePosition,
-            thisCamera,
+            uiCamera,
             out start
         );
 

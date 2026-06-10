@@ -5,7 +5,7 @@ using System.Collections;
 
 public class WorldSpaceHealthBar : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] private Vector3 worldOffset = new Vector3(0, 2.4f, 0);
     [Header ("Big Bar")] 
     public TextMeshProUGUI nametext;
     public GameObject BigBarContainer;
@@ -26,16 +26,22 @@ public class WorldSpaceHealthBar : MonoBehaviour
     public IActor AssignedCharacter;
     private GameObject currCamera;
     private float lastSetActive;
-    private CanvasGroup bigcg;
+    private Camera uiCamera;
+    private Camera mainCamera;
+    private RectTransform rt;
+    private RectTransform canvasRect;
     void Start()
     {
         
     }
-
-    public void Initialize(IActor c)
+    public void Initialize(IActor c, Camera maincam, Camera uicam, RectTransform rect)
     {
         AssignedCharacter = c;
-        bigcg = BigBarContainer.GetComponent<CanvasGroup>();
+        uiCamera = uicam;
+        mainCamera = maincam;
+        rt = GetComponent<RectTransform>();
+        canvasRect = rect;
+
         c.OnHealthChanged += (a, b, c) => UpdateSmallHPSlider();
         c.OnHealthChanged += (a, b, c) => UpdateBigHPSlider();
         c.OnPoiseChanged += (a) => UpdateBigPoiseSlider();
@@ -52,29 +58,62 @@ public class WorldSpaceHealthBar : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+
         //if (Time.time > lastSetActive + 2f) SetHealthBarActive(false);
-        if (currCamera == null || !currCamera.activeSelf)
-        {
-            currCamera = GameObject.FindGameObjectWithTag("PlayerCamera");
-            if (currCamera == null)
-            {
-                return;
-            }            
-        } 
-        this.transform.position = AssignedCharacter.ObjectTransform.position + Vector3.up * 2.4f;
-        this.transform.forward = currCamera.transform.GetChild(0).forward;
+        // if (currCamera == null || !currCamera.activeSelf)
+        // {
+        //     currCamera = GameObject.FindGameObjectWithTag("PlayerCamera");
+        //     if (currCamera == null)
+        //     {
+        //         return;
+        //     }            
+        // } 
+        // this.transform.position = AssignedCharacter.ObjectTransform.position + Vector3.up * 2.4f;
+        // this.transform.forward = currCamera.transform.GetChild(0).forward;
+    }
+
+    void LateUpdate()
+    {
+        if (!uiCamera.gameObject.activeSelf) {return ;}
+        Vector3 ViewportPosition = mainCamera.WorldToViewportPoint(AssignedCharacter.ObjectTransform.position + worldOffset);
+
+        // Hide if behind camera
+        // if (screenPos.z < 0)
+        // {
+        //     gameObject.SetActive(false);
+        //     return;
+        // }
+        // RectTransformUtility.ScreenPointToLocalPointInRectangle(
+        //     canvasRect,
+        //     screenPos,
+        //     uicamera,
+        //     out Vector2 localPoint
+        // );
+        Vector2 localPoint =new Vector2(
+        ((ViewportPosition.x * canvasRect.sizeDelta.x)-(canvasRect.sizeDelta.x*0.5f)),
+        ((ViewportPosition.y * canvasRect.sizeDelta.y)-(canvasRect.sizeDelta.y*0.5f)));
+
+
+        gameObject.SetActive(true);
+        rt.anchoredPosition = localPoint;
     }
 
     public void ToggleTo(bool toggleToBig)
     {
 
+        BigBarContainer.SetActive(toggleToBig);
+        SmallBarContainer.SetActive(!toggleToBig);
+
         // if (scaleCoroutine != null)
         // {
         //     StopCoroutine(scaleCoroutine);
+        //     scaleCoroutine = null;
         // }
-        // scaleCoroutine = StartCoroutine(ScaleCoroutine(toggleToBig));
-        BigBarContainer.SetActive(toggleToBig);
-        SmallBarContainer.SetActive(!toggleToBig);
+
+        // if (toggleToBig)
+        // {
+        //     scaleCoroutine = StartCoroutine(ScaleCoroutine());
+        // }
     }
 
     private Coroutine whiteBarCoroutine;
@@ -143,8 +182,6 @@ public class WorldSpaceHealthBar : MonoBehaviour
         slider.value = b;
     } 
 
-
-
     private IEnumerator LerpPrimarySlider(Slider slider)
     {
         float a = slider.value;
@@ -185,44 +222,32 @@ public class WorldSpaceHealthBar : MonoBehaviour
         whiteBarCoroutine = null;
     }
     private Coroutine scaleCoroutine;
-    private IEnumerator ScaleCoroutine(bool toggleToBig)
+
+    private IEnumerator ScaleCoroutine()
     {
-        if (toggleToBig) {
-            BigBarContainer.SetActive(true);
-            SmallBarContainer.SetActive(false);
-        } else
-        {
-            yield return new WaitForSeconds(0.1f);
-        }
-
-        Vector3 start = BigBarContainer.transform.localScale;
-        Vector3 target = toggleToBig? new Vector3(1f, 1f, 1f) : new Vector3 (0.5f, 0.5f, 0.5f);
-
-        float startAlpha = bigcg.alpha;
-        float endAlpha = toggleToBig? 1 : 0;
-
-        float t = 0;
+        Vector3 start = Vector3.one * 0.85f;
+        Vector3 target = Vector3.one;
         float elapsed = 0f;
-        float duration = toggleToBig ? 0.25f : 0.5f;
+        float duration = 0.35f;
+
+        BigBarContainer.transform.localScale = start;
         
-        while (t < duration)
+        while (elapsed < duration)
         {
-            t = curve.Evaluate(elapsed / duration);
+            float t = elapsed / duration;
+            if (curve != null)
+            {
+                t = curve.Evaluate(t);
+            }
 
             BigBarContainer.transform.localScale = Vector3.Lerp(start, target, t);
-            bigcg.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
 
             elapsed += Time.deltaTime;
             yield return null;
         }
-        BigBarContainer.transform.localScale = target;
-        bigcg.alpha = endAlpha;
 
-        if (!toggleToBig)
-        {
-            BigBarContainer.SetActive(false);
-            SmallBarContainer.SetActive(true);
-        } 
+        BigBarContainer.transform.localScale = target;
+        scaleCoroutine = null;
     }
 
 }
