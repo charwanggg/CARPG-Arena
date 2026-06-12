@@ -95,6 +95,8 @@ public class PlayerCanvas : MonoBehaviour
         weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
         basicActionsCanvas.Initialize(pc);
 
+        inputInfo.Close();
+
         //Action Declaration
         AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
         AssignedCharacter.OnRemoveAction += (a) => RemoveTurnDeclaration();

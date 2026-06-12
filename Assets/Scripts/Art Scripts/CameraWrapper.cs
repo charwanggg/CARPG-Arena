@@ -297,27 +297,29 @@ public class CameraWrapper : MonoBehaviour
 
         float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
 
-        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height - 300f;
+        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
+        float halfheight = height/2;
+        float shortheight = halfheight - 250f;
+
+        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
+        float h = halfheight / Mathf.Sin(verticalHalfFov);
+        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
+        
+        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
+        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
+        
         float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
-        Debug.Log("Height " + height + " Width " + width);
-        float aspect = width / height;
 
-        float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);
+        float radius = Mathf.Max(minZoomDistance, maxDistToCenter / Mathf.Sin(halfFov));
 
-        // Horizontal (since horizontal FOV is narrower)
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * aspect);
-        float distanceH = maxDistToCenter / Mathf.Tan(horizHalfFov);
-
-        float requiredDistance = Mathf.Max(distanceV, distanceH, minDistance);
-
-        float radius = requiredDistance + 5f;
-
-        float lowerbound = Mathf.Lerp(10, 60, radius / 20f);
+        float t = Mathf.Clamp(maxDistToCenter / (8 * 1.73205f * BattleField.Instance.meter), 0f, 1f);
+        Debug.Log("Lowerbound t: " + t + " radius: " + radius + " max dist to center " + maxDistToCenter);
+        float lowerbound = Mathf.Lerp(10, 60, t);
         Debug.Log("Radius " + radius + " Lower " + lowerbound);
 
-        Vector3 focus = centroid + new Vector3(0, 2f, 0);
+        Vector3 focus = centroid;
 
-        float pitchDeg = Random.Range(lowerbound, 75f);
+        float pitchDeg =  Random.Range(lowerbound, 75f);
         float pitchRad = pitchDeg * Mathf.Deg2Rad;
 
         float yawDeg = Random.Range(-15f, 15f);
@@ -329,9 +331,10 @@ public class CameraWrapper : MonoBehaviour
         float y = Mathf.Sin(pitchRad) * radius;
         float z = -Mathf.Cos(yawRad) * Mathf.Cos(pitchRad) * radius;
 
-        Vector3 tp = focus + new Vector3(x, y, z);
+        Vector3 lookDir = new Vector3(x, y, z).normalized;
+        Vector3 tp = focus + lookDir * radius;
 
-        Quaternion tr = Quaternion.LookRotation(focus - tp, Vector3.up);
+        Quaternion tr = Quaternion.LookRotation(-lookDir, Vector3.up);
 
         active = StartCoroutine(LerpTransform(transform, tp, tr, transitionDur));
     }
@@ -369,11 +372,12 @@ public class CameraWrapper : MonoBehaviour
         bool needsChange = !AreAllPointsInView(locations);
 
         //if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
-        if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
-        {
-            FocusCamera2(locations);
-            lastCameraChange = Time.time;
-        }
+        // if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
+        // {
+        //     FocusCamera2(locations);
+        //     lastCameraChange = Time.time;
+        // }
+        FocusCamera2(locations);
     }
 
     private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
