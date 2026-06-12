@@ -241,6 +241,7 @@ public class CharacterTurn : TurnEvent
 
     public override void Execute()
     {
+        if (character.IsDead) return;
         character.PromptTurn();
     }
 }

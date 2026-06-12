@@ -42,9 +42,11 @@ public class CameraWrapper : MonoBehaviour
     private Vector3 targetDir;
     private Vector3 panVelocity;
     private CameraState currentState;
-    public void Initialize(IBoardEntity au)
+    private PlayerController pc;
+    public void Initialize(PlayerController p)
     {
-        assignedUnit = au;
+        pc = p;
+        assignedUnit = p.AssignedCharacter;
         stateStack = new Stack<CameraState>();
 
         DuelManager.Instance.OnResolvable += (r) =>
@@ -53,10 +55,11 @@ public class CameraWrapper : MonoBehaviour
             currentState = CameraState.Resolving;
             HandleCameraWork(r);
         };
-        DuelManager.Instance.OnTurnStarted += (c) =>
+        DuelManager.Instance.OnTurnPrompted
+         += (c) =>
         {
             if (!this.gameObject.activeSelf) return;    
-            active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)));
+            active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(c.BoardPosition)));
         };
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
@@ -204,38 +207,7 @@ public class CameraWrapper : MonoBehaviour
         currentState = CameraState.FreeControl;
     }
     
-    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
-    {
-        Vector3 startPos = moved.position;
-        Quaternion startRot = moved.rotation;
-
-        float distance = Vector3.Distance(startPos, targetPos);
-        float angle = Quaternion.Angle(startRot, targetRot);
-
-        float requiredTimeMove = distance / maxMoveSpeed;
-        float requiredTimeRot = angle / maxRotateSpeed;
-
-        duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
-
-        float t = 0f;
-        float t1 = t;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / duration;
-            t1 = Mathf.SmoothStep(0f, 1f, t);
-
-            moved.position = Vector3.Lerp(startPos, targetPos, t1);
-            moved.rotation = Quaternion.Slerp(startRot, targetRot, t1);
-
-            yield return null;
-        }
-
-        // Snap exactly at the end
-        moved.position = targetPos;
-        moved.rotation = targetRot;
-        active = null;
-    }
-
+    
     private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
     {
         Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
@@ -307,6 +279,63 @@ public class CameraWrapper : MonoBehaviour
         active = StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, transitionDur));
     }
 
+    public void FocusCamera2(List<Vector3> locations)
+    {
+        if (locations == null || locations.Count == 0) return;
+        Vector3 centroid = Vector3.zero;
+        foreach (var p in locations)
+        {
+            centroid += p;
+        }
+        centroid /= locations.Count;
+
+        float maxDistToCenter = 0f;
+        foreach (var p in locations)
+        {
+            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+        }
+
+        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+
+        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height - 300f;
+        float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
+        Debug.Log("Height " + height + " Width " + width);
+        float aspect = width / height;
+
+        float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);
+
+        // Horizontal (since horizontal FOV is narrower)
+        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * aspect);
+        float distanceH = maxDistToCenter / Mathf.Tan(horizHalfFov);
+
+        float requiredDistance = Mathf.Max(distanceV, distanceH, minDistance);
+
+        float radius = requiredDistance + 5f;
+
+        float lowerbound = Mathf.Lerp(10, 60, radius / 20f);
+        Debug.Log("Radius " + radius + " Lower " + lowerbound);
+
+        Vector3 focus = centroid + new Vector3(0, 2f, 0);
+
+        float pitchDeg = Random.Range(lowerbound, 75f);
+        float pitchRad = pitchDeg * Mathf.Deg2Rad;
+
+        float yawDeg = Random.Range(-15f, 15f);
+        if (yawDeg < 10 && yawDeg > 0) {yawDeg = 0; }
+        if (yawDeg > -10 && yawDeg < 0) {yawDeg = 0; }
+        float yawRad = yawDeg * Mathf.Deg2Rad;
+
+        float x = Mathf.Sin(yawRad) * Mathf.Cos(pitchRad) * radius;
+        float y = Mathf.Sin(pitchRad) * radius;
+        float z = -Mathf.Cos(yawRad) * Mathf.Cos(pitchRad) * radius;
+
+        Vector3 tp = focus + new Vector3(x, y, z);
+
+        Quaternion tr = Quaternion.LookRotation(focus - tp, Vector3.up);
+
+        active = StartCoroutine(LerpTransform(transform, tp, tr, transitionDur));
+    }
+
     void HandleCameraWork(IResolvable r)
     {
         List<Vector3> locations = new List<Vector3>();
@@ -342,10 +371,43 @@ public class CameraWrapper : MonoBehaviour
         //if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
         if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
         {
-            FocusCamera(locations);
+            FocusCamera2(locations);
             lastCameraChange = Time.time;
         }
     }
+
+    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
+    {
+        Vector3 startPos = moved.position;
+        Quaternion startRot = moved.rotation;
+
+        float distance = Vector3.Distance(startPos, targetPos);
+        float angle = Quaternion.Angle(startRot, targetRot);
+
+        float requiredTimeMove = distance / maxMoveSpeed;
+        float requiredTimeRot = angle / maxRotateSpeed;
+
+        duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
+
+        float t = 0f;
+        float t1 = t;
+        while (t < 1f)
+        {
+            t += Time.deltaTime / duration;
+            t1 = Mathf.SmoothStep(0f, 1f, t);
+
+            moved.position = Vector3.Lerp(startPos, targetPos, t1);
+            moved.rotation = Quaternion.Slerp(startRot, targetRot, t1);
+
+            yield return null;
+        }
+
+        // Snap exactly at the end
+        moved.position = targetPos;
+        moved.rotation = targetRot;
+        active = null;
+    }
+
 }
 
 

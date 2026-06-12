@@ -48,19 +48,15 @@ public class UINameCard : MonoBehaviour
         HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP;
         AssignedCharacter.ghost.OnSTMChanged += (a) => {STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
         AssignedCharacter.OnHealthChanged += (a, b, c) => {HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP; };
+        ResetSliders();
     }
-    public void ResetSliders(Hero h)
+    public void ResetSliders()
     {
-        if (h != null)
-        {
-            HPRedSlider.value = 1f;
-            HPWhiteSlider.value = 1f;
-            STMSlider.value = 1f;
-            poiseSlider.value = 1f;
-            PotentialSTMSlider.value = 1f;
-
-        }
-
+        HPRedSlider.value = AssignedCharacter.HP / (float) AssignedCharacter.MaxHP;
+        HPWhiteSlider.value = HPRedSlider.value;
+        STMSlider.value = AssignedCharacter.STM / (float) AssignedCharacter.MaxSTM;
+        poiseSlider.value = AssignedCharacter.Poise / (float) AssignedCharacter.MaxPoise;
+        PotentialSTMSlider.value = STMSlider.value;
     }
 
     public void UpdateSTMSlider()

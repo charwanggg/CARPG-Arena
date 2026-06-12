@@ -87,7 +87,7 @@ public class DodgeMoveInput : MovementInput
         if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
         {
             pc.AssignedCharacter.ghost.MoveTo(s.boardPosition);
-            pc.CompleteInput(); 
+            pc.HandleFinishAction(); 
             return;
         } 
         else

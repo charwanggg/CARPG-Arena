@@ -52,8 +52,8 @@ public class DuelManager : MonoBehaviour
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<IActor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
-
     public event System.Action<IActor> OnTurnStarted;
+    public event System.Action<IActor> OnTurnPrompted;
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
     public event System.Action<Round> OnRoundStart;
@@ -435,14 +435,14 @@ public class DuelManager : MonoBehaviour
 
     public void RemoveCharacterFromPlay(IActor c)
     {
+        bool b = ExhaustQueue.Remove(c);
+        if (b) Debug.Log("Removed from EndRoundQueue" + c);
+        round.RemoveCharacterTurnFromRound(c);
         if (activeChar == c)
         {
             c.ghost.SetGhostActive(false);
             StartNextTurn();
         }
-        bool b = ExhaustQueue.Remove(c);
-        if (b) Debug.Log("Removed from EndRoundQueue" + c);
-        round.RemoveCharacterTurnFromRound(c);
     }
 
     //This is the queue that stores the list of characters that should exhaust this turn. The queue is dumped at the end of every turn.
@@ -518,6 +518,7 @@ public class DuelManager : MonoBehaviour
         if (t is CharacterTurn)
         {
             activeChar = ((CharacterTurn)t).character;
+            Debug.Log("Active: " + activeChar.Name);
             activeChar.StartTurn();
         }
         else 
@@ -529,9 +530,10 @@ public class DuelManager : MonoBehaviour
     }
     private IEnumerator ResolveTurnStart(TurnEvent t)
     {
+        OnTurnStarted?.Invoke(activeChar);
         yield return StartCoroutine(ResolveQueue(turnStartEventQueue));
         t.Execute();
-        OnTurnStarted?.Invoke(activeChar);
+        OnTurnPrompted?.Invoke(activeChar);
         currState = State.Turn; 
     }  
     
@@ -576,7 +578,6 @@ public class DuelManager : MonoBehaviour
             OnResolvable?.Invoke(resolvable);
             yield return StartCoroutine(resolvable.ResolveCoroutine);
         }
-        eventQueue = null;
         r.Clear();
     }
 

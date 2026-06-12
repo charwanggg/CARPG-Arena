@@ -9,7 +9,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
     public Vector2Int BoardPosition {get; protected set; }
     public Transform ObjectTransform => this.transform;
     public event System.Action<int, int, int> OnHealthChanged;
-
+    public event System.Action OnDeath; 
     public bool canMove {get; private set;}
 
     public virtual void Initialize(IActor o, int health)

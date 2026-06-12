@@ -1,13 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 
 public class ReactionInputCard : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private Transform attackContainer;
+    [SerializeField] private RectContainer attackContainer;
     [SerializeField] private Transform reactContainer;
+    [SerializeField] private TextMeshProUGUI text;
 
     [Header("Prefabs")]
     [SerializeField] private ReactionHitToken emptyReactSquare;
@@ -24,25 +26,42 @@ public class ReactionInputCard : MonoBehaviour
         reactHitTokens = new List<ReactionHitToken>();
         foreach (IActionBit bit in action.Bits)
         {
-            if (bit is IHitBit hb)
+            if (bit is SingleTargetHit st)
+            {
+                if (ReferenceEquals(st.Target, pc.AssignedCharacter))
+                {
+                    ReactionHitToken rht = Instantiate(emptyReactSquare, reactContainer);
+                    reactHitTokens.Add(rht);
+                    rht.Initialize(p, st, rc);
+
+                    int ind = i;
+                    st.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
+                    st.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
+                    i++;
+                }   
+            } else if (bit is AOEHit aoe)
             {
                 ReactionHitToken rht = Instantiate(emptyReactSquare, reactContainer);
                 
-                if (bit is AOEHit aoe && !aoe.Threatens(pc.AssignedCharacter))
+                if (!aoe.Threatens(pc.AssignedCharacter))
                 {
                     rht.isPhantom = true;
                 }
 
                 reactHitTokens.Add(rht);
-                rht.Initialize(p, hb, rc);
+                rht.Initialize(p, aoe, rc);
 
                 int ind = i;
-                hb.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
-                hb.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
+                aoe.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
+                aoe.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
                 i++;
             }
         }
-        Instantiate(action.Token, attackContainer);
+
+        GameObject t = Instantiate(action.Token);
+        attackContainer.Insert(t.GetComponent<RectTransform>());
+
+        text.text = a.Name;
     }
 
     public void DeselectAll()

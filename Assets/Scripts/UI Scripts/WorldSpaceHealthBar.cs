@@ -76,24 +76,9 @@ public class WorldSpaceHealthBar : MonoBehaviour
     {
         if (!uiCamera.gameObject.activeSelf) {return ;}
         Vector3 ViewportPosition = mainCamera.WorldToViewportPoint(AssignedCharacter.ObjectTransform.position + worldOffset);
-
-        // Hide if behind camera
-        // if (screenPos.z < 0)
-        // {
-        //     gameObject.SetActive(false);
-        //     return;
-        // }
-        // RectTransformUtility.ScreenPointToLocalPointInRectangle(
-        //     canvasRect,
-        //     screenPos,
-        //     uicamera,
-        //     out Vector2 localPoint
-        // );
         Vector2 localPoint =new Vector2(
         ((ViewportPosition.x * canvasRect.sizeDelta.x)-(canvasRect.sizeDelta.x*0.5f)),
         ((ViewportPosition.y * canvasRect.sizeDelta.y)-(canvasRect.sizeDelta.y*0.5f)));
-
-
         gameObject.SetActive(true);
         rt.anchoredPosition = localPoint;
     }
@@ -114,6 +99,12 @@ public class WorldSpaceHealthBar : MonoBehaviour
         // {
         //     scaleCoroutine = StartCoroutine(ScaleCoroutine());
         // }
+    }
+
+    public void Close()
+    {
+        BigBarContainer.SetActive(false);
+        SmallBarContainer.SetActive(false);
     }
 
     private Coroutine whiteBarCoroutine;

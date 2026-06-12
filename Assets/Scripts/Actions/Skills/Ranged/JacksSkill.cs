@@ -28,7 +28,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 15;
-        public override bool IsAttack => true;
+        public override bool IsAttack => false;
         public override int TargetRange => ((Hero)Actor).MoveSpeed;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public override IActor Actor { get; }
@@ -179,7 +179,8 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         {
             space = on;
             _fieldConditionObject = Instantiate(skillObj.FieldConditionPrefab, 
-                BattleField.Instance.BoardToWorldSpace(on.boardPosition) + Vector3.up * 0.1f, Quaternion.identity);
+                BattleField.Instance.BoardToWorldSpace(on.boardPosition), Quaternion.identity);
+            _fieldConditionObject.transform.localScale = new Vector3(BattleField.Instance.meter, 1f, BattleField.Instance.meter);
         }
         public void HandleEnter(IBoardEntity unit, Space from)
         {

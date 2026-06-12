@@ -83,7 +83,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-                
+                Actor.FaceTransform(Target.ObjectTransform);
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -167,7 +167,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 DuelManager.Instance.AddTurnStartResolvable(this);
             };
 
-            c.OnTurnStart += triggerHandler;
+            AfflictedCharacter.OnTurnStart += triggerHandler;
             DuelManager.Instance.OnRoundEnd += durationHandler;
             Debug.Log("Bleed Applied");
         }
@@ -181,6 +181,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 yield return new WaitForSeconds(0.5f);
+                Debug.Log("Triggered Bleed");
                 AfflictedCharacter.TakeDamage((int)(maxHPdamage * AfflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }

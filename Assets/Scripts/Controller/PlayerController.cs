@@ -41,7 +41,7 @@ public class PlayerController : MonoBehaviour
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
-        playerCamera.Initialize(AssignedCharacter);
+        playerCamera.Initialize(this);
 
         im.HideAll();
         ghost = AssignedCharacter.ghost;
@@ -217,6 +217,7 @@ public class PlayerController : MonoBehaviour
         im.HideAll();
         SetUpInput();
         currActionInput.FirstInitialize();
+        playerCanvas.cancelButton.Open();
     }
 
     private void SetUpInput()
@@ -261,7 +262,7 @@ public class PlayerController : MonoBehaviour
         {
             playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
-            im.HideAll();
+            HandleFinishAction();
         }
         else
         {
@@ -269,11 +270,11 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public void CancelHoveredAction()
+    public void HandleFinishAction() //Cancel input, done with reaction input, ends turn, etc.
     {
         currActionInput = null;
         im.HideAll();
-        im.ResetAll();
+        playerCanvas.inputInfo.Close();
     }
 
     public void DeselectSelectableButtonGroupInChild(GameObject parent)
@@ -292,12 +293,6 @@ public class PlayerController : MonoBehaviour
             currActionInput = null;
             im.HideAll();
         }
-    }
-
-    public void CompleteInput()
-    {
-        currActionInput = null;
-        im.HideAll();
     }
 
     public void AddAction(SimpleAction action)

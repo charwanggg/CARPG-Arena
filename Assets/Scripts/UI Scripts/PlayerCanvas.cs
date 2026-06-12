@@ -11,6 +11,7 @@ public class PlayerCanvas : MonoBehaviour
 {
     private DuelManager dm;
     [Header("References")]
+    public Canvas MainCanvas;
     [SerializeField] private PlayerController pc;
     public HoverInfoBox HoverInfoBox;
     [SerializeField] private Camera uiCamera;
@@ -19,6 +20,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private RectTransform maincanvas;
 
     [Header("Action Canvas")]
+    public RectTransform ActionCanvas;
     [SerializeField] private WeaponCanvas weaponCanvas;
     [SerializeField] private BasicActionsCanvas basicActionsCanvas;
     [SerializeField] private UINameCard ownerNameCard;
@@ -47,7 +49,7 @@ public class PlayerCanvas : MonoBehaviour
     [Header("Other Stuff")]
     [SerializeField] private TotalDamageTally totalDamageTally;
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
-    [SerializeField] private BasicCanvas cancelButton;
+    [SerializeField] public BasicCanvas cancelButton;
     [SerializeField] private List<BasicActionButton> basicActionButtons;
     [SerializeField] public RoundBanner roundBanner;
     [SerializeField] private PlayerAlerts playerAlerts;
@@ -70,8 +72,10 @@ public class PlayerCanvas : MonoBehaviour
         for (int i = 0; i < players.Length; i++)
         {
             WorldSpaceHealthBar wsh = Instantiate(HealthBar, WorldSpaceHealthBarContainer);
-            wsh.Initialize(players[i], mainCamera, uiCamera, maincanvas);
-            ActorHealthBar[players[i]] = wsh;
+            Hero h = players[i];
+            wsh.Initialize(h, mainCamera, uiCamera, maincanvas);
+            ActorHealthBar[h] = wsh;
+            h.OnDeath += () => { ActorHealthBar[h].Close(); };
         }
 
         //==================================================

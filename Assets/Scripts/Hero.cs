@@ -386,6 +386,7 @@ public class Hero : MonoBehaviour, IActor
     public event System.Action<SimpleAction> OnBeforeAction;
     public event System.Action<SimpleAction> OnAfterAction;
     public event System.Action<HitInfo> OnGetsHit;
+    public event System.Action OnDeath; 
     public event System.Action OnBlock; 
     public event System.Action OnDodge;
     public event System.Action OnParry;
@@ -980,6 +981,7 @@ public class Hero : MonoBehaviour, IActor
                 hero.RemoveAllBuffs();
                 yield return new WaitForSeconds(2f);
                 DuelManager.Instance.RemoveCharacterFromPlay(hero);
+                hero.OnDeath.Invoke();
                 hero.ObjectTransform.gameObject.SetActive(false);
             }   
         }

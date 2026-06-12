@@ -203,13 +203,15 @@ public class ReactionCanvas : MonoBehaviour
             }
             if (action.IsAttack && needToReact)
             {  
-                GameObject g = Instantiate(reactionCard, container);
-                ReactionInputCard ric = g.GetComponent<ReactionInputCard>();
-                ric.InitializeReactionInput(action, pc, this);
-                reactionInputCards.Add(ric);
-
-                StartCoroutine(FloatIn(g.GetComponent<CanvasGroup>(), g.GetComponent<RectTransform>()));
+                
             }
+
+            GameObject g = Instantiate(reactionCard, container);
+            ReactionInputCard ric = g.GetComponent<ReactionInputCard>();
+            ric.InitializeReactionInput(action, pc, this);
+            reactionInputCards.Add(ric);
+
+            StartCoroutine(FloatIn(g.GetComponent<CanvasGroup>(), g.GetComponent<RectTransform>()));
             yield return new WaitForSecondsRealtime(0.1f);
         }
 
