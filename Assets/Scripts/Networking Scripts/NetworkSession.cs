@@ -118,7 +118,7 @@ public class NetworkSession : MonoBehaviour
         {
             // Offline: direct call into DuelManager.
             if (DuelManager.Instance != null)
-                DuelManager.Instance.LockInTurn(actions, duelID);
+                DuelManager.Instance.LockInTurn(actions, null, duelID);
             return;
         }
 
@@ -158,7 +158,7 @@ public class NetworkSession : MonoBehaviour
         {
             if (DuelManager.Instance == null) return;
             var actions = ActionSerializer.ListFromPayloads(tl.actions);
-            DuelManager.Instance.LockInTurn(actions, tl.declaredCharID);
+            DuelManager.Instance.LockInTurn(actions, null, tl.declaredCharID);
         }
         else
         {

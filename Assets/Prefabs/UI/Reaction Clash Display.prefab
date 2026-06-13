@@ -62,9 +62,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e87c17191d1875840845d34e8560a661, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  OnSelectEvent:
+    m_PersistentCalls:
+      m_Calls: []
   attackContainer: {fileID: 8419961845602182170}
   reactContainer: {fileID: 7951591920825864603}
   text: {fileID: 8476138090697880350}
+  targetImage: {fileID: 7674617599525524575}
+  baseColor: {r: 0, g: 0, b: 0, a: 0.3137255}
+  hoverColor: {r: 0, g: 0, b: 0, a: 0.4745098}
+  selectedColor: {r: 0.93333334, g: 0.5019608, b: 0, a: 0.29803923}
   emptyReactSquare: {fileID: 7506560681478802529, guid: 8940641a154fe474f9286ee9664e4cfa, type: 3}
   reactHitTokens: []
 --- !u!225 &6146171014096818117

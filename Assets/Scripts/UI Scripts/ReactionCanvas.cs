@@ -19,9 +19,15 @@ public class ReactionCanvas : MonoBehaviour
     [SerializeField] private RectTransform ReactorHalf;
     [SerializeField] private RectTransform AttackerHalf;
     [SerializeField] private GameObject lockInButton;
+    [SerializeField] private SelectableButtonGroup buttonGroup;
     private List<SimpleAction> currTurn;
     private List<ReactionInputCard> reactionInputCards;
     private int currHitInd;
+    private List<GhostState> thisTurnGhostStates;
+    void Awake()
+    {
+        this.gameObject.SetActive(false);
+    }
 
     void Start()
     {
@@ -117,7 +123,6 @@ public class ReactionCanvas : MonoBehaviour
             else
             {
                 reactionInputCard.DeselectAll();
-                Debug.Log("Deselect all");
             }
         }
     }
@@ -148,6 +153,7 @@ public class ReactionCanvas : MonoBehaviour
 
         ReactorHalf.gameObject.SetActive(true);
         AttackerHalf.gameObject.SetActive(true);
+        thisTurnGhostStates = DuelManager.Instance.DeclaredACtionGhostStates.ToList();
         //lockInButton.gameObject.SetActive(true);
 
         CanvasGroup reactorGroup = ReactorHalf.GetComponent<CanvasGroup>();
@@ -193,9 +199,12 @@ public class ReactionCanvas : MonoBehaviour
         ReactorHalf.anchoredPosition = reactorEnd;
 
         reactionInputCards = new List<ReactionInputCard>();
+        int i = 0;
         foreach (SimpleAction action in turn)
         {
             bool needToReact = false;
+            GhostState before = thisTurnGhostStates[i];
+            GhostState after = thisTurnGhostStates[i + 1];
             foreach (IActionBit b in action.Bits)
             {
                 if (b is AOEHit) {needToReact = true; break;}
@@ -208,15 +217,18 @@ public class ReactionCanvas : MonoBehaviour
 
             GameObject g = Instantiate(reactionCard, container);
             ReactionInputCard ric = g.GetComponent<ReactionInputCard>();
-            ric.InitializeReactionInput(action, pc, this);
+            ric.InitializeReactionInput(action, pc, this,  before, after, buttonGroup);
             reactionInputCards.Add(ric);
+            buttonGroup.AddButton(ric);
 
             StartCoroutine(FloatIn(g.GetComponent<CanvasGroup>(), g.GetComponent<RectTransform>()));
             yield return new WaitForSecondsRealtime(0.1f);
+            i++;
         }
 
         //StartCoroutine(FloatIn(lockInButton.GetComponent<CanvasGroup>(), lockInButton.GetComponent<RectTransform>()));
         Select(0);
+        buttonGroup.Select(0);
     }
 
     private IEnumerator FloatIn(CanvasGroup cg, RectTransform rect)

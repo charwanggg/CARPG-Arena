@@ -68,6 +68,8 @@ public class DuelManager : MonoBehaviour
     private State currState;
     public State CurrentState => currState;
     private List<SimpleAction> declaredActions;
+    public IReadOnlyList<GhostState> DeclaredACtionGhostStates => _declaredActionGhostStates;
+    private List<GhostState> _declaredActionGhostStates;
     private List<IResolvable> resolveQueue;
     private List<IResolvable> eventQueue {get; set;}
     private List<IResolvable> turnStartEventQueue = new List<IResolvable>();
@@ -275,12 +277,13 @@ public class DuelManager : MonoBehaviour
         ao.MakeNewRound(round);
     }
 
-    public void LockInTurn(List<SimpleAction> actions, int declaredCharID) //replace with encrypted Token?
+    public void LockInTurn(List<SimpleAction> actions, List<GhostState> ghostStates, int declaredCharID) //replace with encrypted Token?
     {
         if (declaredCharID == activeChar.DuelID && currState == State.Turn)
         {
             Debug.Log(activeChar.Name + " declared their turn!");
             declaredActions = actions;
+            _declaredActionGhostStates = ghostStates;
 
             heroesToReact = new Dictionary<IActor, List<IHitBit>>();
             foreach (SimpleAction a in declaredActions)

@@ -389,7 +389,7 @@ MonoBehaviour:
   playerCanvas: {fileID: 8326783183732691579}
   isEnabled: 0
   alertManager: {fileID: 8878880510267380762}
-  playerCamera: {fileID: 7637744106402112699}
+  PlayerCamera: {fileID: 7637744106402112699}
   UIcamera: {fileID: 3333087862578744147}
   im: {fileID: 3799089692685671705}
   mousePosAction:
@@ -14231,13 +14231,14 @@ GameObject:
   - component: {fileID: 147748820143421093}
   - component: {fileID: 2684213748070045716}
   - component: {fileID: 6570162124557091584}
+  - component: {fileID: 7833283008058799866}
   m_Layer: 5
   m_Name: Reaction Declaration
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5172002238729812813
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14356,6 +14357,7 @@ MonoBehaviour:
   ReactorHalf: {fileID: 3692618687262105789}
   AttackerHalf: {fileID: 3585407591789438874}
   lockInButton: {fileID: 7642038818511169826}
+  buttonGroup: {fileID: 7833283008058799866}
 --- !u!114 &2684213748070045716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14389,6 +14391,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &7833283008058799866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8742883091797911335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 610426fba67ce5740a47fe0aff54931d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectableButtonGroup
+  buttons: []
 --- !u!1 &8763899417567978767
 GameObject:
   m_ObjectHideFlags: 0
@@ -14980,6 +14995,8 @@ MonoBehaviour:
   hexPlaneIndicatorPrefab: {fileID: 4975731172536366617, guid: b6e532d639c2a354c9cf68f65ccae236, type: 3}
   aoeBuilderIndicatorPrefab: {fileID: 4975731172536366617, guid: 3974c6cf3d9bd244fbfe9e44a738d6a8, type: 3}
   ringIndicatorPrefab: {fileID: 4975731172536366617, guid: 34442f4c1323734488f1dbaef9c3ac7b, type: 3}
+  ghostIndicatorPrefab: {fileID: 230413442149276964, guid: 19d353d12830d854a96ebda63cdff910, type: 3}
+  dottedLineIndicatorPrefab: {fileID: 8447277738395002554, guid: e81892b742bc20b498e2d2c40931175b, type: 3}
 --- !u!1 &9046809389306201076
 GameObject:
   m_ObjectHideFlags: 0

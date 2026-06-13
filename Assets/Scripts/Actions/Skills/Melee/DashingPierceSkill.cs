@@ -267,7 +267,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             if (hasCurrentTarget)
             {
                 targetIndicator.Show();
-                targetIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(currentTargetSpace));
+                targetIndicator.MoveIndicator(currentTargetSpace);
             }
             else
             {

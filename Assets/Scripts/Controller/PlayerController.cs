@@ -19,7 +19,7 @@ public class PlayerController : MonoBehaviour
     private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
-    [SerializeField] private CameraWrapper playerCamera;
+    public CameraWrapper PlayerCamera;
     [SerializeField] private Camera UIcamera;
     public IndicatorManager im;
     public Ghost ghost { get; private set; }
@@ -41,7 +41,7 @@ public class PlayerController : MonoBehaviour
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
-        playerCamera.Initialize(this);
+        PlayerCamera.Initialize(this);
 
         im.HideAll();
         ghost = AssignedCharacter.ghost;
@@ -127,7 +127,7 @@ public class PlayerController : MonoBehaviour
         {
             if (isPointerOverGameObject) return;
             Vector2 pos = input.Player.Point.ReadValue<Vector2>(); 
-            playerCamera.HandleMouseDown(pos);
+            PlayerCamera.HandleMouseDown(pos);
         };
 
         // Mouse Move
@@ -154,7 +154,7 @@ public class PlayerController : MonoBehaviour
 
             if (midClickAction.IsPressed())
             {
-                playerCamera.HandleMouseMove(pos);
+                PlayerCamera.HandleMouseMove(pos);
             } 
             else
             {
@@ -171,7 +171,7 @@ public class PlayerController : MonoBehaviour
         {
             if (isPointerOverGameObject) return;
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
-            playerCamera.HandleZoom(zoomAmount.y);
+            PlayerCamera.HandleZoom(zoomAmount.y);
         };
     }
     // Update is called once per frame
@@ -207,7 +207,7 @@ public class PlayerController : MonoBehaviour
         if (b) {input.Enable();} else {input.Disable();}
 
         playerCanvas.GetComponent<Canvas>().enabled = b;
-        playerCamera.gameObject.SetActive(b);
+        PlayerCamera.gameObject.SetActive(b);
         im.gameObject.SetActive(b);
     }
 
@@ -260,7 +260,7 @@ public class PlayerController : MonoBehaviour
     {
         if (AssignedCharacter.DeclaredTurn.Count > 0)
         {
-            playerCamera.transform.SetParent(this.transform, worldPositionStays: false);
+            PlayerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
             HandleFinishAction();
         }
@@ -309,7 +309,7 @@ public class PlayerController : MonoBehaviour
 
     public Vector2Int RayCastCardinalDirection(Vector2 pos, Vector3 center)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(pos);
+        Ray ray = PlayerCamera.main.ScreenPointToRay(pos);
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
         float distance;
         
@@ -324,7 +324,7 @@ public class PlayerController : MonoBehaviour
 
     public Vector2Int RayCastAxialDirection(Vector2 pos, Vector3 center)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(pos);
+        Ray ray = PlayerCamera.main.ScreenPointToRay(pos);
         Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
 
         if (plane.Raycast(ray, out float distance))
@@ -365,7 +365,7 @@ public class PlayerController : MonoBehaviour
     
     public ITargetable RaycastTargetable(Vector2 mousePos)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(mousePos);
+        Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
@@ -378,7 +378,7 @@ public class PlayerController : MonoBehaviour
     }
     public ITargetable RaycastEnemy(Vector2 mousePos)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(mousePos);
+        Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
@@ -404,7 +404,7 @@ public class PlayerController : MonoBehaviour
 
     public ITargetable RaycastAlly(Vector2 mousePos)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(mousePos);
+        Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
@@ -430,7 +430,7 @@ public class PlayerController : MonoBehaviour
 
     public Space RaycastSpace(Vector2 mousePos)
     {
-        Ray ray = playerCamera.main.ScreenPointToRay(mousePos);
+        Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
         if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Ground))

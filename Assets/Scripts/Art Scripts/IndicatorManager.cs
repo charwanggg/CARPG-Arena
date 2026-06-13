@@ -14,22 +14,10 @@ public class IndicatorManager : MonoBehaviour
     [SerializeField] private GameObject hexPlaneIndicatorPrefab;
     [SerializeField] private GameObject aoeBuilderIndicatorPrefab;
     [SerializeField] private GameObject ringIndicatorPrefab;
+    [SerializeField] private GameObject ghostIndicatorPrefab;
+    [SerializeField] private GameObject dottedLineIndicatorPrefab;
     public Dictionary<string, Indicator> indicators = new Dictionary<string, Indicator>();
     private LinkedList<Indicator> indicatorPool = new LinkedList<Indicator>();
-    void Awake()
-    {
-    
-    }
-    void Start()
-    {
-
-    }
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     public void AddIndicator(IndicatorType indType, string name)
     {
         GameObject g = TryGetIndicatorFromPool(indType);
@@ -50,6 +38,8 @@ public class IndicatorManager : MonoBehaviour
             IndicatorType.HexPlane => hexPlaneIndicatorPrefab,
             IndicatorType.AOEBuilder => aoeBuilderIndicatorPrefab,
             IndicatorType.Ring => ringIndicatorPrefab,
+            IndicatorType.Ghost => ghostIndicatorPrefab,
+            IndicatorType.DottedLine => dottedLineIndicatorPrefab,
             _ => null
         };
 
@@ -151,4 +141,6 @@ public enum IndicatorType
     HexPlane,
     AOEBuilder,
     Ring,
+    Ghost,
+    DottedLine,
 }

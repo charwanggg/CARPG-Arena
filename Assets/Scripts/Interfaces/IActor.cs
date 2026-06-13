@@ -63,7 +63,6 @@ public interface IActor : ITargetable
     void HandleOnHit(ITargetable target);
     Ghost ghost { get; }
     Sprite Icon {get; }
-    void Highlight(bool b);
     int BlockFocus { get; }
     int DodgeFocus { get; }
     int ParryFocus { get; }

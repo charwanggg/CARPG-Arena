@@ -109,6 +109,13 @@ public class Ghost : MonoBehaviour
     {
         FollowUpAttackStacks += 1;
     }
+    public List<GhostState> GetGhostStates()
+    {
+        List<GhostState> ret = stateStack.ToList();
+        ret.Reverse();
+        ret.Add(CurrentState);
+        return ret;
+    }
 
     public bool TryPerformAction(SimpleAction hovered)
     {

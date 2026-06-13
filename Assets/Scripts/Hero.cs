@@ -12,7 +12,6 @@ public class Hero : MonoBehaviour, IActor
 
     [Header("Information")]
     [SerializeField] private string _name;
-    [SerializeField] private WorldSpaceHealthBar worldSpaceHealthBar;
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
     public int TeamID => teamID;
@@ -554,8 +553,6 @@ public class Hero : MonoBehaviour, IActor
         declaredTurn = new List<SimpleAction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
-        
-        Debug.Log(Name + " is Acting");
     }
     // public void CancelHoverAction()
     // {
@@ -687,7 +684,7 @@ public class Hero : MonoBehaviour, IActor
         }
         else
         {
-            dm.LockInTurn(sentTurn, (int)DuelID);
+            dm.LockInTurn(sentTurn, ghost.GetGhostStates(), (int)DuelID);
         }
         ghost.SetGhostActive(false);
     }
@@ -960,11 +957,6 @@ public class Hero : MonoBehaviour, IActor
         }
 
         ObjectTransform.rotation = targetRot;
-    }
-
-    public void Highlight(bool b)
-    {
-        worldSpaceHealthBar.ToggleTo(b);
     }
 
     internal class HeroDeath : IResolvable
