@@ -273,5 +273,7 @@ public class ReactionCanvas : MonoBehaviour
         {
             Destroy(child);
         }
+        reactionInputCards = new List<ReactionInputCard>();
+        buttonGroup.Clear();
     }
 }

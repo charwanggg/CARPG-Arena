@@ -236,49 +236,6 @@ public class CameraWrapper : MonoBehaviour
         return true;
     }
 
-    public void FocusCamera(List<Vector3> locations)
-    {
-        if (locations == null || locations.Count == 0) return;
-        Vector3 centroid = Vector3.zero;
-        foreach (var p in locations)
-        {
-            centroid += p;
-        }
-        centroid /= locations.Count;
-
-        float maxDistToCenter = 0f;
-        foreach (var p in locations)
-        {
-            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
-        }
-
-        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
-        float aspect = mainCamera.aspect;
-
-        // Vertical
-        float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);
-
-        // Horizontal (since horizontal FOV is narrower)
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * aspect);
-        float distanceH = maxDistToCenter / Mathf.Tan(horizHalfFov);
-
-        float requiredDistance = Mathf.Max(distanceV, distanceH, minDistance);
-
-        float angleDeg = Random.Range(0, 360);
-        float angleRad = angleDeg * Mathf.Deg2Rad;
-
-        float radius = Random.Range(requiredDistance + 3, 12);
-        float x = Mathf.Cos(angleRad) * radius;
-        float z = Mathf.Sin(angleRad) * radius;
-
-        float yAngleDeg = Random.Range(20, 90) * Mathf.Deg2Rad;
-        float y = Mathf.Sin(yAngleDeg) * radius;
-        Vector3 targetPos = new Vector3(x, y, z) + centroid;
-        Quaternion targetRot = Quaternion.LookRotation(
-            centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
-        active = StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, transitionDur));
-    }
-
     public void FocusCamera2(List<Vector3> locations)
     {
         if (locations == null || locations.Count == 0) return;
@@ -350,6 +307,7 @@ public class CameraWrapper : MonoBehaviour
             centroid += p;
         }
         centroid /= locations.Count;
+        Debug.Log("Locations Considered: " + locations.Count);
 
         float maxDistToCenter = 0f;
         foreach (var p in locations)
@@ -372,16 +330,17 @@ public class CameraWrapper : MonoBehaviour
         
         float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
 
-        float ratio = 0.6f;
+        float ratio = 0.9f;
         float radius = Mathf.Clamp(maxDistToCenter / (Mathf.Sin(halfFov)), minZoomDistance, maxZoomDistance);
+        Debug.Log("Rad: " + radius + " maxDistToCenter: " + maxDistToCenter);
 
-        Vector3 focus = centroid - new Vector3(1, 0, 0) * maxDistToCenter;
+        Vector3 focus = centroid - new Vector3(1, 0, 0) * maxDistToCenter - new Vector3(0, 0, 1);
         if (active != null)
         {
             StopCoroutine(active);
         }
         currentState = CameraState.Focusing;
-        active = StartCoroutine(PointAndZoomCoroutine(focus, radius));
+        active = StartCoroutine(PointAndZoomCoroutine(focus, radius * ratio));
     }
 
     void HandleCameraWork(IResolvable r)

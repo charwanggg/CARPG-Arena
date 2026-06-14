@@ -14997,6 +14997,7 @@ MonoBehaviour:
   ringIndicatorPrefab: {fileID: 4975731172536366617, guid: 34442f4c1323734488f1dbaef9c3ac7b, type: 3}
   ghostIndicatorPrefab: {fileID: 230413442149276964, guid: 19d353d12830d854a96ebda63cdff910, type: 3}
   dottedLineIndicatorPrefab: {fileID: 8447277738395002554, guid: e81892b742bc20b498e2d2c40931175b, type: 3}
+  arrowIndicatorPrefab: {fileID: 5468896666750521885, guid: ed44a2447119a834e8a3ddb48fd035b8, type: 3}
 --- !u!1 &9046809389306201076
 GameObject:
   m_ObjectHideFlags: 0

@@ -130,7 +130,7 @@ public class MeleeBasicInput : SingleTargetInput
                 ((SingleTarget) toAdd).TargetTargetable(currentTarget);
                 TargetIndicator.Up();
 
-                pc.AddAction(toAdd);
+                if (toAdd.isInputComplete) pc.AddAction(toAdd);
             }
         }
         TargetIndicator.Up();

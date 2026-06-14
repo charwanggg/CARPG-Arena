@@ -48,6 +48,6 @@ MonoBehaviour:
   red: {fileID: 2100000, guid: 5cdaeab881dbe1943abad1f0e0ff6dd3, type: 2}
   segmentPrefab: {fileID: 722359558593866984, guid: cf315cf448a6d414dab98c5bf8c12108, type: 3}
   distance: 1.5
-  flowSpeed: 1
+  flowSpeed: 1.5
   segmentsBuiltPerFrame: 8
-  verticalOffset: 0.3
+  verticalOffset: 0.36

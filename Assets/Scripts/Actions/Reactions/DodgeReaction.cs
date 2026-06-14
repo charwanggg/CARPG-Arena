@@ -73,11 +73,11 @@ public class DodgeMoveInput : MovementInput
         pc = c;
         
         dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-        pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
+        pathIndicator = (ArrowIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Arrow);
         dotIndicator.Show();  
         pathIndicator.Show();
        
-        pathIndicator.SetLineRenderer(movementaction);
+        pathIndicator.SetMovement(movementaction);
     }
     public override void OnMouseUp(Vector2 pos)
     {   
@@ -95,7 +95,7 @@ public class DodgeMoveInput : MovementInput
             if (!(s.onThisSpace is Terrain))
             {
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pathIndicator.SetLineRenderer(movementaction);
+                pathIndicator.SetMovement(movementaction);
             }
             
         }

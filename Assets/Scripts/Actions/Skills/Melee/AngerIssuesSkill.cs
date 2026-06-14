@@ -125,11 +125,7 @@ public override IInputHandler GetInputHandler()
         public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            if (buffedCharacter != null)
-            {
-                buffedCharacter.OnHit -= OnHitEffect;
-                buffedCharacter.RemoveBuff(this);
-            }
+            buffedCharacter.OnHit -= OnHitEffect;
             Debug.Log("Anger Issues removed.");
         }
 

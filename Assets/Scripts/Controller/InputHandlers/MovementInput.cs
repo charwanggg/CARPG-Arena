@@ -5,7 +5,7 @@ public class MovementInput : IInputHandler, IUndoableInput
     protected Movement movementaction;
     protected PlayerController pc;
     protected DotIndicator dotIndicator;
-    protected LineIndicator pathIndicator;
+    protected ArrowIndicator pathIndicator;
 
     public MovementInput(Movement action)
     {
@@ -24,11 +24,11 @@ public class MovementInput : IInputHandler, IUndoableInput
         movementaction = (Movement) ((SimpleAction) movementaction).Copy();
         
         dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-        pathIndicator = (LineIndicator) pc.im.GetIndicatorOfType("Line", IndicatorType.Line);
+        pathIndicator = (ArrowIndicator) pc.im.GetIndicatorOfType("Arrow1", IndicatorType.Arrow);
         dotIndicator.Show();  
         pathIndicator.Show();
        
-        pathIndicator.SetLineRenderer(movementaction);
+        pathIndicator.SetMovement(movementaction);
     }
 
     protected bool leftClick = false;
@@ -56,7 +56,7 @@ public class MovementInput : IInputHandler, IUndoableInput
             pc.AddAction((SimpleAction) movementaction);
             movementaction = (Movement) ((SimpleAction) movementaction).Copy();
             ((MovementAim) movementaction).Clear();            
-            pathIndicator.SetLineRenderer(movementaction);
+            pathIndicator.SetMovement(movementaction);
             return;
         } 
         else
@@ -64,7 +64,7 @@ public class MovementInput : IInputHandler, IUndoableInput
             if ( !(s.onThisSpace is Terrain))
             {
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pathIndicator.SetLineRenderer(movementaction);
+                pathIndicator.SetMovement(movementaction);
             }
         }
         currSpace = null;
@@ -80,7 +80,7 @@ public class MovementInput : IInputHandler, IUndoableInput
             {
                 currSpace = s;
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pathIndicator.SetLineRenderer(movementaction);
+                pathIndicator.SetMovement(movementaction);
                 //s.PunchScale(1.6f);
             }
         }
@@ -113,7 +113,7 @@ public class MovementInput : IInputHandler, IUndoableInput
     {
         ((MovementAim)movementaction).Clear();
         downedPos = new Vector2Int(-1, -1);
-        pathIndicator.SetLineRenderer(movementaction);
+        pathIndicator.SetMovement(movementaction);
     }
 
     public virtual void InitializeInput()

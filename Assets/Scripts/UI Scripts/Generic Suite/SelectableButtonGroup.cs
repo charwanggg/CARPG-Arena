@@ -27,6 +27,11 @@ public class SelectableButtonGroup : MonoBehaviour
             button.Init(this);
         }
     }
+    public void Clear()
+    {
+        buttons = new List<SelectableButton>();
+        current = null;
+    }
 
     public void Select(int index)
     {

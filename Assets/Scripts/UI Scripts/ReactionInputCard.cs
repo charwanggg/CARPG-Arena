@@ -100,16 +100,23 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
         if (action == null) return;
         List<Vector3> locations = CameraWrapper.GetCriticalLocations(action, false);
         locations.Add(BattleField.Instance.BoardToWorldSpace(before.BoardPosition));
-        locations.Add(BattleField.Instance.BoardToWorldSpace(after.BoardPosition));
+        
         pc.im.HideAll();
         GhostIndicator ghostbefore =  (GhostIndicator) pc.im.GetIndicatorOfType("BeforeGhost", IndicatorType.Ghost);
         ghostbefore.MoveIndicator(before.BoardPosition);
         ghostbefore.Show();
         if (before.BoardPosition != after.BoardPosition)
         {
+            locations.Add(BattleField.Instance.BoardToWorldSpace(after.BoardPosition));
             GhostIndicator ghostafter =  (GhostIndicator) pc.im.GetIndicatorOfType("AfterGhost", IndicatorType.Ghost);
             ghostafter.MoveIndicator(after.BoardPosition);
             ghostafter.Show();
+            if (action is Movement m)
+            {
+                ArrowIndicator arrow = (ArrowIndicator) pc.im.GetIndicatorOfType("Arrow", IndicatorType.Arrow);
+                arrow.Show();
+                arrow.SetMovement(m);
+            }
         }
 
         int i = 1;
@@ -124,7 +131,6 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
 
             if (useDottedLines)
             {
-                Debug.Log("using dotted");
                 name = $"Dotted{i}";
                 DottedLineIndicator dotline = (DottedLineIndicator) pc.im.GetIndicatorOfType(name, IndicatorType.DottedLine);
                 dotline.Show();
