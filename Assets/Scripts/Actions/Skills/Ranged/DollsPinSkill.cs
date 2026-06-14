@@ -143,6 +143,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         private IActor appliedChar;
         public RoundImmobilize(int roundDur)
         {
+            Name = "Immobilize";
             roundsRemaining = 1;
         }
         public override void OnApply(IActor c)

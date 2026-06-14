@@ -66,6 +66,7 @@ public class SpellChargedAttack: WeaponAction
         private SpellAction spell;
         public SpellChargedBuff(IWeapon targetWeapon, SpellAction sp)
         {
+            Name = "Spell Charged";
             hero = targetWeapon.Owner;
             spell = sp;
             AfflictedCharacter = hero;

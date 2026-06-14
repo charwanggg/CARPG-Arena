@@ -109,6 +109,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         private IActor buffedCharacter;
         public GalestepBuff(int moveSpeed, int dur)
         {
+            Name = "Galestep";
             MoveSpeedInt = moveSpeed;
             duration = dur;
             roundsRemaining = duration;

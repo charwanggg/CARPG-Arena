@@ -7,27 +7,27 @@ public class DamagePopUp : MonoBehaviour
     public AnimationCurve opacityCurve;
     public AnimationCurve scaleCurve;
     public AnimationCurve yCurve;
+    public TextMeshProUGUI text;
     public float scaleMult;
-    private TextMeshProUGUI text;
     private float time;
     private float dur;
     private bool active;
-    private Vector3 origin;
+    private Vector2 origin;
+    private RectTransform rt;
     void Start()
     {
     }
-    public void InitializeDamagePopUp(string damage, float d, Vector3 og)
+    public void InitializeDamagePopUp(string damage, float d, Vector2 og)
     {
-        transform.localScale = Vector3.one * scaleMult;
-        Vector3 random = new Vector3(Random.Range(-0.5f, 0.5f), 0, Random.Range(-0.5f, 0.5f));
-        this.transform.position = og + random;
+        //transform.localScale = Vector3.one * scaleMult;
+        Vector2 random = new Vector2(Random.Range(-40f, 40f), Random.Range(-40f, 40f));
+        rt = this.GetComponent<RectTransform>();
+        rt.anchoredPosition = og + random;
         origin = og + random;
-        text = this.gameObject.GetComponent<TextMeshProUGUI>();
         time = 0;
         text.text = damage;
         dur = d;
         active = true;
-        this.transform.forward = GameObject.FindGameObjectWithTag("PlayerCamera").transform.forward;
     }
 
     // Update is called once per frame
@@ -35,10 +35,9 @@ public class DamagePopUp : MonoBehaviour
     {
         if (active)
         {
-            this.transform.forward = GameObject.FindGameObjectWithTag("PlayerCamera").transform.forward;
             text.color = new Color(text.color.r, text.color.g, text.color.b, opacityCurve.Evaluate(time / dur));
-            transform.localScale = Vector3.one * scaleCurve.Evaluate(time / dur) * scaleMult;
-            transform.position = origin + new Vector3(0, yCurve.Evaluate(time / dur) * 2f, 0);
+            rt.localScale = Vector3.one * scaleCurve.Evaluate(time / dur) * scaleMult;
+            rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / dur) * 2f);
             time += Time.deltaTime;
             if (time > dur)
             {

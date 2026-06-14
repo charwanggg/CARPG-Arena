@@ -124,6 +124,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         private bool isActive = false;
         public BattleScreamBuff()
         {
+            Name = "Battle Scream";
             roundsRemaining = 2;
         }
         public override void OnApply(IActor c)
@@ -181,7 +182,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public Ghost buffedCharacterGhost;
         public BattleScreamInstanceBuff()
         {
-            
+            Name = "Battle Scream Movement";
         }
         public override void OnApplyGhost(Ghost g)
         {

@@ -118,6 +118,7 @@ public class Beartrap : Summon
         private IActor appliedChar;
         public ActionImmobilize()
         {
+            Name = "Beartrap Immobilize";
         }
         public override void OnApply(IActor c)
         {

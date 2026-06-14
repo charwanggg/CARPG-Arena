@@ -195,6 +195,7 @@ public class InfernoBurn : Buff, ConditionTrigger
 
     public InfernoBurn(float maxHP, int rounds, VisualEffect burn)
     {
+        Name = "Inferno Burn";
         MaxHPDamage = maxHP;
         duration = rounds;
         roundsRemaining = rounds;

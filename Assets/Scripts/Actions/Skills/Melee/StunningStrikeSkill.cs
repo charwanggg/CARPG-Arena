@@ -107,6 +107,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         private System.Action<ITargetable> OnTriggerEffect;
         public StunningStrikeBuff(int stunA)
         {
+            Name = "Stunning Strike";
             stunAmount = stunA;
         }
 

@@ -82,6 +82,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
 
         public ConcentrationBuff(IWeapon weapon, int stacks)
         {
+            Name = "Concentration";
             remainingTurns = 2;
             hero = weapon.Owner;
             AfflictedCharacter = weapon.Owner;

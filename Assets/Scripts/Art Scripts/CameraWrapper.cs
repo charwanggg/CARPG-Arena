@@ -307,7 +307,6 @@ public class CameraWrapper : MonoBehaviour
             centroid += p;
         }
         centroid /= locations.Count;
-        Debug.Log("Locations Considered: " + locations.Count);
 
         float maxDistToCenter = 0f;
         foreach (var p in locations)
@@ -332,7 +331,6 @@ public class CameraWrapper : MonoBehaviour
 
         float ratio = 0.9f;
         float radius = Mathf.Clamp(maxDistToCenter / (Mathf.Sin(halfFov)), minZoomDistance, maxZoomDistance);
-        Debug.Log("Rad: " + radius + " maxDistToCenter: " + maxDistToCenter);
 
         Vector3 focus = centroid - new Vector3(1, 0, 0) * maxDistToCenter - new Vector3(0, 0, 1);
         if (active != null)

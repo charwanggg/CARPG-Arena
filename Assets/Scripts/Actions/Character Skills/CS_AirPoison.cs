@@ -108,6 +108,7 @@ public override SimpleAction Copy()
         private System.Action<int> PoisonDamageHandler;
         public AirPoison(int dur)
         {
+            Name = "Air Poison";
             duration = dur;
             roundsRemaining = duration;
             STMDamageHandler = (x) => OnSTMTrigger(x);

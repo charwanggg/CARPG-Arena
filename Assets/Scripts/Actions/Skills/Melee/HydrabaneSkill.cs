@@ -169,6 +169,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
 
         public HealingPrevention(int duration)
         {
+            Name = "Antiheal";
             roundsRemaining = duration;
         }
 

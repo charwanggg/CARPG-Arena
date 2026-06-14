@@ -14,6 +14,8 @@ public class WorldSpaceHealthBar : MonoBehaviour
     public Slider BigPoiseSlider;
     public Slider BigSTMSlider;
     public TextMeshProUGUI actionCountText;
+    public TextMeshProUGUI poiseText;
+    public TextMeshProUGUI healthText;
 
     public AnimationCurve curve;
 
@@ -24,29 +26,24 @@ public class WorldSpaceHealthBar : MonoBehaviour
     
 
     public IActor AssignedCharacter;
-    private GameObject currCamera;
-    private float lastSetActive;
-    private Camera uiCamera;
-    private Camera mainCamera;
     private RectTransform rt;
-    private RectTransform canvasRect;
+    private PlayerCanvas playerCanvas;
     void Start()
     {
         
     }
-    public void Initialize(IActor c, Camera maincam, Camera uicam, RectTransform rect)
+    public void Initialize(IActor c, PlayerCanvas playerC)
     {
         AssignedCharacter = c;
-        uiCamera = uicam;
-        mainCamera = maincam;
+        playerCanvas = playerC;
         rt = GetComponent<RectTransform>();
-        canvasRect = rect;
 
         c.OnHealthChanged += (a, b, c) => UpdateSmallHPSlider();
-        c.OnHealthChanged += (a, b, c) => UpdateBigHPSlider();
-        c.OnPoiseChanged += (a) => UpdateBigPoiseSlider();
+        c.OnHealthChanged += (a, b, c) => { UpdateBigHPSlider(); healthText.text = AssignedCharacter.HP.ToString(); };
+        c.OnPoiseChanged += (a) => { UpdateBigPoiseSlider(); poiseText.text = AssignedCharacter.Poise.ToString(); }; 
         c.OnSTMChanged += (a) => UpdateBigSTMSlider();
         c.OnActionCountChanged += (before, after) => {actionCountText.text = after.ToString();};
+        
         UpdateBigHPSlider();
         UpdateSmallHPSlider();
         UpdateBigPoiseSlider();
@@ -54,6 +51,8 @@ public class WorldSpaceHealthBar : MonoBehaviour
         ToggleTo(false);
         nametext.text = c.Name;
         actionCountText.text = c.ActionCount.ToString();
+        healthText.text = AssignedCharacter.HP.ToString();
+        poiseText.text = AssignedCharacter.Poise.ToString(); 
     }
     // Update is called once per frame
     void Update()
@@ -74,13 +73,13 @@ public class WorldSpaceHealthBar : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!uiCamera.gameObject.activeSelf) {return ;}
-        Vector3 ViewportPosition = mainCamera.WorldToViewportPoint(AssignedCharacter.ObjectTransform.position + worldOffset);
-        Vector2 localPoint =new Vector2(
-        ((ViewportPosition.x * canvasRect.sizeDelta.x)-(canvasRect.sizeDelta.x*0.5f)),
-        ((ViewportPosition.y * canvasRect.sizeDelta.y)-(canvasRect.sizeDelta.y*0.5f)));
-        gameObject.SetActive(true);
-        rt.anchoredPosition = localPoint;
+        if (playerCanvas.isActiveAndEnabled)
+        {
+            Vector2 canvasPoint = playerCanvas.WorldToCanvasSpace(AssignedCharacter.ObjectTransform.position + worldOffset);
+            gameObject.SetActive(true);
+            rt.anchoredPosition = canvasPoint;
+        }
+        
     }
 
     public void ToggleTo(bool toggleToBig)

@@ -144,6 +144,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         Action triggerHandler;
         public Bleed(float d, int dur)
         {
+            Name = "Bleed";
             maxHPdamage = d;
             duration = dur;
             roundsRemaining = duration;

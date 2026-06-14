@@ -127,6 +127,7 @@ public override IInputHandler GetInputHandler()
         private IActor buffedCharacter;
         public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur)
         {
+            Name = "Holy Ritual";
             DamagePercentModifier = damagePercent;
             DamageNegationModifier = damageNegation;
             MoveSpeedPercentModifier = moveSpeedPercent;

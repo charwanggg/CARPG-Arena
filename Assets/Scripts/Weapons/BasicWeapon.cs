@@ -207,6 +207,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         private IWeapon sourceWeapon;
         public LightBuff(IWeapon weapon)
         {
+            Name = null;
             sourceWeapon = weapon;
         }
         public override void OnApply(IActor c)
@@ -242,6 +243,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         private IWeapon sourceWeapon;
         public HeavyBuff(IWeapon weapon)
         {
+            Name = null;
             sourceWeapon = weapon;
         }
         public override void OnApply(IActor c)

@@ -1,8 +1,10 @@
- using UnityEngine;
+using System;
+using UnityEngine;
 
 public abstract class Buff
 {
     GameObject Icon { get; }
+    public String Name { get; protected set; }
     public IActor AfflictedCharacter {get; protected set; }
     public bool isRemoveable {get; protected set;} = true;
     public virtual bool isType(BuffType t)

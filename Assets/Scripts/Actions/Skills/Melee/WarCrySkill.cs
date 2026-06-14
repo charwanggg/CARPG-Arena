@@ -127,6 +127,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         private bool isActive = false;
         public WarCryBuff()
         {
+            Name = "War Cry";
             roundsRemaining = 2;
         }
         public override void OnApply(IActor c)
@@ -182,7 +183,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public Ghost buffedCharacterGhost;
         public WarCryInstanceBuff()
         {
-            
+            Name = "War Cry Attack Discount";
         }
         public override void OnApplyGhost(Ghost g)
         {

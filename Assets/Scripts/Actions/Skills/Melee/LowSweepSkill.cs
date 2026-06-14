@@ -133,6 +133,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
         public LowSweepSlowDebuff(float slowPercent, int duration)
         {
+            Name = "Slow";
             this.slowPercent = slowPercent;
             roundsRemaining = duration;
         }

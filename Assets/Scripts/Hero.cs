@@ -507,7 +507,7 @@ public class Hero : MonoBehaviour, IActor
     public int TakeDamage(int damage)
     {
         HP -= damage;
-        DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
+        //DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
         OnTakeDamage?.Invoke(damage);
         if (HP <= 0 && !IsDead)
         {

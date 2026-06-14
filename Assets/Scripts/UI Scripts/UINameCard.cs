@@ -16,20 +16,13 @@ public class UINameCard : MonoBehaviour
     public ActionCountContainer ActionCountContainer;
     public TextMeshProUGUI HPText;
     public TextMeshProUGUI STMText;
+    public TextMeshProUGUI PoiseText;
+    [SerializeField] private TextMeshProUGUI blockFocusText;
+    [SerializeField] private TextMeshProUGUI dodgeFocusText;
+    [SerializeField] private TextMeshProUGUI parryFocusText;
     private Hero AssignedCharacter;
     private Coroutine whiteBarCoroutine;
     private float whiteDelay = Mathf.Infinity;
-    
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
 
     public void Initialize(Hero h)
     {
@@ -46,8 +39,18 @@ public class UINameCard : MonoBehaviour
 
         STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; 
         HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP;
+        PoiseText.text = AssignedCharacter.Poise.ToString();
+        AssignedCharacter.OnPoiseChanged += (a) => {PoiseText.text = AssignedCharacter.Poise.ToString();};
         AssignedCharacter.ghost.OnSTMChanged += (a) => {STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
         AssignedCharacter.OnHealthChanged += (a, b, c) => {HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP; };
+
+        blockFocusText.text = AssignedCharacter.BlockFocus + "";
+        dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
+        parryFocusText.text = AssignedCharacter.ParryFocus + "";
+        AssignedCharacter.OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
+        AssignedCharacter.OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
+        AssignedCharacter.OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
+
         ResetSliders();
     }
     public void ResetSliders()

@@ -132,6 +132,11 @@ public override IInputHandler GetInputHandler()
 
         private IActor afflictedCharacter;
 
+        public DazedBuff()
+        {
+            Name = "Dazed";
+        }
+
         public override void OnApply(IActor c)
         {
             afflictedCharacter = c;

@@ -105,6 +105,7 @@ public override IInputHandler GetInputHandler()
         private System.Action<ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur)
         {
+            Name = "Anger Issues";
             FlatDamageBonus = flatDamageBonus;
             duration = dur;
             roundsRemaining = dur;

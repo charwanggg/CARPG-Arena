@@ -19,7 +19,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         return new DashingPierce(Weapon, this);
     }
 
-    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, RectangleAOE, Movement
+    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, Movement
     {
         private readonly DashingPierceSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -343,6 +343,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         System.Action<object> buffRemover;
         public IgnoreUnits()
         {
+            Name = "Dashing Pierce";
         }
 
         public override bool isType(BuffType t)

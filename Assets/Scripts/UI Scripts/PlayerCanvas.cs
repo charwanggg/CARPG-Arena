@@ -25,16 +25,16 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private BasicActionsCanvas basicActionsCanvas;
     [SerializeField] private UINameCard ownerNameCard;
     //[SerializeField] private WeaponCanvas weaponSelectorForReactions;
-    [SerializeField] private TextMeshProUGUI blockFocusText;
-    [SerializeField] private TextMeshProUGUI dodgeFocusText;
-    [SerializeField] private TextMeshProUGUI parryFocusText;
     public SelectableButtonGroup menuButtonGroup;
     [SerializeField] private EndTurnButton endTurnButton;
     [SerializeField] public InputInfo inputInfo;
 
-    [Header("World Space Healthbars")]
+    [Header("World Space Stuff")]
     [SerializeField] private WorldSpaceHealthBar HealthBar;
     [SerializeField] private Transform WorldSpaceHealthBarContainer;
+    [SerializeField] private DamagePopUp damagePopUp;
+    //[SerializeField] private StatusP
+    [SerializeField] private Transform WorldPopUpContainer;
 
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
@@ -60,6 +60,11 @@ public class PlayerCanvas : MonoBehaviour
     private int ownerID;
     public IActor highlighted;
     private Dictionary<IActor, WorldSpaceHealthBar> ActorHealthBar;
+
+    void Update()
+    {
+
+    }
     public void InitializeCanvas()
     {
         AssignedCharacter = pc.AssignedCharacter;
@@ -73,25 +78,19 @@ public class PlayerCanvas : MonoBehaviour
         {
             WorldSpaceHealthBar wsh = Instantiate(HealthBar, WorldSpaceHealthBarContainer);
             Hero h = players[i];
-            wsh.Initialize(h, mainCamera, uiCamera, maincanvas);
+            wsh.Initialize(h, this);
             ActorHealthBar[h] = wsh;
             h.OnDeath += () => { ActorHealthBar[h].Close(); };
         }
+
+        DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d);
 
         //==================================================
         // Action Canvas Set Up
         //==================================================
         ownerNameCard.Initialize(AssignedCharacter);        
-        actionReactionWaitDisplay.Initialize(this.pc);
+        actionReactionWaitDisplay.Initialize(pc);
 
-        //Reaction Focus
-        blockFocusText.text = AssignedCharacter.BlockFocus + "";
-        dodgeFocusText.text = AssignedCharacter.DodgeFocus + "";
-        parryFocusText.text = AssignedCharacter.ParryFocus + "";
-        AssignedCharacter.OnBlockFocusChanged += (a) => { blockFocusText.text = a + ""; };
-        AssignedCharacter.OnDodgeFocusChanged += (a) => { dodgeFocusText.text = a + ""; };
-        AssignedCharacter.OnParryFocusChanged += (a) => { parryFocusText.text = a + ""; };
-        
         weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
         basicActionsCanvas.Initialize(pc);
 
@@ -157,9 +156,6 @@ public class PlayerCanvas : MonoBehaviour
 
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
     }
-    void Update()
-    {
-    }
 
     public void Highlight(IActor a)
     {
@@ -201,7 +197,13 @@ public class PlayerCanvas : MonoBehaviour
             
     //     }
     // }
-
+    
+    public void CreateDamagePopUp(IActor a, int damage)
+    {
+        DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
+        Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
+        dpu.InitializeDamagePopUp(damage.ToString(), 1f, canvasPos);
+    }
     Dictionary<GameObject, AddTokenTrail> tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
     public void AddTurnDeclaration(SimpleAction a)
     {
@@ -277,6 +279,15 @@ public class PlayerCanvas : MonoBehaviour
 
         chl.Clear();
         tokenToTrail.Clear();
+    }
+
+    public Vector2 WorldToCanvasSpace(Vector3 worldSpace)
+    {
+        Vector3 ViewportPosition = mainCamera.WorldToViewportPoint(worldSpace);
+        Vector2 localPoint =new Vector2(
+        (ViewportPosition.x * maincanvas.sizeDelta.x)-(maincanvas.sizeDelta.x*0.5f),
+        (ViewportPosition.y * maincanvas.sizeDelta.y)-(maincanvas.sizeDelta.y*0.5f));
+        return localPoint;
     }
 }
 
