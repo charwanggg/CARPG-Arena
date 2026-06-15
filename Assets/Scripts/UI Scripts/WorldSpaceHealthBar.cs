@@ -25,14 +25,14 @@ public class WorldSpaceHealthBar : MonoBehaviour
     public Slider HPWhiteSlider;
     
 
-    public IActor AssignedCharacter;
+    public Actor AssignedCharacter;
     private RectTransform rt;
     private PlayerCanvas playerCanvas;
     void Start()
     {
         
     }
-    public void Initialize(IActor c, PlayerCanvas playerC)
+    public void Initialize(Actor c, PlayerCanvas playerC)
     {
         AssignedCharacter = c;
         playerCanvas = playerC;
@@ -241,3 +241,4 @@ public class WorldSpaceHealthBar : MonoBehaviour
     }
 
 }
+

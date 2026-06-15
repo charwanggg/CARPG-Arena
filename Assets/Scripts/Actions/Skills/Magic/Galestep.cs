@@ -32,7 +32,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -106,7 +106,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration; //Rounds
-        private IActor buffedCharacter;
+        private Actor buffedCharacter;
         public GalestepBuff(int moveSpeed, int dur)
         {
             Name = "Galestep";
@@ -114,7 +114,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = duration;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
@@ -139,4 +139,5 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

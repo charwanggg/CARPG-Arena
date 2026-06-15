@@ -32,7 +32,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 0.5f;
         private float bonusMaxHpPercent => 0.1f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -108,7 +108,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 
                 if (info == "hit")
                 {
-                    if (Target is IActor c && c.TeamID != Actor.TeamID)
+                    if (Target is Actor c && c.TeamID != Actor.TeamID)
                     {
                         c.ReceiveBuff(new HealingPrevention(1));
                     }
@@ -134,7 +134,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
 
         private float GetBonusMaxHealthDamage()
         {
-            if (Target is IActor c && c.TeamID != Actor.TeamID)
+            if (Target is Actor c && c.TeamID != Actor.TeamID)
             {
                 return Mathf.Max(0f, c.MaxHP * bonusMaxHpPercent);
             }
@@ -165,7 +165,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         public GameObject Icon { get; }
         public override bool IsBuff => false;
         private int roundsRemaining;
-        private IActor afflictedCharacter;
+        private Actor afflictedCharacter;
 
         public HealingPrevention(int duration)
         {
@@ -187,7 +187,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             afflictedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
@@ -212,4 +212,5 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

@@ -10,7 +10,7 @@ public class SlashAttack : WeaponAttack
 
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-        IActor Actor = weapon.Owner;
+        Actor Actor = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
         Actor.FaceTransform(t);
         Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));

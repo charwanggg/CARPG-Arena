@@ -24,7 +24,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         private IWeapon weapon;
         private RiposteSkill skillObj;
         private float absorbedDamage;
-        private IActor attacker;
+        private Actor attacker;
         public override GameObject Token => TokenManager.Instance.BlockToken;
         public RiposteReaction(Hero reactor, IWeapon weapon, RiposteSkill skillObj)
         {
@@ -65,13 +65,13 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
     private class RiposteResolvable : IResolvable
     {
-        private readonly IActor actor;
-        private readonly IActor enemyTarget;
+        private readonly Actor actor;
+        private readonly Actor enemyTarget;
         private readonly IWeapon weapon;
         private readonly RiposteSkill skillObj;
         private readonly float counterDamage;
 
-        public RiposteResolvable(IActor actor, IActor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
+        public RiposteResolvable(Actor actor, Actor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
         {
             this.actor = actor;
             this.enemyTarget = enemyTarget;

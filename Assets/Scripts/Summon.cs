@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 public abstract class Summon : MonoBehaviour, ITargetable
 {
-    public IActor Owner {get; protected set;}
+    public Actor Owner {get; protected set;}
     public int HP {get; protected set; }
     public int MaxHP {get; protected set; }
     public Vector2Int BoardPosition {get; protected set; }
@@ -12,7 +12,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
     public event System.Action OnDeath; 
     public bool canMove {get; private set;}
 
-    public virtual void Initialize(IActor o, int health)
+    public virtual void Initialize(Actor o, int health)
     {
         Owner = o;
         HP = health;

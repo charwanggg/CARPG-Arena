@@ -32,7 +32,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 30;
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -73,14 +73,14 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
 
                 if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
                 {
-                    ((IActor) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
+                    ((Actor) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
                 }
             }
         }
 
         public void TargetTargetable(ITargetable t)
         {
-            if (t is IActor tc)
+            if (t is Actor tc)
             {
                 Target = tc;
             }
@@ -124,7 +124,7 @@ public override IInputHandler GetInputHandler()
         public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration = 2; //Rounds
-        private IActor buffedCharacter;
+        private Actor buffedCharacter;
         public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur)
         {
             Name = "Holy Ritual";
@@ -134,7 +134,7 @@ public override IInputHandler GetInputHandler()
             duration = dur;
             roundsRemaining = dur;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
@@ -155,4 +155,5 @@ public override IInputHandler GetInputHandler()
         }
     }
 }
+
 

@@ -6509,6 +6509,7 @@ MonoBehaviour:
   HealthBar: {fileID: 1576554360036563623, guid: cb8afe10ed7a4bd4b9c1926e8fdba4c7, type: 3}
   WorldSpaceHealthBarContainer: {fileID: 3712835821357233854}
   damagePopUp: {fileID: 6377120059099790212, guid: 0ee85bc3948bdba40ae5531997755d4d, type: 3}
+  statusPopUp: {fileID: 5205811707216539508, guid: dd22b464f2c34c24ba12bf860086dfe8, type: 3}
   WorldPopUpContainer: {fileID: 5865824519594929616}
   actionOrder: {fileID: 3302897945313236074}
   turnDeclarationContent: {fileID: 803148571692020232}
@@ -6526,6 +6527,7 @@ MonoBehaviour:
   - {fileID: 8325444466876012195}
   roundBanner: {fileID: 5823984561884277724}
   playerAlerts: {fileID: 8878880510267380762}
+  highlighted: {fileID: 0}
 --- !u!223 &5738405669825865545
 Canvas:
   m_ObjectHideFlags: 0

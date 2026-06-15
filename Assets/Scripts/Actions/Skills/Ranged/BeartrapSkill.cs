@@ -32,7 +32,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 3;
         private int health => 1;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -112,4 +112,5 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         }
 } 
 }
+
 

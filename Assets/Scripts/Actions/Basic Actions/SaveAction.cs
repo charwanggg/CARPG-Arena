@@ -12,10 +12,10 @@ public class SaveAction : SimpleAction, EndsTurn
     public override int STMCost => 0;
     public override int TargetRange => 0;
     public override bool IsAttack => false;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public override GameObject Token => TokenManager.Instance.MoveToken;
 
-    public SaveAction(IActor a)
+    public SaveAction(Actor a)
     {
         Actor = a;
     }
@@ -60,4 +60,5 @@ public override IEnumerator ResolveCoroutine
         }
     }
 }
+
 

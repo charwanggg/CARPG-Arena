@@ -32,7 +32,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 1.3f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -143,4 +143,5 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

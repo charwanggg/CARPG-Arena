@@ -270,9 +270,9 @@ public class CameraWrapper : MonoBehaviour
         float radius = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
 
         float t = Mathf.Clamp(maxDistToCenter / (8 * 1.73205f * BattleField.Instance.meter), 0f, 1f);
-        Debug.Log("Lowerbound t: " + t + " radius: " + radius + " max dist to center " + maxDistToCenter);
+        // Debug.Log("Lowerbound t: " + t + " radius: " + radius + " max dist to center " + maxDistToCenter);
         float lowerbound = Mathf.Lerp(10, 60, t);
-        Debug.Log("Radius " + radius + " Lower " + lowerbound);
+        // Debug.Log("Radius " + radius + " Lower " + lowerbound);
 
         float pitchDeg =  Random.Range(lowerbound, 75f);
         float pitchRad = pitchDeg * Mathf.Deg2Rad;

@@ -33,7 +33,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 1.5f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -95,7 +95,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     Bleed b = new Bleed(0.05f, 2);
-                    if (Target is IActor c)
+                    if (Target is Actor c)
                     {
                         c.ReceiveBuff(b);
                     }
@@ -138,7 +138,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
-        public IActor Actor {get; private set; }
+        public Actor Actor {get; private set; }
 
         Action durationHandler;
         Action triggerHandler;
@@ -149,7 +149,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             duration = dur;
             roundsRemaining = duration;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             AfflictedCharacter = c;
             Actor = c;
@@ -170,7 +170,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
 
             AfflictedCharacter.OnTurnStart += triggerHandler;
             DuelManager.Instance.OnRoundEnd += durationHandler;
-            Debug.Log("Bleed Applied");
         }
         public override void OnRemove()
         {
@@ -183,7 +182,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             {
                 yield return new WaitForSeconds(0.5f);
                 Debug.Log("Triggered Bleed");
-                AfflictedCharacter.TakeDamage((int)(maxHPdamage * AfflictedCharacter.MaxHP));
+                AfflictedCharacter.TakeFinalDamage((int)(maxHPdamage * AfflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -191,4 +190,5 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         
     }
 }
+
 

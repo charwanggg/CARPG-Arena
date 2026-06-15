@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class SingleTargetHit : IHitBit
 {
-    public IActor Actor { get; set; }
+    public Actor Actor { get; set; }
     public ITargetable Target { get; set; }
     public float Damage { get; set; }    
     public bool IsDeft { get; set; } = false;
@@ -23,7 +23,7 @@ public class SingleTargetHit : IHitBit
     {
 
     }
-    public SingleTargetHit(IActor a, int d)
+    public SingleTargetHit(Actor a, int d)
     {
         Actor = a;
         Damage = d;
@@ -34,7 +34,7 @@ public class SingleTargetHit : IHitBit
         Reaction = r;
     }
 
-    public Reaction GetReactionFor(IActor r)
+    public Reaction GetReactionFor(Actor r)
     {
         if (ReferenceEquals(Target, r))
         {
@@ -43,7 +43,7 @@ public class SingleTargetHit : IHitBit
         return null;
     }
 
-    public void RemoveReaction(IActor r)
+    public void RemoveReaction(Actor r)
     {
         if (ReferenceEquals(Target, r))
         {
@@ -113,7 +113,7 @@ public class SingleTargetHit : IHitBit
 
 public interface IHitBit : IActionBit
 {
-    IActor Actor { get; }
+    Actor Actor { get; }
     float Damage { get; set; }
     bool IsDeft { get; }
     float NegationPen { get; }
@@ -123,8 +123,8 @@ public interface IHitBit : IActionBit
     public event System.Action<Reaction> OnReactionAdded; //Reaction given is new reaction
     public event System.Action<Reaction> OnReactionRemoved; //Reaction is the removed;
     void SetReaction(Reaction r);
-    Reaction GetReactionFor(IActor actor); 
-    void RemoveReaction(IActor actor);
+    Reaction GetReactionFor(Actor actor); 
+    void RemoveReaction(Actor actor);
 }
 
 public struct HitInfo

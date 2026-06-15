@@ -10,10 +10,10 @@ public class JumpAction : SimpleAction
     public override int STMCost => 0;
     public override int TargetRange => 0;
     public override bool IsAttack => false;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public override GameObject Token => TokenManager.Instance.MoveToken;
 
-    public JumpAction(IActor a)
+    public JumpAction(Actor a)
     {
         Actor = a;
     }
@@ -71,8 +71,8 @@ public override IEnumerator ResolveCoroutine
 public class JumpInput : SpaceTargetInput
 {
     bool modeIsJumpMove;
-    protected IActor actor;
-    public JumpInput(IActor a) : base(new JumpMoveAction(a))
+    protected Actor actor;
+    public JumpInput(Actor a) : base(new JumpMoveAction(a))
     {
         modeIsJumpMove = true;
         actor = a;
@@ -92,4 +92,5 @@ public class JumpInput : SpaceTargetInput
         
     }
 }
+
 

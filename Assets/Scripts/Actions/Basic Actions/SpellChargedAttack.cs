@@ -12,7 +12,7 @@ public class SpellChargedAttack: WeaponAction
     public override int STMCost => 10;
     public override int TargetRange => Weapon.Range;
     public override bool IsAttack => true;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     private SpellAction spell;
     private IWeapon targetWeapon;
     public override string Description
@@ -74,7 +74,7 @@ public class SpellChargedAttack: WeaponAction
         }
 
         Action<SimpleAction> buffEffectHandler;
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             Debug.Log("On Apply called");
             AfflictedCharacter = c;
@@ -152,3 +152,4 @@ public class SpellInput : SingleTargetInput
         }
     }
 }
+

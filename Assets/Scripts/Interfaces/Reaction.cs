@@ -5,7 +5,7 @@ public abstract class Reaction
 {
     public string Name { get; protected set;}
     public string ResolutionInfo { get; protected set; }
-    public IActor Reactor { get; protected set;}
+    public Actor Reactor { get; protected set;}
     public int ActionCost { get; protected set; }
     public int STMCost { get; protected set; } = 0;
     public float TrueMultiplier { get; protected set; } = 1f;
@@ -32,3 +32,4 @@ public abstract class Reaction
     }
     public abstract IEnumerator ReactionResolveCoroutine { get; }
 }
+

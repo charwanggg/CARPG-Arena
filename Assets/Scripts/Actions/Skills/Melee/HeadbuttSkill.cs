@@ -27,7 +27,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 1;
         private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -103,7 +103,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is IActor targetCharacter && targetCharacter.TeamID != Actor.TeamID
+            if (target is Actor targetCharacter && targetCharacter.TeamID != Actor.TeamID
                 && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
             {
                 Target = target;
@@ -130,14 +130,14 @@ public override IInputHandler GetInputHandler()
         public override bool isType(BuffType t) => t == BuffType.Dazed;
         public override float getModifierOfType(BuffType t) => 0f;
 
-        private IActor afflictedCharacter;
+        private Actor afflictedCharacter;
 
         public DazedBuff()
         {
             Name = "Dazed";
         }
 
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             afflictedCharacter = c;
             DuelManager.Instance.OnRoundEnd += OnRoundEnd;
@@ -155,4 +155,5 @@ public override IInputHandler GetInputHandler()
         }
     }
 }
+
 

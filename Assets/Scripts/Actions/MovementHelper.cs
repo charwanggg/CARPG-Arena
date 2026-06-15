@@ -12,8 +12,8 @@ public class MovementHelper
     public int SpacesLeft { get; private set; }
     public Vector2Int Starting { get; private set; }
     public Vector2Int Destination { get; private set; }
-    public IActor Actor { get; private set; }
-    public MovementHelper(IActor a, int spaces)
+    public Actor Actor { get; private set; }
+    public MovementHelper(Actor a, int spaces)
     {
         Actor = a;
         moves = new List<MoveBit>();
@@ -62,3 +62,4 @@ public class MovementHelper
         Destination = Starting;
     }
 }
+

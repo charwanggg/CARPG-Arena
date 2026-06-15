@@ -35,7 +35,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
          private float damage => Weapon.ATK * 0.9f;
         public Vector2Int Size => new Vector2Int(3, 3);
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -188,4 +188,5 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
 
     }
 }
+
 

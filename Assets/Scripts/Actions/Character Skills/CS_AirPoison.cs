@@ -33,7 +33,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         public override int STMCost => 20;
         public override bool IsAttack => false;
         public override int TargetRange => 3;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         public override GameObject Token => charSkillObj.Token;
         private List<IActionBit> _bits;
@@ -45,7 +45,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
                 return _bits;
             }
         }
-        internal AirPoisonAction(IActor a, CS_AirPoison csap)
+        internal AirPoisonAction(Actor a, CS_AirPoison csap)
         {
             charSkillObj = csap;
             Actor = a;
@@ -61,7 +61,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
                 charSkillObj.vfx.Play();
                 charSkillObj.vfx.transform.position = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 AirPoison ap = new AirPoison(2);
-                if (Target is IActor c)
+                if (Target is Actor c)
                 {
                     c.ReceiveBuff(ap);
                 }
@@ -70,7 +70,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is IActor c)
+            if (target is Actor c)
             {
                 Target = c;
             }
@@ -103,7 +103,7 @@ public override SimpleAction Copy()
         private float maxHPdamage = 0.07f;
         private float STMConsumeDamage = 0.003f;
         private int duration;
-        private IActor afflictedCharacter;
+        private Actor afflictedCharacter;
         private System.Action<int> STMDamageHandler;
         private System.Action<int> PoisonDamageHandler;
         public AirPoison(int dur)
@@ -114,7 +114,7 @@ public override SimpleAction Copy()
             STMDamageHandler = (x) => OnSTMTrigger(x);
             PoisonDamageHandler = (x) => OnTrigger();
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             afflictedCharacter = c;
             c.OnRoundStart += PoisonDamageHandler;
@@ -157,7 +157,7 @@ public override SimpleAction Copy()
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                afflictedCharacter.TakeDamage((int)(maxHPdamage * afflictedCharacter.MaxHP));
+                afflictedCharacter.TakeFinalDamage((int)(maxHPdamage * afflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -171,7 +171,7 @@ public override SimpleAction Copy()
                 int damage = (int) (lastSTM * STMConsumeDamage * afflictedCharacter.MaxHP);
                 lastSTM = 0;
                 yield return new WaitForSeconds(0.5f);
-                afflictedCharacter.TakeDamage(damage);
+                afflictedCharacter.TakeFinalDamage(damage);
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -179,4 +179,5 @@ public override SimpleAction Copy()
         
     }
 }
+
 

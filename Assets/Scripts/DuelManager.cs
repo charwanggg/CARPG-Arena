@@ -41,23 +41,24 @@ public class DuelManager : MonoBehaviour
     [SerializeField] private SkillManager skillManager;
     public LayerMask Units;
     public LayerMask Ground;
-    public IActor CurrentActiveCharacter => activeChar;
-    private IActor activeChar;
+    public Actor CurrentActiveCharacter => activeChar;
+    private Actor activeChar;
     private Round round;
-    private Dictionary<IActor, List<IHitBit>> heroesToReact;
+    private Dictionary<Actor, List<IHitBit>> heroesToReact;
 
     //Events
     public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
     public event System.Action<List<SimpleAction>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
-    public event System.Action<IActor> OnResolutionEnded;
+    public event System.Action<Actor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
-    public event System.Action<IActor> OnTurnStarted;
-    public event System.Action<IActor> OnTurnPrompted;
+    public event System.Action<Actor> OnTurnStarted;
+    public event System.Action<Actor> OnTurnPrompted;
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
     public event System.Action<Round> OnRoundStart;
-    public event System.Action<IActor, int> OnCharacterTakeDamage; //character, damage taken
+    public event System.Action<Actor, int> OnCharacterTakeDamage; //character, damage taken
+    public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
     public enum State
     {
         Turn,
@@ -76,11 +77,9 @@ public class DuelManager : MonoBehaviour
     private List<IResolvable> turnEndEventQueue = new List<IResolvable>();
     private List<IResolvable> roundStartEventQueue = new List<IResolvable>();
     private List<IResolvable> roundEndEventQueue = new List<IResolvable>();
-
-
     public int RoundNumber { get; private set; }
 
-    private IActor[] initialOrder;
+    private Actor[] initialOrder;
 
     void Start()
     {
@@ -96,17 +95,17 @@ public class DuelManager : MonoBehaviour
             playerControllers[i] = players[i].GetComponentInChildren<PlayerController>();
         }
 
-        Queue<IActor>[] teams = new Queue<IActor>[teamCount];
+        Queue<Actor>[] teams = new Queue<Actor>[teamCount];
         for (int i = 0; i < teamCount; i++)
         {
-            teams[i] = new Queue<IActor>();
+            teams[i] = new Queue<Actor>();
         }
         foreach (var p in players)
         {
             teams[p.TeamID].Enqueue(p);
         }
 
-        var result = new List<IActor>(players.Length);
+        var result = new List<Actor>(players.Length);
         bool anyLeft = true;
         while (anyLeft)
         {
@@ -184,8 +183,7 @@ public class DuelManager : MonoBehaviour
                 weapons.Add(TempWeaponList[idx].GetComponent<IWeapon>());
             }
             players[i].InitializeInventory(weapons);
-            IActor c = players[i];
-            c.OnTakeDamage += (a) => CharacterTakesDamage(c, a);
+            Actor c = players[i];
         }
         return skillIDs;
     }
@@ -285,7 +283,7 @@ public class DuelManager : MonoBehaviour
             declaredActions = actions;
             _declaredActionGhostStates = ghostStates;
 
-            heroesToReact = new Dictionary<IActor, List<IHitBit>>();
+            heroesToReact = new Dictionary<Actor, List<IHitBit>>();
             foreach (SimpleAction a in declaredActions)
             {
                 foreach (IActionBit bit in a.Bits)
@@ -294,7 +292,7 @@ public class DuelManager : MonoBehaviour
                     {
                         IHitBit hbit = (IHitBit)bit;
                         List<IHitBit> toReact;
-                        if (hbit is SingleTargetHit && ((SingleTargetHit)hbit).Target is IActor c) {
+                        if (hbit is SingleTargetHit && ((SingleTargetHit)hbit).Target is Actor c) {
                             if (heroesToReact.TryGetValue(c, out toReact))
                             {
                                 toReact.Add(hbit);
@@ -325,11 +323,11 @@ public class DuelManager : MonoBehaviour
                 }
             }
             heroesToReact.Remove(activeChar);
-            List<IActor> toRemove = new List<IActor>();
-            foreach (KeyValuePair<IActor, List<IHitBit>> kv in heroesToReact)
+            List<Actor> toRemove = new List<Actor>();
+            foreach (KeyValuePair<Actor, List<IHitBit>> kv in heroesToReact)
             {
-                IActor actor = kv.Key;
-                if (actor.canReact && !actor.HasEndedRound && !actor.IsDead)
+                Actor actor = kv.Key;
+                if (actor.canReact && !actor.Exhausted && !actor.IsDead)
                 {
                     Debug.Log("PROMPTED REACTION FOR " + actor.Name);
                     actor.PromptReaction(kv.Value, declaredActions);
@@ -341,7 +339,7 @@ public class DuelManager : MonoBehaviour
                 }
             }
 
-            foreach (IActor actor in toRemove)
+            foreach (Actor actor in toRemove)
             {
                 heroesToReact.Remove(actor);
             }
@@ -352,7 +350,7 @@ public class DuelManager : MonoBehaviour
             }
         }
     }
-    public void LockInReaction(IActor c)
+    public void LockInReaction(Actor c)
     {
         Debug.Log("Reactions locked in for " + c.Name);
         heroesToReact.Remove(c);
@@ -362,7 +360,7 @@ public class DuelManager : MonoBehaviour
             currState = State.Resolve;
             StartCoroutine(ResolveActions());
         }
-        foreach (KeyValuePair<IActor, List<IHitBit>> react in heroesToReact)
+        foreach (KeyValuePair<Actor, List<IHitBit>> react in heroesToReact)
         {
             Debug.Log(react.Key.Name);
         }
@@ -436,7 +434,7 @@ public class DuelManager : MonoBehaviour
         }
     }
 
-    public void RemoveCharacterFromPlay(IActor c)
+    public void RemoveCharacterFromPlay(Actor c)
     {
         bool b = ExhaustQueue.Remove(c);
         if (b) Debug.Log("Removed from EndRoundQueue" + c);
@@ -449,8 +447,8 @@ public class DuelManager : MonoBehaviour
     }
 
     //This is the queue that stores the list of characters that should exhaust this turn. The queue is dumped at the end of every turn.
-    private List<IActor> ExhaustQueue = new List<IActor>();
-    public void ExhaustPlayer(IActor c)
+    private List<Actor> ExhaustQueue = new List<Actor>();
+    public void ExhaustPlayer(Actor c)
     {
         OnActionOrderChanged?.Invoke(null);
         c.Exhaust();
@@ -492,11 +490,11 @@ public class DuelManager : MonoBehaviour
     {
         activeChar.EndTurn();
         round.Requeue();
-        foreach (IActor c in ExhaustQueue)
+        foreach (Actor c in ExhaustQueue)
         {
             round.Exhaust(c);
         }
-        ExhaustQueue = new List<IActor>(); 
+        ExhaustQueue = new List<Actor>(); 
         OnActionOrderChanged?.Invoke(null);
 
         StartCoroutine(ResolveTurnEnd());
@@ -554,12 +552,12 @@ public class DuelManager : MonoBehaviour
         RoundNumber++;
         Debug.Log("Round " + RoundNumber + " begins");
         round = new Round(round.NextRoundInitalOrder());
-        foreach (IActor c in round.GetCharacters())
+        foreach (Actor c in round.GetCharacters())
         {
             c.StartRound(RoundNumber);
         }
         OnRoundStart?.Invoke(round);
-        ExhaustQueue = new List<IActor>();
+        ExhaustQueue = new List<Actor>();
         StartNextTurn();
     }
 
@@ -605,20 +603,20 @@ public class DuelManager : MonoBehaviour
     //==================================================
     // Turn Manipulation
     //==================================================
-    public void Rally(IActor player)
+    public void Rally(Actor player)
     {
         round.Rally(player);
         Debug.Log("RALLY");
         OnActionOrderChanged?.Invoke(null);
     }
 
-    public void Advance(IActor player, int positions)
+    public void Advance(Actor player, int positions)
     {
         round.Advance(player, positions);
         OnActionOrderChanged?.Invoke(null);
     }   
 
-    public void Delay(IActor player, int positions)
+    public void Delay(Actor player, int positions)
     {
         round.Delay(player, positions);
         OnActionOrderChanged?.Invoke(null);
@@ -627,10 +625,16 @@ public class DuelManager : MonoBehaviour
     //==================================================
     // Cosmetic/Visual Only
     //==================================================
-    private void CharacterTakesDamage(IActor character, int damage)
+    public void CharacterTakesDamage(Actor character, int damage)
     {
+        Debug.Log("Duel manager Damage called");
         OnCharacterTakeDamage?.Invoke(character, damage);
     }   
+    public void CharacterReceivesStatus(Actor character, Buff status)
+    {
+        Debug.Log("Duel manager Recieve Status called");
+        OnCharacterReceiveStatus?.Invoke(character, status);
+    }
 
     public void CallHitStun()
     {

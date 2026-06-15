@@ -27,7 +27,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 1;
         private float damage => Weapon.ATK;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -99,7 +99,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         }
         public void TargetTargetable(ITargetable target)
         {
-            if (target is IActor targetCharacter && targetCharacter.TeamID != Actor.TeamID
+            if (target is Actor targetCharacter && targetCharacter.TeamID != Actor.TeamID
                 && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
             {
                 Target = target;
@@ -120,4 +120,5 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

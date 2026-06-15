@@ -15,7 +15,7 @@ public class BasicAttack : WeaponAction, SingleTarget
     public override int TargetRange => Weapon.Range;
     public WeaponData weaponData { get; private set; }
     public override bool IsAttack => true;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public ITargetable Target { get; private set; }
     private int AD;
     private WeaponAttack weaponAttack;

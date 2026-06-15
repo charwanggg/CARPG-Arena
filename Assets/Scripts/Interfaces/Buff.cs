@@ -4,8 +4,8 @@ using UnityEngine;
 public abstract class Buff
 {
     GameObject Icon { get; }
-    public String Name { get; protected set; }
-    public IActor AfflictedCharacter {get; protected set; }
+    public String Name { get; protected set; } //If name is null, it will not display a popup.
+    public Actor AfflictedCharacter {get; protected set; }
     public bool isRemoveable {get; protected set;} = true;
     public virtual bool isType(BuffType t)
     {
@@ -16,7 +16,7 @@ public abstract class Buff
         return 0f;
     }
     public virtual bool IsBuff => true;
-    public virtual void OnApply(IActor c)
+    public virtual void OnApply(Actor c)
     {
         
     }
@@ -61,3 +61,4 @@ public enum BuffType
     Dazed,
     Other,
 }
+

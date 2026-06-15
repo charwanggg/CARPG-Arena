@@ -33,7 +33,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public Vector2Int Size => new Vector2Int(20, 1);
         private float damage => Weapon.AD * 1.15f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private int direction;
         private Vector2Int origin;
         private List<IActionBit> _bits;
@@ -138,4 +138,5 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

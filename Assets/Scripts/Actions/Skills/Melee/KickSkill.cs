@@ -29,7 +29,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => WeaponData.Range;
          private float damage => Owner.STR;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -93,7 +93,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
-                    if (Target is IActor c)
+                    if (Target is Actor c)
                     {
                         c.TakePoiseDamage(40);
                     }
@@ -122,4 +122,5 @@ public class KickSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

@@ -33,7 +33,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private WorldSpaceHealthBar HealthBar;
     [SerializeField] private Transform WorldSpaceHealthBarContainer;
     [SerializeField] private DamagePopUp damagePopUp;
-    //[SerializeField] private StatusP
+    [SerializeField] private StatusPopUp statusPopUp;
     [SerializeField] private Transform WorldPopUpContainer;
 
     [Header("Action Order")]
@@ -58,8 +58,8 @@ public class PlayerCanvas : MonoBehaviour
     private Hero AssignedCharacter;
     private Hero[] players;
     private int ownerID;
-    public IActor highlighted;
-    private Dictionary<IActor, WorldSpaceHealthBar> ActorHealthBar;
+    public Actor highlighted;
+    private Dictionary<Actor, WorldSpaceHealthBar> ActorHealthBar;
 
     void Update()
     {
@@ -72,7 +72,7 @@ public class PlayerCanvas : MonoBehaviour
         players = dm.PlayerArray();
         ownerID = (int)AssignedCharacter.DuelID;
 
-        ActorHealthBar = new Dictionary<IActor, WorldSpaceHealthBar>();
+        ActorHealthBar = new Dictionary<Actor, WorldSpaceHealthBar>();
 
         for (int i = 0; i < players.Length; i++)
         {
@@ -84,6 +84,7 @@ public class PlayerCanvas : MonoBehaviour
         }
 
         DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d);
+        DuelManager.Instance.OnCharacterReceiveStatus += (a, b) => CreateStatusPopUp(a, b);
 
         //==================================================
         // Action Canvas Set Up
@@ -157,7 +158,7 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.InitSetUpActionOrder(actionOrder);
     }
 
-    public void Highlight(IActor a)
+    public void Highlight(Actor a)
     {
         if (a == null)
         {
@@ -197,8 +198,14 @@ public class PlayerCanvas : MonoBehaviour
             
     //     }
     // }
-    
-    public void CreateDamagePopUp(IActor a, int damage)
+
+    public void CreateStatusPopUp(Actor a, Buff b)
+    {
+        if (b.Name == null) return;
+        StatusPopUp spu = Instantiate(statusPopUp, WorldPopUpContainer);
+        spu.Initialize(a, b, this);
+    }
+    public void CreateDamagePopUp(Actor a, int damage)
     {
         DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
         Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
@@ -300,3 +307,4 @@ public enum CanvasMenuState
     Bag,
     Reaction, 
 }
+

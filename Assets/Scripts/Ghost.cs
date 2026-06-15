@@ -46,7 +46,7 @@ public class Ghost : MonoBehaviour
     private Stack<GhostState> stateStack;
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int, int> OnActionCountChanged;
-    private IActor character;
+    private Actor character;
     void Start()
     {
         canvas.SetActive(false);
@@ -70,7 +70,7 @@ public class Ghost : MonoBehaviour
         ghostObj.SetActive(b);
     }
 
-    public void UpdateGhost(IActor c)
+    public void UpdateGhost(Actor c)
     {
         stateStack = new Stack<GhostState>();
         GhostState iniState = new GhostState()
@@ -314,3 +314,4 @@ public struct GhostState
     public int DodgeFocus;
     public int FollowUpAttackStacks;
 }
+

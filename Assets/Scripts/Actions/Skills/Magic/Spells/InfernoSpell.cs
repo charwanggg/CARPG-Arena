@@ -32,7 +32,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public override int Damage => Weapon.AD;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -136,7 +136,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             Action<ITargetable> handler = null;
             handler = (target) =>
             {
-                if (target is IActor a)
+                if (target is Actor a)
                 {
                     List<Buff> toRemove = new List<Buff>();
                     foreach (Buff b in a.Buffs)
@@ -175,7 +175,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         {
             return new SpellInput(this);
         }
-        public IEnumerator BurnApplication(IActor BurnedTarget)
+        public IEnumerator BurnApplication(Actor BurnedTarget)
         {
             yield return new WaitForSeconds(0.25f);
             skillObj.BurnVFX.transform.position = BurnedTarget.ObjectTransform.position + Vector3.up * 1.4f;
@@ -191,11 +191,11 @@ public class InfernoBurn : Buff, ConditionTrigger
     private float MaxHPDamage;
     private VisualEffect BurnVFX;
     public override bool IsBuff => false;
-    public IActor Actor => AfflictedCharacter;
+    public Actor Actor => AfflictedCharacter;
 
     public InfernoBurn(float maxHP, int rounds, VisualEffect burn)
     {
-        Name = "Inferno Burn";
+        Name = "Burn";
         MaxHPDamage = maxHP;
         duration = rounds;
         roundsRemaining = rounds;
@@ -205,7 +205,7 @@ public class InfernoBurn : Buff, ConditionTrigger
     Action durationHandler;
     Action triggerHandler;
 
-    public override void OnApply(IActor c)
+    public override void OnApply(Actor c)
     {
         AfflictedCharacter = c;
 
@@ -243,9 +243,10 @@ public class InfernoBurn : Buff, ConditionTrigger
             BurnVFX.transform.position = AfflictedCharacter.ObjectTransform.position + Vector3.up * 1.4f;
             BurnVFX.Play();
             Debug.Log("Burn Damage " + MaxHPDamage + " " + (MaxHPDamage * AfflictedCharacter.MaxHP) + " " + (int)(MaxHPDamage * AfflictedCharacter.MaxHP));
-            AfflictedCharacter.TakeDamage((int)(MaxHPDamage * AfflictedCharacter.MaxHP));
+            AfflictedCharacter.TakeFinalDamage((int)(MaxHPDamage * AfflictedCharacter.MaxHP));
             yield return new WaitForSeconds(1f);
         }
     }
 
 }
+

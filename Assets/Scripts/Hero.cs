@@ -4,7 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class Hero : MonoBehaviour, IActor
+public class Hero : Actor
 {
     /*
     Stats and Stat Set Up
@@ -14,17 +14,17 @@ public class Hero : MonoBehaviour, IActor
     [SerializeField] private string _name;
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
-    public int TeamID => teamID;
+    public override int TeamID => teamID;
     private int _ac;
-    public int ActionCount
+    public override int ActionCount
     {
         get => _ac;
-        private set
+        protected set
         {
             value = Mathf.Clamp(value, 0, 9);
             OnActionCountChanged?.Invoke(_ac, value);
             _ac = value;
-            if (_ac == 0 && !HasEndedRound)
+            if (_ac == 0 && !Exhausted)
             {
                 dm.ExhaustPlayer(this);
             }
@@ -60,16 +60,16 @@ public class Hero : MonoBehaviour, IActor
     {
         return stats.Get(s);
     }
-    public int? DuelID { get; private set; }
-    public string Name
+    public override int? DuelID { get; protected set; }
+    public override string Name
     {
         get { return _name; }
         set { _name = value; }
     }
-    public int HP
+    public override int HP
     {
         get { return currHP; }
-        private set
+        protected set
         {
             int prevHP = currHP;
             int newVal = Mathf.Clamp(value, 0, maxHP);
@@ -77,11 +77,11 @@ public class Hero : MonoBehaviour, IActor
             OnHealthChanged?.Invoke(currHP, prevHP, maxHP);
         }
     }
-    public int MaxHP => maxHP;
-    public int STM
+    public override int MaxHP => maxHP;
+    public override int STM
     {
         get { return currSTM; }
-        private set
+        protected set
         {
             int newVal = Mathf.Clamp(value, 0, maxSTM);
             int change = newVal - currSTM;
@@ -89,11 +89,11 @@ public class Hero : MonoBehaviour, IActor
             OnSTMChanged?.Invoke(change);
         }
     }
-    public int MaxSTM => maxSTM;
-    public int Poise
+    public override int MaxSTM => maxSTM;
+    public override int Poise
     {
         get => currPoise;
-        private set
+        protected set
         {
             int newVal = Mathf.Clamp(value, 0, maxPoise);
             currPoise = newVal;
@@ -104,52 +104,52 @@ public class Hero : MonoBehaviour, IActor
 
     [Header("Model & Animations")]
     [SerializeField] private CharacterAnimator charAnimator;
-    public CharacterAnimator CharAnimator => charAnimator;
-    public int MaxPoise => maxPoise;
+    public override CharacterAnimator CharAnimator => charAnimator;
+    public override int MaxPoise => maxPoise;
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
     [SerializeField] private HeroVFX heroVFX;
     public HeroVFX VFXController => heroVFX;
-    public Transform ObjectTransform { get => ModelObject; }
+    public override Transform ObjectTransform { get => ModelObject; }
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
     [Header("Autofilled")]
     [SerializeField] private Sprite icon;
-    public Sprite Icon => icon;
+    public override Sprite Icon => icon;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     [SerializeField] private Transform LeftHandTransform;
     [SerializeField] private Transform RightHandTransform;
     
     private int _df;    
-    public int DodgeFocus
+    public override int DodgeFocus
     {
         get => _df;
-        private set
+        protected set
         {
             _df = Mathf.Max(0, value);
             OnDodgeFocusChanged?.Invoke(_df);
         }
     }
     private int _bf;    
-    public int BlockFocus
+    public override int BlockFocus
     {
         get => _bf;
-        private set
+        protected set
         {
             _bf = Mathf.Max(0, value);
             OnBlockFocusChanged?.Invoke(_bf);
         }
     }
     private int _pf;    
-    public int ParryFocus
+    public override int ParryFocus
     {
         get => _pf;
-        private set
+        protected set
         {
             _pf = Mathf.Max(0, value);
             OnParryFocusChanged?.Invoke(_pf);
         }
     }
-    public bool canReact
+    public override bool canReact
     {
         get
         {
@@ -161,7 +161,7 @@ public class Hero : MonoBehaviour, IActor
             return true;
         }
     }
-    public bool canMove
+    public override bool canMove
     {
         get
         {
@@ -176,7 +176,7 @@ public class Hero : MonoBehaviour, IActor
         }
     }
     private DuelManager dm;
-    public Ghost ghost { get; private set; }
+    public override Ghost ghost { get; protected set; }
     public void Awake()
     {
         maxHP = 50 + 10 * VIT;
@@ -208,8 +208,8 @@ public class Hero : MonoBehaviour, IActor
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
     private List<Buff> _buffs;
-    public IReadOnlyList<Buff> Buffs => _buffs;
-    public int MoveSpeed
+    public override IReadOnlyList<Buff> Buffs => _buffs;
+    public override int MoveSpeed
     {
         get
         {
@@ -227,20 +227,20 @@ public class Hero : MonoBehaviour, IActor
         }
     }
 
-    public bool IsDead {get; private set;} = false;
+    public override bool IsDead {get; protected set;} = false;
 
-    public bool HasEndedRound {get; private set;} = false;
+    public override bool Exhausted {get; protected set;} = false;
     //COSMETIC
     private StunParticles stunParticles;
 
 
     /*BOARD*/
-    public Vector2Int BoardPosition { get; private set; }
-    public bool IsObstacleTo(IBoardEntity b)
+    public override Vector2Int BoardPosition { get; protected set; }
+    public override bool IsObstacleTo(IBoardEntity b)
     {
         return true;
     }
-    public bool IsGhosted
+    public override bool IsGhosted
     {
         get
         {
@@ -254,7 +254,7 @@ public class Hero : MonoBehaviour, IActor
             return false;
         }
     }
-    public void Spawn(Vector2Int boardLoc)
+    public override void Spawn(Vector2Int boardLoc)
     {
         if (BoardPosition != null && BattleField.Instance.SpaceAt(boardLoc) != null)
         {
@@ -296,7 +296,7 @@ public class Hero : MonoBehaviour, IActor
         declaredTurn = new List<SimpleAction>();
     }
 
-    public void AssignDuelID(int id)
+    public override void AssignDuelID(int id)
     {
         DuelID = id;
     }
@@ -311,7 +311,7 @@ public class Hero : MonoBehaviour, IActor
         icon = huskData.Icon;
     }
 
-    public void MoveTo(Vector2Int boardLoc, out string info)
+    public override void MoveTo(Vector2Int boardLoc, out string info)
     {
         if (!canMove)
         {
@@ -371,43 +371,32 @@ public class Hero : MonoBehaviour, IActor
     /*EVENTS*/
 
     //Gameplay
-    public event System.Action<int, int, int> OnHealthChanged; // (current, max)
-    public event System.Action<int, int> OnActionCountChanged; // (before, after)
-    public event System.Action<int> OnSTMChanged;
-    public event System.Action<int> OnTakeDamage;
-    public event System.Action<int> OnRoundStart;
-    public event System.Action<int> OnRoundEnd;
-    public event System.Action OnTurnEnd;
-    public event System.Action OnTurnStart;
-    public event System.Action<int> OnPoiseChanged;
-    public event System.Action<ITargetable> OnHit;
-    public event System.Action<IHitBit> OnBeforeHit;
-    public event System.Action<SimpleAction> OnBeforeAction;
-    public event System.Action<SimpleAction> OnAfterAction;
-    public event System.Action<HitInfo> OnGetsHit;
-    public event System.Action OnDeath; 
-    public event System.Action OnBlock; 
-    public event System.Action OnDodge;
-    public event System.Action OnParry;
-    public event System.Action<int> OnBlockFocusChanged; //returns focus post
-    public event System.Action<int> OnDodgeFocusChanged;
-    public event System.Action<int> OnParryFocusChanged;
+    public override event System.Action<int, int, int> OnHealthChanged; // (current, max)
+    public override event System.Action<int, int> OnActionCountChanged; // (before, after)
+    public override event System.Action<int> OnSTMChanged;
+    public override event System.Action<int> OnTakeDamage;
+    public override event System.Action<int> OnPoiseChanged;
+    public override event System.Action<HitInfo> OnGetsHit;
+    public override event System.Action OnDeath; 
+    public override event System.Action<int> OnBlockFocusChanged; //returns focus post
+    public override event System.Action<int> OnDodgeFocusChanged;
+    public override event System.Action<int> OnParryFocusChanged;
 
     //Player Input
-    public event System.Action<List<SimpleAction>> OnDeclareTurn;
-    public event System.Action<List<Reaction>> OnDeclareReaction;
+    public override event System.Action<List<SimpleAction>> OnDeclareTurn;
+    public override event System.Action<List<Reaction>> OnDeclareReaction;
     public event System.Action OnTurnPrompt;
     public event System.Action<List<SimpleAction>> OnReactionPrompt;
     public event System.Action<SimpleAction> OnAddAction;
     public event System.Action<SimpleAction> OnRemoveAction;
     
-    public void StartTurn()
+    public override void StartTurn()
     {
-        OnTurnStart?.Invoke();
+        base.StartTurn();
     }
-    public void EndTurn()
+    public override void EndTurn()
     {
-        OnTurnEnd?.Invoke();
+        base.EndTurn();
     }
     public void EndDeclaration(List<SimpleAction> l)
     {
@@ -418,29 +407,25 @@ public class Hero : MonoBehaviour, IActor
     {
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
-        // if (ActionCount == 0 && !HasEndedRound)
-        // {
-        //     dm.ExhaustPlayer(this);
-        // }
         ghost.SetGhostActive(false);
     }
-    public void StartRound(int roundNum)
+    public override void StartRound(int roundNum)
     {
-        HasEndedRound = false;
-        OnRoundStart?.Invoke(roundNum);
+        Exhausted = false;
+        base.StartRound(roundNum);
     }
 
-    public void EndRound(int roundNum)
+    public override void EndRound(int roundNum)
     {
-        OnRoundEnd?.Invoke(roundNum);
+        base.EndRound(roundNum);
     }
 
-    public void Exhaust()
+    public override void Exhaust()
     {
-        HasEndedRound = true;
+        Exhausted = true;
     }
 
-    public void ReceiveHealing(int healAmount)
+    public override void ReceiveHealing(int healAmount)
     {
         if (IsDead) return;
         float healingMultiplier = 1f;
@@ -462,12 +447,12 @@ public class Hero : MonoBehaviour, IActor
         DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 
-    public void RestorePoise(int p)
+    public override void RestorePoise(int p)
     {
         Poise += p;
     }
     
-    public int HandleGetsHit(HitInfo hit)
+    public override int HandleGetsHit(HitInfo hit)
     {
         float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
@@ -487,7 +472,7 @@ public class Hero : MonoBehaviour, IActor
         int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
 
         TakePoiseDamage(finalDamage);
-        TakeDamage(finalDamage);
+        TakeFinalDamage(finalDamage);
 
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
         if (hit.Reaction == null)
@@ -504,11 +489,12 @@ public class Hero : MonoBehaviour, IActor
         return finalDamage;
     }
 
-    public int TakeDamage(int damage)
+    public override int TakeFinalDamage(int damage)
     {
         HP -= damage;
-        //DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
+        DuelManager.Instance.CharacterTakesDamage(this, damage);
         OnTakeDamage?.Invoke(damage);
+
         if (HP <= 0 && !IsDead)
         {
             IsDead = true;
@@ -517,20 +503,20 @@ public class Hero : MonoBehaviour, IActor
         return damage;
     }
 
-    public int TakeDamageMitigated(int damage)
+    public override int TakeDamageMitigated(int damage)
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
-        TakeDamage((int)postMit);
+        TakeFinalDamage((int)postMit);
         return (int)postMit;
     }
 
-    public int TakePoiseDamage(int postMit)
+    public override int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;
         return postMit;
     }
-    public int ConsumeSTM(int amount)
+    public override int ConsumeSTM(int amount)
     {
         STM -= amount;
         return STM;
@@ -545,8 +531,7 @@ public class Hero : MonoBehaviour, IActor
     private List<Reaction> declaredReactions;
     public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     private int currReacting;
-    public SimpleAction HoveredAction {get; private set;}
-    public void PromptTurn()
+    public override void PromptTurn()
     {
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
@@ -554,10 +539,7 @@ public class Hero : MonoBehaviour, IActor
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
     }
-    // public void CancelHoverAction()
-    // {
-    //     HoveredAction = null;
-    // }
+
     public void DeclareAction(SimpleAction action)
     {
         if (CurrState == PCState.Acting)
@@ -583,13 +565,14 @@ public class Hero : MonoBehaviour, IActor
         }
     }
 
-    public void ReceiveBuff(Buff b)
+    public override void ReceiveBuff(Buff b)
     {
         _buffs.Add(b);
         b.OnApply(this);
+        DuelManager.Instance.CharacterReceivesStatus(this, b);
     }
 
-    public void RemoveBuff(Buff b)
+    public override void RemoveBuff(Buff b)
     {
         if (b.isRemoveable)
         {
@@ -663,7 +646,7 @@ public class Hero : MonoBehaviour, IActor
         return ret;
     }
 
-    public IEnumerable<SimpleAction> GetAvailableActions()
+    public override IEnumerable<SimpleAction> GetAvailableActions()
     {
         List<SimpleAction> actions = new List<SimpleAction>();
         return actions;
@@ -690,7 +673,7 @@ public class Hero : MonoBehaviour, IActor
     }
 
     //REACTIONS
-    public void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
+    public override void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
     {
         OnReactionPrompt?.Invoke(turn);
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
@@ -721,56 +704,8 @@ public class Hero : MonoBehaviour, IActor
             declaredReactions.Add(reaction);
         }
     }
-    // public IReaction DeclareReaction(IHitBit currHB, int ID)
-    // {
-    //     IReaction ret = GetReactionByID(ID);
-    //     bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
-    //     if (success)
-    //     {
-    //         ghost.ActionCount -= ret.ActionCost;
-    //         if (currReacting < toReact.Count)
-    //         {
-    //             currReacting++;
-    //         }
-    //         return ret;
-    //     }
-    //     else
-    //     {
-    //         Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
-    //         return null;
-    //     }
-    // }
-    
-    // public IReaction DeclareReaction(int ID)
-    // {
-    //     IReaction ret = GetReactionByID(ID);
-        
-    //     IHitBit currHB = toReact.ElementAt(currReacting);
-    //     bool success = ret.ApplyReactionToHits(currHB, toReactTurn, toReact);
 
-    //     if (success)
-    //     {
-    //         ghost.ActionCount -= ret.ActionCost;
-    //         if (currReacting < toReact.Count)
-    //         {
-    //             currReacting++;
-    //         }
-    //         return ret;
-    //     }
-    //     else
-    //     {
-    //         Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
-    //         return null;
-    //     }
-    // }
-
-    public int GetReactionFocusCost(IHitBit currHB)
-    {
-        int focusCost = (currHB != null && currHB.IsDeft) ? 2 : 1;
-        return focusCost;
-    }
-
-    public void Airborne()
+    public override void Airborne()
     {
         if (toReact != null)
         {
@@ -812,53 +747,30 @@ public class Hero : MonoBehaviour, IActor
         }
     }
 
-    public void ChangeActionCount(int a)
+    public override void ChangeActionCount(int a)
     {
-        if (HasEndedRound) return;
+        if (Exhausted) return;
         ActionCount += a;
     }
 
-    public void Stun(int a) { 
+    public override void Stun(int a) { 
         stunParticles.PlayFor(a);
         ChangeActionCount(-a);
     }
     
-    public void ResetActionCount()
+    public override void ResetActionCount()
     {
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
         ghost.UpdateGhost(this);
     }
 
-    public void SaveActionCount()
+    public override void SaveActionCount()
     {
         savedAC = Mathf.Clamp(ActionCount, 0, 3);
         ActionCount = 0;
         ghost.UpdateGhost(this);
     }
-    public void HandleOnHit(ITargetable target)
-    {
-        OnHit?.Invoke(target);
-    }
 
-    public void HandleBeforeAttack(ITargetable target)
-    {
-        OnHit?.Invoke(target);
-    }
-
-    public void HandleOnBeforeHit(IHitBit hb)
-    {
-        Debug.Log("Handling On Before Hit");
-        OnBeforeHit?.Invoke(hb);
-    }
-
-    public void HandleBeforeAction(SimpleAction action)
-    {
-        OnBeforeAction?.Invoke(action);
-    }
-    public void HandleAfterAction(SimpleAction action)
-    {
-        OnAfterAction?.Invoke(action);
-    }
     public void ConsumeFocus(FocusType type, int cost)
     {
         if (type == FocusType.Block) BlockFocus -= cost;
@@ -866,20 +778,6 @@ public class Hero : MonoBehaviour, IActor
         if (type == FocusType.Parry) ParryFocus -= cost;
     }
 
-    public void HandleOnBlock()
-    {
-        OnBlock?.Invoke();
-    }
-
-    public void HandleOnDodge()
-    {
-        OnDodge?.Invoke();
-    }
-
-    public void HandleOnParry()
-    {
-        OnParry?.Invoke();
-    }
     private Vector3 ClosestEnemyDir()
     {
         Hero closest = null;
@@ -913,7 +811,7 @@ public class Hero : MonoBehaviour, IActor
         currRotation = StartCoroutine(RotateTowardsDirection(dir));
     }
 
-    public void FaceTransform(Transform t)
+    public override void FaceTransform(Transform t)
     {
         Vector3 dir = t.position - ObjectTransform.position;
         dir.y = 0f;
@@ -1012,3 +910,4 @@ public enum FocusType
     Dodge,
     Parry
 }
+

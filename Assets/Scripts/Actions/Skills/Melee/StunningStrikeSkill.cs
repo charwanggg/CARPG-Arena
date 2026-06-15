@@ -27,7 +27,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -103,7 +103,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
         public override bool IsBuff => true;
         private int stunAmount;
-        private IActor buffedCharacter;
+        private Actor buffedCharacter;
         private System.Action<ITargetable> OnTriggerEffect;
         public StunningStrikeBuff(int stunA)
         {
@@ -111,7 +111,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             stunAmount = stunA;
         }
 
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             OnTriggerEffect = (t) => 
@@ -140,4 +140,5 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

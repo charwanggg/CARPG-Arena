@@ -30,7 +30,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -120,14 +120,14 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             return 0f;
         }
         private int roundsRemaining;
-        private IActor buffedCharacter;
+        private Actor buffedCharacter;
         private bool isActive = false;
         public BattleScreamBuff()
         {
             Name = "Battle Scream";
             roundsRemaining = 2;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
@@ -199,4 +199,5 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

@@ -31,7 +31,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => ((Hero)Actor).MoveSpeed;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public Vector2Int Destination => mhelper.Destination;
         private List<IActionBit> _bits;
         public override string Description
@@ -184,9 +184,9 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
         public void HandleEnter(IBoardEntity unit, Space from)
         {
-            if (unit is IActor)
+            if (unit is Actor)
             {
-                ((IActor) unit).TakeDamage(damage);
+                ((Actor) unit).TakeFinalDamage(damage);
             }   
         }
         public void HandleExit(IBoardEntity unit, Space to)
@@ -199,4 +199,5 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

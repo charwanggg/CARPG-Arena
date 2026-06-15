@@ -142,7 +142,7 @@ public class PlayerController : MonoBehaviour
                 //Debug.Log(t);
                 
                 if (t != null) {
-                    if (t is IActor actor)
+                    if (t is Actor actor)
                     {
                         playerCanvas.Highlight(actor);
                     }
@@ -385,7 +385,7 @@ public class PlayerController : MonoBehaviour
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
-            if (t is IActor c)
+            if (t is Actor c)
             {
                 if (c.TeamID != AssignedCharacter.TeamID)
                 {
@@ -411,7 +411,7 @@ public class PlayerController : MonoBehaviour
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
-            if (t is IActor c)
+            if (t is Actor c)
             {
                 if (c.TeamID == AssignedCharacter.TeamID)
                 {
@@ -465,3 +465,4 @@ public enum PCInputMode
     SoulFlare,
     Bag,
 }
+
