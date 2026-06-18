@@ -44,7 +44,7 @@ public interface IResolvable
     IEnumerator ResolveCoroutine { get; }
 }
 
-public interface ConditionTrigger : IResolvable
+public interface EventOnActor : IResolvable
 {
     Actor Actor {get; }
 }

@@ -200,8 +200,6 @@ public class Hero : Actor
 
         _buffs = new List<Buff>();
 
-
-
         LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
         RightHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.R");
 
@@ -228,6 +226,7 @@ public class Hero : Actor
     }
 
     public override bool IsDead {get; protected set;} = false;
+    public override bool IsStanceBroken { get; protected set; } = false;
 
     public override bool Exhausted {get; protected set;} = false;
     //COSMETIC
@@ -270,11 +269,12 @@ public class Hero : Actor
         ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
             ActionCount = ghost.ActionCount; 
+            BlockFocus = ghost.CurrentState.BlockFocus;
+            DodgeFocus = ghost.CurrentState.DodgeFocus;
+            ParryFocus = ghost.CurrentState.ParryFocus;
         };
         
-        stunParticles = Instantiate(TokenManager.Instance.StunVFX, this.ObjectTransform);
-        stunParticles.transform.position = this.ObjectTransform.position + new Vector3(0, 3, 0);
-        stunParticles.gameObject.SetActive(false);
+        
         
         OnRoundStart += (a) => ResetActionCount();
         
@@ -378,6 +378,7 @@ public class Hero : Actor
     public override event System.Action<int> OnPoiseChanged;
     public override event System.Action<HitInfo> OnGetsHit;
     public override event System.Action OnDeath; 
+    public override event System.Action OnStanceBreak;
     public override event System.Action<int> OnBlockFocusChanged; //returns focus post
     public override event System.Action<int> OnDodgeFocusChanged;
     public override event System.Action<int> OnParryFocusChanged;
@@ -413,6 +414,10 @@ public class Hero : Actor
     {
         Exhausted = false;
         base.StartRound(roundNum);
+        if (IsStanceBroken)
+        {
+            DuelManager.Instance.AddRoundStartResolvable(new HeroStanceBreakRecovery(this));
+        }
     }
 
     public override void EndRound(int roundNum)
@@ -454,22 +459,16 @@ public class Hero : Actor
     
     public override int HandleGetsHit(HitInfo hit)
     {
-        float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-        if (hit.Reaction != null && hit.Reaction.TrueMultiplier != 1) 
-        {
-            DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
-        } 
-        else
-        {
-            DMGMult = Mathf.Clamp(1 - ((hit.Reaction != null) ? hit.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
-        }
+
+        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
+        float finalNegation = ((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen);
+        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
 
         OnGetsHit?.Invoke(hit);
-        
-        float actualDMGMult = DMGMult * (1 - hit.NegationPen);
-        int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
+
+        int finalDamage = (int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage);
 
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);
@@ -477,11 +476,11 @@ public class Hero : Actor
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
         if (hit.Reaction == null)
         {
-            if (finalDamage > 0.25f)
+            if (percentMaxHPTaken > 0.25f)
             {
                 charAnimator.Animator.SetTrigger("HitLight");
             } 
-            else if (finalDamage > 0.01f)
+            else if (percentMaxHPTaken > 0.01f)
             {
                 charAnimator.Animator.SetTrigger("HitHeavy");
             }
@@ -514,6 +513,12 @@ public class Hero : Actor
     public override int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;
+
+        if (Poise <= 0 && !IsStanceBroken)
+        {
+            IsStanceBroken = true;
+            DuelManager.Instance.InsertActionFront(new HeroStanceBreak(this));
+        }
         return postMit;
     }
     public override int ConsumeSTM(int amount)
@@ -530,7 +535,6 @@ public class Hero : Actor
     public IReadOnlyList<SimpleAction> DeclaredTurn => declaredTurn;
     private List<Reaction> declaredReactions;
     public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
-    private int currReacting;
     public override void PromptTurn()
     {
         OnTurnPrompt?.Invoke();
@@ -611,7 +615,6 @@ public class Hero : Actor
             Debug.Log("Refunding " + reaction.Name);
             declaredReactions.RemoveAt(declaredReactions.Count - 1);
             ghost.RestoreToLast();
-            Debug.Log("REFUND REACTION CALLED " + declaredReactions.Count + " reactions remain.");
             return reaction;
         }
         return null;
@@ -682,12 +685,7 @@ public class Hero : Actor
         declaredReactions = new List<Reaction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
-        currReacting = 0;
         CurrState = PCState.Reacting;
-    }
-    public void ChangeCurrReacting(int delta)
-    {
-        currReacting += delta;
     }
 
     public void DeclareReaction(IHitBit currHB, Reaction reaction)
@@ -698,7 +696,6 @@ public class Hero : Actor
             return;
         }
         bool success = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
-        Debug.Log("REACTION SUCCESS: " + success);
         if (success)
         {
             declaredReactions.Add(reaction);
@@ -751,10 +748,10 @@ public class Hero : Actor
     {
         if (Exhausted) return;
         ActionCount += a;
+        DuelManager.Instance.CharacterActionCountChange(this, a);
     }
 
     public override void Stun(int a) { 
-        stunParticles.PlayFor(a);
         ChangeActionCount(-a);
     }
     
@@ -857,9 +854,48 @@ public class Hero : Actor
         ObjectTransform.rotation = targetRot;
     }
 
-    internal class HeroDeath : IResolvable
+    public class HeroStanceBreak : ICharacterResolvable
     {
         private Hero hero;
+        public Actor Actor => hero;
+        public HeroStanceBreak(Hero h)
+        {
+            hero = h;
+        }
+        public IEnumerator ResolveCoroutine
+        {
+            get {
+                hero.VFXController.stanceBreakParticles.PlayFor(5f);
+                DuelManager.Instance.RemoveCharacterFromPlay(hero);
+                hero.ChangeActionCount(-1 * hero.ActionCount);
+                // hero.OnStanceBreak?.Invoke();
+                yield return new WaitForSeconds(1.5f);
+            }   
+        }
+    }
+
+    public class HeroStanceBreakRecovery : EventOnActor
+    {
+        private Hero hero;
+        public Actor Actor => hero;
+        public HeroStanceBreakRecovery(Hero h)
+        {
+            hero = h;
+        }
+
+        public IEnumerator ResolveCoroutine
+        {
+            get {
+                hero.RestorePoise(hero.maxPoise);
+                yield return new WaitForSeconds(1f);
+            }   
+        }
+    }
+
+    public class HeroDeath : EventOnActor
+    {
+        private Hero hero;
+        public Actor Actor => hero;
         public HeroDeath(Hero h)
         {
             hero = h;
@@ -876,6 +912,10 @@ public class Hero : Actor
             }   
         }
     }
+
+    
+
+
 
     public static Transform FindChildRecursive(Transform parent, string targetName)
     {

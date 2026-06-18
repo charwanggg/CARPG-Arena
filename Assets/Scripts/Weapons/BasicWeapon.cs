@@ -33,6 +33,27 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             AddSkill(g);
         }
     }
+
+    public int BD => weaponData.BD;
+    public int AD
+    {
+        get
+        {
+            if (Owner == null) return BD;
+            else return (int) (BD + ScalingFactor * (float) Owner.GetStat(ScalingStat));
+        }
+    }
+    
+    public int xA => weaponData.baActionCount;
+    public int ATK
+    {
+        get
+        {
+            if (Owner == null) return BD;
+            else return (int) (BD + Owner.GetStat(ScalingStat));
+        }
+    }
+    public string WeaponName => weaponData.name;
     public int Range
     {
         get
@@ -91,25 +112,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
 
     public Transform ObjectTransform => objectTransform;
-    public int BD => weaponData.BD;
-    public int AD
-    {
-        get
-        {
-            if (Owner == null) return BD;
-            else return (int) (BD + ScalingFactor * (float) Owner.GetStat(ScalingStat));
-        }
-    }
-
-    public int ATK
-    {
-        get
-        {
-            if (Owner == null) return BD;
-            else return (int) (BD + Owner.GetStat(ScalingStat));
-        }
-    }
-    public string WeaponName => weaponData.name;
+    
 
     public void EquipTo(Hero p, Transform Hand, int handID)
     {

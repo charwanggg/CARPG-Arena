@@ -19,6 +19,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract bool canMove { get; }
     public abstract int ActionCount { get; protected set; }
     public abstract bool IsDead { get; protected set; }
+    public abstract bool IsStanceBroken { get; protected set; }
     public abstract bool Exhausted { get; protected set; }
     public abstract CharacterAnimator CharAnimator { get; }
     public abstract Vector2Int BoardPosition { get; protected set; }
@@ -66,6 +67,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract void FaceTransform(Transform t);
     public abstract event System.Action<int, int, int> OnHealthChanged;
     public abstract event System.Action OnDeath;
+    public abstract event System.Action OnStanceBreak;
     public abstract event System.Action<int, int> OnActionCountChanged;
     public abstract event System.Action<int> OnSTMChanged;
     public abstract event System.Action<int> OnPoiseChanged;

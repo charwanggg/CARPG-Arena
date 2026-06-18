@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class StunParticles : MonoBehaviour
@@ -12,7 +13,7 @@ public class StunParticles : MonoBehaviour
     public float nextStopTime;
     void Start()
     {
-        
+        this.gameObject.SetActive(false);
     }
 
     // Update is called once per frame

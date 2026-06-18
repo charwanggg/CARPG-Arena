@@ -118,6 +118,8 @@ public class PlayerController : MonoBehaviour
                     if (AssignedCharacter.DeclaredReactions.Count == 0) return;
                     Reaction removed = AssignedCharacter.RefundReaction();
                     playerCanvas.ReactionCanvas.Select(removed.AffectedHitBits[0]);
+                    currActionInput?.HideIndicators();
+                    currActionInput = null;
                 }
                 
             }
@@ -272,8 +274,8 @@ public class PlayerController : MonoBehaviour
 
     public void HandleFinishAction() //Cancel input, done with reaction input, ends turn, etc.
     {
+        currActionInput?.HideIndicators();
         currActionInput = null;
-        im.HideAll();
         playerCanvas.inputInfo.Close();
     }
 

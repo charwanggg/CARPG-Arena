@@ -27,7 +27,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         private InfernoSpell skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
+        public override int ActionCost => Weapon.xA;
         public override int STMCost => 15;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -184,7 +184,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
     }
 }
 
-public class InfernoBurn : Buff, ConditionTrigger
+public class InfernoBurn : Buff, EventOnActor
 {
     private int duration;
     private int roundsRemaining;

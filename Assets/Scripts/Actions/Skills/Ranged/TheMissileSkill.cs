@@ -186,6 +186,13 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             aoe2.MoveIndicator(position);
         }
 
+        public override void HideIndicators()
+        {
+            base.HideIndicators();
+            aoe1?.Hide();
+            aoe2?.Hide();
+        }
+
     }
 }
 

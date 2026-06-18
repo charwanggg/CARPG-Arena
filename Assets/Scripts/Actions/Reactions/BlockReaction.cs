@@ -45,5 +45,46 @@ public class BlockReaction : Reaction
             
         }
     }
+}
 
+public class StaleBlockReaction : Reaction
+{
+    public override GameObject Token => TokenManager.Instance.BlockToken;
+    private IWeapon weapon;
+    public StaleBlockReaction(Hero p, IWeapon w)
+    {
+        Name = "Stale Block";
+        ResolutionInfo = "block";
+        ActionCost = 1;
+        STMCost = 10;
+        BonusNegation = w.BlockNegation * 0.5f;
+        ReactionType = FocusType.Block;
+
+        Reactor = p;
+        weapon = w;
+    }
+
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
+    {
+        return new IHitBit[] { currHB }.ToList();
+    }
+    
+    public override IEnumerator ReactionResolveCoroutine
+    {
+        get
+        {
+            Reactor.HandleOnBlock();
+
+            if (weapon.InHand == 0)
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Block L");
+            } else
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Block R");
+            }
+            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
+            yield return null;
+            
+        }
+    }
 }

@@ -348,7 +348,7 @@ public class CameraWrapper : MonoBehaviour
         {
             locations = GetCriticalLocations(a);
         }
-        if (r is ConditionTrigger ct)
+        if (r is EventOnActor ct)
         {
             PointAndZoom(BattleField.Instance.BoardToWorldSpace(ct.Actor.BoardPosition));
             return;

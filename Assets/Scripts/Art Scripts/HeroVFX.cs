@@ -5,7 +5,8 @@ public class HeroVFX : MonoBehaviour
 {
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     [SerializeField] private ParticleSystem deathParticles;
-    [SerializeField] private DashParticles dashParticles;
+    public DashParticles dashParticles;
+    public StunParticles stanceBreakParticles;
     private float dissolveRate;
     private float dissolveInterval = 0.025f;
     private Material[] materials;

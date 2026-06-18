@@ -10,11 +10,8 @@ public interface IInputHandler
     void SetController(PlayerController c);
     void Enter();
     void Exit();
-    virtual void Reset()
-    {
-        
-    }
     void FirstInitialize();
+    void HideIndicators();
 
     void InitializeInput();
     //bool isInputComplete { get; }

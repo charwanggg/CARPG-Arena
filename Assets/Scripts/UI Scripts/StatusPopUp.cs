@@ -14,17 +14,31 @@ public class StatusPopUp : MonoBehaviour
     private Vector2 origin;
     private float time;
     private float deltaUp;
-    
-    public void Initialize(Actor a, Buff b, PlayerCanvas playerCanvas)
+    private PlayerCanvas playerCanvas;
+    [SerializeField] private float yScale = 100f;
+    private void BaseInit()
     {
         rt = this.GetComponent<RectTransform>();
-        time = 0;
-        text.text = b.Name;
-        origin = playerCanvas.WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 0.5f);
+        time = 0;        
         rt.anchoredPosition = origin;
-
         cg.alpha = 0;
         active = true;
+    }
+    public void InitializeActionCountChange(Actor a, int change, PlayerCanvas pCanvas)
+    {
+        playerCanvas = pCanvas;
+        origin = playerCanvas.WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
+
+        BaseInit();
+        text.text = change > 0 ? "+" + change : "" + change;
+    }
+    public void InitializeBuff(Actor a, Buff b, PlayerCanvas pCanvas)
+    {
+        playerCanvas = pCanvas;
+        origin = playerCanvas.WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 0.5f);
+
+        BaseInit();        
+        text.text = b.Name;        
     }
 
     void Update()
@@ -32,7 +46,7 @@ public class StatusPopUp : MonoBehaviour
         if (active)
         {
             cg.alpha = opacityCurve.Evaluate(time / Duration);
-            rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / Duration)) * 100f;
+            rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / Duration)) * yScale;
             time += Time.deltaTime;
             if (time > Duration)
             {

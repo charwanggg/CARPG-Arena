@@ -240,6 +240,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             AimBasedOnInput(pos);
         }
 
+        public override void HideIndicators()
+        {
+            base.HideIndicators();
+            targetIndicator?.Hide();
+        }
+
         protected new void AimBasedOnInput(Vector2 pos)
         {
             Space hoveredSpace = pc.RaycastSpace(pos);

@@ -58,6 +58,11 @@ public class AxialDirectionInput : IInputHandler
     {
     }
 
+    public virtual void HideIndicators()
+    {
+        AOEIndicator?.Hide();
+    }
+
     
     public virtual void OnAltUp(Vector2 pos)
     {

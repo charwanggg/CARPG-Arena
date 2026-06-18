@@ -29,7 +29,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         private KineticBurstSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => Weapon.WeaponInfo.baActionCount;
+        public override int ActionCost => Weapon.xA;
         public override int STMCost => 25;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;

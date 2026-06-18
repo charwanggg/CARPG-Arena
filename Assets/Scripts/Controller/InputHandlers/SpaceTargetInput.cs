@@ -60,6 +60,12 @@ public class SpaceTargetInput : IInputHandler
         pc.DefaultInitializeInput(action);
     }
 
+    public virtual void HideIndicators()
+    {
+        pc?.im.Hide("Default");
+        spaceIndicator?.Hide();
+    }
+
     public void Enter() {}
     public void Exit() {}
 }

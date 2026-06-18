@@ -57,8 +57,12 @@ public class DuelManager : MonoBehaviour
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
     public event System.Action<Round> OnRoundStart;
+
+    //Pop Up Events
     public event System.Action<Actor, int> OnCharacterTakeDamage; //character, damage taken
     public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
+    public event System.Action<Actor, int> OnCharacterActionCountAffected;
+    public event System.Action<Actor> OnCharacterStanceBreak;
     public enum State
     {
         Turn,
@@ -455,6 +459,12 @@ public class DuelManager : MonoBehaviour
         Debug.Log(c.Name + " has exhausted");
         ExhaustQueue.Add(c);
     }
+
+    public void ExhaustPlayerImmediate(Actor c)
+    {
+        c.Exhaust();
+        round.Exhaust(c);
+    }
     public Hero[] PlayerArray()
     {
         return players;
@@ -558,7 +568,7 @@ public class DuelManager : MonoBehaviour
         }
         OnRoundStart?.Invoke(round);
         ExhaustQueue = new List<Actor>();
-        StartNextTurn();
+        
     }
 
     IEnumerator ResolveRoundEnd()
@@ -568,6 +578,7 @@ public class DuelManager : MonoBehaviour
         NextRoundStart();
         yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
         OnResolutionEnded?.Invoke(null);
+        StartNextTurn();
     }
 
     IEnumerator ResolveQueue(List<IResolvable> r)
@@ -625,6 +636,10 @@ public class DuelManager : MonoBehaviour
     //==================================================
     // Cosmetic/Visual Only
     //==================================================
+    public void CharacterActionCountChange(Actor character, int acChange)
+    {
+        OnCharacterActionCountAffected?.Invoke(character, acChange);
+    }
     public void CharacterTakesDamage(Actor character, int damage)
     {
         Debug.Log("Duel manager Damage called");

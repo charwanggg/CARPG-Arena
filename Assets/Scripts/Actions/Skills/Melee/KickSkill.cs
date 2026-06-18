@@ -92,10 +92,10 @@ public class KickSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                   Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                     if (Target is Actor c)
                     {
-                        c.TakePoiseDamage(40);
+                        c.TakePoiseDamage(15);
                     }
                 }
             }

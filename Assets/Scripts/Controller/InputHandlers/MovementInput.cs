@@ -114,6 +114,7 @@ public class MovementInput : IInputHandler, IUndoableInput
         ((MovementAim)movementaction).Clear();
         downedPos = new Vector2Int(-1, -1);
         pathIndicator.SetMovement(movementaction);
+        leftClick = false;
     }
 
     public virtual void InitializeInput()
@@ -121,6 +122,11 @@ public class MovementInput : IInputHandler, IUndoableInput
         
     }
 
+    public virtual void HideIndicators()
+    {
+        dotIndicator?.Hide();
+        pathIndicator?.Hide();
+    }
 
     public void Enter() {}
     public void Exit() {}

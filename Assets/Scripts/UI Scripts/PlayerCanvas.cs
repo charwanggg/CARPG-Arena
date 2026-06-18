@@ -4,6 +4,7 @@ using TMPro;
 using Unity.Mathematics;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
+using UnityEditor.Overlays;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,6 +19,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] public ReactionCanvas ReactionCanvas;
     [SerializeField] private RectTransform maincanvas;
+    public RectTransform overlayCanvas;
 
     [Header("Action Canvas")]
     public RectTransform ActionCanvas;
@@ -34,6 +36,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Transform WorldSpaceHealthBarContainer;
     [SerializeField] private DamagePopUp damagePopUp;
     [SerializeField] private StatusPopUp statusPopUp;
+    [SerializeField] private StatusPopUp actionCountChangePopUp;
     [SerializeField] private Transform WorldPopUpContainer;
 
     [Header("Action Order")]
@@ -83,8 +86,13 @@ public class PlayerCanvas : MonoBehaviour
             h.OnDeath += () => { ActorHealthBar[h].Close(); };
         }
 
+        //==================================================
+        // Pop Ups
+        //==================================================
         DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d);
         DuelManager.Instance.OnCharacterReceiveStatus += (a, b) => CreateStatusPopUp(a, b);
+        DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
+
 
         //==================================================
         // Action Canvas Set Up
@@ -199,11 +207,16 @@ public class PlayerCanvas : MonoBehaviour
     //     }
     // }
 
+    public void CreateActionCountChangePopUp(Actor a, int change)
+    {
+        StatusPopUp spu = Instantiate(actionCountChangePopUp, WorldPopUpContainer);
+        spu.InitializeActionCountChange(a, change, this);
+    }
     public void CreateStatusPopUp(Actor a, Buff b)
     {
         if (b.Name == null) return;
         StatusPopUp spu = Instantiate(statusPopUp, WorldPopUpContainer);
-        spu.Initialize(a, b, this);
+        spu.InitializeBuff(a, b, this);
     }
     public void CreateDamagePopUp(Actor a, int damage)
     {

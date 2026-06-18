@@ -90,6 +90,12 @@ public class SingleTargetInput : IInputHandler
         pc.DefaultInitializeInput(action);
     }
 
+    public virtual void HideIndicators()
+    {
+        pc?.im.Hide("Default");
+        TargetIndicator?.Hide();
+    }
+
     protected ITargetable TargetBasedOnMode(Vector2 pos)
     {
         ITargetable t = null;

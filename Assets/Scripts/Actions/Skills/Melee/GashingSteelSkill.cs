@@ -123,7 +123,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             return new SingleTargetInput(this);
         }
 }
-    private class Bleed : Buff, ConditionTrigger
+    private class Bleed : Buff, EventOnActor
     {
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
