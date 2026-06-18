@@ -31,7 +31,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);
         private float damage => Weapon.AD * 1.15f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
         private List<IActionBit> _bits;
@@ -180,4 +180,5 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

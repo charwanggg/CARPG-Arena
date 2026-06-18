@@ -14,7 +14,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     public override int TargetRange {get; }
     public override bool IsAttack => false;
     public int spacesLeft {get; private set; }
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
     public List<Vector2Int> path
@@ -33,7 +33,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     //PRIVATE
     private float AmimationMoveSpeed;
     private Vector3 forward;
-    public JumpMoveAction(IActor a)
+    public JumpMoveAction(Actor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         Actor = a;
@@ -105,4 +105,5 @@ public override IEnumerator ResolveCoroutine
         }
     }
 }
+
 

@@ -36,7 +36,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         private float highDamage => Weapon.AD * 1.25f;
         private float trueDamage => Weapon.AD * 0.5f;
         public int Mode;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -256,4 +256,5 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         }        
     }
 }
+
 

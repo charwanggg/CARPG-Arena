@@ -102,7 +102,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.WeaponInfo.Range;
         private float AD => Weapon.AD;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -232,4 +232,5 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

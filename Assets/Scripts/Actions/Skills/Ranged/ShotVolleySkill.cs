@@ -34,7 +34,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         public override int TargetRange => 3;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.ATK * 0.3f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -139,4 +139,5 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

@@ -5,19 +5,17 @@ using Unity.VisualScripting;
 
 public class Round
 {
-    private IActor[] initialOrder;
-    private int l;
-    private List<IActor> nextRoundOrder;
+    private Actor[] initialOrder;
+    private List<Actor> nextRoundOrder;
     public TurnEvent CurrentTurn;
     private LinkedList<TurnEvent> turnOrder;
     // public IReadOnlyList<TurnEvent> TurnOrder => turnOrder as IReadOnlyList<TurnEvent>;
-    public Round(IActor[] io)
+    public Round(Actor[] io)
     {
         initialOrder = io;
-        l = initialOrder.Length;
         turnOrder = new LinkedList<TurnEvent>();
-        nextRoundOrder = new List<IActor>();
-        foreach (IActor c in io)
+        nextRoundOrder = new List<Actor>();
+        foreach (Actor c in io)
         {
             turnOrder.AddLast(new CharacterTurn(c));
         }
@@ -49,12 +47,12 @@ public class Round
         return turnOrder.Count == 0;
     }
 
-    public void Push(IActor player)
+    public void Push(Actor player)
     {
         turnOrder.AddFirst(new CharacterTurn(player));
     }
 
-    public void Queue(IActor player)
+    public void Queue(Actor player)
     {
         turnOrder.AddLast(new CharacterTurn(player));
     }
@@ -64,7 +62,7 @@ public class Round
         return turnOrder.First.Value;
     }
 
-    public void Exhaust(IActor player)
+    public void Exhaust(Actor player)
     {
         if (CurrentTurn != null && CurrentTurn is CharacterTurn ct && ct.character == player)
         {
@@ -95,7 +93,7 @@ public class Round
         }
     }
 
-    public void RemoveCharacterTurnFromRound(IActor player)
+    public void RemoveCharacterTurnFromRound(Actor player)
     {
 
         if (CurrentTurn != null && CurrentTurn is CharacterTurn ct && ct.character == player)
@@ -128,11 +126,11 @@ public class Round
         }
     }
 
-    public IActor[] NextRoundInitalOrder()
+    public Actor[] NextRoundInitalOrder()
     {
         return nextRoundOrder.ToArray();
     }
-    public void Rally(IActor player)
+    public void Rally(Actor player)
     {
         LinkedListNode<TurnEvent> current = turnOrder.First;
         while (current != null)
@@ -147,7 +145,7 @@ public class Round
         }
     }
 
-    public void Stall(IActor player)
+    public void Stall(Actor player)
     {
         LinkedListNode<TurnEvent> current = turnOrder.First;
         while (current != null)
@@ -161,7 +159,7 @@ public class Round
             current = current.Next;
         }
     }
-    public void Advance(IActor player, int positions)
+    public void Advance(Actor player, int positions)
     {
         if (turnOrder == null || positions <= 0) return;
 
@@ -190,7 +188,7 @@ public class Round
         }
     }
 
-    public void Delay(IActor player, int positions)
+    public void Delay(Actor player, int positions)
     {
         if (turnOrder == null || positions <= 0) return;
 
@@ -222,7 +220,7 @@ public class Round
         return new List<TurnEvent>(turnOrder);
     }
 
-    public IActor[] GetCharacters()
+    public Actor[] GetCharacters()
     {
         return initialOrder;
     }
@@ -235,14 +233,16 @@ public abstract class TurnEvent
 
 public class CharacterTurn : TurnEvent
 {
-    public IActor character { get; private set; }
-    public CharacterTurn(IActor c)
+    public Actor character { get; private set; }
+    public CharacterTurn(Actor c)
     {
         character = c;
     }
 
     public override void Execute()
     {
+        if (character.IsDead) return;
         character.PromptTurn();
     }
 }
+

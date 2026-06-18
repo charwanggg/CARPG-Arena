@@ -11,7 +11,6 @@ public class RingIndicator : Indicator
     [SerializeField] private float downSpinSpeed = 30f;   // degrees/sec
     private float currentSpeed;
     private float speedLerpRate = 5f;
-    private bool Locked;
     private bool isDown;
     void Start()
     {
@@ -149,17 +148,19 @@ public class RingIndicator : Indicator
     }
     public void SetColor(IndicatorColor color)
     {
-        Renderer rend = this.GetComponentInChildren<Renderer>();
+        Renderer rend = GetComponentInChildren<Renderer>();
+        Material[] mats = rend.materials;
         switch (color)
         {
             case IndicatorColor.Blue:
-                rend.materials[0] = blue;
+                mats[0] = blue;
                 break;
+
             case IndicatorColor.Red:
-                rend.materials[0] = red;
+                mats[0] = red;
                 break;
-            default: break;
         }
+        rend.materials = mats;
     }
 
     public override void Reset()

@@ -42,9 +42,11 @@ public class CameraWrapper : MonoBehaviour
     private Vector3 targetDir;
     private Vector3 panVelocity;
     private CameraState currentState;
-    public void Initialize(IBoardEntity au)
+    private PlayerController pc;
+    public void Initialize(PlayerController p)
     {
-        assignedUnit = au;
+        pc = p;
+        assignedUnit = p.AssignedCharacter;
         stateStack = new Stack<CameraState>();
 
         DuelManager.Instance.OnResolvable += (r) =>
@@ -53,10 +55,11 @@ public class CameraWrapper : MonoBehaviour
             currentState = CameraState.Resolving;
             HandleCameraWork(r);
         };
-        DuelManager.Instance.OnResolutionEnded += (c) =>
+        DuelManager.Instance.OnTurnPrompted
+         += (c) =>
         {
             if (!this.gameObject.activeSelf) return;    
-            StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)));
+            active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(c.BoardPosition)));
         };
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
@@ -178,7 +181,218 @@ public class CameraWrapper : MonoBehaviour
         zoomDist -= zoomAmount * zoomSpeed * Time.deltaTime;
         zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
+
+    public void PointAndZoom(Vector3 position)
+    {
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+
+        currentState = CameraState.Focusing;
+        active = StartCoroutine(PointAndZoomCoroutine(position, 10f));
+    }
+
+    private IEnumerator PointAndZoomCoroutine(Vector3 position, float zoom, float transitionTime = 0.35f)
+    {
+        zoomDist = Mathf.Clamp(zoom, minZoomDistance, maxZoomDistance);
+        targetPos = position;
+
+        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
+        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
+
+        yield return StartCoroutine(LerpTransform(this.transform, cameraPos, cameraRot, transitionTime));
+
+        active = null;
+        currentState = CameraState.FreeControl;
+    }
     
+    
+    private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
+    {
+        Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
+
+        foreach (Vector3 point in points)
+        {
+            if (!IsSphereInFrustum(planes, point, radius))
+                return false;
+        }
+
+        return true;
+    }
+
+    private static bool IsSphereInFrustum(Plane[] planes, Vector3 center, float radius)
+    {
+        foreach (Plane plane in planes)
+        {
+            // Distance from sphere center to plane
+            float distance = plane.GetDistanceToPoint(center);
+
+            // If sphere is completely outside this plane
+            if (distance < radius)
+                return false;
+        }
+
+        return true;
+    }
+
+    public void FocusCamera2(List<Vector3> locations)
+    {
+        if (locations == null || locations.Count == 0) return;
+        Vector3 centroid = Vector3.zero;
+        foreach (var p in locations)
+        {
+            centroid += p;
+        }
+        centroid /= locations.Count;
+
+        float maxDistToCenter = 0f;
+        foreach (var p in locations)
+        {
+            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+        }
+
+        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+
+        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
+        float halfheight = height/2;
+        float shortheight = halfheight - 250f;
+
+        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
+        float h = halfheight / Mathf.Sin(verticalHalfFov);
+        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
+        
+        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
+        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
+        
+        float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
+
+        float radius = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
+
+        float t = Mathf.Clamp(maxDistToCenter / (8 * 1.73205f * BattleField.Instance.meter), 0f, 1f);
+        // Debug.Log("Lowerbound t: " + t + " radius: " + radius + " max dist to center " + maxDistToCenter);
+        float lowerbound = Mathf.Lerp(10, 60, t);
+        // Debug.Log("Radius " + radius + " Lower " + lowerbound);
+
+        float pitchDeg =  Random.Range(lowerbound, 75f);
+        float pitchRad = pitchDeg * Mathf.Deg2Rad;
+
+        float yawDeg = Random.Range(-15f, 15f);
+        if (yawDeg < 10 && yawDeg > 0) {yawDeg = 0; }
+        if (yawDeg > -10 && yawDeg < 0) {yawDeg = 0; }
+        float yawRad = yawDeg * Mathf.Deg2Rad;
+
+        float x = Mathf.Sin(yawRad) * Mathf.Cos(pitchRad) * radius;
+        float y = Mathf.Sin(pitchRad) * radius;
+        float z = -Mathf.Cos(yawRad) * Mathf.Cos(pitchRad) * radius;
+
+        Vector3 lookDir = new Vector3(x, y, z).normalized;
+        Vector3 tp = centroid + lookDir * radius;
+
+        Quaternion tr = Quaternion.LookRotation(-lookDir, Vector3.up);
+
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+        active = StartCoroutine(LerpTransform(transform, tp, tr, transitionDur));
+    }
+
+    public void FocusCamera3(List<Vector3> locations)
+    {
+        if (locations == null || locations.Count == 0) return;
+        Vector3 centroid = Vector3.zero;
+        foreach (var p in locations)
+        {
+            centroid += p;
+        }
+        centroid /= locations.Count;
+
+        float maxDistToCenter = 0f;
+        foreach (var p in locations)
+        {
+            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+        }
+
+        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+
+        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
+        float halfheight = height/2;
+        float shortheight = halfheight - 250f;
+
+        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
+        float h = halfheight / Mathf.Sin(verticalHalfFov);
+        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
+        
+        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
+        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
+        
+        float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
+
+        float ratio = 0.9f;
+        float radius = Mathf.Clamp(maxDistToCenter / (Mathf.Sin(halfFov)), minZoomDistance, maxZoomDistance);
+
+        Vector3 focus = centroid - new Vector3(1, 0, 0) * maxDistToCenter - new Vector3(0, 0, 1);
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+        currentState = CameraState.Focusing;
+        active = StartCoroutine(PointAndZoomCoroutine(focus, radius * ratio));
+    }
+
+    void HandleCameraWork(IResolvable r)
+    {
+        List<Vector3> locations = new List<Vector3>();
+        if (r is SimpleAction a)
+        {
+            locations = GetCriticalLocations(a);
+        }
+        if (r is ConditionTrigger ct)
+        {
+            PointAndZoom(BattleField.Instance.BoardToWorldSpace(ct.Actor.BoardPosition));
+            return;
+        }
+
+        bool needsChange = !AreAllPointsInView(locations);
+
+        //if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
+        // if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
+        // {
+        //     FocusCamera2(locations);
+        //     lastCameraChange = Time.time;
+        // }
+        FocusCamera2(locations);
+    }
+
+    public static List<Vector3> GetCriticalLocations(SimpleAction action, bool includeActorCurrent = true)
+    {
+        List<Vector3> locations = new List<Vector3>();
+        if (includeActorCurrent) locations.Add(BattleField.Instance.BoardToWorldSpace(action.Actor.BoardPosition));
+        if (action is Movement m)
+        {
+            foreach (Vector2Int v in m.path)
+            {
+                locations.Add(BattleField.Instance.BoardToWorldSpace(v));
+            }
+        }
+        foreach (IActionBit bit in action.Bits)
+        {
+            if (bit is SingleTargetHit st)
+            {
+                locations.Add(st.Target.ObjectTransform.position);
+            }
+            if (bit is AOEHit aoe)
+            {
+                foreach (Vector2Int v in aoe.TargetSpaces)
+                {
+                    locations.Add(BattleField.Instance.BoardToWorldSpace(v));
+                }
+            }
+        }
+        return locations;
+    }
+
     private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
     {
         Vector3 startPos = moved.position;
@@ -208,110 +422,9 @@ public class CameraWrapper : MonoBehaviour
         // Snap exactly at the end
         moved.position = targetPos;
         moved.rotation = targetRot;
+        active = null;
     }
 
-    private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
-    {
-        Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
-
-        foreach (Vector3 point in points)
-        {
-            if (!IsSphereInFrustum(planes, point, radius))
-                return false;
-        }
-
-        return true;
-    }
-
-    private static bool IsSphereInFrustum(Plane[] planes, Vector3 center, float radius)
-    {
-        foreach (Plane plane in planes)
-        {
-            // Distance from sphere center to plane
-            float distance = plane.GetDistanceToPoint(center);
-
-            // If sphere is completely outside this plane
-            if (distance < radius)
-                return false;
-        }
-
-        return true;
-    }
-
-    public void FocusCamera(List<Vector3> locations)
-    {
-        if (locations == null || locations.Count == 0) return;
-        Vector3 centroid = Vector3.zero;
-        foreach (var p in locations)
-        {
-            centroid += p;
-        }
-        centroid /= locations.Count;
-
-        float maxDistToCenter = 0f;
-        foreach (var p in locations)
-        {
-            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
-        }
-
-        float halfFovRad = 60f * 0.5f * Mathf.Deg2Rad;
-        float aspect = mainCamera.aspect;
-
-        // Vertical
-        float distanceV = maxDistToCenter / Mathf.Tan(halfFovRad);
-
-        // Horizontal (since horizontal FOV is narrower)
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * aspect);
-        float distanceH = maxDistToCenter / Mathf.Tan(horizHalfFov);
-
-        float requiredDistance = Mathf.Max(distanceV, distanceH, minDistance);
-
-        float angleDeg = Random.Range(0, 360);
-        float angleRad = angleDeg * Mathf.Deg2Rad;
-
-        float radius = Random.Range(requiredDistance + 3, 12);
-        float x = Mathf.Cos(angleRad) * radius;
-        float z = Mathf.Sin(angleRad) * radius;
-
-        float yAngleDeg = Random.Range(20, 90) * Mathf.Deg2Rad;
-        float y = Mathf.Sin(yAngleDeg) * radius;
-        Vector3 targetPos = new Vector3(x, y, z) + centroid;
-        Quaternion targetRot = Quaternion.LookRotation(
-            centroid + new Vector3(0, 2, 0) - targetPos, Vector3.up);
-        StartCoroutine(LerpTransform(this.transform, targetPos, targetRot, transitionDur));
-    }
-
-    void HandleCameraWork(IResolvable r)
-    {
-        List<Vector3> locations = new List<Vector3>();
-        if (r is SimpleAction)
-        {
-            SimpleAction a = (SimpleAction)r;
-            locations.Add(BattleField.Instance.BoardToWorldSpace(a.Actor.BoardPosition));
-        }
-        if (r is Movement)
-        {
-            Movement m = (Movement)r;
-            locations.Add(BattleField.Instance.BoardToWorldSpace(m.Destination));
-        }
-        if (r is SingleTarget st)
-        {
-            locations.Add(BattleField.Instance.BoardToWorldSpace(st.Target.BoardPosition));
-        }
-        if (r is RectangleAOE)
-        {
-            
-        }
-
-        bool needsChange = !AreAllPointsInView(locations);
-
-        //if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
-        if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
-        {
-            FocusCamera(locations);
-            lastCameraChange = Time.time;
-        }
-    }
 }
 
 

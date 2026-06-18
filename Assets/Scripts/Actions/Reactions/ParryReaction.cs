@@ -9,7 +9,7 @@ public class ParryReaction : Reaction
 {
     protected IWeapon weapon;    
     public override GameObject Token => TokenManager.Instance.ParryToken;
-    public ParryReaction(IActor p, IWeapon w)
+    public ParryReaction(Actor p, IWeapon w)
     {
         Reactor = p;
         weapon = w;

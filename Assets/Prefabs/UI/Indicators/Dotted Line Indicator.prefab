@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8447277738395002554
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6658774074190420785}
+  - component: {fileID: 51902574158933766}
+  m_Layer: 0
+  m_Name: Dotted Line Indicator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6658774074190420785
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447277738395002554}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.48703, y: 0.3, z: 3.63832}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &51902574158933766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8447277738395002554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8e2ca18720bf634c82710c38bc10579, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DottedLineIndicator
+  blue: {fileID: 2100000, guid: 1cb4983ba913f0441a4e8fba661ed386, type: 2}
+  red: {fileID: 2100000, guid: 5cdaeab881dbe1943abad1f0e0ff6dd3, type: 2}
+  segmentPrefab: {fileID: 722359558593866984, guid: cf315cf448a6d414dab98c5bf8c12108, type: 3}
+  distance: 1.5
+  flowSpeed: 1.5
+  segmentsBuiltPerFrame: 8
+  verticalOffset: 0.36

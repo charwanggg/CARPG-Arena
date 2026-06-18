@@ -21,4 +21,5 @@ public interface ITargetable : IBoardEntity
     int MaxHP { get; }
     int HandleGetsHit(HitInfo hit); // returns post-mit damage;
     event System.Action<int, int, int> OnHealthChanged; // (current, prev, max)
+    event System.Action OnDeath; 
 }

@@ -46,7 +46,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 91f95e0bc816e2c4c92780ddcc4b684d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.2
+      value: 0.17
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 91f95e0bc816e2c4c92780ddcc4b684d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -83,7 +83,7 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 91f95e0bc816e2c4c92780ddcc4b684d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 69a269a9bd0b4934c9b297d20e8a05ea, type: 2}
+      objectReference: {fileID: 2100000, guid: 6b6460aee1935ed40a6b229d32647254, type: 2}
     - target: {fileID: -5754084199372789682, guid: 91f95e0bc816e2c4c92780ddcc4b684d, type: 3}
       propertyPath: m_Mesh
       value: 

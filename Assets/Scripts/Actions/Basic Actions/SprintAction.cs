@@ -15,7 +15,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public Vector2Int Destination => mhelper.Destination;
     public List<Vector2Int> path
     {
@@ -119,4 +119,5 @@ public Vector2Int PathTo(Vector2Int v)
         }
     }
 }
+
 

@@ -35,7 +35,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.AD * 1.25f;
         public Vector2Int Size => new Vector2Int(1, 5);
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -119,4 +119,5 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         }
 } 
 }
+
 

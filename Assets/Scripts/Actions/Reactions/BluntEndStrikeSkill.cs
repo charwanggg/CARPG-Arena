@@ -33,7 +33,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         }
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
-        private IActor enemyTarget;
+        private Actor enemyTarget;
         private BluntEndStrikeResolvable ba;
         internal BluntEndStrike(IWeapon wObj, BluntEndStrikeSkill skObj)
         {
@@ -89,10 +89,10 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     internal class BluntEndStrikeResolvable : IResolvable
     {
         private Hero actor;
-        private IActor enemyTarget;
+        private Actor enemyTarget;
         private BluntEndStrikeSkill skillObj;
         private IWeapon primWeapon;
-        public BluntEndStrikeResolvable(Hero a, IActor e, IWeapon p, BluntEndStrikeSkill bes)
+        public BluntEndStrikeResolvable(Hero a, Actor e, IWeapon p, BluntEndStrikeSkill bes)
         {
             actor = a;
             enemyTarget = e;
@@ -119,3 +119,4 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     }
 
 }
+

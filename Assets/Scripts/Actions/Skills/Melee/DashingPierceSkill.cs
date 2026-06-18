@@ -19,7 +19,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         return new DashingPierce(Weapon, this);
     }
 
-    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, RectangleAOE, Movement
+    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, Movement
     {
         private readonly DashingPierceSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -31,7 +31,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public Vector2Int Size => new Vector2Int(1, ((Hero)Actor).MoveSpeed * 2);
         private int damage => Weapon.ATK + ((Hero)Actor).SPD;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private int dashRange;
         private Vector2Int targetDirection;
         private Vector2Int targetSpace;
@@ -267,7 +267,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             if (hasCurrentTarget)
             {
                 targetIndicator.Show();
-                targetIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(currentTargetSpace));
+                targetIndicator.MoveIndicator(currentTargetSpace);
             }
             else
             {
@@ -339,10 +339,11 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;
-        private IActor afflictedCharacter;
+        private Actor afflictedCharacter;
         System.Action<object> buffRemover;
         public IgnoreUnits()
         {
+            Name = "Dashing Pierce";
         }
 
         public override bool isType(BuffType t)
@@ -359,7 +360,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             afflictedCharacter = c;
         }
@@ -373,4 +374,5 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

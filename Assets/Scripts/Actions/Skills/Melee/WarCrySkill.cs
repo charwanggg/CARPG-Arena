@@ -34,7 +34,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -123,13 +123,14 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             return 0f;
         }
         private int roundsRemaining;
-        private IActor buffedCharacter;
+        private Actor buffedCharacter;
         private bool isActive = false;
         public WarCryBuff()
         {
+            Name = "War Cry";
             roundsRemaining = 2;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
@@ -138,7 +139,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         public override void OnRemove()
         {
-            buffedCharacter.RemoveBuff(this);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= activateBuff;
         }
@@ -183,7 +183,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public Ghost buffedCharacterGhost;
         public WarCryInstanceBuff()
         {
-            
+            Name = "War Cry Attack Discount";
         }
         public override void OnApplyGhost(Ghost g)
         {
@@ -201,4 +201,5 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

@@ -9,7 +9,7 @@ public class ActionCountContainer : MonoBehaviour
     private int total;
     private int active;
     private int remaining;
-    private IActor AssignedCharacter;
+    private Actor AssignedCharacter;
     public void InitializeActionCountContainer(Hero c)
     {
         AssignedCharacter = c;
@@ -52,3 +52,4 @@ public class ActionCountContainer : MonoBehaviour
         }
     }
 }
+

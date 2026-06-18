@@ -19,6 +19,14 @@ public class TokenCircle : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        this.transform.position = new Vector3 (ModelContainer.position.x, this.transform.position.y, ModelContainer.position.z);
+        if (ModelContainer.gameObject.activeSelf)
+        {
+            this.transform.position = new Vector3 (ModelContainer.position.x, this.transform.position.y, ModelContainer.position.z);
+        }
+        else
+        {
+            this.gameObject.SetActive(false);
+        }
+        
     }
 }

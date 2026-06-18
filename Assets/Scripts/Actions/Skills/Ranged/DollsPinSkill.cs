@@ -34,7 +34,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.AD * 1.25f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -96,7 +96,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
                     {
                         Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                         // Apply the immobilize debuff if the target is a character
-                        if (Target is IActor character)
+                        if (Target is Actor character)
                         {
                             character.ReceiveBuff(new RoundImmobilize(1));
                         }
@@ -140,12 +140,13 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         }
         public override bool IsBuff => false;
         private int roundsRemaining;
-        private IActor appliedChar;
+        private Actor appliedChar;
         public RoundImmobilize(int roundDur)
         {
+            Name = "Immobilize";
             roundsRemaining = 1;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             appliedChar = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
@@ -171,4 +172,5 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
 

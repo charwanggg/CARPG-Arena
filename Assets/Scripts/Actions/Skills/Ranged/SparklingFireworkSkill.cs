@@ -29,7 +29,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.ATK;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         public override string Description
         {
@@ -121,4 +121,5 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

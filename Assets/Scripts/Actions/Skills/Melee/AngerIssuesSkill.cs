@@ -33,7 +33,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -101,20 +101,21 @@ public override IInputHandler GetInputHandler()
         public override bool IsBuff => true;
         private int roundsRemaining;
         private int duration;
-        private IActor buffedCharacter;
+        private Actor buffedCharacter;
         private System.Action<ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur)
         {
+            Name = "Anger Issues";
             FlatDamageBonus = flatDamageBonus;
             duration = dur;
             roundsRemaining = dur;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             OnHitEffect = (t) =>
             {
-                if (t is IActor h)
+                if (t is Actor h)
                 {
                     h.TakeDamageMitigated(FlatDamageBonus);
                 }
@@ -125,11 +126,7 @@ public override IInputHandler GetInputHandler()
         public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            if (buffedCharacter != null)
-            {
-                buffedCharacter.OnHit -= OnHitEffect;
-                buffedCharacter.RemoveBuff(this);
-            }
+            buffedCharacter.OnHit -= OnHitEffect;
             Debug.Log("Anger Issues removed.");
         }
 
@@ -153,4 +150,5 @@ public override IInputHandler GetInputHandler()
         }
     }
 }
+
 

@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class AOEHit : IHitBit
 {
-    public IActor Actor { get; set; }
+    public Actor Actor { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
     public event System.Action<Reaction> OnReactionAdded;
@@ -19,10 +19,10 @@ public class AOEHit : IHitBit
     public IWeapon Weapon { get; set; }
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
-    private Dictionary<IActor, Reaction> Reactions;
+    private Dictionary<Actor, Reaction> Reactions;
     public AOEHit()
     {
-        Reactions = new Dictionary<IActor, Reaction>();
+        Reactions = new Dictionary<Actor, Reaction>();
         _targetSpaces = new List<Vector2Int>();
     }
 
@@ -73,7 +73,7 @@ public class AOEHit : IHitBit
         OnReactionAdded?.Invoke(r);
         Reactions[r.Reactor] = r;
     }
-    public Reaction GetReactionFor(IActor r)
+    public Reaction GetReactionFor(Actor r)
     {
         Reaction outReaction;
         if (Reactions.TryGetValue(r, out outReaction))
@@ -85,7 +85,7 @@ public class AOEHit : IHitBit
             return null;
         }
     }
-    public void RemoveReaction(IActor reactor)
+    public void RemoveReaction(Actor reactor)
     {
         OnReactionRemoved?.Invoke(Reactions[reactor]);
         Reactions[reactor] = null;
@@ -97,7 +97,7 @@ public class AOEHit : IHitBit
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {
-            if (target is IActor c && c.TeamID == Actor.TeamID && !HitsAllies)
+            if (target is Actor c && c.TeamID == Actor.TeamID && !HitsAllies)
             {
                 info = "same team";
                 return;
@@ -178,3 +178,4 @@ public class AOEHit : IHitBit
         };
     }
 }
+

@@ -13,7 +13,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
     public override int TargetRange => Weapon.Range;
     public override bool IsAttack => true;
     private int AD;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public ITargetable Target { get; private set; }
     private WeaponAttack weaponAttack;
     public override string Description
@@ -84,4 +84,5 @@ public void InstantResolve()
         
     }
 }
+
 

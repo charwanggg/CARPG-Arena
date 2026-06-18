@@ -50,7 +50,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -103,7 +103,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                     {
                         heal *= 0.75f;
                     }
-                    if (Target is IActor c)
+                    if (Target is Actor c)
                     {
                         c.ReceiveHealing((int) heal);
                     }
@@ -114,7 +114,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is IActor c && c.TeamID == Actor.TeamID)
+            if (target is Actor c && c.TeamID == Actor.TeamID)
             {
                 Target = target;
             }
@@ -137,4 +137,5 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

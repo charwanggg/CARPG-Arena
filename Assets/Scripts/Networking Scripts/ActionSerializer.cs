@@ -104,7 +104,7 @@ public static class ActionSerializer
         return arr;
     }
 
-    private static int ActorDuelID(IActor c) => c is Hero h ? (int)h.DuelID : -1;
+    private static int ActorDuelID(Actor c) => c is Hero h ? (int)h.DuelID : -1;
 
     private static int TargetDuelID(ITargetable t) => t is Hero h ? (int)h.DuelID : -1;
 
@@ -130,3 +130,4 @@ public static class ActionSerializer
         return -1;
     }
 }
+

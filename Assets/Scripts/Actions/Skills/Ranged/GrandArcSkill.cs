@@ -36,7 +36,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.AD * 1.25f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -212,4 +212,5 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

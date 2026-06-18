@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +33,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 1.5f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -82,7 +83,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-                
+                Actor.FaceTransform(Target.ObjectTransform);
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -94,7 +95,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     Bleed b = new Bleed(0.05f, 2);
-                    if (Target is IActor c)
+                    if (Target is Actor c)
                     {
                         c.ReceiveBuff(b);
                     }
@@ -122,7 +123,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             return new SingleTargetInput(this);
         }
 }
-    private class Bleed : Buff, ITriggeredEvent
+    private class Bleed : Buff, ConditionTrigger
     {
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
@@ -137,47 +138,51 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
+        public Actor Actor {get; private set; }
 
+        Action durationHandler;
+        Action triggerHandler;
         public Bleed(float d, int dur)
         {
+            Name = "Bleed";
             maxHPdamage = d;
             duration = dur;
             roundsRemaining = duration;
         }
-        public override void OnApply(IActor c)
+        public override void OnApply(Actor c)
         {
             AfflictedCharacter = c;
-            c.OnTurnStart += OnTrigger;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Bleed Applied");
+            Actor = c;
+
+            durationHandler = () =>
+            {
+                roundsRemaining--;
+                if (roundsRemaining <= 0)
+                {
+                    AfflictedCharacter.RemoveBuff(this);
+                }
+            };
+
+            triggerHandler = () =>
+            {
+                DuelManager.Instance.AddTurnStartResolvable(this);
+            };
+
+            AfflictedCharacter.OnTurnStart += triggerHandler;
+            DuelManager.Instance.OnRoundEnd += durationHandler;
         }
         public override void OnRemove()
         {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            AfflictedCharacter.OnTurnStart -= OnTrigger;
+            DuelManager.Instance.OnRoundEnd -= durationHandler;
+            AfflictedCharacter.OnTurnStart -= triggerHandler;
         }
-
-        public override void OnTrigger()
-        {
-            DuelManager.Instance.QueueTurnEvent(EventCoroutine);
-        }
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            Debug.Log("Bleed Round Ticks Down");
-            if (roundsRemaining <= 0)
-            {
-                AfflictedCharacter.RemoveBuff(this);
-                Debug.Log("Bleed Removed");
-            }
-        }
-        
-        public IEnumerator EventCoroutine
+        public IEnumerator ResolveCoroutine
         {
             get
             {
                 yield return new WaitForSeconds(0.5f);
-                AfflictedCharacter.TakeDamage((int)(maxHPdamage * AfflictedCharacter.MaxHP));
+                Debug.Log("Triggered Bleed");
+                AfflictedCharacter.TakeFinalDamage((int)(maxHPdamage * AfflictedCharacter.MaxHP));
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -185,4 +190,5 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         
     }
 }
+
 

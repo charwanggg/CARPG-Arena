@@ -5,7 +5,7 @@ using System.Collections;
 
 public class WorldSpaceHealthBar : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] private Vector3 worldOffset = new Vector3(0, 2.4f, 0);
     [Header ("Big Bar")] 
     public TextMeshProUGUI nametext;
     public GameObject BigBarContainer;
@@ -14,6 +14,8 @@ public class WorldSpaceHealthBar : MonoBehaviour
     public Slider BigPoiseSlider;
     public Slider BigSTMSlider;
     public TextMeshProUGUI actionCountText;
+    public TextMeshProUGUI poiseText;
+    public TextMeshProUGUI healthText;
 
     public AnimationCurve curve;
 
@@ -23,24 +25,25 @@ public class WorldSpaceHealthBar : MonoBehaviour
     public Slider HPWhiteSlider;
     
 
-    public IActor AssignedCharacter;
-    private GameObject currCamera;
-    private float lastSetActive;
-    private CanvasGroup bigcg;
+    public Actor AssignedCharacter;
+    private RectTransform rt;
+    private PlayerCanvas playerCanvas;
     void Start()
     {
         
     }
-
-    public void Initialize(IActor c)
+    public void Initialize(Actor c, PlayerCanvas playerC)
     {
         AssignedCharacter = c;
-        bigcg = BigBarContainer.GetComponent<CanvasGroup>();
+        playerCanvas = playerC;
+        rt = GetComponent<RectTransform>();
+
         c.OnHealthChanged += (a, b, c) => UpdateSmallHPSlider();
-        c.OnHealthChanged += (a, b, c) => UpdateBigHPSlider();
-        c.OnPoiseChanged += (a) => UpdateBigPoiseSlider();
+        c.OnHealthChanged += (a, b, c) => { UpdateBigHPSlider(); healthText.text = AssignedCharacter.HP.ToString(); };
+        c.OnPoiseChanged += (a) => { UpdateBigPoiseSlider(); poiseText.text = AssignedCharacter.Poise.ToString(); }; 
         c.OnSTMChanged += (a) => UpdateBigSTMSlider();
         c.OnActionCountChanged += (before, after) => {actionCountText.text = after.ToString();};
+        
         UpdateBigHPSlider();
         UpdateSmallHPSlider();
         UpdateBigPoiseSlider();
@@ -48,33 +51,59 @@ public class WorldSpaceHealthBar : MonoBehaviour
         ToggleTo(false);
         nametext.text = c.Name;
         actionCountText.text = c.ActionCount.ToString();
+        healthText.text = AssignedCharacter.HP.ToString();
+        poiseText.text = AssignedCharacter.Poise.ToString(); 
     }
     // Update is called once per frame
     void Update()
     {
+
         //if (Time.time > lastSetActive + 2f) SetHealthBarActive(false);
-        if (currCamera == null || !currCamera.activeSelf)
+        // if (currCamera == null || !currCamera.activeSelf)
+        // {
+        //     currCamera = GameObject.FindGameObjectWithTag("PlayerCamera");
+        //     if (currCamera == null)
+        //     {
+        //         return;
+        //     }            
+        // } 
+        // this.transform.position = AssignedCharacter.ObjectTransform.position + Vector3.up * 2.4f;
+        // this.transform.forward = currCamera.transform.GetChild(0).forward;
+    }
+
+    void LateUpdate()
+    {
+        if (playerCanvas.isActiveAndEnabled)
         {
-            currCamera = GameObject.FindGameObjectWithTag("PlayerCamera");
-            if (currCamera == null)
-            {
-                return;
-            }            
-        } 
-        this.transform.position = AssignedCharacter.ObjectTransform.position + Vector3.up * 2.4f;
-        this.transform.forward = currCamera.transform.GetChild(0).forward;
+            Vector2 canvasPoint = playerCanvas.WorldToCanvasSpace(AssignedCharacter.ObjectTransform.position + worldOffset);
+            gameObject.SetActive(true);
+            rt.anchoredPosition = canvasPoint;
+        }
+        
     }
 
     public void ToggleTo(bool toggleToBig)
     {
 
+        BigBarContainer.SetActive(toggleToBig);
+        SmallBarContainer.SetActive(!toggleToBig);
+
         // if (scaleCoroutine != null)
         // {
         //     StopCoroutine(scaleCoroutine);
+        //     scaleCoroutine = null;
         // }
-        // scaleCoroutine = StartCoroutine(ScaleCoroutine(toggleToBig));
-        BigBarContainer.SetActive(toggleToBig);
-        SmallBarContainer.SetActive(!toggleToBig);
+
+        // if (toggleToBig)
+        // {
+        //     scaleCoroutine = StartCoroutine(ScaleCoroutine());
+        // }
+    }
+
+    public void Close()
+    {
+        BigBarContainer.SetActive(false);
+        SmallBarContainer.SetActive(false);
     }
 
     private Coroutine whiteBarCoroutine;
@@ -143,8 +172,6 @@ public class WorldSpaceHealthBar : MonoBehaviour
         slider.value = b;
     } 
 
-
-
     private IEnumerator LerpPrimarySlider(Slider slider)
     {
         float a = slider.value;
@@ -185,44 +212,33 @@ public class WorldSpaceHealthBar : MonoBehaviour
         whiteBarCoroutine = null;
     }
     private Coroutine scaleCoroutine;
-    private IEnumerator ScaleCoroutine(bool toggleToBig)
+
+    private IEnumerator ScaleCoroutine()
     {
-        if (toggleToBig) {
-            BigBarContainer.SetActive(true);
-            SmallBarContainer.SetActive(false);
-        } else
-        {
-            yield return new WaitForSeconds(0.1f);
-        }
-
-        Vector3 start = BigBarContainer.transform.localScale;
-        Vector3 target = toggleToBig? new Vector3(1f, 1f, 1f) : new Vector3 (0.5f, 0.5f, 0.5f);
-
-        float startAlpha = bigcg.alpha;
-        float endAlpha = toggleToBig? 1 : 0;
-
-        float t = 0;
+        Vector3 start = Vector3.one * 0.85f;
+        Vector3 target = Vector3.one;
         float elapsed = 0f;
-        float duration = toggleToBig ? 0.25f : 0.5f;
+        float duration = 0.35f;
+
+        BigBarContainer.transform.localScale = start;
         
-        while (t < duration)
+        while (elapsed < duration)
         {
-            t = curve.Evaluate(elapsed / duration);
+            float t = elapsed / duration;
+            if (curve != null)
+            {
+                t = curve.Evaluate(t);
+            }
 
             BigBarContainer.transform.localScale = Vector3.Lerp(start, target, t);
-            bigcg.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
 
             elapsed += Time.deltaTime;
             yield return null;
         }
-        BigBarContainer.transform.localScale = target;
-        bigcg.alpha = endAlpha;
 
-        if (!toggleToBig)
-        {
-            BigBarContainer.SetActive(false);
-            SmallBarContainer.SetActive(true);
-        } 
+        BigBarContainer.transform.localScale = target;
+        scaleCoroutine = null;
     }
 
 }
+

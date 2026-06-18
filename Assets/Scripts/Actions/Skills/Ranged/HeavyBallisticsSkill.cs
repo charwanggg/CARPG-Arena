@@ -32,7 +32,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.AD * 1.5f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -122,4 +122,5 @@ public override SimpleAction Copy()
         public override bool isInputComplete => true;
     }
 }
+
 

@@ -23,13 +23,11 @@ public class DotIndicator : Indicator
 
     public void MoveIndicator(Vector2Int boardPosition)
     {
-        if (Locked) return;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
     }
     
     public void MoveIndicator(Vector3 worldPosition)
     {
-        if (Locked) return;
         this.transform.position = worldPosition;
     }   
     public void SetColor(IndicatorColor color)
@@ -84,22 +82,10 @@ public class DotIndicator : Indicator
             yield return null;
         }
     }
-    public void LockSquare()
-    {
-        Locked = true;
-        StartCoroutine(LockCoroutine());
-    }
-
-    public void UnlockSquare()
-    {
-        SetColor(IndicatorColor.Blue);
-        Locked = false;
-    }
 
     public override void Reset()
     {
         base.Reset();
-        UnlockSquare();
     }
 
 }

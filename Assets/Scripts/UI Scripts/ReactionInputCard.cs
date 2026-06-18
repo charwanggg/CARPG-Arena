@@ -1,48 +1,90 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
-public class ReactionInputCard : MonoBehaviour
+public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private Transform attackContainer;
+    [SerializeField] private RectContainer attackContainer;
     [SerializeField] private Transform reactContainer;
-
+    [SerializeField] private TextMeshProUGUI text;
+    [SerializeField] private Image targetImage;
+    [SerializeField] private Color baseColor;
+    [SerializeField] private Color hoverColor;
+    [SerializeField] private Color selectedColor;
     [Header("Prefabs")]
     [SerializeField] private ReactionHitToken emptyReactSquare;
     private ReactionCanvas rc;
     private SimpleAction action;
     private PlayerController pc;
     public List<ReactionHitToken> reactHitTokens;
-    public void InitializeReactionInput(SimpleAction a, PlayerController p, ReactionCanvas r)
+    private bool isSelected;
+    private GhostState before;
+    private GhostState after;
+    private HashSet<ITargetable> affected;
+    private bool useDottedLines;
+    public void InitializeReactionInput(SimpleAction a, PlayerController p, ReactionCanvas r, GhostState be, GhostState af, SelectableButtonGroup sbg)
     {
+        base.Init(sbg);
         action = a;
         pc = p;
         rc = r;
+        before = be;
+        after = af;
         int i = 0;
         reactHitTokens = new List<ReactionHitToken>();
+        affected = new HashSet<ITargetable>();
+
+        bool isAoe = false;
         foreach (IActionBit bit in action.Bits)
         {
-            if (bit is IHitBit hb)
+            if (bit is SingleTargetHit st)
+            {
+                if (ReferenceEquals(st.Target, pc.AssignedCharacter))
+                {
+                    ReactionHitToken rht = Instantiate(emptyReactSquare, reactContainer);
+                    reactHitTokens.Add(rht);
+                    rht.Initialize(p, st, rc);
+
+                    int ind = i;
+                    st.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
+                    st.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
+                    i++;
+                }
+                affected.Add(st.Target);   
+            } 
+            else if (bit is AOEHit aoe)
             {
                 ReactionHitToken rht = Instantiate(emptyReactSquare, reactContainer);
                 
-                if (bit is AOEHit aoe && !aoe.Threatens(pc.AssignedCharacter))
+                if (!aoe.Threatens(pc.AssignedCharacter))
                 {
                     rht.isPhantom = true;
                 }
 
                 reactHitTokens.Add(rht);
-                rht.Initialize(p, hb, rc);
+                rht.Initialize(p, aoe, rc);
 
                 int ind = i;
-                hb.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
-                hb.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
+                aoe.OnReactionAdded += (a) => UpdateReactionInputBox(ind, a);
+                aoe.OnReactionRemoved += (a) => ClearReactionInputBox(ind, a);
                 i++;
+                affected.AddRange(aoe.GetAllThreatenedTargets());
+                isAoe = true;
             }
         }
-        Instantiate(action.Token, attackContainer);
+
+        useDottedLines = (!isAoe) && (before.BoardPosition == after.BoardPosition);
+
+        GameObject t = Instantiate(action.Token);
+        attackContainer.Insert(t.GetComponent<RectTransform>());
+
+        text.text = a.Name;
     }
 
     public void DeselectAll()
@@ -53,6 +95,84 @@ public class ReactionInputCard : MonoBehaviour
         }
     }
 
+    public void HandleOnSelect()
+    {
+        if (action == null) return;
+        List<Vector3> locations = CameraWrapper.GetCriticalLocations(action, false);
+        locations.Add(BattleField.Instance.BoardToWorldSpace(before.BoardPosition));
+        
+        pc.im.HideAll();
+        GhostIndicator ghostbefore =  (GhostIndicator) pc.im.GetIndicatorOfType("BeforeGhost", IndicatorType.Ghost);
+        ghostbefore.MoveIndicator(before.BoardPosition);
+        ghostbefore.Show();
+        if (before.BoardPosition != after.BoardPosition)
+        {
+            locations.Add(BattleField.Instance.BoardToWorldSpace(after.BoardPosition));
+            GhostIndicator ghostafter =  (GhostIndicator) pc.im.GetIndicatorOfType("AfterGhost", IndicatorType.Ghost);
+            ghostafter.MoveIndicator(after.BoardPosition);
+            ghostafter.Show();
+            if (action is Movement m)
+            {
+                ArrowIndicator arrow = (ArrowIndicator) pc.im.GetIndicatorOfType("Arrow", IndicatorType.Arrow);
+                arrow.Show();
+                arrow.SetMovement(m);
+            }
+        }
+
+        int i = 1;
+        foreach (ITargetable t in affected)
+        {
+            String name = $"Ring{i}";
+            
+            RingIndicator ring = (RingIndicator) pc.im.GetIndicatorOfType(name, IndicatorType.Ring);
+            ring.Show();
+            ring.SetColor(IndicatorColor.Red);
+            ring.MoveIndicator(t.BoardPosition);
+
+            if (useDottedLines)
+            {
+                name = $"Dotted{i}";
+                DottedLineIndicator dotline = (DottedLineIndicator) pc.im.GetIndicatorOfType(name, IndicatorType.DottedLine);
+                dotline.Show();
+                dotline.SetColor(IndicatorColor.Red);
+                dotline.BuildStartEnd(before.BoardPosition, t.BoardPosition);
+            }
+            i++;
+        }
+        pc.PlayerCamera.FocusCamera3(locations);
+    }
+
+    public override void SetSelected(bool selected)
+    {
+        isSelected = selected;
+        if (isSelected)
+        {
+            OnSelectEvent.Invoke();
+            HandleOnSelect();
+        }
+        UpdateVisual();
+    }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (!isSelected)
+            targetImage.color = hoverColor;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (!isSelected)
+            targetImage.color = baseColor;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        group.Select(this);
+    }
+
+    private void UpdateVisual()
+    {
+        targetImage.color = isSelected ? selectedColor : baseColor;
+    }
 
     public void UpdateReactionInputBox(int ind, Reaction r)
     {

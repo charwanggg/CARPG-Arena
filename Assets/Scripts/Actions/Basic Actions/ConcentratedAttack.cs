@@ -12,7 +12,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
     public override int STMCost => 5 + 5 * Stacks;
     public override int TargetRange => 0;
     public override bool IsAttack => false;
-    public override IActor Actor { get; }
+    public override Actor Actor { get; }
     public int Stacks => _stacks;
     private int _stacks = 1;
     public override string Description
@@ -82,6 +82,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
 
         public ConcentrationBuff(IWeapon weapon, int stacks)
         {
+            Name = "Concentration";
             remainingTurns = 2;
             hero = weapon.Owner;
             AfflictedCharacter = weapon.Owner;
@@ -92,8 +93,8 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
         Action<HitInfo> getsHitHandler;
         Action<IHitBit> buffEffectHandler;
         Action turnDurationHandler;
-        Action<IActor> concentrationLossCooldownHandler;
-        public override void OnApply(IActor c)
+        Action<Actor> concentrationLossCooldownHandler;
+        public override void OnApply(Actor c)
         {
             Debug.Log("On Apply called");
             AfflictedCharacter = c;
@@ -164,3 +165,4 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
         }
     } 
 }
+

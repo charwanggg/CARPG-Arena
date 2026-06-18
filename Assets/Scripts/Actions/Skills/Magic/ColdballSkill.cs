@@ -28,7 +28,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.AD * 1.2f;
-        public override IActor Actor { get; }
+        public override Actor Actor { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -151,7 +151,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 if (info == "hit")
                 {
                     Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
-                    if (Target is IActor tc)
+                    if (Target is Actor tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);
                     }
@@ -179,4 +179,5 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         }
 }
 }
+
 

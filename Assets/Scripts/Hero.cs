@@ -4,7 +4,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class Hero : MonoBehaviour, ICharacter, IFocusReactor
+public class Hero : Actor, IFocusReactor
 {
     /*
     Stats and Stat Set Up
@@ -12,17 +12,14 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 
     [Header("Information")]
     [SerializeField] private string _name;
-    [SerializeField] private Sprite icon;
-    [SerializeField] private WorldSpaceHealthBar worldSpaceHealthBar;
-    public Sprite Icon => icon;
     [SerializeField] private PlayerStats stats;
     [SerializeField] private int teamID;
-    public int TeamID => teamID;
+    public override int TeamID => teamID;
     public ResourceField AcField { get; private set; }
-    public int ActionCount
+    public override int ActionCount
     {
         get => AcField.Value;
-        private set => AcField.Set(value);
+        protected set => AcField.Set(value);
     }
     private int savedAC;
     [Header("Details")]
@@ -34,8 +31,6 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     [Header("Gameplay References")]
     [SerializeField] private GameObject _charSkill;
     public ICharacterSkill CharacterSkill;
-    [SerializeField] private Transform LeftHandTransform;
-    [SerializeField] private Transform RightHandTransform;
     [SerializeField] private GameObject[] GameObjectInventory;
     [Header("UI References")]
     public IWeapon[] Inventory { get; private set; }
@@ -53,54 +48,67 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     {
         return stats.Get(s);
     }
-    public int? DuelID { get; private set; }
-    public string Name
+    public override int? DuelID { get; protected set; }
+    public override string Name
     {
         get { return _name; }
         set { _name = value; }
     }
-    public int HP
+    public override int HP
     {
         get => HpField.Value;
-        private set => HpField.Set(value);
+        protected set => HpField.Set(value);
     }
-    public int MaxHP => HpField.Max;
-    public int STM
+    public override int MaxHP => HpField.Max;
+    public override int STM
     {
         get => StmField.Value;
-        private set => StmField.Set(value);
+        protected set => StmField.Set(value);
     }
-    public int MaxSTM => StmField.Max;
-    public int Poise
+    public override int MaxSTM => StmField.Max;
+    public override int Poise
     {
         get => PoiseField.Value;
-        private set => PoiseField.Set(value);
+        protected set => PoiseField.Set(value);
     }
+
+
+    [Header("Model & Animations")]
     [SerializeField] private CharacterAnimator charAnimator;
-    public CharacterAnimator CharAnimator => charAnimator;
-    public int MaxPoise => PoiseField.Max;
+    public override CharacterAnimator CharAnimator => charAnimator;
+    public override int MaxPoise => PoiseField.Max;
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
-    public Transform ObjectTransform { get => ModelObject; }
+    [SerializeField] private HeroVFX heroVFX;
+    public HeroVFX VFXController => heroVFX;
+    public override Transform ObjectTransform { get => ModelObject; }
+    public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
+    [Header("Autofilled")]
+    [SerializeField] private Sprite icon;
+    public override Sprite Icon => icon;
+    [SerializeField] private SkinnedMeshRenderer modelRenderer;
+    [SerializeField] private Transform LeftHandTransform;
+    [SerializeField] private Transform RightHandTransform;
+
     public ResourceField DodgeFocusField { get; private set; }
-    public int DodgeFocus
+    public override int DodgeFocus
     {
         get => DodgeFocusField.Value;
-        private set => DodgeFocusField.Set(value);
+        protected set => DodgeFocusField.Set(value);
     }
     public ResourceField BlockFocusField { get; private set; }
-    public int BlockFocus
+    public override int BlockFocus
     {
         get => BlockFocusField.Value;
-        private set => BlockFocusField.Set(value);
+        protected set => BlockFocusField.Set(value);
     }
     public ResourceField ParryFocusField { get; private set; }
-    public int ParryFocus
+    public override int ParryFocus
     {
         get => ParryFocusField.Value;
-        private set => ParryFocusField.Set(value);
+        protected set => ParryFocusField.Set(value);
     }
-    public bool canReact
+    public override bool canReact
     {
         get
         {
@@ -112,7 +120,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
             return true;
         }
     }
-    public bool canMove
+    public override bool canMove
     {
         get
         {
@@ -127,7 +135,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         }
     }
     private DuelManager dm;
-    public Ghost ghost { get; private set; }
+    public override Ghost ghost { get; protected set; }
     // Phase 6 authority gate. true on host for all 4 heroes; false on guest for all 4.
     // NetworkSession sets this at match-ready. Default true so offline / single-player
     // play is unaffected.
@@ -136,30 +144,35 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 
     public void Awake()
     {
-        int maxHP = 100 + 5 * VIT;
+        int maxHP = 50 + 10 * VIT;
         int maxSTM = 75 + 5 * END;
         int maxPoise = 35 + 3 * RES;
 
         HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = AuthGate };
         StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = AuthGate };
         PoiseField = new ResourceField(maxPoise, 0, maxPoise) { IsAuthoritative = AuthGate };
-        AcField = new ResourceField(0, 0, 12) { IsAuthoritative = AuthGate };
+        AcField = new ResourceField(0, 0, 9) { IsAuthoritative = AuthGate };
         DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = AuthGate };
-        BlockFocusField = new ResourceField(DFS / 5) { IsAuthoritative = AuthGate };
+        BlockFocusField = new ResourceField(2 * (DFS / 5)) { IsAuthoritative = AuthGate };
         ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = AuthGate };
 
         // Adapt the unified ResourceField.OnChanged surface back to the existing
         // per-stat events so subscribers (UI, ghost, network listeners) keep their
         // current contracts. The deepening is internal; the external event API
-        // is unchanged.
+        // is unchanged. Exhaust-on-zero and death are routed through here so they
+        // fire for both authoritative damage and incoming network deltas on guest.
         HpField.OnChanged += (prev, curr) =>
         {
             OnHealthChanged?.Invoke(curr, prev, HpField.Max);
-            if (curr <= 0) Die();
+            if (curr <= 0) HandleDeath();
         };
         StmField.OnChanged += (prev, curr) => OnSTMChanged?.Invoke(curr - prev);
         PoiseField.OnChanged += (prev, curr) => OnPoiseChanged?.Invoke(curr - prev);
-        AcField.OnChanged += (prev, curr) => OnActionCountChanged?.Invoke(prev, curr);
+        AcField.OnChanged += (prev, curr) =>
+        {
+            OnActionCountChanged?.Invoke(prev, curr);
+            if (curr == 0 && !Exhausted) dm.ExhaustPlayer(this);
+        };
         BlockFocusField.OnChanged += (prev, curr) => OnBlockFocusChanged?.Invoke(curr);
         DodgeFocusField.OnChanged += (prev, curr) => OnDodgeFocusChanged?.Invoke(curr);
         ParryFocusField.OnChanged += (prev, curr) => OnParryFocusChanged?.Invoke(curr);
@@ -172,7 +185,10 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 
         _buffs = new List<Buff>();
 
-        worldSpaceHealthBar.Initialize(this);
+        LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
+        RightHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.R");
+
+        modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
 
     // Phase 6 entrypoint: write authoritative state from a network delta without
@@ -198,8 +214,8 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         }
     }
     private List<Buff> _buffs;
-    public IReadOnlyList<Buff> Buffs => _buffs;
-    public int MoveSpeed
+    public override IReadOnlyList<Buff> Buffs => _buffs;
+    public override int MoveSpeed
     {
         get
         {
@@ -210,10 +226,6 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
             {
                 flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
                 msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
-                if (b.isType(BuffType.MoveSpeedPercent) || b.isType(BuffType.MoveSpeedInt))
-                {
-                    b.OnTrigger();
-                }
             }
 
             int ms = ((int) (((float)baseMS) * msPercent)) + flatMS;
@@ -221,17 +233,20 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         }
     }
 
+    public override bool IsDead {get; protected set;} = false;
+
+    public override bool Exhausted {get; protected set;} = false;
     //COSMETIC
     private StunParticles stunParticles;
-    private DashParticles dashParticles;
+
 
     /*BOARD*/
-    public Vector2Int BoardPosition { get; private set; }
-    public bool IsObstacleTo(IBoardEntity b)
+    public override Vector2Int BoardPosition { get; protected set; }
+    public override bool IsObstacleTo(IBoardEntity b)
     {
         return true;
     }
-    public bool IsGhosted
+    public override bool IsGhosted
     {
         get
         {
@@ -245,33 +260,30 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
             return false;
         }
     }
-    public void Spawn(Vector2Int boardLoc)
+    public override void Spawn(Vector2Int boardLoc)
     {
-        if (BoardPosition != null)
+        if (BoardPosition != null && BattleField.Instance.SpaceAt(boardLoc) != null)
         {
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = null;
         }
         BoardPosition = boardLoc;
-        BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
-        ObjectTransform.transform.position = BattleField.BoardToWorldSpace(boardLoc);
+        BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
+
+        ObjectTransform.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
 
         ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
         ghost.UpdateGhost(this);
         ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
-            ActionCount = ghost.ActionCount; 
-            if (ActionCount == 0)
-            {
-                dm.PlayerEndsRound(this);
-            }
+            ActionCount = ghost.ActionCount;
         };
-        
+
         stunParticles = Instantiate(TokenManager.Instance.StunVFX, this.ObjectTransform);
         stunParticles.transform.position = this.ObjectTransform.position + new Vector3(0, 3, 0);
         stunParticles.gameObject.SetActive(false);
-        
+
         OnRoundStart += (a) => ResetActionCount();
-        
+
         if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
         ObjectTransform.rotation = Quaternion.LookRotation(ClosestEnemyDir()) * Quaternion.Euler(0, -90f, 0);
 
@@ -284,9 +296,28 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         {
             FaceClosestEnemy();
         };
+
+        this.GetComponentInChildren<TokenCircle>().Initialize(TeamID);
+
+        declaredTurn = new List<SimpleAction>();
     }
 
-    public void MoveTo(Vector2Int boardLoc, out string info)
+    public override void AssignDuelID(int id)
+    {
+        DuelID = id;
+    }
+    public void AssignTeamID(int id)
+    {
+        teamID = id;
+    }
+    public void AssignHuskData(HuskData huskData)
+    {
+        _name = huskData.name;
+        ModelRenderer.material = huskData.material;
+        icon = huskData.Icon;
+    }
+
+    public override void MoveTo(Vector2Int boardLoc, out string info)
     {
         if (!IsAuthoritative)
         {
@@ -299,6 +330,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
             info = "fail";
             return;
         }
+
         if (BattleField.Instance.WithinBounds(boardLoc))
         {
             WritePosition(boardLoc);
@@ -326,14 +358,14 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
 
     private void WritePosition(Vector2Int boardLoc)
     {
-        if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == this)
+        if (ReferenceEquals(BattleField.Instance.SpaceAt(BoardPosition).onThisSpace, this))
         {
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = null;
+            BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         }
         BoardPosition = boardLoc;
-        if (BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace == null)
+        if (BattleField.Instance.SpaceAt(boardLoc).onThisSpace == null)
         {
-            BattleField.Instance.Board[BoardPosition.x, BoardPosition.y].onThisSpace = this;
+            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
         }
     }
     public enum Direction
@@ -372,65 +404,63 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     /*EVENTS*/
 
     //Gameplay
-    public event System.Action<int, int, int> OnHealthChanged; // (current, max)
-    public event System.Action<int, int> OnActionCountChanged; // (before, after)
-    public event System.Action<int> OnSTMChanged;
-    public event System.Action<int> OnRoundStart;
-    public event System.Action<int> OnRoundEnd;
-    public event System.Action OnTurnEnd;
-    public event System.Action OnTurnStart;
-    public event System.Action<int> OnPoiseChanged;
-    public event System.Action<ITargetable> OnHit;
-    public event System.Action OnBlock; 
-    public event System.Action OnDodge;
-    public event System.Action OnParry;
-    public event System.Action<int> OnBlockFocusChanged; //returns focus post
-    public event System.Action<int> OnDodgeFocusChanged;
-    public event System.Action<int> OnParryFocusChanged;
+    public override event System.Action<int, int, int> OnHealthChanged; // (current, max)
+    public override event System.Action<int, int> OnActionCountChanged; // (before, after)
+    public override event System.Action<int> OnSTMChanged;
+    public override event System.Action<int> OnTakeDamage;
+    public override event System.Action<int> OnPoiseChanged;
+    public override event System.Action<HitInfo> OnGetsHit;
+    public override event System.Action OnDeath;
+    public override event System.Action<int> OnBlockFocusChanged; //returns focus post
+    public override event System.Action<int> OnDodgeFocusChanged;
+    public override event System.Action<int> OnParryFocusChanged;
 
     //Player Input
-    public event System.Action<List<IAction>> OnDeclareTurn;
-    public event System.Action<List<IReaction>> OnDeclareReaction;
+    public override event System.Action<List<SimpleAction>> OnDeclareTurn;
+    public override event System.Action<List<Reaction>> OnDeclareReaction;
     public event System.Action OnTurnPrompt;
-    public event System.Action<List<IAction>> OnReactionPrompt;
-    public event System.Action<IAction> OnAddAction;
-    public event System.Action<IAction> OnRemoveAction;
-    public event System.Action<IAction> OnHoverAction;
-    public void StartTurn()
+    public event System.Action<List<SimpleAction>> OnReactionPrompt;
+    public event System.Action<SimpleAction> OnAddAction;
+    public event System.Action<SimpleAction> OnRemoveAction;
+
+    public override void StartTurn()
     {
-        OnTurnStart?.Invoke();
+        base.StartTurn();
     }
-    public void EndTurn()
+    public override void EndTurn()
     {
-        OnTurnEnd?.Invoke();
+        base.EndTurn();
     }
-    public void EndDeclaration(List<IAction> l)
+    public void EndDeclaration(List<SimpleAction> l)
     {
         OnDeclareTurn?.Invoke(l);
-        CurrState = PCState.Waiting; 
+        CurrState = PCState.Waiting;
     }
     public void EndReactionDeclaration()
     {
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
-        if (ActionCount == 0)
-        {
-            dm.PlayerEndsRound(this);
-        }
         ghost.SetGhostActive(false);
     }
-    public void StartRound(int roundNum)
+    public override void StartRound(int roundNum)
     {
-        OnRoundStart?.Invoke(roundNum);
+        Exhausted = false;
+        base.StartRound(roundNum);
     }
 
-    public void EndRound(int roundNum)
+    public override void EndRound(int roundNum)
     {
-        OnRoundEnd?.Invoke(roundNum);
+        base.EndRound(roundNum);
     }
 
-    public void ReceiveHealing(int healAmount)
+    public override void Exhaust()
     {
+        Exhausted = true;
+    }
+
+    public override void ReceiveHealing(int healAmount)
+    {
+        if (IsDead) return;
         float healingMultiplier = 1f;
         foreach (Buff b in Buffs)
         {
@@ -450,30 +480,32 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 
-    public void RestorePoise(int p)
+    public override void RestorePoise(int p)
     {
         Poise += p;
     }
-    
-    public int HandleGetsHit(HitInfo hit)
+
+    public override int HandleGetsHit(HitInfo hit)
     {
         float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-        if (hit.Reaction != null && hit.Reaction.DMGmult != 1) 
+        if (hit.Reaction != null && hit.Reaction.TrueMultiplier != 1)
         {
-            DMGMult = (hit.Reaction != null) ? hit.Reaction.DMGmult : 1f;
-        } 
+            DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
+        }
         else
         {
             DMGMult = Mathf.Clamp(1 - ((hit.Reaction != null) ? hit.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
         }
-        
+
+        OnGetsHit?.Invoke(hit);
+
         float actualDMGMult = DMGMult * (1 - hit.NegationPen);
         int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
 
         TakePoiseDamage(finalDamage);
-        TakeDamage(finalDamage);
+        TakeFinalDamage(finalDamage);
 
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
         if (hit.Reaction == null)
@@ -481,7 +513,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
             if (finalDamage > 0.25f)
             {
                 charAnimator.Animator.SetTrigger("HitLight");
-            } 
+            }
             else if (finalDamage > 0.01f)
             {
                 charAnimator.Animator.SetTrigger("HitHeavy");
@@ -490,163 +522,94 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         return finalDamage;
     }
 
-    public int TakeDamage(int damage)
+    public override int TakeFinalDamage(int damage)
     {
         HP -= damage;
-        DamagePopUpManager.Instance.DisplayPopUp("" + (int)damage, 2f, ObjectTransform.position + Vector3.up * 3f);
-        // Death is triggered by HpField.OnChanged when curr <= 0 so both authoritative
-        // damage and incoming NetStateDelta(HP=0) on guest converge to the same path.
+        DuelManager.Instance.CharacterTakesDamage(this, damage);
+        OnTakeDamage?.Invoke(damage);
+        // Death is triggered by HpField.OnChanged -> HandleDeath when curr <= 0, so both
+        // authoritative damage and an incoming NetStateDelta(HP=0) on guest converge to
+        // the same death path.
         return damage;
     }
 
-    public int TakeDamageMitigated(int damage)
+    public override int TakeDamageMitigated(int damage)
     {
         float fdmg = damage;
         float postMit = fdmg * (1 - DMGnegation);
-        TakeDamage((int)postMit);
+        TakeFinalDamage((int)postMit);
         return (int)postMit;
     }
 
-    private bool isDead;
-    public void Die()
-    {
-        if (isDead) return;
-        isDead = true;
-        Destroy(this.gameObject);
-    }
-
-    public int TakePoiseDamage(int postMit)
+    public override int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;
         return postMit;
     }
-    public int ConsumeSTM(int amount)
+    public override int ConsumeSTM(int amount)
     {
         STM -= amount;
         return STM;
     }
 
+    private void HandleDeath()
+    {
+        if (IsDead) return;
+        IsDead = true;
+        DuelManager.Instance.AddEventQueue(new HeroDeath(this));
+    }
+
     /*ACTIONS*/
     public PCState CurrState { get; private set; }
-    public bool isReacting { get; private set; }
     private List<IHitBit> toReact;
-    private List<IAction> toReactTurn;
-    private List<IAction> declaredTurn;
-    public IReadOnlyList<IAction> DeclaredTurn => declaredTurn;
+    private List<SimpleAction> toReactTurn;
+    private List<SimpleAction> declaredTurn;
+    public IReadOnlyList<SimpleAction> DeclaredTurn => declaredTurn;
+    private List<Reaction> declaredReactions;
+    public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     private int currReacting;
-    public IAction HoveredAction {get; private set;}
-    public void PromptTurn()
+    public override void PromptTurn()
     {
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
-        declaredTurn = new List<IAction>();
+        declaredTurn = new List<SimpleAction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
-        
-        Debug.Log(Name + " is Acting");
-        StartTurn();
-    }
-    public IAction HoverAction(IAction a)
-    {
-        int i = DeclaredTurn.Count - 1;
-        if (i >= 0)
-        {
-            if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
-            {
-                Debug.Log("Previous Action forces Turn End");
-                return null;
-            }
-            if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
-            {
-                Debug.Log("PREV IS JUMP");
-                if (a is MoveAction) {
-                    RefundAction(i); 
-                    return HoverAction(new JumpMoveAction(this));
-                }
-                if (a is SprintAction) {RefundAction(i); return HoverAction(new JumpSprintAction(this));}
-                // if (ID == 0) {RefundAction(i); return HoverAction(3);}
-                // if (ID == 1) {RefundAction(i); return HoverAction(4);}   
-            }   
-        }
-        
-        if (a is Movement ma) 
-        {
-            ghost.SetMovement(ma);
-        }
-        HoveredAction = a;
-        OnHoverAction?.Invoke(a);
-        return HoveredAction;
-    }
-    public IAction HoverAction(int ID)
-    {
-        // IAction a = GetActionByID(ID);
-        // int i = DeclaredTurn.Count - 1;
-        // if (i >= 0)
-        // {
-        //     if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
-        //     {
-        //         Debug.Log("Previous Action forces Turn End");
-        //         return null;
-        //     }
-        //     if (DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is JumpAction)
-        //     {
-        //         if (ID == 0) {RefundAction(i); return HoverAction(3);}
-        //         if (ID == 1) {RefundAction(i); return HoverAction(4);}   
-        //     }   
-        // }
-        
-        // if (a is Movement ma) 
-        // {
-        //     ghost.SetMovement(ma);
-        // }
-        // HoveredAction = a;
-        // lastHoveredActionID = ID;
-        // return HoveredAction;
-        return null;
     }
 
-    public void CancelHoverAction()
-    {
-        HoveredAction = null;
-    }
-    public void LockInHoveredAction()
+    public void DeclareAction(SimpleAction action)
     {
         if (CurrState == PCState.Acting)
         {
-            bool success = ghost.TryPerformAction(HoveredAction);
+            int i = DeclaredTurn.Count - 1;
+            if (i >= 0 && DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
+            {
+                Debug.Log("Previous Action forces Turn End");
+                return;
+            }
+
+            bool success = ghost.TryPerformAction(action);
 
             if (success)
             {
-                OnAddAction?.Invoke(HoveredAction);
-                declaredTurn.Add(HoveredAction);
-                HoverAction(HoveredAction.Copy());
-                if (HoveredAction is Movement m)
-                {
-                    foreach (Vector2Int v in m.path)
-                    {
-                        Debug.Log("NEW ACTION path: " + v); 
-                    }
-                }
-            } 
+                OnAddAction?.Invoke(action);
+                declaredTurn.Add(action);
+            }
             else
             {
                 Debug.Log("Action Count or STM insufficient");
             }
         }
-        else
-        {
-            Debug.Log("Not your turn");
-        }
     }
 
-    public void ReceiveBuff(Buff b)
+    public override void ReceiveBuff(Buff b)
     {
         if (!IsAuthoritative) return;  // Guest receives buffs via NetBuffEvent → ApplyAuthoritativeBuffApply.
         ApplyBuffInternal(b);
         BroadcastBuffIfHost(b, isApply: true);
     }
 
-    public void RemoveBuff(Buff b)
+    public override void RemoveBuff(Buff b)
     {
         if (!IsAuthoritative) return;
         if (b.isRemoveable)
@@ -694,6 +657,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     {
         _buffs.Add(b);
         b.OnApply(this);
+        DuelManager.Instance.CharacterReceivesStatus(this, b);
     }
 
     private void RemoveBuffInternal(Buff b)
@@ -701,39 +665,59 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         _buffs.Remove(b);
         b.OnRemove();
     }
+
+    public void RemoveAllBuffs()
+    {
+        foreach (Buff b in Buffs)
+        {
+            b.OnRemove();
+        }
+        _buffs.Clear();
+    }
     public void RefundAction(int i)
     {
         if (i < declaredTurn.Count && i >= 0)
         {
-           
-            IAction action = declaredTurn.ElementAt(i);
+
+            SimpleAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
             Debug.Log("REFUND CALLED " + declaredTurn.Count + " actions remain.");
-            
-        }
-        else
-        {
-            // Debug.Log("Action out of bounds.");
+
         }
     }
 
-    public IAction GetCharacterSkillAction(int ID)
+    public Reaction RefundReaction() {
+        if (declaredReactions.Count > 0)
+        {
+            Reaction reaction = declaredReactions.Last();
+            reaction.CancelReaction();
+            Debug.Log("Refunding " + reaction.Name);
+            declaredReactions.RemoveAt(declaredReactions.Count - 1);
+            ghost.RestoreToLast();
+            Debug.Log("REFUND REACTION CALLED " + declaredReactions.Count + " reactions remain.");
+            return reaction;
+        }
+        return null;
+    }
+
+
+    public SimpleAction GetCharacterSkillAction(int ID)
     {
         return CharacterSkill.GetSkillAction(ID, this);
     }
 
-    public IReaction GetReactionByID(int ID)
+    public Reaction GetReactionByID(int ID)
     {
         int skillID = ID % 10;
         int wID = ID / 10 - 1;
         IWeapon weapon = Inventory[wID];
         return weapon.GetReaction(skillID);
     }
-    public IAction GetBasicAction(int ID)
+    public SimpleAction GetBasicAction(int ID)
     {
-        IAction ret;
+        SimpleAction ret;
         switch (ID)
         {
             case 0: ret = new MoveAction(this); break; // MOVE ACTION
@@ -741,26 +725,26 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
             case 2: ret = new JumpAction(this); break;
             case 3: ret = new JumpMoveAction(this); break;
             case 4: ret = new JumpSprintAction(this); break;
-            case 5: ret = new SaveAction(this); break; 
+            case 5: ret = new SaveAction(this); break;
             default: ret = new SaveAction(this); break;
         }
         return ret;
     }
 
-    public IEnumerable<IAction> GetAvailableActions()
+    public override IEnumerable<SimpleAction> GetAvailableActions()
     {
-        List<IAction> actions = new List<IAction>();
+        List<SimpleAction> actions = new List<SimpleAction>();
         return actions;
     }
     public void SendTurnToDM()
     {
-        List<IAction> sentTurn = new List<IAction>();
-        foreach (IAction a in declaredTurn)
+        List<SimpleAction> sentTurn = new List<SimpleAction>();
+        foreach (SimpleAction a in declaredTurn)
         {
             sentTurn.Add(a);
         }
-        declaredTurn = new List<IAction>();
-
+        declaredTurn = new List<SimpleAction>();
+        EndDeclaration(sentTurn);
         // Route through NetworkSession when networked. Offline call falls through to DuelManager directly.
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
         {
@@ -768,22 +752,19 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         }
         else
         {
-            dm.LockInTurn(sentTurn, (int)DuelID);
+            dm.LockInTurn(sentTurn, ghost.GetGhostStates(), (int)DuelID);
         }
-
-        EndDeclaration(sentTurn);
-
         ghost.SetGhostActive(false);
     }
 
     //REACTIONS
-    public void PromptReaction(List<IHitBit> toR, List<IAction> turn)
+    public override void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
     {
         OnReactionPrompt?.Invoke(turn);
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;
         toReactTurn = turn;
-        isReacting = true;
+        declaredReactions = new List<Reaction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
         currReacting = 0;
@@ -793,78 +774,31 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     {
         currReacting += delta;
     }
-    public IReaction DeclareReaction(IHitBit currHB, int ID)
+
+    public void DeclareReaction(IHitBit currHB, Reaction reaction)
     {
-        IReaction ret = GetReactionByID(ID);
-        bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
+        Reaction prevReaction = currHB.GetReactionFor(this);
+        if (prevReaction != null)
+        {
+            return;
+        }
+        bool success = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
+        Debug.Log("REACTION SUCCESS: " + success);
         if (success)
         {
-            ghost.ActionCount -= ret.ActionCost;
-            if (currReacting < toReact.Count)
-            {
-                currReacting++;
-            }
-            return ret;
-        }
-        else
-        {
-            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
-            return null;
-        }
-    }
-    
-    public IReaction DeclareReaction(int ID)
-    {
-        IReaction ret = GetReactionByID(ID);
-        
-        IHitBit currHB = toReact.ElementAt(currReacting);
-        bool success = ret.ActivateReaction(currHB, toReactTurn, toReact);
-
-        if (success)
-        {
-            ghost.ActionCount -= ret.ActionCost;
-            if (currReacting < toReact.Count)
-            {
-                currReacting++;
-            }
-            return ret;
-        }
-        else
-        {
-            Debug.Log($"Could not declare {ret.GetType().Name} (insufficient Focus)");
-            return null;
+            declaredReactions.Add(reaction);
         }
     }
 
-    public int GetReactionFocusCost(IHitBit currHB) => FocusEconomy.CostOf(currHB);
-
-    public void RemoveAllDeclaredReactions()
-    {
-        // if (toReact != null)
-        //     toReact = null;
-        // if (toReactTurn != null)
-        //     toReactTurn = null;
-        // currReacting = 0;
-        // isReacting = false;
-        // OnDeclareReaction?.Invoke(new List<IReaction>());
-        foreach (IHitBit hb in toReact)
-        {
-            
-        }
-    }
-
-    public void Airborne()
+    public override void Airborne()
     {
         if (toReact != null)
         {
             foreach (IHitBit hitBit in toReact)
             {
-                hitBit.SetReaction(null);
+                hitBit.RemoveReaction(this);
             }
         }
-        
-        RemoveAllDeclaredReactions();
-        EndReactionDeclaration();
     }
 
     public void InitializeInventory(List<IWeapon> weapons)
@@ -887,29 +821,6 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         };
     }
 
-    // private void UpdateInventory()
-    // {
-    //     int maxInventorySpace = 2 + END / 5;
-    //     // if (gameObjectInventory.Length > maxInventorySpace)
-    //     // {
-    //     //     GameObject[] newWeaponGameObjects = new GameObject[maxInventorySpace];
-    //     //     Array.Copy(gameObjectInventory, newWeaponGameObjects, maxInventorySpace);
-    //     //     gameObjectInventory = newWeaponGameObjects;
-    //     // }
-    //     Inventory = new IWeapon[maxInventorySpace];
-    //     for (int i = 0; i < Mathf.Min(maxInventorySpace, GameObjectInventory.Length); i++)
-    //     {
-    //         IWeapon w = GameObjectInventory[i].GetComponent<IWeapon>();
-    //         w.AssignPlayer(this);
-    //         Inventory[i] = w;
-    //     }
-    //     for (int i = 0; i < 2; i++)
-    //     {
-    //         IWeapon w = GameObjectInventory[i].GetComponent<IWeapon>();
-    //         w.EquipTo(this, i == 0 ? RightHandTransform : LeftHandTransform);
-    //     }
-    // }
-
     private void GainWeapon(IWeapon w)
     {
         for (int i = 0; i < Inventory.Length; i++)
@@ -921,54 +832,35 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         }
     }
 
-    public void ChangeActionCount(int a)
+    public override void ChangeActionCount(int a)
     {
+        if (Exhausted) return;
         ActionCount += a;
-        if (ActionCount == 0)
-        {
-            dm.PlayerEndsRound(this);
-        }
     }
 
-    public void Stun(int a) { 
+    public override void Stun(int a) {
         stunParticles.PlayFor(a);
         ChangeActionCount(-a);
     }
-    
-    public void ResetActionCount()
+
+    public override void ResetActionCount()
     {
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
         ghost.UpdateGhost(this);
     }
 
-    public void SaveActionCount()
+    public override void SaveActionCount()
     {
         savedAC = Mathf.Clamp(ActionCount, 0, 3);
         ActionCount = 0;
         ghost.UpdateGhost(this);
     }
-    public void AssignDuelID(int id)
-    {
-        DuelID = id;
-    }
-    public void HandleOnHit(ITargetable target)
-    {
-        OnHit?.Invoke(target);
-    }
 
-    public void HandleOnBeforeHit(IHitBit hb)
+    public void ConsumeFocus(FocusType type, int cost)
     {
-        OnBeforeHit?.Invoke(hb);
-    }
-
-    public void HandleBeforeAction(SimpleAction action)
-    {
-        OnBeforeAction?.Invoke(action);
-    }
-
-    public void HandleAfterAction(SimpleAction action)
-    {
-        OnAfterAction?.Invoke(action);
+        if (type == FocusType.Block) BlockFocus -= cost;
+        if (type == FocusType.Dodge) DodgeFocus -= cost;
+        if (type == FocusType.Parry) ParryFocus -= cost;
     }
 
     // Network-side entry: invoked on guest when a NetAnimationTrigger arrives, so the
@@ -992,27 +884,6 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && DuelID.HasValue)
             NetworkSession.Instance.BroadcastAnimationTrigger((int)DuelID, triggerName);
     }
-    public void ConsumeFocus(FocusType type, int cost)
-    {
-        if (type == FocusType.Block) BlockFocus -= cost;
-        if (type == FocusType.Dodge) DodgeFocus -= cost;
-        if (type == FocusType.Parry) ParryFocus -= cost;
-    }
-
-    public void HandleOnBlock()
-    {
-        OnBlock?.Invoke();
-    }
-
-    public void HandleOnDodge()
-    {
-        OnDodge?.Invoke();
-    }
-
-    public void HandleOnParry()
-    {
-        OnParry?.Invoke();
-    }
 
     private Vector3 ClosestEnemyDir()
     {
@@ -1031,7 +902,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
                 }
             }
         }
-    
+
         Vector3 dir = closest.ObjectTransform.position - ObjectTransform.position;
         dir.y = 0f;
         return dir;
@@ -1047,10 +918,20 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         currRotation = StartCoroutine(RotateTowardsDirection(dir));
     }
 
-    public void FaceTransform(Transform t)
+    public override void FaceTransform(Transform t)
     {
         Vector3 dir = t.position - ObjectTransform.position;
         dir.y = 0f;
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
+    public void FaceDirection(Vector2Int direction)
+    {
+        Vector3 dir = BattleField.Instance.BoardToWorldDirection(direction);
         if (currRotation != null)
         {
             StopCoroutine(currRotation);
@@ -1062,7 +943,7 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
     {
         Vector3 dir = ClosestEnemyDir();
         ObjectTransform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0, -90f, 0);
-    }    
+    }
 
     private float rotateSpeed = 360f;
     private IEnumerator RotateTowardsDirection(Vector3 direction)
@@ -1083,7 +964,45 @@ public class Hero : MonoBehaviour, ICharacter, IFocusReactor
         ObjectTransform.rotation = targetRot;
     }
 
+    internal class HeroDeath : IResolvable
+    {
+        private Hero hero;
+        public HeroDeath(Hero h)
+        {
+            hero = h;
+        }
+        public IEnumerator ResolveCoroutine
+        {
+            get {
+                hero.VFXController.Dissolve(2f);
+                hero.RemoveAllBuffs();
+                yield return new WaitForSeconds(2f);
+                DuelManager.Instance.RemoveCharacterFromPlay(hero);
+                hero.OnDeath.Invoke();
+                hero.ObjectTransform.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    public static Transform FindChildRecursive(Transform parent, string targetName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == targetName)
+                return child;
+
+            Transform found = FindChildRecursive(child, targetName);
+
+            if (found != null)
+                return found;
+        }
+
+        return null;
+    }
+
 }
+
+
 
 public enum PCState
 {
