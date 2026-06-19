@@ -297,28 +297,20 @@ networking or cleanliness):
 
 ## 4. Test infrastructure
 
-EditMode tests covering the refactors (Phase 1–3 surface). All 30 tests pass.
+> **Status (2026-06-18): NOT IMPLEMENTED on this branch.** The EditMode test
+> suite described in the original plan was never committed — there is no
+> `Assets/Tests` folder, no `*Tests.cs`, no EditMode asmdef, and no `TESTING.md`
+> in this repo. Treat the merge as having **no automated test coverage**; the
+> verification below is manual only. (The previous "30 tests pass" table has
+> been removed as inaccurate.)
 
-| File | Coverage |
-|---|---|
-| `NetworkSessionTests.cs` | `TeamForDuelID` convention |
-| `SkillRegistryTests.cs` | Flat-layout IDs, weapon-type pool lookup, out-of-range/unknown handling |
-| `BuffRegistryTests.cs` | Stable IDs, alphabetical ordering, inverse round-trip |
-| `NetMessageRoundtripTests.cs` | `NetWelcome` + `NetSkillLoadout` serialize/deserialize, including null array → empty array tolerance |
-| `ResourceFieldTests.cs` | Clamp, event firing, authority gate, `ApplyAuthoritativeDelta`, `SetMaxAndRefill` |
-| `FocusEconomyTests.cs` | Cost-of-hit rule, pool selection, `CanAfford` / `TryCharge` success+failure paths, `TryChargeForHit` |
-
-**Assembly layout (the fix that ate half a session).** Tests needed
-`Assembly-CSharp` access. String reference `"Assembly-CSharp"` in the test
-asmdef did not resolve in Unity 6.0.58f2, so the project gained a runtime
-asmdef:
+**Assembly layout.** The project gained one runtime asmdef that DOES exist on
+this branch:
 - `Assets/Scripts/CARPG.Runtime.asmdef` — wraps all game code with explicit
   package references (Networking.Transport, Collections, Mathematics,
   VisualScripting.{Core,Flow,State}, InputSystem, TextMeshPro, Timeline,
   VisualEffectGraph.Runtime, AI.Navigation, UnityEngine.UI).
-- `Assets/Tests/EditMode/CARPG.EditModeTests.asmdef` — references
-  `CARPG.Runtime`, sets `overrideReferences: true` to honor the explicit
-  `nunit.framework.dll` precompiled ref.
+- (The companion EditMode test asmdef from the plan was not committed.)
 
 Three stray unused `using` statements were removed during the asmdef
 conversion (they compiled implicitly under loose `Assembly-CSharp` but would
@@ -327,8 +319,9 @@ have failed under a strict runtime asmdef):
 - `using NUnit.Framework;` in `UI Scripts/SkillCard.cs`
 - `using NUnit.Framework;` in `UI Scripts/SlidingCanvas.cs`
 
-`TESTING.md` at the repo root documents the EditMode test runner workflow,
-the per-phase manual smoke tests, and firewall caveats.
+(An earlier draft referenced a `TESTING.md` at the repo root documenting the
+test runner workflow and per-phase smoke tests; that file was not committed to
+this branch.)
 
 ---
 
@@ -352,14 +345,6 @@ Assets/Scripts/Networking Scripts/NetMessages/NetPositionDelta.cs
 Assets/Scripts/Networking Scripts/NetMessages/NetBuffEvent.cs
 Assets/Scripts/Networking Scripts/NetMessages/NetStateHash.cs
 Assets/Scripts/Networking Scripts/NetMessages/NetAnimationTrigger.cs
-Assets/Tests/EditMode/CARPG.EditModeTests.asmdef
-Assets/Tests/EditMode/NetworkSessionTests.cs
-Assets/Tests/EditMode/SkillRegistryTests.cs
-Assets/Tests/EditMode/BuffRegistryTests.cs
-Assets/Tests/EditMode/NetMessageRoundtripTests.cs
-Assets/Tests/EditMode/ResourceFieldTests.cs
-Assets/Tests/EditMode/FocusEconomyTests.cs
-TESTING.md
 NETWORKING_SUMMARY.md  (this file)
 ```
 

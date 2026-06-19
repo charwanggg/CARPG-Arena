@@ -38,7 +38,7 @@ code work to be online-playable:
 | Buff add/remove events broadcast & apply (type-only blob) | ✅ |
 | End-of-resolve state hash with `DESYNC` console error on mismatch | ✅ |
 | Animation-trigger broadcast helper (`Hero.PlayAnimationTrigger`) | ✅ |
-| 30 EditMode tests covering the refactor surface | ✅ |
+| Automated test coverage | ❌ not committed on this branch |
 
 ---
 
