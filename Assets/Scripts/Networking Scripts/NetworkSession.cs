@@ -20,8 +20,6 @@ public class NetworkSession : MonoBehaviour
 
     public event System.Action OnMatchReady;
     public event System.Action OnDisconnected;
-    public event System.Action OnLocalTurnBegan;
-    public event System.Action OnLocalTurnEnded;
 
     [SerializeField] private Server server;
     [SerializeField] private Client client;
@@ -39,22 +37,34 @@ public class NetworkSession : MonoBehaviour
 
     private void OnEnable()
     {
-        NetUtility.C_WELCOME += OnWelcomeOnClient;
-        NetUtility.C_START_GAME += OnStartGameOnClient;
-        NetUtility.C_TURN_LOCK += OnTurnLockOnClient;
-        NetUtility.S_TURN_LOCK += OnTurnLockOnServer;
-        NetUtility.C_REACTION_LOCK += OnReactionLockOnClient;
-        NetUtility.S_REACTION_LOCK += OnReactionLockOnServer;
+        NetUtility.SubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
+        NetUtility.SubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
+        NetUtility.SubscribeOnClient(OpCode.TURN_LOCK, OnTurnLockOnClient);
+        NetUtility.SubscribeOnServer(OpCode.TURN_LOCK, OnTurnLockOnServer);
+        NetUtility.SubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
+        NetUtility.SubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
+        NetUtility.SubscribeOnClient(OpCode.STATE_DELTA, OnStateDeltaOnClient);
+        NetUtility.SubscribeOnClient(OpCode.POSITION_DELTA, OnPositionDeltaOnClient);
+        NetUtility.SubscribeOnClient(OpCode.BUFF_EVENT, OnBuffEventOnClient);
+        NetUtility.SubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
+        NetUtility.SubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
     }
 
     private void OnDisable()
     {
-        NetUtility.C_WELCOME -= OnWelcomeOnClient;
-        NetUtility.C_START_GAME -= OnStartGameOnClient;
-        NetUtility.C_TURN_LOCK -= OnTurnLockOnClient;
-        NetUtility.S_TURN_LOCK -= OnTurnLockOnServer;
-        NetUtility.C_REACTION_LOCK -= OnReactionLockOnClient;
-        NetUtility.S_REACTION_LOCK -= OnReactionLockOnServer;
+        NetUtility.UnsubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.TURN_LOCK, OnTurnLockOnClient);
+        NetUtility.UnsubscribeOnServer(OpCode.TURN_LOCK, OnTurnLockOnServer);
+        NetUtility.UnsubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
+        NetUtility.UnsubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
+        NetUtility.UnsubscribeOnClient(OpCode.STATE_DELTA, OnStateDeltaOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.POSITION_DELTA, OnPositionDeltaOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.BUFF_EVENT, OnBuffEventOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
+
+        UnhookHostBroadcasters();
     }
 
     public void StartHost(ushort port)
@@ -108,6 +118,161 @@ public class NetworkSession : MonoBehaviour
         MatchStarted = true;
         Debug.Log($"NetworkSession: match ready (LocalTeam={LocalTeam}, IsHost={IsHost})");
         OnMatchReady?.Invoke();
+        // Defer authority+broadcaster hookup until DuelManager has spawned the four
+        // Heroes. Match-ready fires before Start completes on guest in some orderings,
+        // so we'll re-attempt on the next frame if Heroes aren't ready yet.
+        StartCoroutine(WaitForHeroesThenHook());
+    }
+
+    private System.Collections.IEnumerator WaitForHeroesThenHook()
+    {
+        for (int i = 0; i < 600 && (DuelManager.Instance == null || DuelManager.Instance.Heroes == null); i++)
+            yield return null;
+        if (DuelManager.Instance == null) yield break;
+        ConfigureAuthorityAndHooks(DuelManager.Instance.Heroes);
+    }
+
+    // ----------- Phase 6: authority + state delta wiring -----------
+
+    private readonly List<Hero> hookedHeroes = new List<Hero>();
+
+    private void ConfigureAuthorityAndHooks(IReadOnlyList<Hero> heroes)
+    {
+        UnhookHostBroadcasters();
+        foreach (var h in heroes)
+        {
+            if (h == null) continue;
+            h.IsAuthoritative = IsHost;        // Decision #10: host owns all four; guest owns none.
+        }
+
+        if (!IsHost) return;
+        foreach (var h in heroes)
+        {
+            if (h == null) continue;
+            HookHostBroadcaster(h);
+            hookedHeroes.Add(h);
+        }
+    }
+
+    private void HookHostBroadcaster(Hero h)
+    {
+        int duelID = (int)(h.DuelID ?? -1);
+        if (duelID < 0) return;
+
+        // Resource field deltas — subscribe directly on the ResourceField (cleaner than
+        // adapting through the legacy typed events, which lose the pre-clamp `prev` info).
+        h.HpField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.HP, curr);
+        h.StmField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.STM, curr);
+        h.PoiseField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.Poise, curr);
+        h.AcField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.ActionCount, curr);
+        h.BlockFocusField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.BlockFocus, curr);
+        h.DodgeFocusField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.DodgeFocus, curr);
+        h.ParryFocusField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.ParryFocus, curr);
+
+        // Position / buffs / animation triggers do not have unified event surfaces yet —
+        // the call sites (Hero.MoveTo, Hero.ReceiveBuff, CharacterAnimator.SetTrigger)
+        // call NetworkSession.Broadcast* helpers directly. See BroadcastPosition,
+        // BroadcastBuffEvent, BroadcastAnimationTrigger below.
+    }
+
+    private void UnhookHostBroadcasters()
+    {
+        // ResourceField.OnChanged uses C# events; subscribers added with lambdas can't
+        // be unhooked individually. The Heroes themselves are destroyed at match end /
+        // rematch, which releases the subscriptions. We clear our tracking list here.
+        hookedHeroes.Clear();
+    }
+
+    public void BroadcastStateDelta(int duelID, StatKind kind, int value)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetStateDelta { duelID = duelID, kind = (byte)kind, value = value });
+    }
+
+    public void BroadcastPosition(int duelID, Vector2Int pos)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetPositionDelta { duelID = duelID, x = pos.x, y = pos.y });
+    }
+
+    public void BroadcastBuffEvent(int duelID, bool isApply, int buffID)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetBuffEvent
+        {
+            duelID = duelID,
+            op = isApply ? NetBuffEvent.OpApply : NetBuffEvent.OpRemove,
+            buffID = buffID,
+        });
+    }
+
+    public void BroadcastAnimationTrigger(int duelID, string triggerName)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetAnimationTrigger { duelID = duelID, triggerName = triggerName });
+    }
+
+    public void BroadcastStateHash(long hash)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetStateHash { hash = hash });
+    }
+
+    // Guest-side delta handlers.
+
+    private Hero FindHero(int duelID)
+    {
+        if (DuelManager.Instance == null) return null;
+        foreach (var h in DuelManager.Instance.Heroes)
+        {
+            if (h != null && h.DuelID.HasValue && (int)h.DuelID == duelID) return h;
+        }
+        return null;
+    }
+
+    private void OnStateDeltaOnClient(NetMessage nm)
+    {
+        if (IsHost) return;  // Host's state is authoritative; loopback echo is a no-op.
+        var d = (NetStateDelta)nm;
+        var hero = FindHero(d.duelID);
+        if (hero != null) hero.ApplyAuthoritativeDelta((StatKind)d.kind, d.value);
+    }
+
+    private void OnPositionDeltaOnClient(NetMessage nm)
+    {
+        if (IsHost) return;
+        var d = (NetPositionDelta)nm;
+        var hero = FindHero(d.duelID);
+        if (hero != null) hero.ApplyAuthoritativePosition(new Vector2Int(d.x, d.y));
+    }
+
+    private void OnBuffEventOnClient(NetMessage nm)
+    {
+        if (IsHost) return;
+        var d = (NetBuffEvent)nm;
+        var hero = FindHero(d.duelID);
+        if (hero == null) return;
+        if (d.op == NetBuffEvent.OpApply) hero.ApplyAuthoritativeBuffApply(d.buffID);
+        else hero.ApplyAuthoritativeBuffRemove(d.buffID);
+    }
+
+    private void OnAnimationTriggerOnClient(NetMessage nm)
+    {
+        if (IsHost) return;
+        var d = (NetAnimationTrigger)nm;
+        var hero = FindHero(d.duelID);
+        if (hero != null) hero.ApplyAuthoritativeAnimationTrigger(d.triggerName);
+    }
+
+    private void OnStateHashOnClient(NetMessage nm)
+    {
+        if (IsHost) return;
+        var d = (NetStateHash)nm;
+        long localHash = DuelManager.Instance != null ? DuelManager.Instance.ComputeStateHash() : 0;
+        if (localHash != d.hash)
+        {
+            Debug.LogError($"DESYNC: host hash {d.hash:X16} != guest hash {localHash:X16}. Inspect last resolve for state-mutating code that bypasses the delta path.");
+        }
     }
 
     // ----------- Turn lock submission & handling -----------

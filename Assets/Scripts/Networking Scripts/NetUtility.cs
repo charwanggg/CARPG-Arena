@@ -1,49 +1,95 @@
 using System;
-using System.Net.Security;
+using System.Collections.Generic;
+using Unity.Collections;
 using Unity.Networking.Transport;
 using UnityEngine;
 
+// Central message bus. Owns:
+//   - Factory registration (OpCode → constructor) for inbound deserialization.
+//   - Handler subscription (client and server sides) keyed by OpCode.
+//   - The single dispatch entrypoint (OnData) called by Server/Client transport pumps.
+//
+// Adding a new message type touches exactly one file (the message class) and one line here
+// (the factory registration in the static ctor).
 public static class NetUtility
 {
-    public static void OnData(Unity.Collections.DataStreamReader stream, NetworkConnection cnn, Server server = null)
-    {
-        NetMessage msg = null;
-        var opCode = (OpCode)stream.ReadByte();
-        switch (opCode)
-        {
-            case OpCode.KEEP_ALIVE: msg = new NetKeepAlive(stream); break;
-            case OpCode.WELCOME: msg = new NetWelcome(stream); break;
-            case OpCode.START_GAME: msg = new NetStartGame(stream); break;
-            case OpCode.SKILL_LOADOUT: msg = new NetSkillLoadout(stream); break;
-            case OpCode.TURN_LOCK: msg = new NetTurnLock(stream); break;
-            case OpCode.REACTION_LOCK: msg = new NetReactionLock(stream); break;
-            // case OpCode.MAKE_MOVE: msg = new NetMakeMove(stream); break;
-            // case OpCode.REMATCH: msg = new NetRematch(stream); break;
-            default:
-                Debug.LogError("Message received had no OpCode");
-                break;
-        }
+    private static readonly Dictionary<OpCode, Func<DataStreamReader, NetMessage>> factories
+        = new Dictionary<OpCode, Func<DataStreamReader, NetMessage>>();
+    private static readonly Dictionary<OpCode, Action<NetMessage>> clientHandlers
+        = new Dictionary<OpCode, Action<NetMessage>>();
+    private static readonly Dictionary<OpCode, Action<NetMessage, NetworkConnection>> serverHandlers
+        = new Dictionary<OpCode, Action<NetMessage, NetworkConnection>>();
 
-        if (server != null)
-            msg.ReceivedOnServer(cnn);
-        else
-            msg.ReceivedOnClient();
+    static NetUtility()
+    {
+        Register(OpCode.KEEP_ALIVE, r => new NetKeepAlive(r));
+        Register(OpCode.WELCOME, r => new NetWelcome(r));
+        Register(OpCode.START_GAME, r => new NetStartGame(r));
+        Register(OpCode.SKILL_LOADOUT, r => new NetSkillLoadout(r));
+        Register(OpCode.TURN_LOCK, r => new NetTurnLock(r));
+        Register(OpCode.REACTION_LOCK, r => new NetReactionLock(r));
+        Register(OpCode.STATE_DELTA, r => new NetStateDelta(r));
+        Register(OpCode.POSITION_DELTA, r => new NetPositionDelta(r));
+        Register(OpCode.BUFF_EVENT, r => new NetBuffEvent(r));
+        Register(OpCode.STATE_HASH, r => new NetStateHash(r));
+        Register(OpCode.ANIMATION_TRIGGER, r => new NetAnimationTrigger(r));
     }
 
-    public static Action<NetMessage> C_KEEP_ALIVE;
-    public static Action<NetMessage> C_WELCOME;
-    public static Action<NetMessage> C_START_GAME;
-    public static Action<NetMessage> C_MAKE_MOVE;
-    public static Action<NetMessage> C_REMATCH;
-    public static Action<NetMessage> C_SKILL_LOADOUT;
-    public static Action<NetMessage> C_TURN_LOCK;
-    public static Action<NetMessage> C_REACTION_LOCK;
-    public static Action<NetMessage, NetworkConnection> S_KEEP_ALIVE;
-    public static Action<NetMessage, NetworkConnection> S_WELCOME;
-    public static Action<NetMessage, NetworkConnection> S_START_GAME;
-    public static Action<NetMessage, NetworkConnection> S_MAKE_MOVE;
-    public static Action<NetMessage, NetworkConnection> S_REMATCH;
-    public static Action<NetMessage, NetworkConnection> S_SKILL_LOADOUT;
-    public static Action<NetMessage, NetworkConnection> S_TURN_LOCK;
-    public static Action<NetMessage, NetworkConnection> S_REACTION_LOCK;
+    public static void Register(OpCode op, Func<DataStreamReader, NetMessage> factory)
+    {
+        factories[op] = factory;
+    }
+
+    public static void SubscribeOnClient(OpCode op, Action<NetMessage> handler)
+    {
+        if (clientHandlers.TryGetValue(op, out var existing))
+            clientHandlers[op] = existing + handler;
+        else
+            clientHandlers[op] = handler;
+    }
+
+    public static void UnsubscribeOnClient(OpCode op, Action<NetMessage> handler)
+    {
+        if (!clientHandlers.TryGetValue(op, out var existing)) return;
+        existing -= handler;
+        if (existing == null) clientHandlers.Remove(op);
+        else clientHandlers[op] = existing;
+    }
+
+    public static void SubscribeOnServer(OpCode op, Action<NetMessage, NetworkConnection> handler)
+    {
+        if (serverHandlers.TryGetValue(op, out var existing))
+            serverHandlers[op] = existing + handler;
+        else
+            serverHandlers[op] = handler;
+    }
+
+    public static void UnsubscribeOnServer(OpCode op, Action<NetMessage, NetworkConnection> handler)
+    {
+        if (!serverHandlers.TryGetValue(op, out var existing)) return;
+        existing -= handler;
+        if (existing == null) serverHandlers.Remove(op);
+        else serverHandlers[op] = existing;
+    }
+
+    public static void OnData(DataStreamReader stream, NetworkConnection cnn, Server server = null)
+    {
+        OpCode op = (OpCode)stream.ReadByte();
+        if (!factories.TryGetValue(op, out var factory))
+        {
+            Debug.LogError($"NetUtility: no factory registered for OpCode {op}");
+            return;
+        }
+
+        NetMessage msg = factory(stream);
+        bool isServer = server != null;
+        if (isServer)
+        {
+            if (serverHandlers.TryGetValue(op, out var sh)) sh.Invoke(msg, cnn);
+        }
+        else
+        {
+            if (clientHandlers.TryGetValue(op, out var ch)) ch.Invoke(msg);
+        }
+    }
 }

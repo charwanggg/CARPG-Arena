@@ -42,13 +42,4 @@ public class NetTurnLock : NetMessage
         }
     }
 
-    public override void ReceivedOnClient()
-    {
-        NetUtility.C_TURN_LOCK?.Invoke(this);
-    }
-
-    public override void ReceivedOnServer(NetworkConnection cnn)
-    {
-        NetUtility.S_TURN_LOCK?.Invoke(this, cnn);
-    }
 }

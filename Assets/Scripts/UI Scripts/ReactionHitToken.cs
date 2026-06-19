@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using System.Collections;
 
 
 public class ReactionHitToken : MonoBehaviour,
@@ -82,10 +81,8 @@ public class ReactionHitToken : MonoBehaviour,
         }
     }
 
-    private bool IsPointerOverThis = false;
     public void OnPointerEnter(PointerEventData eventData)
     {
-        IsPointerOverThis = true;
         frame.SetActive(true);
         if (!selected)
             targetScale = originalScale * hoverScale;
@@ -93,7 +90,6 @@ public class ReactionHitToken : MonoBehaviour,
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        IsPointerOverThis = false;
         if (!selected) {
             targetScale = originalScale;
             frame.SetActive(false);

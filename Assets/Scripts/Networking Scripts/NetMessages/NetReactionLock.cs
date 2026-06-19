@@ -39,13 +39,4 @@ public class NetReactionLock : NetMessage
         hitBitIndex = reader.ReadInt();
     }
 
-    public override void ReceivedOnClient()
-    {
-        NetUtility.C_REACTION_LOCK?.Invoke(this);
-    }
-
-    public override void ReceivedOnServer(NetworkConnection cnn)
-    {
-        NetUtility.S_REACTION_LOCK?.Invoke(this, cnn);
-    }
 }

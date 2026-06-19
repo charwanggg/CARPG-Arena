@@ -1,0 +1,27 @@
+{
+    "name": "CARPG.Runtime",
+    "rootNamespace": "",
+    "references": [
+        "Unity.Networking.Transport",
+        "Unity.Collections",
+        "Unity.Mathematics",
+        "Unity.VisualScripting.Flow",
+        "Unity.VisualScripting.Core",
+        "Unity.VisualScripting.State",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.Timeline",
+        "Unity.VisualEffectGraph.Runtime",
+        "Unity.AI.Navigation",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
