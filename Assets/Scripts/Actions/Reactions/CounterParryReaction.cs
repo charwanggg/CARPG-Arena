@@ -1,8 +1,6 @@
-using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 
 public class CounterParryReaction : ParryReaction
@@ -27,7 +25,16 @@ public class CounterParryReaction : ParryReaction
     {
         get
         {
-            RunParryPresentation();
+            Reactor.HandleOnParry();
+            Reactor.ChangeActionCount(1);
+            if (weapon.InHand == 0)
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+            } else
+            {
+                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+            }
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.InsertActionFront(ca);
             DuelManager.Instance.Rally(Reactor);
             yield return null;

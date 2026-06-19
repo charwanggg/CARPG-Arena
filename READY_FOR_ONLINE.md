@@ -4,6 +4,14 @@ Quick reference for what's already wired and what still has to happen before
 two PCs can actually duel over a LAN. For the deep dive on each item, see
 `NETWORKING_SUMMARY.md`.
 
+> **Merge status (2026-06-18).** `main` has been merged into
+> `networking-multiplayer`. The post-merge compile errors are fixed by
+> conforming the affected gameplay to main's behavior while keeping the
+> networking additions — see `BRANCH_DIFF.md` § "Merge reconciliation" for the
+> per-site decisions (resolve loop, hex spawn, parry presentation, and the
+> Hero.cs Poise/death/exhaustion routing). Trigger a recompile in the Editor to
+> confirm a clean build before continuing the items below.
+
 ---
 
 ## What's already done

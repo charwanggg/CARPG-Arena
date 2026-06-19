@@ -1,11 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Security;
 using Unity.VisualScripting;
-using Unity.Networking.Transport;
 using UnityEngine;
-using UnityEngine.AI;
 
 public class DuelManager : MonoBehaviour
 {
@@ -44,8 +41,6 @@ public class DuelManager : MonoBehaviour
     private Dictionary<Actor, List<IHitBit>> heroesToReact;
 
     //Events
-    public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
-    public event System.Action<List<SimpleAction>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<Actor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
@@ -217,11 +212,12 @@ public class DuelManager : MonoBehaviour
 
     private void CompleteMatchInit()
     {
-        BattleField.Instance.InitializeBattleField();
-        initialOrder[0].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 - 2));
-        initialOrder[1].Spawn(new Vector2Int(0, BattleField.Instance.length / 2 + 1));
-        initialOrder[2].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 - 2));
-        initialOrder[3].Spawn(new Vector2Int(2, BattleField.Instance.length / 2 + 1));
+        BattleField.Instance.CalibrateBattleField();
+        initialOrder[0].Spawn(new Vector2Int(-1, -1));
+        initialOrder[2].Spawn(new Vector2Int(1, -2));
+
+        initialOrder[1].Spawn(new Vector2Int(-1, 2));
+        initialOrder[3].Spawn(new Vector2Int(1, 1));
 
         foreach (Hero h in players)
         {
@@ -359,30 +355,30 @@ public class DuelManager : MonoBehaviour
         eventQueue = resolveQueue;
 
         currIndex = 0;
+        yield return new WaitForSeconds(0.5f);
         for (int i = 0; i < resolveQueue.Count; i++)
         {
             currIndex = i;
             IResolvable curr = resolveQueue.ElementAt(i);
-            //HandleCameraWork(curr);
+            if (curr is ICharacterResolvable cr && cr.Actor.IsDead)
+            {
+                continue;
+            }
             OnResolvable?.Invoke(curr);
-            
+            if (curr is SimpleAction sa)
+            {
+                sa.Actor.HandleBeforeAction(sa);
+            }
+
             yield return StartCoroutine(curr.ResolveCoroutine);
 
             if (i < resolveQueue.Count - 1)
             {
                 IResolvable next = resolveQueue.ElementAt(i + 1);
-                if (next is IAction a)
+                if (curr is Movement)
                 {
-                    if (a.IsAttack)
-                    {
-                        yield return new WaitForSeconds(0.2f);
-                    } 
-                    else if (a is Movement)
-                    {
-                        
-                    } 
-                } 
-                else
+
+                } else
                 {
                     yield return new WaitForSeconds(0.75f);
                 }
@@ -390,9 +386,8 @@ public class DuelManager : MonoBehaviour
             else
             {
                 yield return new WaitForSeconds(1f);
-            }            
+            }
         }
-        yield return new WaitForSeconds(0.5f);
         OnResolutionEnded?.Invoke(activeChar);
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
@@ -664,18 +659,6 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Duel manager Recieve Status called");
         OnCharacterReceiveStatus?.Invoke(character, status);
-    }
-
-    public void CallHitStun()
-    {
-        //StartCoroutine(HitStun());
-    }
-
-    private IEnumerator HitStun() {
-        yield return null;
-        Time.timeScale = 0.01f;
-        yield return new WaitForSecondsRealtime(0.25f);
-        Time.timeScale = 1f;
     }
 
     // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and

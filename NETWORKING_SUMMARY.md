@@ -274,6 +274,25 @@ unchanged — their adapter wires into `field.OnChanged` so UI subscribers don't
 re-bind. The new `StatKind` enum identifies fields by name for the network
 delta path.
 
+**Behavior routed through `field.OnChanged` (merge decisions, 2026-06-18).**
+Wrapping the setters relocated three behaviors out of the property bodies and
+into the field-change adapters in `Awake()`. For the branch→main merge these
+were resolved as follows (rule: keep main's behavior; retain only what serves
+networking or cleanliness):
+- **Poise change delta — fix taken.** main fired `OnPoiseChanged` with a delta
+  of always `0` (`currPoise` was already assigned before the `Invoke`). The
+  adapter `PoiseField.OnChanged += (prev, curr) => OnPoiseChanged?.Invoke(curr
+  - prev)` (`Hero.cs:170`) fires the correct delta. This is the one behavior
+  change we intentionally keep over main.
+- **Death — kept for networking.** `HpField.OnChanged → HandleDeath()`
+  (`Hero.cs:167`, `HandleDeath` at `:555`, idempotent via `if (IsDead) return`)
+  replaces the inline `if (HP <= 0 && !IsDead)` in main's HP setter. Required so
+  a guest applying `NetStateDelta(HP=0)` reaches the same death path; otherwise
+  behavior-equivalent to main.
+- **Exhaustion — kept for networking.** `AcField.OnChanged` (`Hero.cs:171-175`)
+  fires `OnActionCountChanged(prev, curr)` and exhausts on `curr == 0`,
+  matching main's inline `(_ac, value)` + exhaust-on-zero.
+
 ---
 
 ## 4. Test infrastructure
@@ -349,7 +368,8 @@ NETWORKING_SUMMARY.md  (this file)
 ```
 Assets/Scripts/Hero.cs                       — ResourceField wiring, IsAuthoritative gate,
                                                ApplyAuthoritative* entry points, idempotent
-                                               Die, network broadcast helpers
+                                               HandleDeath (via HpField.OnChanged),
+                                               network broadcast helpers
 Assets/Scripts/DuelManager.cs                — Host/guest branching in match init, broadcast
                                                loadout, ComputeStateHash, end-of-resolve hash
 Assets/Scripts/SkillManager.cs               — GiveWeaponSkillsAndCaptureIDs,

@@ -821,16 +821,6 @@ public class Hero : Actor, IFocusReactor
         };
     }
 
-    private void GainWeapon(IWeapon w)
-    {
-        for (int i = 0; i < Inventory.Length; i++)
-        {
-            if (Inventory[i] == null)
-            {
-                Inventory[i] = w;
-            }
-        }
-    }
 
     public override void ChangeActionCount(int a)
     {

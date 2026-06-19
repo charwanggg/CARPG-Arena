@@ -20,8 +20,6 @@ public class NetworkSession : MonoBehaviour
 
     public event System.Action OnMatchReady;
     public event System.Action OnDisconnected;
-    public event System.Action OnLocalTurnBegan;
-    public event System.Action OnLocalTurnEnded;
 
     [SerializeField] private Server server;
     [SerializeField] private Client client;

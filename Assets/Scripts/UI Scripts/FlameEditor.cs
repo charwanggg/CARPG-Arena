@@ -16,7 +16,6 @@ public class FlameEditor : MonoBehaviour
     [SerializeField] private Color MagicWeaponColor;
     private Material mat;
     private Material blackMat;
-    private Vector2 originalSpeed;
     void Start()
     {
         Image img = GetComponent<Image>();
@@ -121,19 +120,6 @@ public class FlameEditor : MonoBehaviour
         }
         currWidth = targetWidth;
         mat.SetColor("_Color", targetColor);
-    }
-    void SetPivotKeepPosition(RectTransform rt, Vector2 newPivot)
-    {
-        Vector2 size = rt.rect.size;
-        Vector2 deltaPivot = rt.pivot - newPivot;
-
-        Vector2 deltaPosition = new Vector2(
-            deltaPivot.x * size.x * rt.localScale.x,
-            deltaPivot.y * size.y * rt.localScale.y
-        );
-
-        rt.pivot = newPivot;
-        rt.anchoredPosition -= deltaPosition;
     }
 }
 
