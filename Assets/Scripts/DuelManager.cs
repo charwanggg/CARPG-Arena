@@ -27,11 +27,13 @@ public class DuelManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    [SerializeField] private Hero[] players;
+    [SerializeField] private Hero heroPrefab;
+    private Hero[] players;
     public PlayerController[] playerControllers;
     public List<GameObject> TempWeaponList;
     public IReadOnlyList<Hero> Heroes => players;
     [SerializeField] private int teamCount;
+    [SerializeField] private List<HuskData> HuskDatas;
     [SerializeField] private SkillManager skillManager;
     public LayerMask Units;
     public LayerMask Ground;
@@ -44,6 +46,8 @@ public class DuelManager : MonoBehaviour
     private bool _isBattleOver;
 
     //Events
+    public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
+    public event System.Action<List<SimpleAction>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<Actor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
@@ -83,11 +87,15 @@ public class DuelManager : MonoBehaviour
 
     void Start()
     {
-        int currID = 0;
-        foreach (Hero p in players)
-        {
-            p.AssignDuelID(currID);
-            currID++;
+        players = new Hero[4];
+        playerControllers = new PlayerController[4];
+
+        for (int i = 0; i < 4; i++) {
+            players[i] = Instantiate(heroPrefab);
+            players[i].AssignDuelID(i);
+            players[i].AssignTeamID(i % 2);
+            players[i].AssignHuskData(HuskDatas[i]);
+            playerControllers[i] = players[i].GetComponentInChildren<PlayerController>();
         }
 
         Queue<Actor>[] teams = new Queue<Actor>[teamCount];
