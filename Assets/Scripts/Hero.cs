@@ -408,7 +408,6 @@ public class Hero : Actor
     public override event System.Action<int> OnBlockFocusChanged; //returns focus post
     public override event System.Action<int> OnDodgeFocusChanged;
     public override event System.Action<int> OnParryFocusChanged;
-    public override event System.Action OnStanceBreak;
 
     //Player Input
     public override event System.Action<List<SimpleAction>> OnDeclareTurn;
@@ -486,7 +485,6 @@ public class Hero : Actor
 
     public override int HandleGetsHit(HitInfo hit)
     {
-        float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
 
