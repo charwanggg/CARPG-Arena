@@ -5,7 +5,7 @@ using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class Hero : Actor, IFocusReactor
+public class Hero : Actor
 {
     /*
     Stats and Stat Set Up
@@ -275,10 +275,6 @@ public class Hero : Actor, IFocusReactor
             ActionCount = ghost.ActionCount;
         };
 
-        stunParticles = Instantiate(TokenManager.Instance.StunVFX, this.ObjectTransform);
-        stunParticles.transform.position = this.ObjectTransform.position + new Vector3(0, 3, 0);
-        stunParticles.gameObject.SetActive(false);
-
         OnRoundStart += (a) => ResetActionCount();
 
         if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
@@ -412,6 +408,7 @@ public class Hero : Actor, IFocusReactor
     public override event System.Action<int> OnBlockFocusChanged; //returns focus post
     public override event System.Action<int> OnDodgeFocusChanged;
     public override event System.Action<int> OnParryFocusChanged;
+    public override event System.Action OnStanceBreak;
 
     //Player Input
     public override event System.Action<List<SimpleAction>> OnDeclareTurn;
@@ -492,14 +489,10 @@ public class Hero : Actor, IFocusReactor
         float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-        if (hit.Reaction != null && hit.Reaction.TrueMultiplier != 1)
-        {
-            DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
-        }
-        else
-        {
-            DMGMult = Mathf.Clamp(1 - ((hit.Reaction != null) ? hit.Reaction.BonusNegation : 0f) - DMGnegation, 0f, 1f);
-        }
+
+        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
+        float finalNegation = ((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen);
+        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
 
         OnGetsHit?.Invoke(hit);
 
@@ -841,7 +834,6 @@ public class Hero : Actor, IFocusReactor
     }
 
     public override void Stun(int a) {
-        stunParticles.PlayFor(a);
         ChangeActionCount(-a);
     }
 
@@ -856,13 +848,6 @@ public class Hero : Actor, IFocusReactor
         savedAC = Mathf.Clamp(ActionCount, 0, 3);
         ActionCount = 0;
         ghost.UpdateGhost(this);
-    }
-
-    public void ConsumeFocus(FocusType type, int cost)
-    {
-        if (type == FocusType.Block) BlockFocus -= cost;
-        if (type == FocusType.Dodge) DodgeFocus -= cost;
-        if (type == FocusType.Parry) ParryFocus -= cost;
     }
 
     // Network-side entry: invoked on guest when a NetAnimationTrigger arrives, so the
@@ -1026,10 +1011,6 @@ public class Hero : Actor, IFocusReactor
             }
         }
     }
-
-    
-
-
 
     public static Transform FindChildRecursive(Transform parent, string targetName)
     {
