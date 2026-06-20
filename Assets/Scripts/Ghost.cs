@@ -165,10 +165,10 @@ public class Ghost : MonoBehaviour
         return false;
     }
 
-    public bool TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<SimpleAction> actions)
+    public Reaction TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<SimpleAction> actions)
     {
         int actualActionCost = r.ActionCost;
-        int actualFocusCost = 1;
+        int actualFocusCost = r.FocusCost;
         List<ReactionActionCountAffectingBuff> needsTrigger = new List<ReactionActionCountAffectingBuff>();
 
         GhostState statePostAction = Copy(CurrentState);
@@ -214,7 +214,32 @@ public class Ghost : MonoBehaviour
         // Debug.Log("Actual Focus Cost: " + actualFocusCost + "| Current Focus of Type: " + currFocusOfType);
         // Debug.Log("STM Cost: " + r.STMCost + "| Current STM: " + STM);
 
-        if (actualActionCost <= ActionCount && actualFocusCost <= currFocusOfType && r.STMCost <= STM) {
+        if (actualFocusCost > currFocusOfType)
+        {
+            Reaction newReaction = null;
+            Hero h = (Hero) r.Reactor;
+            if (r is BlockReaction br)
+            {
+                newReaction = new StaleBlockReaction(h, br.Weapon);
+            }
+            else if (r is ParryReaction pr)
+            {
+                newReaction = new StaleParryReaction(h, pr.Weapon);
+            }
+            else if (r is DodgeReaction dr)
+            {
+                newReaction = new StaleDodgeReaction(h);
+            }
+
+            if (newReaction != null)
+            {
+                Debug.Log("STALE");
+                return TryPerformReaction(newReaction, currReacting, bits, actions);
+            }
+            return null;
+        }
+
+        if (actualActionCost <= ActionCount && r.STMCost <= STM) {
             stateStack.Push(CurrentState);
             CurrentState = statePostAction; 
 
@@ -233,9 +258,9 @@ public class Ghost : MonoBehaviour
             }
 
             r.ApplyReactionToHits(currReacting, actions, bits);
-            return true;
+            return r;
         }
-        return false;
+        return null;
     }
 
     public void ReceiveBuff(Buff b)

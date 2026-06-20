@@ -102,3 +102,63 @@ public class DodgeMoveInput : MovementInput
         currSpace = null;
     }
 }
+
+
+public class StaleDodgeReaction : Reaction
+{
+    public override GameObject Token => TokenManager.Instance.DodgeToken;
+    public StaleDodgeReaction(Hero p)
+    {
+        Name = "Dodge";
+        ResolutionInfo = "dodge";
+        ActionCost = 3;
+        STMCost = 15;
+        TrueMultiplier = 0f;
+        
+        FocusCost = 0;
+        ReactionType = FocusType.Dodge;
+        Reactor = p;
+    }
+
+    public override IEnumerator ReactionResolveCoroutine
+    {
+        get
+        {
+            Reactor.HandleOnDodge();
+            int r = UnityEngine.Random.Range(0, 1);
+            if (r == 0)
+                Reactor.CharAnimator.Animator.SetTrigger("DodgeL");
+            else
+                Reactor.CharAnimator.Animator.SetTrigger("DodgeR");
+            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            yield return null;
+        }
+    }
+    public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
+    {
+        foreach (SimpleAction action in actions)
+        {
+            if (!action.Bits.Contains(currHB)) continue;
+
+            List<IHitBit> affected = new List<IHitBit>();
+            foreach (IActionBit bit in action.Bits)
+            {
+                if (bit is IHitBit hb)
+                {
+                    affected.Add(hb);
+                }
+            }
+            return affected;
+        }
+
+        return new List<IHitBit>();
+    }
+    public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
+    {
+        AffectedHitBits = GetListOfAffectedBits(currHB, actions, bits);
+        foreach (IHitBit hb in AffectedHitBits)
+        {
+            hb.SetReaction(this);
+        }
+    }
+}

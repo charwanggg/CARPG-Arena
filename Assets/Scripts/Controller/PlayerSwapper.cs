@@ -16,7 +16,7 @@ public class PlayerSwapper : MonoBehaviour
         // }
         foreach (PlayerController pc in playerControllers)
         {
-            pc.SetEnabled(false);
+            pc.SetEnabledDebug(false);
         }        
     }
     // Update is called once per frame

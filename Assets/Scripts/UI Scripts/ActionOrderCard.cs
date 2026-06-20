@@ -45,6 +45,7 @@ public class ActionOrderCard : MonoBehaviour
 
     public void BeginRemove(float duration)
     {
+        if (!gameObject.activeInHierarchy) return;
         StartCoroutine(RemoveCoroutine(duration));
     }
     private IEnumerator RemoveCoroutine(float duration)
@@ -64,6 +65,7 @@ public class ActionOrderCard : MonoBehaviour
     }
     public void BeginAnimate(Vector2 target, Vector3 targetScale, float duration)
     {
+        if (!gameObject.activeInHierarchy) return;
         StartCoroutine(AnimateCoroutine(target, targetScale, duration));
     }
 

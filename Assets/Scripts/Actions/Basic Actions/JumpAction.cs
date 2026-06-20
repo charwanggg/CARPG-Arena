@@ -78,6 +78,13 @@ public class JumpInput : SpaceTargetInput
         actor = a;
     }
 
+    public override void FirstInitialize()
+    {
+        pc.PlayerCanvas.inputInfo.Open();
+        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
+    }
+
+
     public override void OnAltUp(Vector2 pos)
     {
         modeIsJumpMove = !modeIsJumpMove;

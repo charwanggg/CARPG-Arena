@@ -8,6 +8,7 @@ using System.Linq;
 public class BlockReaction : Reaction
 {
     public override GameObject Token => TokenManager.Instance.BlockToken;
+    public IWeapon Weapon => weapon;
     private IWeapon weapon;
     public BlockReaction(Hero p, IWeapon w)
     {
@@ -39,9 +40,11 @@ public class BlockReaction : Reaction
             {
                 Reactor.CharAnimator.Animator.SetTrigger("Block R");
             }
-            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
+            Actor attacker = AffectedHitBits[0].Actor;
+            Reactor.FaceTransform(attacker.ObjectTransform);
+            ((Hero)Reactor).VFXController.PlayBlockVFX(Reactor, attacker);
             yield return null;
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             
         }
     }
@@ -59,6 +62,7 @@ public class StaleBlockReaction : Reaction
         STMCost = 10;
         BonusNegation = w.BlockNegation * 0.5f;
         ReactionType = FocusType.Block;
+        FocusCost = 0;
 
         Reactor = p;
         weapon = w;

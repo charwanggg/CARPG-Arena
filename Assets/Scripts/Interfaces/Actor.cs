@@ -15,6 +15,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract int MaxPoise { get; }
     public abstract int MoveSpeed { get; }
     public abstract string Name { get; set; }
+    public abstract bool canAct { get; }
     public abstract bool canReact { get; }
     public abstract bool canMove { get; }
     public abstract int ActionCount { get; protected set; }

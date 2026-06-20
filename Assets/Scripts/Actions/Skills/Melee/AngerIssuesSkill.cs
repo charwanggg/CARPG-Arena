@@ -137,7 +137,6 @@ public override IInputHandler GetInputHandler()
         private void DurationTickDown()
         {
             roundsRemaining--;
-            Debug.Log("Battle Ready Round Ticks Down");
             if (roundsRemaining <= 0)
             {
                 buffedCharacter.RemoveBuff(this);

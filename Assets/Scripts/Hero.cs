@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -229,18 +230,13 @@ public class Hero : Actor, IFocusReactor
             }
 
             int ms = ((int) (((float)baseMS) * msPercent)) + flatMS;
-            return ms;
+            return Mathf.Max(1, ms);
         }
     }
-
+    public override bool canAct => !deathEventQueued && !IsDead && !IsStanceBroken;
     public override bool IsDead {get; protected set;} = false;
     public override bool IsStanceBroken { get; protected set; } = false;
-
     public override bool Exhausted {get; protected set;} = false;
-    //COSMETIC
-    private StunParticles stunParticles;
-
-
     /*BOARD*/
     public override Vector2Int BoardPosition { get; protected set; }
     public override bool IsObstacleTo(IBoardEntity b)
@@ -527,12 +523,18 @@ public class Hero : Actor, IFocusReactor
         }
         return finalDamage;
     }
-
+    private bool deathEventQueued = false;
     public override int TakeFinalDamage(int damage)
     {
         HP -= damage;
         DuelManager.Instance.CharacterTakesDamage(this, damage);
         OnTakeDamage?.Invoke(damage);
+
+        if (HP <= 0 && !deathEventQueued)
+        {
+            deathEventQueued = true;
+            DuelManager.Instance.AddEventQueue(new HeroDeath(this));
+        }
         // Death is triggered by HpField.OnChanged -> HandleDeath when curr <= 0, so both
         // authoritative damage and an incoming NetStateDelta(HP=0) on guest converge to
         // the same death path.
@@ -547,6 +549,10 @@ public class Hero : Actor, IFocusReactor
         return (int)postMit;
     }
 
+    public void Die()
+    {
+        IsDead = true;
+    }
     public override int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;
@@ -780,17 +786,18 @@ public class Hero : Actor, IFocusReactor
         CurrState = PCState.Reacting;
     }
 
-    public void DeclareReaction(IHitBit currHB, Reaction reaction)
+    public void DeclareReaction(IHitBit currHB, Reaction reaction, out Reaction declared)
     {
         Reaction prevReaction = currHB.GetReactionFor(this);
+        declared = null;
         if (prevReaction != null)
         {
             return;
         }
-        bool success = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
-        if (success)
+        declared = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
+        if (declared != null)
         {
-            declaredReactions.Add(reaction);
+            declaredReactions.Add(declared);
         }
     }
 
@@ -959,7 +966,7 @@ public class Hero : Actor, IFocusReactor
         ObjectTransform.rotation = targetRot;
     }
 
-    public class HeroStanceBreak : ICharacterResolvable
+    public class HeroStanceBreak : EventOnActor
     {
         private Hero hero;
         public Actor Actor => hero;
@@ -971,10 +978,11 @@ public class Hero : Actor, IFocusReactor
         {
             get {
                 hero.VFXController.stanceBreakParticles.PlayFor(5f);
-                DuelManager.Instance.RemoveCharacterFromPlay(hero);
                 hero.ChangeActionCount(-1 * hero.ActionCount);
-                // hero.OnStanceBreak?.Invoke();
-                yield return new WaitForSeconds(1.5f);
+                DuelManager.Instance.ExhaustPlayerImmediate(hero);
+                
+                hero.OnStanceBreak?.Invoke();
+                yield return new WaitForSeconds(0.5f);
             }   
         }
     }
@@ -1011,6 +1019,7 @@ public class Hero : Actor, IFocusReactor
                 hero.VFXController.Dissolve(2f);
                 hero.RemoveAllBuffs();
                 yield return new WaitForSeconds(2f);
+                hero.Die();
                 DuelManager.Instance.RemoveCharacterFromPlay(hero);
                 hero.OnDeath.Invoke();
                 hero.ObjectTransform.gameObject.SetActive(false);
