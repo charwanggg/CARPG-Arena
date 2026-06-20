@@ -30,7 +30,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         weaponFollow = GetComponentInChildren<WeaponFollow>();
         foreach (GameObject g in ForceSkillList)
         {
-            AddSkill(g);
+            AddSkill(Instantiate(g));
         }
     }
 

@@ -412,6 +412,7 @@ public class Hero : Actor, IFocusReactor
     public override event System.Action<int> OnPoiseChanged;
     public override event System.Action<HitInfo> OnGetsHit;
     public override event System.Action OnDeath;
+    public override event System.Action OnStanceBreak;
     public override event System.Action<int> OnBlockFocusChanged; //returns focus post
     public override event System.Action<int> OnDodgeFocusChanged;
     public override event System.Action<int> OnParryFocusChanged;
@@ -492,6 +493,7 @@ public class Hero : Actor, IFocusReactor
 
     public override int HandleGetsHit(HitInfo hit)
     {
+        float DMGMult;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
         if (hit.Reaction != null && hit.Reaction.TrueMultiplier != 1)
@@ -989,7 +991,7 @@ public class Hero : Actor, IFocusReactor
         public IEnumerator ResolveCoroutine
         {
             get {
-                hero.RestorePoise(hero.maxPoise);
+                hero.RestorePoise(hero.MaxPoise);
                 yield return new WaitForSeconds(1f);
             }   
         }
