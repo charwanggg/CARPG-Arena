@@ -1,6 +1,7 @@
 using System;
 using Unity.Collections;
 using Unity.Networking.Transport;
+using Unity.Networking.Transport.Relay;
 using UnityEngine;
 
 public class Server : MonoBehaviour
@@ -26,19 +27,32 @@ public class Server : MonoBehaviour
 
     public System.Action connectionDropped;
 
-    public void Init(ushort port)
+    public void Init(ushort port, RelayServerData? relayData = null)
     {
-        driver = NetworkDriver.Create();
-        NetworkEndpoint endpoint = NetworkEndpoint.AnyIpv4;
-        endpoint.Port = port;
-
-        if (driver.Bind(endpoint) != 0)
+        if (relayData.HasValue)
         {
-            Debug.Log("Unable to bind to port " + endpoint.Port);
-            return;
+            var rd = relayData.Value;
+            var settings = new NetworkSettings();
+            settings.WithRelayParameters(ref rd);
+            driver = NetworkDriver.Create(settings);
+            if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0)
+            {
+                Debug.LogError("Server: failed to bind to Relay endpoint");
+                return;
+            }
+            driver.Listen();
+            Debug.Log("Server: listening via Unity Relay");
         }
         else
         {
+            driver = NetworkDriver.Create();
+            NetworkEndpoint endpoint = NetworkEndpoint.AnyIpv4;
+            endpoint.Port = port;
+            if (driver.Bind(endpoint) != 0)
+            {
+                Debug.Log("Unable to bind to port " + endpoint.Port);
+                return;
+            }
             driver.Listen();
             Debug.Log("Currently listening on port " + endpoint.Port);
         }

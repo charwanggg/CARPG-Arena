@@ -54,7 +54,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
             get
             {
                 Reactor.HandleOnBlock();
-                Reactor.CharAnimator.Animator.SetTrigger("Parry");
+                Reactor.PlayAnimationTrigger("Parry");
                 ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
 
                 DuelManager.Instance.InsertActionFront(new RiposteResolvable(Reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));

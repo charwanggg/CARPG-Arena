@@ -72,11 +72,11 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
                 int r = UnityEngine.Random.Range(0, 2);
                 if (r == 0)
                 {
-                    Reactor.CharAnimator.Animator.SetTrigger("DodgeL");
+                    Reactor.PlayAnimationTrigger("DodgeL");
                 }
                 else
                 {
-                    Reactor.CharAnimator.Animator.SetTrigger("DodgeR");
+                    Reactor.PlayAnimationTrigger("DodgeR");
                 }
 
                 if (!moveQueued)

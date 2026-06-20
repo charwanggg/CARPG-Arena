@@ -1,6 +1,7 @@
 using System;
 using Unity.Collections;
 using Unity.Networking.Transport;
+using Unity.Networking.Transport.Relay;
 using UnityEngine;
 
 public class Client : MonoBehaviour
@@ -23,14 +24,25 @@ public class Client : MonoBehaviour
     // Phase 1 NetworkSession will own this; for now Client holds it.
     public static int AssignedTeam = -1;
 
-    public void Init(string ip, ushort port)
+    public void Init(string ip, ushort port, RelayServerData? relayData = null)
     {
-        driver = NetworkDriver.Create();
-        NetworkEndpoint endpoint = NetworkEndpoint.Parse(ip, port);
-
-        connection = driver.Connect(endpoint);
-
-        Debug.Log("Attempting to connect to server on " + endpoint.Address);
+        if (relayData.HasValue)
+        {
+            var rd = relayData.Value;
+            var settings = new NetworkSettings();
+            settings.WithRelayParameters(ref rd);
+            driver = NetworkDriver.Create(settings);
+            driver.Bind(NetworkEndpoint.AnyIpv4);
+            connection = driver.Connect(rd.Endpoint);
+            Debug.Log("Client: connecting via Unity Relay");
+        }
+        else
+        {
+            driver = NetworkDriver.Create();
+            NetworkEndpoint endpoint = NetworkEndpoint.Parse(ip, port);
+            connection = driver.Connect(endpoint);
+            Debug.Log("Attempting to connect to server on " + endpoint.Address);
+        }
 
         isActive = true;
 

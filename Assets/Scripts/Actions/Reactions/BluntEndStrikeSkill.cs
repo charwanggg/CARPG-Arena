@@ -73,10 +73,10 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
                 Reactor.HandleOnParry();
                 if (weaponObj.InHand == 0)
                 {
-                    Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+                    Reactor.PlayAnimationTrigger("Parry L");
                 } else
                 {
-                    Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+                    Reactor.PlayAnimationTrigger("Parry R");
                 }
                 ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
                 DuelManager.Instance.Rally(Reactor);

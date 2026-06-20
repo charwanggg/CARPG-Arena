@@ -1,6 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Networking.Transport;
+using Unity.Networking.Transport.Relay;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Relay;
+using Unity.Services.Relay.Models;
 using UnityEngine;
 
 // Gameplay-facing seam between DuelManager / Hero and the transport layer.
@@ -81,6 +87,40 @@ public class NetworkSession : MonoBehaviour
         IsHost = false;
         if (client == null) client = Client.Instance;
         client.Init(ip, port);
+    }
+
+    // ----------- Unity Relay (internet / WAN multiplayer) -----------
+
+    private async Task InitServicesAsync()
+    {
+        if (UnityServices.State == ServicesInitializationState.Initialized) return;
+        await UnityServices.InitializeAsync();
+        if (!AuthenticationService.Instance.IsSignedIn)
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+    }
+
+    public async Task<string> StartHostOnline()
+    {
+        await InitServicesAsync();
+        IsHost = true;
+        Allocation allocation = await RelayService.Instance.CreateAllocationAsync(2);
+        string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+        var relayData = new RelayServerData(allocation, "dtls");
+        if (server == null) server = Server.Instance;
+        if (client == null) client = Client.Instance;
+        server.Init(0, relayData);
+        client.Init(string.Empty, 0, relayData);
+        return joinCode;
+    }
+
+    public async Task JoinHostOnline(string joinCode)
+    {
+        await InitServicesAsync();
+        IsHost = false;
+        JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
+        var relayData = new RelayServerData(joinAllocation, "dtls");
+        if (client == null) client = Client.Instance;
+        client.Init(string.Empty, 0, relayData);
     }
 
     public void Leave()

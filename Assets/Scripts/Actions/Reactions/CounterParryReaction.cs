@@ -29,10 +29,10 @@ public class CounterParryReaction : ParryReaction
             Reactor.ChangeActionCount(1);
             if (weapon.InHand == 0)
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+                Reactor.PlayAnimationTrigger("Parry L");
             } else
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+                Reactor.PlayAnimationTrigger("Parry R");
             }
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.InsertActionFront(ca);

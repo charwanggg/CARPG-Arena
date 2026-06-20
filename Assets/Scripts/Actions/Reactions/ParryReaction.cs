@@ -40,10 +40,10 @@ public class ParryReaction : Reaction
             Reactor.ChangeActionCount(1);
             if (weapon.InHand == 0)
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+                Reactor.PlayAnimationTrigger("Parry L");
             } else
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+                Reactor.PlayAnimationTrigger("Parry R");
             }
             Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
@@ -88,10 +88,10 @@ public class StaleParryReaction : Reaction
             Reactor.HandleOnParry();
             if (weapon.InHand == 0)
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry L");
+                Reactor.PlayAnimationTrigger("Parry L");
             } else
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Parry R");
+                Reactor.PlayAnimationTrigger("Parry R");
             }
             Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this); 

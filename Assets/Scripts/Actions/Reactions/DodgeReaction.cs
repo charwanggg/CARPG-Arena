@@ -32,9 +32,9 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
             Reactor.HandleOnDodge();
             int r = UnityEngine.Random.Range(0, 1);
             if (r == 0)
-                Reactor.CharAnimator.Animator.SetTrigger("DodgeL");
+                Reactor.PlayAnimationTrigger("DodgeL");
             else
-                Reactor.CharAnimator.Animator.SetTrigger("DodgeR");
+                Reactor.PlayAnimationTrigger("DodgeR");
             if (!moveQueued) { DuelManager.Instance.InsertActionEnd(dodgeMove); moveQueued = true; }
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
@@ -127,9 +127,9 @@ public class StaleDodgeReaction : Reaction
             Reactor.HandleOnDodge();
             int r = UnityEngine.Random.Range(0, 1);
             if (r == 0)
-                Reactor.CharAnimator.Animator.SetTrigger("DodgeL");
+                Reactor.PlayAnimationTrigger("DodgeL");
             else
-                Reactor.CharAnimator.Animator.SetTrigger("DodgeR");
+                Reactor.PlayAnimationTrigger("DodgeR");
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
         }

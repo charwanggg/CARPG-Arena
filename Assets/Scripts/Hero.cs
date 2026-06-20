@@ -505,11 +505,11 @@ public class Hero : Actor
         {
             if (percentMaxHPTaken > 0.25f)
             {
-                charAnimator.Animator.SetTrigger("HitLight");
+                PlayAnimationTrigger("HitLight");
             }
             else if (finalDamage > 0.01f)
             {
-                charAnimator.Animator.SetTrigger("HitHeavy");
+                PlayAnimationTrigger("HitHeavy");
             }
         }
         return finalDamage;
@@ -861,7 +861,7 @@ public class Hero : Actor
     // guest. Use this in place of charAnimator.Animator.SetTrigger(name) in any
     // resolve-phase animation call that the guest needs to see (attacks, blocks,
     // hit reactions, etc.).
-    public void PlayAnimationTrigger(string triggerName)
+    public override void PlayAnimationTrigger(string triggerName)
     {
         if (string.IsNullOrEmpty(triggerName)) return;
         if (charAnimator != null && charAnimator.Animator != null)

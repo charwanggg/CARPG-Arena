@@ -35,10 +35,10 @@ public class BlockReaction : Reaction
 
             if (weapon.InHand == 0)
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Block L");
+                Reactor.PlayAnimationTrigger("Block L");
             } else
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Block R");
+                Reactor.PlayAnimationTrigger("Block R");
             }
             Actor attacker = AffectedHitBits[0].Actor;
             Reactor.FaceTransform(attacker.ObjectTransform);
@@ -81,10 +81,10 @@ public class StaleBlockReaction : Reaction
 
             if (weapon.InHand == 0)
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Block L");
+                Reactor.PlayAnimationTrigger("Block L");
             } else
             {
-                Reactor.CharAnimator.Animator.SetTrigger("Block R");
+                Reactor.PlayAnimationTrigger("Block R");
             }
             Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
             yield return null;

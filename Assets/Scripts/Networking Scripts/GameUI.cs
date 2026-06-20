@@ -10,17 +10,29 @@ public class GameUI : MonoBehaviour
     private const ushort DefaultPort = 6767;
     private const string PortPrefKey = "Net.Port";
     private const string AddressPrefKey = "Net.Address";
+    private const string OnlineModePrefKey = "Net.OnlineMode";
 
-    [SerializeField] private RectTransform screenRoot;
+    // LAN panel — shown in LAN mode
+    [SerializeField] private GameObject lanPanel;
     [SerializeField] private TMP_InputField addressInput;
     [SerializeField] private TMP_InputField portInput;
     [SerializeField] private TMP_Text lanIpLabel;
+
+    // Online panel — shown in Online mode
+    [SerializeField] private GameObject onlinePanel;
+    [SerializeField] private TMP_Text joinCodeDisplay;      // host: shows generated code
+    [SerializeField] private TMP_InputField joinCodeInput;  // guest: enter code to join
+
+    [SerializeField] private RectTransform screenRoot;
+    [SerializeField] private TMP_Text statusLabel;
 
     public static GameUI Instance { get; private set; }
 
     public Server server;
     public Client client;
     public NetworkSession session;
+
+    private bool _isOnlineMode;
 
     private void Awake()
     {
@@ -29,18 +41,16 @@ public class GameUI : MonoBehaviour
 
     void Start()
     {
+        _isOnlineMode = PlayerPrefs.GetInt(OnlineModePrefKey, 0) == 1;
+
         if (portInput != null)
-        {
             portInput.text = PlayerPrefs.GetInt(PortPrefKey, DefaultPort).ToString();
-        }
         if (addressInput != null)
-        {
             addressInput.text = PlayerPrefs.GetString(AddressPrefKey, "127.0.0.1");
-        }
         if (lanIpLabel != null)
-        {
             lanIpLabel.text = "Your LAN IP: " + GetLocalLanIPs();
-        }
+
+        RefreshModeUI();
         ResolveSession();
         if (session != null)
         {
@@ -66,26 +76,86 @@ public class GameUI : MonoBehaviour
     private void HandleDisconnected()
     {
         if (screenRoot != null) screenRoot.gameObject.SetActive(true);
+        SetStatus(string.Empty);
     }
 
-    public void OnHostButton()
+    // Called by a UI Toggle or two mode-select buttons.
+    public void OnSetOnlineMode(bool isOnline)
     {
-        ushort port = ReadPort();
-        PlayerPrefs.SetInt(PortPrefKey, port);
-        ResolveSession();
-        session.StartHost(port);
-        Debug.Log($"OnHostButton (port {port})");
+        _isOnlineMode = isOnline;
+        PlayerPrefs.SetInt(OnlineModePrefKey, isOnline ? 1 : 0);
+        RefreshModeUI();
     }
 
-    public void OnConnectButton()
+    private void RefreshModeUI()
     {
-        ushort port = ReadPort();
-        string address = addressInput != null ? addressInput.text : "127.0.0.1";
-        PlayerPrefs.SetInt(PortPrefKey, port);
-        PlayerPrefs.SetString(AddressPrefKey, address);
+        if (lanPanel != null) lanPanel.SetActive(!_isOnlineMode);
+        if (onlinePanel != null) onlinePanel.SetActive(_isOnlineMode);
+        if (joinCodeDisplay != null) joinCodeDisplay.text = string.Empty;
+        SetStatus(string.Empty);
+    }
+
+    public async void OnHostButton()
+    {
         ResolveSession();
-        session.JoinHost(address, port);
-        Debug.Log($"OnConnectButton ({address}:{port})");
+        if (_isOnlineMode)
+        {
+            SetStatus("Creating online game...");
+            try
+            {
+                string code = await session.StartHostOnline();
+                if (joinCodeDisplay != null) joinCodeDisplay.text = "Join Code: " + code;
+                SetStatus(string.Empty);
+                Debug.Log($"OnHostButton (online) join code: {code}");
+            }
+            catch (System.Exception e)
+            {
+                SetStatus("Error: " + e.Message);
+                Debug.LogError("StartHostOnline failed: " + e);
+            }
+        }
+        else
+        {
+            ushort port = ReadPort();
+            PlayerPrefs.SetInt(PortPrefKey, port);
+            session.StartHost(port);
+            Debug.Log($"OnHostButton (LAN port {port})");
+        }
+    }
+
+    public async void OnConnectButton()
+    {
+        ResolveSession();
+        if (_isOnlineMode)
+        {
+            string code = joinCodeInput != null ? joinCodeInput.text.Trim() : string.Empty;
+            if (string.IsNullOrEmpty(code))
+            {
+                SetStatus("Enter a join code first.");
+                return;
+            }
+            SetStatus("Joining online game...");
+            try
+            {
+                await session.JoinHostOnline(code);
+                SetStatus(string.Empty);
+                Debug.Log($"OnConnectButton (online) code: {code}");
+            }
+            catch (System.Exception e)
+            {
+                SetStatus("Error: " + e.Message);
+                Debug.LogError("JoinHostOnline failed: " + e);
+            }
+        }
+        else
+        {
+            ushort port = ReadPort();
+            string address = addressInput != null ? addressInput.text : "127.0.0.1";
+            PlayerPrefs.SetInt(PortPrefKey, port);
+            PlayerPrefs.SetString(AddressPrefKey, address);
+            session.JoinHost(address, port);
+            Debug.Log($"OnConnectButton (LAN {address}:{port})");
+        }
     }
 
     public void OnDisconnectButton()
@@ -93,6 +163,11 @@ public class GameUI : MonoBehaviour
         ResolveSession();
         session.Leave();
         Debug.Log("OnDisconnectButton");
+    }
+
+    private void SetStatus(string msg)
+    {
+        if (statusLabel != null) statusLabel.text = msg;
     }
 
     private void ResolveSession()
@@ -104,9 +179,7 @@ public class GameUI : MonoBehaviour
     {
         if (portInput == null) return DefaultPort;
         if (ushort.TryParse(portInput.text, out ushort parsed) && parsed > 0)
-        {
             return parsed;
-        }
         return DefaultPort;
     }
 

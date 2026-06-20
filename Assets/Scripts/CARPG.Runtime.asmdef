@@ -3,6 +3,9 @@
     "rootNamespace": "",
     "references": [
         "Unity.Networking.Transport",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.Relay",
         "Unity.Collections",
         "Unity.Mathematics",
         "Unity.VisualScripting.Flow",
