@@ -19,6 +19,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] public ReactionCanvas ReactionCanvas;
     [SerializeField] private RectTransform maincanvas;
+    [SerializeField] private EndScreen endScreen;
     public RectTransform overlayCanvas;
 
     [Header("Action Canvas")]
@@ -66,7 +67,14 @@ public class PlayerCanvas : MonoBehaviour
 
     void Update()
     {
-
+        if (Input.GetKeyUp(KeyCode.N))
+        {
+            PlayEndScreen(true);
+        }
+        if (Input.GetKeyUp(KeyCode.M))
+        {
+            PlayEndScreen(false);
+        }
     }
     public void InitializeCanvas()
     {
@@ -263,6 +271,24 @@ public class PlayerCanvas : MonoBehaviour
         {
             AddTurnDeclaration(a);
         }
+    }
+
+    public void PlayEndScreen(bool win)
+    {
+        if (win)
+        {
+            Debug.Log(AssignedCharacter.Name + " WIN");
+        }
+        else
+        {
+            Debug.Log(AssignedCharacter.Name + "LOSE");
+        }
+        ActionCanvas.gameObject.SetActive(false);
+        actionOrder.gameObject.SetActive(false);
+        totalDamageTally.gameObject.SetActive(false);
+        actionReactionWaitDisplay.gameObject.SetActive(false);
+        
+        endScreen.Play(win);
     }
 
     public void RemoveTurnDeclaration()

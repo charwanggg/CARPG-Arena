@@ -7,6 +7,7 @@ public abstract class Reaction
     public string ResolutionInfo { get; protected set; }
     public Actor Reactor { get; protected set;}
     public int ActionCost { get; protected set; }
+    public int FocusCost {get; protected set; } = 1;
     public int STMCost { get; protected set; } = 0;
     public float TrueMultiplier { get; protected set; } = 1f;
     public float BonusNegation { get; protected set; } = 0f;

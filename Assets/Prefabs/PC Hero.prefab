@@ -76,7 +76,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  stats: 050000000f0000000f0000000f0000000f0000000f0000000f0000000f000000
+  stats: 050000000f0000006400000064000000640000000f0000000f0000000f000000
 --- !u!1 &1583956904722285456
 GameObject:
   m_ObjectHideFlags: 0
@@ -278,6 +278,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeroVFX
   modelRenderer: {fileID: 6477583818755449073}
   deathParticles: {fileID: 6038274113922036960}
+  blockVFX: {fileID: 7656126687287482060, guid: 559b729f9de3cbc4e98c43d87ce65cca, type: 3}
   dashParticles: {fileID: 0}
   stanceBreakParticles: {fileID: 7618250436046940354}
 --- !u!1 &3756795012785134076
@@ -8986,6 +8987,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 201825575623944989, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -7.584999
+      objectReference: {fileID: 0}
     - target: {fileID: 247003559685058523, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_Name
       value: Player
@@ -9142,6 +9147,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4321098417473093041, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -7.584999
+      objectReference: {fileID: 0}
     - target: {fileID: 5645419141282180031, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -9209,6 +9218,10 @@ PrefabInstance:
     - target: {fileID: 6043364308231645957, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6152542265089050622, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -7.584999
       objectReference: {fileID: 0}
     - target: {fileID: 6563743199206528198, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y

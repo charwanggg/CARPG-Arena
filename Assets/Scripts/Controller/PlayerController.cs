@@ -12,17 +12,14 @@ public class PlayerController : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Hero AssignedCharacter;
-    private ITargetable currTarget;
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
-    [SerializeField] private bool isEnabled;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
     public CameraWrapper PlayerCamera;
     [SerializeField] private Camera UIcamera;
     public IndicatorManager im;
-    public Ghost ghost { get; private set; }
     public PCInputMode pcInputMode {get; private set;}
     private PlayerInput input;
     private IInputHandler currActionInput;
@@ -44,12 +41,18 @@ public class PlayerController : MonoBehaviour
         PlayerCamera.Initialize(this);
 
         im.HideAll();
-        ghost = AssignedCharacter.ghost;
+
 
         mousePosAction = input.Player.Point;
         mouseDragAction = input.Player.Click;
         midClickAction = input.Player.MidClick;
         shiftAction = input.Player.Camera;
+
+        DuelManager.Instance.OnDeclareWin += (winningTeam) =>
+        {
+            SetEnabled(false);
+            playerCanvas.PlayEndScreen(winningTeam == AssignedCharacter.TeamID);
+        };
 
         input.Player.Click.started += _ =>
         {
@@ -203,13 +206,23 @@ public class PlayerController : MonoBehaviour
         im.ResetAll();
     }
     
-    public void SetEnabled(bool b)
+    public void SetEnabledDebug(bool b)
     {
-        isEnabled = b;
-        if (b) {input.Enable();} else {input.Disable();}
-
+        SetEnabled(b);
         playerCanvas.GetComponent<Canvas>().enabled = b;
         PlayerCamera.gameObject.SetActive(b);
+    }
+
+    public void SetEnabled(bool b)
+    {
+        if (b)
+        {
+            input.Enable();
+        } 
+        else
+        {
+            input.Disable();
+        }
         im.gameObject.SetActive(b);
     }
 
@@ -248,9 +261,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnReactionPressed(Reaction reaction)
     {
-        currReaction = reaction;
-        Debug.Log("Reaction: " + reaction);
-        AssignedCharacter.DeclareReaction(currReactingTo, reaction);
+        AssignedCharacter.DeclareReaction(currReactingTo, reaction, out currReaction);
         playerCanvas.ReactionCanvas.SelectNextNotReacted();
         if (currReaction is IHandlesInput h)
         {

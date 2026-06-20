@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -5,6 +6,7 @@ public class HeroVFX : MonoBehaviour
 {
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     [SerializeField] private ParticleSystem deathParticles;
+    [SerializeField] private BlockVFX blockVFX;
     public DashParticles dashParticles;
     public StunParticles stanceBreakParticles;
     private float dissolveRate;
@@ -23,6 +25,15 @@ public class HeroVFX : MonoBehaviour
     void Update()
     {
         
+    }
+
+    public void PlayBlockVFX(Actor assignedChar, Actor attacker)
+    {
+        BlockVFX bvfx = Instantiate(blockVFX);
+        bvfx.transform.position = assignedChar.ObjectTransform.position + Vector3.up * 1.5f;
+        Vector3 face = attacker.ObjectTransform.position - assignedChar.ObjectTransform.position;
+        bvfx.transform.forward = face;
+        bvfx.Play();
     }
 
     public void Dissolve(float duration)

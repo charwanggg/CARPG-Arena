@@ -45,6 +45,9 @@ public class DuelManager : MonoBehaviour
     private Actor activeChar;
     private Round round;
     private Dictionary<Actor, List<IHitBit>> heroesToReact;
+    public int RoundNumber { get; private set; }
+    public bool IsBattleOver => _isBattleOver;
+    private bool _isBattleOver;
 
     //Events
     public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
@@ -63,12 +66,14 @@ public class DuelManager : MonoBehaviour
     public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
     public event System.Action<Actor, int> OnCharacterActionCountAffected;
     public event System.Action<Actor> OnCharacterStanceBreak;
+    public event System.Action<int> OnDeclareWin;
     public enum State
     {
         Turn,
         Reaction,
         Resolve,
-        InBetweenTurns
+        InBetweenTurns,
+        Over,
     }
     private State currState;
     public State CurrentState => currState;
@@ -81,8 +86,7 @@ public class DuelManager : MonoBehaviour
     private List<IResolvable> turnEndEventQueue = new List<IResolvable>();
     private List<IResolvable> roundStartEventQueue = new List<IResolvable>();
     private List<IResolvable> roundEndEventQueue = new List<IResolvable>();
-    public int RoundNumber { get; private set; }
-
+    
     private Actor[] initialOrder;
 
     void Start()
@@ -249,7 +253,7 @@ public class DuelManager : MonoBehaviour
         }
         foreach (PlayerController pc in playerControllers)
         {
-            pc.SetEnabled(false);
+            pc.SetEnabledDebug(false);
         }
 
         StartNextTurn();
@@ -265,9 +269,9 @@ public class DuelManager : MonoBehaviour
                 for (int j = 0; j < PlayerArray().Length; j++) 
                 {
                     if (i != j) {
-                        playerControllers[j].SetEnabled(false);
+                        playerControllers[j].SetEnabledDebug(false);
                     } else {
-                        playerControllers[j].SetEnabled(true);
+                        playerControllers[j].SetEnabledDebug(true);
                     }
                 }
             }
@@ -383,7 +387,7 @@ public class DuelManager : MonoBehaviour
         {
             currIndex = i;
             IResolvable curr = resolveQueue.ElementAt(i);
-            if (curr is ICharacterResolvable cr && cr.Actor.IsDead)
+            if (curr is ICharacterResolvable cr && !cr.Actor.canAct)
             {
                 continue;
             }
@@ -443,11 +447,29 @@ public class DuelManager : MonoBehaviour
         bool b = ExhaustQueue.Remove(c);
         if (b) Debug.Log("Removed from EndRoundQueue" + c);
         round.RemoveCharacterTurnFromRound(c);
-        if (activeChar == c)
+
+        int winningTeam;
+        bool endBattle = EvaluateWinCondition(out winningTeam);
+        if (endBattle)
         {
-            c.ghost.SetGhostActive(false);
-            StartNextTurn();
+            DeclareWin(winningTeam);
+        } 
+        else
+        {
+            if (activeChar == c)
+            {
+                c.ghost.SetGhostActive(false);
+                StartNextTurn();
+            }
         }
+        
+    }
+
+    private void DeclareWin(int winningTeam)
+    {
+        Debug.Log("Game Over");
+        currState = State.Over;
+        OnDeclareWin?.Invoke(winningTeam);
     }
 
     //This is the queue that stores the list of characters that should exhaust this turn. The queue is dumped at the end of every turn.
@@ -469,9 +491,37 @@ public class DuelManager : MonoBehaviour
     {
         return players;
     }
-    
-    
 
+    private bool EvaluateWinCondition(out int winningTeam)
+    {
+        bool[] isTeamOfThisIDHasAliveMember = new bool[2]; 
+        winningTeam = -1;
+
+        foreach (Hero p in players)
+        {
+            if (!p.IsDead)
+            {
+                isTeamOfThisIDHasAliveMember[p.TeamID] = true;
+            }
+        }
+
+        if (isTeamOfThisIDHasAliveMember[0] == false)
+        {
+            winningTeam = 1;
+            return true;
+        }
+        else if (isTeamOfThisIDHasAliveMember[1] == false)
+        {
+            winningTeam = 0;
+            return true;
+        }
+        return false;    
+    }
+    
+    
+    //==================================================
+    // Adding actions during resolution
+    //==================================================
     public void AddRoundEndResolvable(IResolvable r)
     {
         roundEndEventQueue.Add(r);
@@ -495,7 +545,9 @@ public class DuelManager : MonoBehaviour
     }
 
 
-
+    //==================================================
+    // Turn End
+    //==================================================
     private void EndCurrentTurn()
     {
         activeChar.EndTurn();
@@ -525,6 +577,8 @@ public class DuelManager : MonoBehaviour
 
     private void StartNextTurn()
     {
+        if (currState == State.Over) return;
+        
         TurnEvent t = round.Pop();
         if (t is CharacterTurn)
         {
@@ -557,8 +611,10 @@ public class DuelManager : MonoBehaviour
         currState = State.InBetweenTurns;
         StartCoroutine(ResolveRoundEnd());
     }
-    private void NextRoundStart()
+    private void StartNextRound()
     {
+        if (currState == State.Over) return;
+
         RoundNumber++;
         Debug.Log("Round " + RoundNumber + " begins");
         round = new Round(round.NextRoundInitalOrder());
@@ -575,7 +631,7 @@ public class DuelManager : MonoBehaviour
     {
         yield return new WaitForSeconds(2f);
         yield return StartCoroutine(ResolveQueue(roundEndEventQueue));
-        NextRoundStart();
+        StartNextRound();
         yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
         OnResolutionEnded?.Invoke(null);
         StartNextTurn();
