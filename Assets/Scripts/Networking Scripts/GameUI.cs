@@ -5,7 +5,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 
-public class GameUI : MonoBehaviour
+public class NetworkLobbyUI : MonoBehaviour
 {
     private const ushort DefaultPort = 6767;
     private const string PortPrefKey = "Net.Port";
@@ -13,12 +13,14 @@ public class GameUI : MonoBehaviour
     private const string OnlineModePrefKey = "Net.OnlineMode";
 
     // LAN panel — shown in LAN mode
+    [Header("LAN Module")]
     [SerializeField] private GameObject lanPanel;
     [SerializeField] private TMP_InputField addressInput;
     [SerializeField] private TMP_InputField portInput;
     [SerializeField] private TMP_Text lanIpLabel;
 
     // Online panel — shown in Online mode
+    [Header("Online Module")]
     [SerializeField] private GameObject onlinePanel;
     [SerializeField] private TMP_Text joinCodeDisplay;      // host: shows generated code
     [SerializeField] private TMP_InputField joinCodeInput;  // guest: enter code to join
@@ -26,7 +28,7 @@ public class GameUI : MonoBehaviour
     [SerializeField] private RectTransform screenRoot;
     [SerializeField] private TMP_Text statusLabel;
 
-    public static GameUI Instance { get; private set; }
+    public static NetworkLobbyUI Instance { get; private set; }
 
     public Server server;
     public Client client;

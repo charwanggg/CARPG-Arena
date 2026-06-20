@@ -92,7 +92,7 @@ public override IEnumerator ResolveCoroutine
 
     public void TargetSpace(Vector2Int boardSpace)
     {
-        if (BattleField.InStepRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
+        if (BattleField.InRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {

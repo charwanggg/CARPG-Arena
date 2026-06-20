@@ -5,9 +5,11 @@ public class SpaceTargetInput : IInputHandler
     protected SimpleAction action;
     protected PlayerController pc;
     protected HexIndicator spaceIndicator;
+    protected int range;
     public SpaceTargetInput(SpaceTarget spaceTarget)
     {
         action = (SimpleAction) spaceTarget;
+        range = action.TargetRange;
     }
 
     public virtual void FirstInitialize()
@@ -23,16 +25,15 @@ public class SpaceTargetInput : IInputHandler
         spaceIndicator.Show();
     }
 
-    private Vector2Int downedPos;
+    private Space hoveredSpace;
     public virtual void OnMouseDown(Vector2 pos)
     {
         Space s = pc.RaycastSpace(pos);
-        downedPos = s.boardPosition;
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        Space s = pc.RaycastSpace(pos);
+        Space s = hoveredSpace;
         SimpleAction toAdd = action.Copy();
         if (s == null) return;
         ((SpaceTarget)toAdd).TargetSpace(s.boardPosition);
@@ -42,7 +43,38 @@ public class SpaceTargetInput : IInputHandler
     {
         Space s = pc.RaycastSpace(pos);
         if (s == null) return;
+        if (!BattleField.InRange(action.TargetRange, s.boardPosition, pc.AssignedCharacter.ghost.BoardPosition))
+        {
+            s = SpaceClosestToCursorInRange(pos);
+            if (s == null) return;
+        }
+        hoveredSpace = s;
         spaceIndicator.IndicateSquare(s.gameObject.transform.position, 1f);
+    }
+
+    protected Space SpaceClosestToCursorInRange(Vector2 pos)
+    {
+        Vector2Int origin = pc.AssignedCharacter.ghost.BoardPosition;
+        Space closestSpace = null;
+        float closestDistance = float.PositiveInfinity;
+
+        foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(action.TargetRange))
+        {
+            Space candidate = BattleField.Instance.SpaceAt(origin + offset);
+            if (candidate == null) continue;
+
+            Vector3 screenPosition = pc.PlayerCamera.main.WorldToScreenPoint(candidate.gameObject.transform.position);
+            if (screenPosition.z < 0f) continue;
+
+            float distance = ((Vector2)screenPosition - pos).sqrMagnitude;
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestSpace = candidate;
+            }
+        }
+
+        return closestSpace;
     }
 
     public virtual void OnAltUp(Vector2 pos)

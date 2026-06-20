@@ -521,10 +521,9 @@ public class Hero : Actor
         DuelManager.Instance.CharacterTakesDamage(this, damage);
         OnTakeDamage?.Invoke(damage);
 
-        if (HP <= 0 && !deathEventQueued)
+        if (HP <= 0)
         {
-            deathEventQueued = true;
-            DuelManager.Instance.AddEventQueue(new HeroDeath(this));
+            HandleDeath();
         }
         // Death is triggered by HpField.OnChanged -> HandleDeath when curr <= 0, so both
         // authoritative damage and an incoming NetStateDelta(HP=0) on guest converge to
@@ -540,10 +539,7 @@ public class Hero : Actor
         return (int)postMit;
     }
 
-    public void Die()
-    {
-        IsDead = true;
-    }
+
     public override int TakePoiseDamage(int postMit)
     {
         Poise -= (int)postMit;
@@ -551,7 +547,7 @@ public class Hero : Actor
         if (Poise <= 0 && !IsStanceBroken)
         {
             IsStanceBroken = true;
-            DuelManager.Instance.InsertActionFront(new HeroStanceBreak(this));
+            DuelManager.Instance.QueueTurnEvent(new HeroStanceBreak(this).ResolveCoroutine);
         }
         return postMit;
     }
@@ -560,12 +556,16 @@ public class Hero : Actor
         STM -= amount;
         return STM;
     }
-
     private void HandleDeath()
     {
-        if (IsDead) return;
-        IsDead = true;
+        if (IsDead || deathEventQueued) return;
+        deathEventQueued = true;
         DuelManager.Instance.AddEventQueue(new HeroDeath(this));
+    }
+
+    public void Die()
+    {
+        IsDead = true;
     }
 
     /*ACTIONS*/

@@ -345,11 +345,10 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     {
         public GameObject Icon { get; }
         public override bool IsBuff => true;
-        private Actor afflictedCharacter;
         System.Action<object> buffRemover;
         public IgnoreUnits()
         {
-            Name = "Dashing Pierce";
+            Name = null;
         }
 
         public override bool isType(BuffType t)
@@ -368,7 +367,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public override void OnApply(Actor c)
         {
-            afflictedCharacter = c;
+            AfflictedCharacter = c;
         }
 
         public override void OnTrigger()

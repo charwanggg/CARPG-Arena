@@ -82,8 +82,14 @@ public class JumpInput : SpaceTargetInput
     {
         pc.PlayerCanvas.inputInfo.Open();
         pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
+        
     }
 
+    public override void OnMouseUp(Vector2 pos)
+    {
+        base.OnMouseUp(pos);
+        pc.DefaultInitializeInput(action);
+    }
 
     public override void OnAltUp(Vector2 pos)
     {
@@ -91,10 +97,14 @@ public class JumpInput : SpaceTargetInput
         if (modeIsJumpMove)
         {
             action = new JumpMoveAction(actor);
+            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
+            pc.DefaultInitializeInput(action);
         }
         else
         {
             action = new JumpSprintAction(actor);
+            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap   <sprite name=\"RightClick\"> Toggle To Jump");
+            pc.DefaultInitializeInput(action);
         }
         
     }

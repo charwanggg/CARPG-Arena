@@ -11,10 +11,12 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     public override string Description { get; }
     public override int ActionCost => 2;
     public override int STMCost => 10;
-    public override int TargetRange => 0;
+    public override int TargetRange => Actor.MoveSpeed + 2;
     public override bool IsAttack => false;
-    public int spacesLeft {get; private set; }
+    
     public override Actor Actor { get; }
+
+    public int spacesLeft {get; private set; }    
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
     public List<Vector2Int> path
@@ -62,7 +64,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     {
         return null;
     }
-public override IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
