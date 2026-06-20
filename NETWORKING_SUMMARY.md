@@ -1,156 +1,152 @@
-# CARPG-Arena Networking — State of Play
+# CARPG-Arena Networking
 
 _Last updated: 2026-06-20. Branch: `networking-multiplayer`._
 
 ---
 
-## Architecture
+## How It Works
+
+Host runs all combat logic (`ResolveActions`) and broadcasts effects to guest as state deltas. Guest never re-runs combat — it only mirrors what the host sends.
+
+- Host owns all 4 heroes (`IsAuthoritative = true`). Guest heroes are read-only; mutations are gated and only `ApplyAuthoritativeDelta` can write them.
+- Both sides use the same `Client → Server → broadcast` code path. Host connects to its own server via loopback.
+- Team 0 = DuelIDs 0,1 (host), Team 1 = DuelIDs 2,3 (guest).
+
+**What replicates:** HP, STM, Poise, Action Count, Focus pools, board position, buffs, animator triggers, skill loadout, turn declarations, reactions, end-of-resolve state hash (desync detection).
+
+---
+
+## What's Done / Not Done
+
+| | |
+|---|---|
+| ✅ Transport, handshake, team assignment | ✅ Skill loadout sync |
+| ✅ Turn & reaction lock submission | ✅ All state deltas (stats, position, buffs, animations) |
+| ✅ Authority gating (`ResourceField`) | ✅ Desync detection (FNV-1a hash) |
+| ✅ Unity Relay (internet play) | ✅ Animation call-sites migrated |
+| ❌ Reaction timer (match hangs without it) | ⚠️ Per-skill payloads (incremental — Move/BasicAttack work) |
+| ❌ Buff parameter blobs | ❌ Round-queue replication (Phase 7) |
+| ❌ Disconnect modal / rematch (Phase 9) | ❌ Automated tests |
+
+---
+
+## Making the Game Playable Online — Step by Step
+
+### Already done (code is complete)
+- Unity Relay packages installed (`com.unity.services.relay 1.0.5`, authentication, core)
+- `NetworkSession.StartHostOnline()` / `JoinHostOnline()` wired through Relay
+- `GameUI` has LAN/Online toggle, join code display, join code input
+
+### Step 1 — Unity Dashboard & Editor link ✅ (done)
+- Relay enabled in dashboard, Project ID linked in Editor
+
+### Step 2 — Wire the scene (30 min)
+
+In **Arena v0.6**:
+
+1. **NetworkSession GameObject** — Create Empty, name it `NetworkSession`, add `NetworkSession` component. Drag the `Server` and `Client` GameObjects into its `Server` / `Client` fields. It already calls `DontDestroyOnLoad`.
+2. **GameUI wiring** — On the GameObject with `GameUI`, assign:
+   - `Screen Root` → the root panel that hides when match starts
+   - `Lan Panel` → the existing IP/port UI container
+   - `Online Panel` → a new panel (see Step 3) for join-code UI
+   - `Join Code Display` → a TMP Text element showing "Join Code: XXXXXX"
+   - `Join Code Input` → a TMP InputField for the guest to type a code
+   - `Status Label` → a TMP Text for "Connecting..." / error messages
+3. **Mode toggle** — Add a Unity Toggle or two buttons. Wire `Toggle.OnValueChanged` → `GameUI.OnSetOnlineMode(bool)`.
+4. **Button wiring** — Host button → `GameUI.OnHostButton()`, Connect button → `GameUI.OnConnectButton()`, Disconnect → `GameUI.OnDisconnectButton()`.
+
+### Step 3 — Build the Online UI panel (1 hour)
+
+Create a child panel inside your existing networking screen:
 
 ```
-HOST (authoritative)                               GUEST (mirror)
-────────────────────────────────                   ────────────────────────────────
-DuelManager  → runs ResolveActions                 DuelManager  → plays back deltas
-  Hero.IsAuthoritative = true (×4)                   Hero.IsAuthoritative = false (×4)
-  ResourceField.Set allowed                           ResourceField.Set gated (no-op)
-  broadcasts state deltas                             ApplyAuthoritativeDelta writes
-      ▼                                                   ▲
-NetworkSession ◄───── UDP (Unity Transport) ──────► NetworkSession
-  Server.cs (slots 0–3)                              Client.cs
-  Client.cs (loopback to relay/127.0.0.1)
+NetworkingScreen
+├── LAN Panel (existing)
+│   ├── IP InputField      → addressInput
+│   ├── Port InputField    → portInput
+│   ├── LAN IP Label       → lanIpLabel
+│   ├── Host Button
+│   └── Connect Button
+└── Online Panel (new)
+    ├── Join Code Display  (TMP Text — "Join Code: ——")
+    ├── Join Code Input    (TMP InputField — placeholder "Enter code")
+    ├── Host Button
+    └── Join Button
 ```
 
-**Symmetric loopback:** Host runs both Server and Client so host and guest share the same `Client → Server → broadcast` code path.
+The LAN/Online toggle shows one panel and hides the other via `GameUI.OnSetOnlineMode`.
 
-**Plan B:** Guest never runs `ResolveActions`. Effects (HP/STM/Poise/AC/Focus/Position/Buff/Animation) arrive as state deltas + Animator triggers only.
+### Step 4 — Fix scene-load timing (1–2 hours)
 
-**DuelID/team convention:** team 0 = DuelIDs 0,1 (host), team 1 = DuelIDs 2,3 (guest).
+`DuelManager.Start()` must not run until after the handshake completes, otherwise the guest races the skill loadout.
+
+**Option A (recommended):** Keep the menu and duel scene separate. In `NetworkSession.OnMatchReady`, call `SceneManager.LoadScene("Arena v0.6")`. `DuelManager.Start` then always sees `IsConnected = true`.
+
+**Option B:** Keep everything in one scene but start the `DuelManager` GameObject **inactive**. In `NetworkSession.OnMatchReady`, activate it.
+
+### Step 5 — SkillRegistry asset (15 min)
+
+1. In Project window: right-click → **Create → CARPG → Skill Registry**
+2. Name it `SkillRegistry` and save it in `Assets/`
+3. Populate the three lists (Melee / Ranged / Magic) with every skill prefab in stable order — this order must never change or networked skill IDs will mismatch
+4. Wire the asset into `SkillManager`'s `SkillRegistry` field in the Inspector
+
+### Step 6 — Reaction timer (half a day) — REQUIRED to finish a match
+
+Without this, any hit the guest can react to will freeze the match.
+
+Three pieces to build:
+
+**a) New message** — `NetReactionPrompt.cs` (OpCode 8, S→C): `{ reactorDuelID: int, timerMs: int }`
+
+**b) DuelManager timer** — When entering reaction state, host broadcasts `NetReactionPrompt` then starts a coroutine:
+```csharp
+yield return new WaitForSeconds(30f);
+if (stillWaitingForReaction) LockInReaction(reactor, passReaction);
+```
+
+**c) Countdown UI** — A text element near the reaction panel counting down from 30. Subscribe to `NetReactionPrompt` on client to start it.
+
+### Step 7 — Firewall (builds only, 5 min)
+
+For LAN: on the host machine, open Windows Defender Firewall → Advanced → Inbound Rules → New Rule → UDP port 6767 → Allow on all profiles.
+
+For online via Relay: no inbound rule needed — only outbound UDP, which Windows allows by default.
 
 ---
 
-## Capability Status
+## How to Play Once It's Set Up
 
-| Capability | Status |
+### Online (two players on different networks)
+
+1. **Host** launches the game, switches to **Online** mode, clicks **Host**
+   - Game connects to Unity Relay and shows a 6-character join code (e.g. `AB3X7Q`)
+   - Host shares this code with the other player (Discord, text, etc.)
+2. **Guest** launches the game, switches to **Online** mode, types the join code, clicks **Join**
+   - Both sides see the match start; scene transitions to the arena
+3. Play proceeds normally — host's inputs run live, guest's inputs are sent to host, all state syncs back via deltas
+
+### LAN (two players on the same network)
+
+1. **Host** switches to **LAN** mode, notes their LAN IP shown on screen, clicks **Host**
+2. **Guest** types host's LAN IP + port `6767`, clicks **Connect**
+3. Same as above from there
+
+### What each player controls
+
+- Each player controls **their own team's 2 heroes** (host = team 0 DuelIDs 0 & 1, guest = team 1 DuelIDs 2 & 3)
+- Turn declaration and reactions work exactly as in single-player — the networking is transparent to the game rules
+- Skills that aren't yet serialized (non-Move/BasicAttack) will be silently ignored on the host side — add serializer cases as you find them during playtesting
+
+---
+
+## Key Files
+
+| File | Purpose |
 |---|---|
-| Unity Transport (UDP) — host listens, guest connects | ✅ |
-| Port input + LAN IP display in GameUI | ✅ |
-| Disconnect button | ✅ |
-| Server survives single-client disconnect | ✅ |
-| Team assignment on welcome (host = 0, guest = 1) | ✅ |
-| Match-start broadcast when both seats filled | ✅ |
-| `NetworkSession` seam (`IsHost`, `LocalTeam`, `IsLocalCharacter`, etc.) | ✅ |
-| `SkillRegistry` + `BuffRegistry` — stable IDs for serialization | ✅ |
-| Skill loadout broadcast (host shuffles, guest applies) | ✅ |
-| Turn-lock submission (guest → host → broadcast) | ✅ |
-| Reaction-lock submission | ✅ |
-| Hero authority gate (`IsAuthoritative` + `ResourceField` gating) | ✅ |
-| Resource deltas (HP/STM/Poise/AC/Focus) broadcast & apply | ✅ |
-| Position deltas broadcast & apply | ✅ |
-| Buff add/remove events broadcast & apply | ✅ |
-| End-of-resolve state hash + `DESYNC` error on mismatch | ✅ |
-| Animation-trigger broadcast — `Actor.PlayAnimationTrigger` virtual | ✅ |
-| All reaction/skill `SetTrigger` calls migrated to `PlayAnimationTrigger` | ✅ |
-| **Unity Relay integration (WAN/internet play)** | ✅ |
-| Reaction timer (30s countdown + auto-pass) | ❌ Phase 5 remainder |
-| Per-skill bespoke action payloads (36+ skills) | ⚠️ incremental |
-| Buff parameter blobs (stack count, duration, custom fields) | ❌ Phase 6.1 |
-| Round-queue replication (Rally/Advance/Delay) | ❌ Phase 7 |
-| Spectator / inactive-player UX | ❌ Phase 8 |
-| Disconnect modal + rematch flow | ❌ Phase 9 |
-| Automated test coverage | ❌ |
-
----
-
-## Wire Messages
-
-| Class | OpCode | Direction | Payload |
-|---|---|---|---|
-| `NetKeepAlive` | 1 | S→C 20 Hz | empty |
-| `NetWelcome` | 2 | S→C | `assignedTeam` |
-| `NetStartGame` | 3 | S→C | empty |
-| `NetSkillLoadout` | 6 | S→C | `weaponOrder[]`, `skillIDsPerWeapon[][]` |
-| `NetTurnLock` | 7 | G→S, S→C | `declaredCharID`, `ActionPayload[]` |
-| `NetReactionLock` | 9 | G→S, S→C | `reactorDuelID`, `reactionID`, `hitBitIndex` |
-| `NetStateDelta` | 10 | S→C | `duelID`, `kind: StatKind`, `value` |
-| `NetPositionDelta` | 11 | S→C | `duelID`, `x`, `y` |
-| `NetBuffEvent` | 12 | S→C | `duelID`, `op (0=apply/1=remove)`, `buffID` |
-| `NetStateHash` | 13 | S→C | `hash: long` (FNV-1a 64-bit) |
-| `NetAnimationTrigger` | 14 | S→C | `duelID`, `triggerName` |
-
----
-
-## Unity Relay (Internet / WAN Play)
-
-Added 2026-06-20. Packages added to `manifest.json`:
-- `com.unity.services.core` 1.13.0
-- `com.unity.services.authentication` 3.4.0
-- `com.unity.services.relay` 1.1.2
-
-### How it works
-`NetworkSession` exposes two new async methods alongside the existing LAN methods:
-- `StartHostOnline()` → signs in anonymously, creates a Relay allocation, returns a **join code** string.
-- `JoinHostOnline(joinCode)` → joins the allocation by code.
-
-`Server.Init` and `Client.Init` now accept an optional `RelayServerData?`. When provided, the `NetworkDriver` is initialized with `WithRelayParameters` and binds to the relay endpoint. LAN path (direct IP:port) is unchanged.
-
-`GameUI` has an **Online / LAN toggle** (`OnSetOnlineMode(bool)`). In Online mode, the host button shows the generated join code and the connect field takes a join code instead of an IP.
-
-### Required Unity Editor setup (one-time)
-1. **Package Manager** — open it once so Unity imports the three new packages.
-2. **Unity Dashboard** → Multiplayer → Relay → enable for this project.
-3. **Edit → Project Settings → Services** → link your Unity Project ID.
-4. **GameUI scene wiring** — assign the new `onlinePanel`, `joinCodeDisplay`, `joinCodeInput`, `statusLabel` fields and wire a `Toggle`'s `OnValueChanged` to `GameUI.OnSetOnlineMode`.
-
----
-
-## Remaining Blockers (to first full online match)
-
-### 1. Editor — `NetworkSession` GameObject
-`NetworkSession.cs` exists but needs a GameObject in the menu/bootstrap scene with its `server` and `client` fields wired. Without it, `NetworkSession.Instance` is null.
-
-### 2. Scene-load timing
-`DuelManager.Start()` can race the welcome handshake on guest. Fix: load the duel scene only on `NetworkSession.OnMatchReady`, or start the DuelManager GameObject inactive and activate it in the `OnMatchReady` handler.
-
-### 3. `SkillRegistry` asset
-Create the ScriptableObject asset (right-click → Create → CARPG → Skill Registry), populate all melee/ranged/magic prefabs, and wire it into `SkillManager`. `BuffRegistry` is reflection-based and self-populates.
-
-### 4. Per-skill action payloads (incremental)
-Generic actions (Move/Sprint/Jump variants, BasicAttack) serialize correctly. Bespoke skills log a warning and drop. Add explicit `ActionSerializer` cases as playtesting surfaces missing ones — don't try to predict all 36+ upfront.
-
-### 5. Reaction timer
-Lock submission/receipt is wired. Still needed: `NetReactionPrompt` message, 30s auto-`LockInReaction(Pass)` coroutine in `DuelManager`, and a countdown UI. Without it, an unresponsive guest hangs the match.
-
-### 6. Firewall (Windows builds)
-Document in README: open Windows Defender Firewall → Inbound Rules → UDP port 6767 → Allow (all three profiles). For internet play via Relay, inbound rules aren't needed on guest — only outbound UDP, which is open by default.
-
----
-
-## Key Architecture Decisions
-
-| # | Decision |
-|---|---|
-| 2 | **Plan B** — guest never runs ResolveActions; all state arrives as deltas |
-| 6 | **Symmetric loopback** — host is also a client connecting to 127.0.0.1/relay |
-| 7 | Server sanity-validation only (sender authorization, DuelManager state); trust client |
-| 10 | Host owns all 4 heroes (`IsAuthoritative = IsHost`); guest is read-only |
-
-**Merge reconciliation (2026-06-18):** When `main` was merged in, three compile errors were fixed by conforming to main's behavior while keeping networking additions: resolve loop (main's loop with `HandleBeforeAction`, broadcast hash retained), hex spawn (`CalibrateBattleField` + axial coords), parry presentation (inline in `CounterParryReaction`). Three `Hero.cs` behavior changes kept: Poise delta fix (main had latent bug), death via `HpField.OnChanged` (networking-necessary), exhaustion via `AcField.OnChanged` (networking-necessary).
-
-**Merge cleanup (2026-06-20):** Two compile errors from duplicate declarations fixed: `OnStanceBreak` (duplicate event) and `DMGMult` (duplicate local variable) in `Hero.cs`.
-
----
-
-## Verification Checklist
-
-- [ ] Editor compiles clean (zero errors).
-- [ ] **LAN:** Host enters port 6767, guest joins with LAN IP. Welcome logs show team 0 / team 1. Skill loadouts match. Move + BasicAttack replicates. Reaction reduces damage identically on both. No `DESYNC` in console. Kill guest — host survives.
-- [ ] **Online:** Host clicks Host (Online mode) → copies 6-char join code → guest pastes → match starts. Repeat LAN checklist over Relay.
-- [ ] Animation triggers fire on guest (blocks, dodges, parries, hit reactions).
-- [ ] Force a desync (mutate HP on host only) → `DESYNC: …` error appears on guest console.
-
----
-
-## Files Reference
-
-**Networking scripts:** `Assets/Scripts/Networking Scripts/` — `NetworkSession.cs`, `Server.cs`, `Client.cs`, `GameUI.cs`, `NetUtility.cs`, `ActionPayload.cs`, `ActionSerializer.cs`, `BuffRegistry.cs`, `SkillRegistry.cs`, `NetMessages/` (11 message classes).
-
-**Core game files touched:** `Hero.cs` (authority gate, ApplyAuthoritative* entry points, PlayAnimationTrigger override), `DuelManager.cs` (host/guest branching, ComputeStateHash), `ResourceField.cs` (gated stat field), `Actor.cs` (PlayAnimationTrigger virtual), all reaction/skill files (SetTrigger → PlayAnimationTrigger).
+| `NetworkSession.cs` | Central seam — owns IsHost, Relay methods, all delta broadcasting |
+| `Server.cs` / `Client.cs` | UTP transport, now relay-capable |
+| `GameUI.cs` | LAN/Online UI, join code display |
+| `ResourceField.cs` | Authority-gated stat field |
+| `ActionSerializer.cs` | Turn serialization (expand per skill) |
+| `NetMessages/` | 11 wire message types |
