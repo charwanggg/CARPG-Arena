@@ -1,8 +1,6 @@
-using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 
 public class CounterParryReaction : ParryReaction
@@ -23,7 +21,7 @@ public class CounterParryReaction : ParryReaction
         base.ApplyReactionToHits(currHB, actions, bits);
     }
 
-    public override IEnumerator ReactionResolveCoroutine 
+    public override IEnumerator ReactionResolveCoroutine
     {
         get
         {

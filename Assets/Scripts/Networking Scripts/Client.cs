@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using Unity.Collections;
 using Unity.Networking.Transport;
 using UnityEngine;
@@ -18,8 +17,6 @@ public class Client : MonoBehaviour
     private NetworkConnection connection;
 
     private bool isActive = false;
-    private const float keepAliveTickRate = 20.0f;
-    private float lastKeepAlive;
     public System.Action connectionDropped;
 
     // Set by server reply to NetWelcome. -1 until handshake completes.
@@ -110,14 +107,14 @@ public class Client : MonoBehaviour
     
     private void RegisterToEvent()
     {
-        NetUtility.C_KEEP_ALIVE += OnKeepAlive;
-        NetUtility.C_WELCOME += OnWelcomeOnClient;
+        NetUtility.SubscribeOnClient(OpCode.KEEP_ALIVE, OnKeepAlive);
+        NetUtility.SubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
     }
 
     private void UnregisterToEvent()
     {
-        NetUtility.C_KEEP_ALIVE -= OnKeepAlive;
-        NetUtility.C_WELCOME -= OnWelcomeOnClient;
+        NetUtility.UnsubscribeOnClient(OpCode.KEEP_ALIVE, OnKeepAlive);
+        NetUtility.UnsubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
     }
 
     private void OnKeepAlive(NetMessage nm)

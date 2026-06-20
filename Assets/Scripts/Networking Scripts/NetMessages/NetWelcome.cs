@@ -25,14 +25,4 @@ public class NetWelcome : NetMessage
     {
         assignedTeam = reader.ReadInt();
     }
-
-    public override void ReceivedOnClient()
-    {
-        NetUtility.C_WELCOME?.Invoke(this);
-    }
-    public override void ReceivedOnServer(NetworkConnection cnn)
-    {
-        NetUtility.S_WELCOME?.Invoke(this, cnn);
-    }
-
 }

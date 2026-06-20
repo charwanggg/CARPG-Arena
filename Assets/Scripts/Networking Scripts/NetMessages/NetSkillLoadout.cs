@@ -58,13 +58,4 @@ public class NetSkillLoadout : NetMessage
         }
     }
 
-    public override void ReceivedOnClient()
-    {
-        NetUtility.C_SKILL_LOADOUT?.Invoke(this);
-    }
-
-    public override void ReceivedOnServer(NetworkConnection cnn)
-    {
-        NetUtility.S_SKILL_LOADOUT?.Invoke(this, cnn);
-    }
 }

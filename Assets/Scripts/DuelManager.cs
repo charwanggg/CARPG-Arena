@@ -1,11 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Security;
 using Unity.VisualScripting;
-using Unity.Networking.Transport;
 using UnityEngine;
-using UnityEngine.AI;
 
 public class DuelManager : MonoBehaviour
 {
@@ -30,14 +27,11 @@ public class DuelManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    [SerializeField] private Hero heroPrefab;
-    [SerializeField] private PlayerController playerControllerPrefab;
-    private Hero[] players;
+    [SerializeField] private Hero[] players;
     public PlayerController[] playerControllers;
     public List<GameObject> TempWeaponList;
     public IReadOnlyList<Hero> Heroes => players;
     [SerializeField] private int teamCount;
-    [SerializeField] private List<HuskData> HuskDatas;
     [SerializeField] private SkillManager skillManager;
     public LayerMask Units;
     public LayerMask Ground;
@@ -50,8 +44,6 @@ public class DuelManager : MonoBehaviour
     private bool _isBattleOver;
 
     //Events
-    public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
-    public event System.Action<List<SimpleAction>> OnPlayerDeclareReaction;
     public event System.Action<IResolvable> OnResolvable;
     public event System.Action<Actor> OnResolutionEnded;
     public event System.Action<TurnEvent> OnActionOrderChanged;
@@ -91,16 +83,11 @@ public class DuelManager : MonoBehaviour
 
     void Start()
     {
-        players = new Hero[4];
-        playerControllers = new PlayerController[4];
-
-        for (int i = 0; i < 4; i++)
+        int currID = 0;
+        foreach (Hero p in players)
         {
-            players[i] = Instantiate(heroPrefab);
-            players[i].AssignDuelID(i);
-            players[i].AssignTeamID(i % 2);
-            players[i].AssignHuskData(HuskDatas[i]);
-            playerControllers[i] = players[i].GetComponentInChildren<PlayerController>();
+            p.AssignDuelID(currID);
+            currID++;
         }
 
         Queue<Actor>[] teams = new Queue<Actor>[teamCount];
@@ -138,7 +125,7 @@ public class DuelManager : MonoBehaviour
 
         if (isNetworkedGuest)
         {
-            NetUtility.C_SKILL_LOADOUT += OnSkillLoadoutReceived;
+            NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
             return;
         }
 
@@ -191,14 +178,13 @@ public class DuelManager : MonoBehaviour
                 weapons.Add(TempWeaponList[idx].GetComponent<IWeapon>());
             }
             players[i].InitializeInventory(weapons);
-            Actor c = players[i];
         }
         return skillIDs;
     }
 
     private void OnSkillLoadoutReceived(NetMessage nm)
     {
-        NetUtility.C_SKILL_LOADOUT -= OnSkillLoadoutReceived;
+        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
         NetSkillLoadout loadout = (NetSkillLoadout)nm;
         ApplyBroadcastLoadout(loadout);
         CompleteMatchInit();
@@ -237,7 +223,7 @@ public class DuelManager : MonoBehaviour
         BattleField.Instance.CalibrateBattleField();
         initialOrder[0].Spawn(new Vector2Int(-1, -1));
         initialOrder[2].Spawn(new Vector2Int(1, -2));
-        
+
         initialOrder[1].Spawn(new Vector2Int(-1, 2));
         initialOrder[3].Spawn(new Vector2Int(1, 1));
 
@@ -337,13 +323,8 @@ public class DuelManager : MonoBehaviour
                 Actor actor = kv.Key;
                 if (actor.canReact && !actor.Exhausted && !actor.IsDead)
                 {
-                    Debug.Log("PROMPTED REACTION FOR " + actor.Name);
-                    actor.PromptReaction(kv.Value, declaredActions);
+                    ((Hero)kv.Key).PromptReaction(kv.Value, declaredActions);
                     currState = State.Reaction;
-                } 
-                else
-                {
-                    toRemove.Add(actor);
                 }
             }
 
@@ -362,7 +343,7 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Reactions locked in for " + c.Name);
         heroesToReact.Remove(c);
-        // Debug.Log("No longer waiting for response from " + c.Name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
+        Debug.Log("No longer waiting for response from " + c.Name + ". \n Still Waiting for " + heroesToReact.Count + " other characters");
         if (heroesToReact.Count == 0)
         {
             currState = State.Resolve;
@@ -396,15 +377,15 @@ public class DuelManager : MonoBehaviour
             {
                 sa.Actor.HandleBeforeAction(sa);
             }
-            
+
             yield return StartCoroutine(curr.ResolveCoroutine);
-           
+
             if (i < resolveQueue.Count - 1)
             {
                 IResolvable next = resolveQueue.ElementAt(i + 1);
                 if (curr is Movement)
                 {
-                    
+
                 } else
                 {
                     yield return new WaitForSeconds(0.75f);
@@ -413,10 +394,51 @@ public class DuelManager : MonoBehaviour
             else
             {
                 yield return new WaitForSeconds(1f);
-            }            
+            }
         }
         OnResolutionEnded?.Invoke(activeChar);
+
+        // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
+        // in its NetStateHash handler. Mismatch is logged loudly but is not fatal.
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+        {
+            NetworkSession.Instance.BroadcastStateHash(ComputeStateHash());
+        }
+
         EndCurrentTurn();
+    }
+
+    // Snapshot fingerprint of all live Hero state. Includes HP, STM, Poise, AC, and
+    // board position for every Hero in DuelID order. Buffs are not yet included —
+    // their wire format (Phase 6.1) needs per-buff param serialization first.
+    public long ComputeStateHash()
+    {
+        unchecked
+        {
+            long h = 1469598103934665603L; // FNV-1a 64-bit offset basis
+            const long prime = 1099511628211L;
+
+            // Sort by DuelID for deterministic ordering independent of array layout.
+            var sorted = new List<Hero>(players);
+            sorted.Sort((a, b) =>
+            {
+                int ai = a != null && a.DuelID.HasValue ? (int)a.DuelID : int.MaxValue;
+                int bi = b != null && b.DuelID.HasValue ? (int)b.DuelID : int.MaxValue;
+                return ai.CompareTo(bi);
+            });
+
+            foreach (var hero in sorted)
+            {
+                if (hero == null) { h = (h ^ -1L) * prime; continue; }
+                h = (h ^ hero.HP) * prime;
+                h = (h ^ hero.STM) * prime;
+                h = (h ^ hero.Poise) * prime;
+                h = (h ^ hero.ActionCount) * prime;
+                h = (h ^ hero.BoardPosition.x) * prime;
+                h = (h ^ hero.BoardPosition.y) * prime;
+            }
+            return h;
+        }
     }
 
     public void InsertActionFront(IResolvable a)
@@ -660,6 +682,9 @@ public class DuelManager : MonoBehaviour
     }
     private IEnumerator RunEvents()
     {
+        // State oldstate = currState;
+        // currState = State.Event;
+
         while (events.Count > 0)
         {
             yield return StartCoroutine(events.Dequeue());
@@ -700,78 +725,13 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Duel manager Damage called");
         OnCharacterTakeDamage?.Invoke(character, damage);
-    }   
+    }
     public void CharacterReceivesStatus(Actor character, Buff status)
     {
         Debug.Log("Duel manager Recieve Status called");
         OnCharacterReceiveStatus?.Invoke(character, status);
     }
 
-    public void CallHitStun()
-    {
-        StartCoroutine(HitStun());
-    }
-
-    private IEnumerator HitStun() {
-        yield return null;
-        Time.timeScale = 0.01f;
-        yield return new WaitForSecondsRealtime(0.25f);
-        Time.timeScale = 1f;
-    }
-
-    //==================================================
-    // Networking
-    //==================================================
-    private int playerCount = -1;
-    private int currentTeam = -1;
-
-    private void RegisterEvents()
-    {
-        NetUtility.S_WELCOME += OnWelcomeServer;
-
-        NetUtility.C_WELCOME += OnWelcomeClient;
-        NetUtility.C_START_GAME += OnStartGameClient;
-    }
-    private void UnRegisterEvents()
-    {
-        
-    }
-
-    //Server
-    private void OnWelcomeServer(NetMessage msg, NetworkConnection cnn)
-    {
-        //Client connected
-        NetWelcome nw = msg as NetWelcome;
-
-        //Assign team
-        nw.assignedTeam = ++playerCount;
-
-        //Return back to client with assigned team
-        Server.Instance.SendToClient(cnn, nw);
-
-        if (playerCount == 1)
-        {
-            Server.Instance.Broadcast(new NetStartGame());
-        }
-    }
-
-    //Client
-    private void OnWelcomeClient(NetMessage msg)
-    {
-        //Receive connection message
-        NetWelcome nw = msg as NetWelcome;
-
-        //Assign team
-        currentTeam = nw.assignedTeam;
-
-        Debug.Log("Connected to server. Assigned team: " + currentTeam);
-    }
-
-    private void OnStartGameClient(NetMessage msg)
-    {
-        //Receive start game message
-        Debug.Log("Received start game message from server. Starting game...");
-        //Load arena scene and start game
-        //Set players properly based on assigned team
-    }
+    // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and
+    // NetworkSession.cs. DuelManager only consumes those events via NetworkSession.OnMatchReady.
 }

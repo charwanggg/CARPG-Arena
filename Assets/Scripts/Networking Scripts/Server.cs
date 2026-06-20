@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using Unity.Collections;
 using Unity.Networking.Transport;
 using UnityEngine;
@@ -47,13 +46,13 @@ public class Server : MonoBehaviour
         connections = new NativeList<NetworkConnection>(MaxConnections, Allocator.Persistent);
         isActive = true;
 
-        NetUtility.S_WELCOME += OnWelcomeOnServer;
+        NetUtility.SubscribeOnServer(OpCode.WELCOME, OnWelcomeOnServer);
     }
 
     public void Shutdown()
     {
         if (isActive) {
-            NetUtility.S_WELCOME -= OnWelcomeOnServer;
+            NetUtility.UnsubscribeOnServer(OpCode.WELCOME, OnWelcomeOnServer);
             driver.Dispose();
             connections.Dispose();
             isActive = false;

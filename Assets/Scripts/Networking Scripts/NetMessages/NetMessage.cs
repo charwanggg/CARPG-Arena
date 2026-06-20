@@ -32,16 +32,5 @@ public class NetMessage
 
     public virtual void Deserialize(DataStreamReader reader)
     {
-        
-    }
-
-    public virtual void ReceivedOnClient()
-    {
-        
-    }
-
-    public virtual void ReceivedOnServer(NetworkConnection cnn)
-    {
-        
     }
 }
