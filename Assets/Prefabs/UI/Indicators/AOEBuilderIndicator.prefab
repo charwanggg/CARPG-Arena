@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3139736806244801293}
-  - component: {fileID: 5569041003532093668}
+  - component: {fileID: 436961573742948257}
   m_Layer: 0
   m_Name: AOEBuilderIndicator
   m_TagString: Untagged
@@ -26,13 +26,13 @@ Transform:
   m_GameObject: {fileID: 4975731172536366617}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 3.94, y: 0, z: 6.15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5569041003532093668
+--- !u!114 &436961573742948257
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,9 +41,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4975731172536366617}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 91f2a8c7f74267f42a239905e5202c3a, type: 3}
+  m_Script: {fileID: 11500000, guid: 621d902cd83b7194c9e64088993df71b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AOEBuilderIndicator
+  m_EditorClassIdentifier: CARPG.Runtime::AOEBuilderIndicator
   planePrefab: {fileID: 4975731172536366617, guid: 576ebc03c56c34443939b769571d63e3, type: 3}
   height: 1
-  yOffset: 0
+  yOffset: 0.02

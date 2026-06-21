@@ -51,9 +51,6 @@ MonoBehaviour:
   _name: Alegabababa
   stats: {fileID: 7027761021467505595}
   teamID: 0
-  currHP: 0
-  currSTM: 0
-  currPoise: 0
   DMGnegation: 0
   _charSkill: {fileID: 7183108870966807161}
   GameObjectInventory: []
@@ -76,7 +73,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  stats: 050000000f0000006400000064000000640000000f0000000f0000000f000000
+  stats: 050000000f0000000f0000000f0000000f0000000f0000000f0000000f000000
 --- !u!1 &1583956904722285456
 GameObject:
   m_ObjectHideFlags: 0

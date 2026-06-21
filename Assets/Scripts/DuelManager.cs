@@ -333,6 +333,11 @@ public class DuelManager : MonoBehaviour
                 {
                     ((Hero)kv.Key).PromptReaction(kv.Value, declaredActions);
                     currState = State.Reaction;
+                
+                }
+                else
+                {
+                    toRemove.Add(actor);
                 }
             }
 

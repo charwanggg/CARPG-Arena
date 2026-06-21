@@ -189,8 +189,6 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         }
 
         public override bool isInputComplete => hasTargetSpace;
-        private PlayerController pc;
-
         public override IInputHandler GetInputHandler()
         {
             return new DashingPierceInput(this);

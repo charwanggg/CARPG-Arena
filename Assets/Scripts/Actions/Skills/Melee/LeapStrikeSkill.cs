@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public class LeapStrikeSkill : MonoBehaviour, ISkillObj
@@ -9,25 +10,24 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationData animData;
     [SerializeField] public GameObject SkillToken;
 
-    public string SkillName => "New Skill Name";
+    public string SkillName => "Leap Strike";
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
-        return new NewSkillName(weapon, this);
+        return new LeapStrike(weapon, this);
     }
 
-    private class NewSkillName : WeaponAction, Movement, SingleTarget, SpaceTarget
+    public class LeapStrike : WeaponAction, Movement, SpaceTarget, AxialAiming
     {
         private LeapStrikeSkill skillObj;
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 10;
+        public override int ActionCost => 3;
+        public override int STMCost => 25;
         public override bool IsAttack => true;
-        public override int TargetRange => Weapon.Range;
+        public override int TargetRange => Weapon.Owner.STR / 5;
         public override Actor Actor { get; }
-        public ITargetable Target { get; private set; }
 
         //Movement
         public int spacesLeft {get; private set; }
@@ -67,32 +67,47 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                     CreateBits();
                 }
 
-                IHitBit hb = new SingleTargetHit()
-                {
-                    Actor = Actor,
-                    Damage = 0.75f * Weapon.ATK,
-                    Weapon = Weapon,
-                    Range = 1,
-                    Target = this.Target,
-                };
-
                 return _bits;
             }
         }
 
-        private void CreateBits()
-        {
-            _bits = new List<IActionBit>();
-            // Add hit, move, heal, status, or other action bits here.
-        }
-
-        internal NewSkillName(IWeapon weapon, LeapStrikeSkill skill)
+        public LeapStrike(IWeapon weapon, LeapStrikeSkill skill)
         {
             Actor = weapon.Owner;
             Weapon = weapon;
             Owner = weapon.Owner;
+            spacesLeft = TargetRange;
             skillObj = skill;
         }
+
+        public void CreateBits()
+        {
+            _bits = new List<IActionBit>();
+            _bits.Add(new MoveBit(Actor, Destination));
+            AOEHit aoeDamage = new AOEHit()
+            {
+                Actor = Actor,
+                Damage = 0.75f * Weapon.ATK,
+                Weapon = Weapon
+            };
+
+            AOEHit aoeDamage2 = new AOEHit()
+            {
+                Actor = Actor,
+                Damage = 0.75f * Weapon.ATK,
+                Weapon = Weapon
+            };
+
+            aoeDamage.AddSpace(Destination + targetDirection);
+            aoeDamage2.AddSpace(Destination + targetDirection);
+            aoeDamage2.AddSpace(Destination + targetDirection * 2);
+            aoeDamage2.AddSpace(Destination + targetDirection * 3);
+
+            _bits.Add(aoeDamage);
+            _bits.Add(aoeDamage2);
+        }
+
+        
 
         public override IEnumerator ResolveCoroutine
         {
@@ -100,25 +115,37 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             {
                 Actor.ConsumeSTM(STMCost);
                 Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-
+                
                 yield return new WaitForSeconds(0.25f);
+                float elapsed = 0f;
+                float arcHeight = 4f;
+                float time = 1f;
+                Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
-                string info = "";
-                foreach (IActionBit bit in Bits)
+                Bits.ElementAt(0).Resolve(out _);
+                while (elapsed < time)
                 {
-                    bit.Resolve(out info);
-                }
-            }
-        }
+                    float t = elapsed / time;
+                    Vector3 linearPos = Vector3.Lerp(start, end, t);
+                    float yOffset = arcHeight * 4f * (t - t * t);
+                    Actor.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
 
-        public void TargetTargetable(ITargetable target)
-        {
-            Target = target;
-            CreateBits();
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+                Actor.ObjectTransform.position = end;
+
+                string info;
+                Bits[1].Resolve(out info);
+                Bits[2].Resolve(out info);
+                yield return new WaitForSeconds(0.5f);
+            }
         }
 
         public void TargetSpace(Vector2Int boardSpace)
         {
+            Starting = Actor.ghost.BoardPosition;
             if (BattleField.InRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
             {
                 if (BattleField.Instance.WithinBounds(boardSpace))
@@ -131,19 +158,195 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 Debug.Log("out of range");
             }
         }
+        private Vector2Int targetDirection;
+        public void TargetDirection(Vector2Int dir)
+        {
+            targetDirection = dir;
+            CreateBits();
+        }
 
         public override SimpleAction Copy()
         {
-            NewSkillName copy = new NewSkillName(Weapon, skillObj);
-            copy.TargetTargetable(Target);
+            LeapStrike copy = new LeapStrike(Weapon, skillObj);
             return copy;
         }
 
-        public override bool isInputComplete => Target != null;
-
+        public override bool isInputComplete => Destination != null;
         public override IInputHandler GetInputHandler()
         {
-            return new SingleTargetInput(this);
+            return new LeapStrikeInput(this);
         }
     }
+
+    public class LeapStrikeInput : IInputHandler
+    {
+        protected LeapStrike leapStrike;
+        protected PlayerController pc;
+        protected DotIndicator spaceIndicator;
+        protected GhostIndicator ghostIndicator;
+        protected AOEBuilderIndicator AOEIndicator;
+        protected int range;
+        protected int currentStage;
+        public LeapStrikeInput(LeapStrike ls)
+        {
+            leapStrike = ls;
+            range = leapStrike.TargetRange;
+        }
+
+        public virtual void FirstInitialize()
+        {
+            pc.PlayerCanvas.inputInfo.Open();
+            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");
+        }
+
+        public virtual void SetController(PlayerController c)
+        {
+            pc = c;
+            spaceIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
+            spaceIndicator.Show();
+
+            ghostIndicator = (GhostIndicator) pc.im.GetIndicatorOfType("ghost1", IndicatorType.Ghost);
+            ghostIndicator.Hide();
+
+            currentStage = 0;
+        }
+
+        private Space hoveredSpace;
+        private Vector2Int lockedTargetSpace;
+        private Vector2Int currDir;
+        public virtual void OnMouseDown(Vector2 pos)
+        {
+            
+        }
+
+        public virtual void OnMouseUp(Vector2 pos)
+        {   
+            if (currentStage == 0)
+            {
+                Space s = hoveredSpace;
+                leapStrike.TargetSpace(s.boardPosition);
+                lockedTargetSpace = s.boardPosition;
+                currentStage++;
+
+                ghostIndicator.MoveIndicator(s.boardPosition);
+                ghostIndicator.Show();
+
+                AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
+                leapStrike.TargetDirection(new Vector2Int(1, 0));
+                leapStrike.CreateBits();
+
+                AOEIndicator.Reset();
+                AOEIndicator.ResetRotation();
+                AOEIndicator.Show();
+                
+                AOEHit aoe = (AOEHit) leapStrike.Bits[2];
+                foreach (Vector2Int boardLoc in aoe.TargetSpaces)
+                {
+                    AOEIndicator.AddSpace(boardLoc - leapStrike.Destination);
+                }
+                AOEIndicator.BuildIndicator();
+                AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(lockedTargetSpace));
+                AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
+                
+                pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Strike");
+                return;
+            } 
+            else if (currentStage == 1)
+            {
+                SimpleAction toAdd = leapStrike.Copy();
+                ((SpaceTarget) toAdd).TargetSpace(lockedTargetSpace);
+                ((AxialAiming) toAdd).TargetDirection(currDir);
+
+                pc.AddAction(toAdd); 
+                pc.im.HideAll();
+
+                pc.DefaultInitializeInput(leapStrike);
+                spaceIndicator.Show();
+                currentStage = 0;     
+                pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");          
+            }     
+        }
+        public virtual void OnMouseMove(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                Space s = pc.RaycastSpace(pos);
+                if (s == null) return;
+                if (!BattleField.InRange(leapStrike.TargetRange, s.boardPosition, pc.AssignedCharacter.ghost.BoardPosition))
+                {
+                    s = SpaceClosestToCursorInRange(pos);
+                    if (s == null) return;
+                }
+                hoveredSpace = s;
+                spaceIndicator.MoveIndicator(s.gameObject.transform.position);
+            }
+            else if (currentStage == 1)
+            {
+                AimBasedOnInput(pos);
+            }
+                
+        }
+
+        protected void AimBasedOnInput(Vector2 pos)
+        {
+            Vector3 playerPos = BattleField.Instance.BoardToWorldSpace(lockedTargetSpace);
+            currDir = pc.RayCastAxialDirection(pos, playerPos);
+            AOEIndicator.ResetRotation();
+            float rot = BattleField.HexRotations.TryGetValue(currDir, out var r) ? r : 0f;
+            AOEIndicator.RotateAround(playerPos, rot); 
+        }
+
+        protected Space SpaceClosestToCursorInRange(Vector2 pos)
+        {
+            Vector2Int origin = pc.AssignedCharacter.ghost.BoardPosition;
+            Space closestSpace = null;
+            float closestDistance = float.PositiveInfinity;
+
+            foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(leapStrike.TargetRange))
+            {
+                Space candidate = BattleField.Instance.SpaceAt(origin + offset);
+                if (candidate == null) continue;
+
+                Vector3 screenPosition = pc.PlayerCamera.main.WorldToScreenPoint(candidate.gameObject.transform.position);
+                if (screenPosition.z < 0f) continue;
+
+                float distance = ((Vector2)screenPosition - pos).sqrMagnitude;
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestSpace = candidate;
+                }
+            }
+
+            return closestSpace;
+        }
+
+        public virtual void OnAltUp(Vector2 pos)
+        {
+            
+        }
+
+        public virtual void OnAltDown(Vector2 pos)
+        {
+            
+        }
+
+        public virtual void InitializeInput()
+        {
+            pc.DefaultInitializeInput(leapStrike);
+        }
+
+        public virtual void HideIndicators()
+        {
+            pc?.im.Hide("Default");
+            spaceIndicator?.Hide();
+        }
+
+        public void Enter() {}
+        public void Exit() {}
+            
+
+    }
 }
+
+

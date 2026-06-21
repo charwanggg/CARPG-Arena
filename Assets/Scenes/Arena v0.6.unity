@@ -391,7 +391,7 @@ PrefabInstance:
     - target: {fileID: 273613951868115317, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
       propertyPath: 'ForceSkillList.Array.data[0]'
       value: 
-      objectReference: {fileID: 685565812}
+      objectReference: {fileID: 1267384784}
     - target: {fileID: 273613951868115317, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
       propertyPath: 'ForceSkillList.Array.data[1]'
       value: 
@@ -449,7 +449,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 3960280430362090794, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 685565813}
+      addedObject: {fileID: 1267384785}
     - targetCorrespondingSourceObject: {fileID: 1637805945973374791, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 499883312}
@@ -18886,52 +18886,6 @@ MonoBehaviour:
   terrainOnThisSpace: {fileID: 0}
   hasTerrain: 0
   Occupied: 0
---- !u!1 &685565812
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 685565813}
-  - component: {fileID: 685565814}
-  m_Layer: 0
-  m_Name: Impale Skill
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &685565813
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 685565812}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 12749836}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &685565814
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 685565812}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 515785c751435ec46bc46d47153ac727, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ImapleSkill
-  animData: {fileID: 11400000, guid: bf24bd91b7b176841aa4762ac327e30f, type: 2}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &688446146
 GameObject:
   m_ObjectHideFlags: 0
@@ -26671,6 +26625,8 @@ MonoBehaviour:
   - {fileID: 379942187308292020, guid: 611a57b5b614a7b4d8dc8e42d283b6d0, type: 3}
   - {fileID: 5588036201233121461, guid: cd233cce4314e6d4fae4f500760e552d, type: 3}
   - {fileID: 379942187308292020, guid: 45fbe123f88727642bf8e3ba8856b6be, type: 3}
+  - {fileID: 7663796880072476553, guid: 4086fc1f59bc869479e9bbfa398fe459, type: 3}
+  - {fileID: 3345904421780821338, guid: 43be706f57fc010428c846b878235a4a, type: 3}
   Ranged_SkillGameObjects:
   - {fileID: 7985332681337805309, guid: ebed04d1e6e520449afe740aabde77fb, type: 3}
   - {fileID: 6921571376768323569, guid: 8e8df6df7d39cee4b88f497abdf47b2d, type: 3}
@@ -33536,6 +33492,16 @@ MonoBehaviour:
   terrainOnThisSpace: {fileID: 101687015}
   hasTerrain: 1
   Occupied: 0
+--- !u!1 &1267384784 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3345904421780821338, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+  m_PrefabInstance: {fileID: 7874780206352119447}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1267384785 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+  m_PrefabInstance: {fileID: 7874780206352119447}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1267643503
 GameObject:
   m_ObjectHideFlags: 0
@@ -65606,6 +65572,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 0596ea081790a934c866c9dd1a91e5bb, type: 3}
+--- !u!1001 &7874780206352119447
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 12749836}
+    m_Modifications:
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 861234782273041951, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3345904421780821338, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+      propertyPath: m_Name
+      value: Leap Strike
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 43be706f57fc010428c846b878235a4a, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

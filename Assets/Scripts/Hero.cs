@@ -494,8 +494,7 @@ public class Hero : Actor
 
         OnGetsHit?.Invoke(hit);
 
-        float actualDMGMult = DMGMult * (1 - hit.NegationPen);
-        int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
+        int finalDamage = (int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage);
 
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);
