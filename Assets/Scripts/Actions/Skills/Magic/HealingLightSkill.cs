@@ -50,7 +50,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -79,7 +79,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
         internal HealingLight(IWeapon wObj, GameObject t, HealingLightSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -89,16 +89,16 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.HealVFX.Play();
                 skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.3f, 0);
 
-                if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
+                if (BattleField.InRange(TargetRange, ActionUser.BoardPosition, Target.BoardPosition))
                 {
-                    float heal = ((Hero)Actor).MAG * 2;
+                    float heal = ((Hero)ActionUser).MAG * 2;
                     if (skillObj.isUsedLastRound || skillObj.isUsedThisRound)
                     {
                         heal *= 0.75f;
@@ -114,7 +114,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is Actor c && c.TeamID == Actor.TeamID)
+            if (target is Actor c && c.TeamID == ActionUser.TeamID)
             {
                 Target = target;
             }

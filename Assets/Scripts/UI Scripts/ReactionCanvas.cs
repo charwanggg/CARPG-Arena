@@ -49,7 +49,7 @@ public class ReactionCanvas : MonoBehaviour
         currTurn = turn;
         ClearChildren();
         ReactorIcon.sprite = pc.AssignedCharacter.Icon; 
-        AttackerIcon.sprite = turn.ElementAt(0).Actor.Icon;
+        AttackerIcon.sprite = turn.ElementAt(0).ActionUser.Icon;
         ReactorHalf.gameObject.SetActive(false);
         AttackerHalf.gameObject.SetActive(false);
         lockInButton.gameObject.SetActive(false);

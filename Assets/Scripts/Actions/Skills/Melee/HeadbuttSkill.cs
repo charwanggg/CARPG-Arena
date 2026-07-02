@@ -27,7 +27,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 1;
         private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -55,7 +55,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             SingleTargetHit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -65,7 +65,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         }
         internal Headbutt(IWeapon wObj, HeadbuttSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -75,8 +75,8 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.8f);
 
                 string info = "";
@@ -92,7 +92,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
                         targetHero.Stun(2);
                         targetHero.ReceiveBuff(new DazedBuff());
                     }
-                    if (Actor is Hero actorHero)
+                    if (ActionUser is Hero actorHero)
                     {
                         actorHero.Stun(2);
                         actorHero.ReceiveBuff(new DazedBuff());
@@ -103,8 +103,8 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
 
         public void TargetTargetable(ITargetable target)
         {
-            if (target is Actor targetCharacter && targetCharacter.TeamID != Actor.TeamID
-                && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
+            if (target is Actor targetCharacter && targetCharacter.TeamID != ActionUser.TeamID
+                && BattleField.InStepRange(1, ActionUser.ghost.BoardPosition, target.BoardPosition))
             {
                 Target = target;
                 CreateBits();

@@ -15,7 +15,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public Vector2Int Destination => mhelper.Destination;
     public List<Vector2Int> path
     {
@@ -38,7 +38,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim
     public SprintAction(Hero a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
-        Actor = a;
+        ActionUser = a;
         moves = new List<MoveBit>();
         mhelper = new MovementHelper(a, a.MoveSpeed + 2);
     }
@@ -59,7 +59,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim
     private List<MoveBit> moves;
     public override SimpleAction Copy()
     {
-        return new SprintAction((Hero) Actor);
+        return new SprintAction((Hero) ActionUser);
     }
 
     public override bool isInputComplete => true;
@@ -84,7 +84,7 @@ public Vector2Int PathTo(Vector2Int v)
         get
         {
             yield return new WaitForSeconds(0.25f);
-            Actor.CharAnimator.Animator.SetBool("isSprinting", true);
+            ActionUser.CharAnimator.Animator.SetBool("isSprinting", true);
             yield return new WaitForSeconds(0.15f);
             foreach (IActionBit bit in Bits)
             {
@@ -93,7 +93,7 @@ public Vector2Int PathTo(Vector2Int v)
                 bit.Resolve(out info);
                 if (info == "fail")
                 {
-                    Actor.CharAnimator.Animator.SetBool("isSprinting", false);
+                    ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
                     yield break;
                 }
                 float ResolveDuration = 0.2f;
@@ -101,20 +101,20 @@ public Vector2Int PathTo(Vector2Int v)
                 {
                     ResolveDuration = 1 / AmimationMoveSpeed;
                 }
-                Vector3 start = Actor.ObjectTransform.position;
+                Vector3 start = ActionUser.ObjectTransform.position;
                 Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                 float elapsed = 0f;
                 while (elapsed < ResolveDuration)
                 {
                     float t = elapsed / ResolveDuration;
-                    Actor.ObjectTransform.position = Vector3.Lerp(start, end, t);
+                    ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, t);
                     elapsed += Time.deltaTime;
                     yield return null;
                 }
-                Actor.ObjectTransform.position = end;
+                ActionUser.ObjectTransform.position = end;
                 
             }
-            Actor.CharAnimator.Animator.SetBool("isSprinting", false);
+            ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
             yield return new WaitForSeconds(0.3f);
         }
     }

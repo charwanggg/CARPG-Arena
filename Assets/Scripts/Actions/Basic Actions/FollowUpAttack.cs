@@ -13,7 +13,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
     public override int TargetRange => Weapon.Range;
     public override bool IsAttack => true;
     private int AD;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public ITargetable Target { get; private set; }
     private WeaponAttack weaponAttack;
     public override string Description
@@ -36,7 +36,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
     }
     public FollowUpAttack(Hero a, IWeapon weapon, WeaponAttack wa, GameObject t)
     {
-        Actor = a;
+        ActionUser = a;
         Weapon = weapon;
         Owner = weapon.Owner;
         weaponData = weapon.WeaponInfo;
@@ -49,7 +49,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
         _bits = new List<IActionBit>();
         IHitBit hb = new SingleTargetHit()
         {
-            Actor = Actor,
+            ActionUser = ActionUser,
             Weapon = this.Weapon,
             Damage = AD,
             Range = TargetRange,
@@ -77,7 +77,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
     }    
 public void InstantResolve()
     {
-        Actor.ghost.AddFollowUpAttackStack();
+        ActionUser.ghost.AddFollowUpAttackStack();
     }
     public void Undo()
     {

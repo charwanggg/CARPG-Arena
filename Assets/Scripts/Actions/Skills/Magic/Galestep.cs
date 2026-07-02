@@ -32,7 +32,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -53,7 +53,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
         internal Galestep(IWeapon wObj, GameObject t, GalestepSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -63,11 +63,11 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 //NEED VFX
                 yield return new WaitForSeconds(0.25f);
-                Actor.ReceiveBuff(new GalestepBuff(2, 2));
+                ActionUser.ReceiveBuff(new GalestepBuff(2, 2));
                 yield return new WaitForSeconds(1f);
             }
         }

@@ -125,7 +125,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.WeaponInfo.Range;
         private float AD => Weapon.ATK;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -162,7 +162,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             {
                 SingleTargetHit hb = new SingleTargetHit()
                 {
-                    Actor = Actor,
+                    ActionUser = ActionUser,
                     Weapon = Weapon,
                     Damage = AD * mult,
                     Range = TargetRange,
@@ -176,7 +176,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
 
         internal WildBarrage(IWeapon wObj, GameObject t, WildBarrageSkill skObj, int lockedStage, int lockedActionCost, int lockedStmCost)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -194,12 +194,12 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 for (int i = 0; i < _bits.Count; i++)
                 {

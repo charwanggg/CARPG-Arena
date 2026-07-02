@@ -11,10 +11,10 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     public override string Description { get; }
     public override int ActionCost => 2;
     public override int STMCost => 10;
-    public override int TargetRange => Actor.MoveSpeed + 2;
+    public override int TargetRange => ActionUser.MoveSpeed + 2;
     public override bool IsAttack => false;
     
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
 
     public int spacesLeft {get; private set; }    
     public Vector2Int Starting {get; private set; }
@@ -37,10 +37,10 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     public JumpSprintAction(Actor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
-        Actor = a;
+        ActionUser = a;
         spacesLeft = a.MoveSpeed + 2;
-        Starting = Actor.ghost.BoardPosition;
-        Destination = Actor.ghost.BoardPosition;
+        Starting = ActionUser.ghost.BoardPosition;
+        Destination = ActionUser.ghost.BoardPosition;
     }
 
     public override List<IActionBit> Bits
@@ -48,7 +48,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
         get
         {
             List<IActionBit> ret = new List<IActionBit>();
-            ret.Add(new MoveBit(Actor, Destination));
+            ret.Add(new MoveBit(ActionUser, Destination));
             return ret;
         }
     }
@@ -56,7 +56,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     private List<MoveBit> moves;
     public override SimpleAction Copy()
     {
-        return new JumpSprintAction(Actor);
+        return new JumpSprintAction(ActionUser);
     }
 
     public override bool isInputComplete => true;
@@ -68,12 +68,12 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     {
         get
         {
-            Actor.ConsumeSTM(STMCost);
+            ActionUser.ConsumeSTM(STMCost);
             yield return new WaitForSeconds(0.25f);
             float elapsed = 0f;
             float arcHeight = 4f;
             float time = 1f;
-            Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+            Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition);
             Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
             Bits.ElementAt(0).Resolve(out _);
@@ -82,19 +82,19 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
                 float t = elapsed / time;
                 Vector3 linearPos = Vector3.Lerp(start, end, t);
                 float yOffset = arcHeight * 4f * (t - t * t);
-                Actor.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+                ActionUser.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
 
                 elapsed += Time.deltaTime;
                 yield return null;
             }
-            Actor.ObjectTransform.position = end;
+            ActionUser.ObjectTransform.position = end;
             yield return new WaitForSeconds(0.5f);
         }
     }
 
     public void TargetSpace(Vector2Int boardSpace)
     {
-        if (BattleField.InRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
+        if (BattleField.InRange(spacesLeft, ActionUser.ghost.BoardPosition, boardSpace))
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {

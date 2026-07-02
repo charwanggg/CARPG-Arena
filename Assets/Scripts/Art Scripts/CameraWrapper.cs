@@ -350,7 +350,7 @@ public class CameraWrapper : MonoBehaviour
         }
         if (r is EventOnActor ct)
         {
-            PointAndZoom(BattleField.Instance.BoardToWorldSpace(ct.Actor.BoardPosition));
+            PointAndZoom(BattleField.Instance.BoardToWorldSpace(ct.ActionUser.BoardPosition));
             return;
         }
 
@@ -368,7 +368,7 @@ public class CameraWrapper : MonoBehaviour
     public static List<Vector3> GetCriticalLocations(SimpleAction action, bool includeActorCurrent = true)
     {
         List<Vector3> locations = new List<Vector3>();
-        if (includeActorCurrent) locations.Add(BattleField.Instance.BoardToWorldSpace(action.Actor.BoardPosition));
+        if (includeActorCurrent) locations.Add(BattleField.Instance.BoardToWorldSpace(action.ActionUser.BoardPosition));
         if (action is Movement m)
         {
             foreach (Vector2Int v in m.path)

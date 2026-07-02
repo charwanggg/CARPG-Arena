@@ -12,12 +12,12 @@ public class SaveAction : SimpleAction, EndsTurn
     public override int STMCost => 0;
     public override int TargetRange => 0;
     public override bool IsAttack => false;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public override GameObject Token => TokenManager.Instance.MoveToken;
 
     public SaveAction(Actor a)
     {
-        Actor = a;
+        ActionUser = a;
     }
 
     public override List<IActionBit> Bits
@@ -31,7 +31,7 @@ public class SaveAction : SimpleAction, EndsTurn
 
     public override SimpleAction Copy()
     {
-        return new SaveAction(Actor);
+        return new SaveAction(ActionUser);
     }
 
     public override bool isInputComplete => true;
@@ -50,13 +50,13 @@ public override IEnumerator ResolveCoroutine
         {
             yield return new WaitForSeconds(0.25f);
             int poiseheal = 0;
-            if (Actor is Hero)
+            if (ActionUser is Hero)
             {
-                poiseheal += ((Hero)Actor).RES + ((Hero)Actor).ActionCount * 5;
+                poiseheal += ((Hero)ActionUser).RES + ((Hero)ActionUser).ActionCount * 5;
             }
-            Actor.SaveActionCount();
-            Actor.RestorePoise(poiseheal);
-            DuelManager.Instance.ExhaustPlayer(Actor);
+            ActionUser.SaveActionCount();
+            ActionUser.RestorePoise(poiseheal);
+            DuelManager.Instance.ExhaustPlayer(ActionUser);
         }
     }
 }

@@ -32,7 +32,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.AD * 1.5f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -40,7 +40,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(Actor.Name + " " + Name + " | " + ActionCost + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
+                desc.AppendLine(ActionUser.Name + " " + Name + " | " + ActionCost + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
                 desc.AppendLine("You charge up to shoot a powerful shot. Gain 50% Negation Penetration for this attack. (No shuriken or cannon).");
                 return desc.ToString();
             }
@@ -58,7 +58,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         }
         public HeavyBallistics(IWeapon wObj, GameObject t, HeavyBallisticsSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -70,7 +70,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             //NegationPenHitBit hb = new NegationPenHitBit(0.5f) // 50% penetration
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -84,12 +84,12 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 yield return new WaitForSeconds(0.25f);
 

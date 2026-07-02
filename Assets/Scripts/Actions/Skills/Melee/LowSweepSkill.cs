@@ -9,10 +9,9 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationData animData;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public VFXWrapper SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Low Sweep";
-    public float stacks { get; private set; }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new LowSweep(Weapon, SkillToken, this);
@@ -28,7 +27,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 1.3f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -56,7 +55,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             SingleTargetHit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -66,7 +65,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         }
         internal LowSweep(IWeapon wObj, GameObject t, LowSweepSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -76,27 +75,26 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.FaceTransform(Target.ObjectTransform);
+                
                 yield return new WaitForSeconds(0.8f);
 
-                skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
-                string info = "";
-                IActionBit bit = Bits.ElementAt(0);
-                ((SingleTargetHit)bit).Damage = damage;
-                bit.Resolve(out info);
 
+                string info;
+                Bits[0].Resolve(out info);
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
-                    if (Target is Actor targetChar)
+                    if (Target is Actor a)
                     {
-                        targetChar.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
-                        DuelManager.Instance.Delay(targetChar, 1);
+                        a.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
+                        DuelManager.Instance.Delay(a, 1);
                     }
+                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
                 }
             }
         }
@@ -112,7 +110,6 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             LowSweep ret = new LowSweep(Weapon, Token, skillObj);
-            ret.TargetTargetable(Target);
             return ret;
         }
         public override bool isInputComplete => (Target != null);

@@ -32,7 +32,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 30;
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -54,7 +54,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         }
         internal HolyRitual(IWeapon wObj, GameObject t, HolyRitualSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -64,14 +64,14 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.vfx.Play();
                 skillObj.vfx.transform.position = Target.ObjectTransform.position;
 
-                if (BattleField.InRange(TargetRange, Actor.BoardPosition, Target.BoardPosition))
+                if (BattleField.InRange(TargetRange, ActionUser.BoardPosition, Target.BoardPosition))
                 {
                     ((Actor) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
                 }

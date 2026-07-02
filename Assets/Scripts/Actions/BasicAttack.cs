@@ -15,7 +15,7 @@ public class BasicAttack : WeaponAction, SingleTarget
     public override int TargetRange => Weapon.Range;
     public WeaponData weaponData { get; private set; }
     public override bool IsAttack => true;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public ITargetable Target { get; private set; }
     private int AD;
     private WeaponAttack weaponAttack;
@@ -40,7 +40,7 @@ public class BasicAttack : WeaponAction, SingleTarget
     }
     public BasicAttack(IWeapon weapon, WeaponAttack wa, GameObject t)
     {
-        Actor = weapon.Owner;
+        ActionUser = weapon.Owner;
         Owner = weapon.Owner;
         Weapon = weapon;
         weaponData = weapon.WeaponInfo;
@@ -53,7 +53,7 @@ public class BasicAttack : WeaponAction, SingleTarget
         _bits = new List<IActionBit>();
         IHitBit hb = new SingleTargetHit()
         {
-            Actor = Actor,
+            ActionUser = ActionUser,
             Damage = AD,
             Weapon = Weapon,
             Range = TargetRange,
@@ -77,8 +77,8 @@ public class BasicAttack : WeaponAction, SingleTarget
     public override bool isInputComplete => (Target != null);
     public override IInputHandler GetInputHandler()
     {
-        //FollowUpAttack fua = new FollowUpAttack((Hero) Actor, )
-        Hero hero = (Hero) Actor;
+        //FollowUpAttack fua = new FollowUpAttack((Hero) ActionUser, )
+        Hero hero = (Hero) ActionUser;
         int otherHand = Weapon.InHand == 0 ? 1 : 0;
         
         if (Weapon.WeaponInfo.weaponType == WeaponType.Melee) {
@@ -175,7 +175,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput
             pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Confirm   <sprite name=\"RightClick\"> Add Concentration");
             pc.im.HideAll();
             TargetIndicator.Show();
-            TargetIndicator.MoveIndicator(action.Actor.BoardPosition);
+            TargetIndicator.MoveIndicator(action.ActionUser.BoardPosition);
         }
 
     }

@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class SingleTargetHit : IHitBit
 {
-    public Actor Actor { get; set; }
+    public Actor ActionUser { get; set; }
     public ITargetable Target { get; set; }
     public float Damage { get; set; }    
     public bool IsDeft { get; set; } = false;
@@ -25,7 +25,7 @@ public class SingleTargetHit : IHitBit
     }
     public SingleTargetHit(Actor a, int d)
     {
-        Actor = a;
+        ActionUser = a;
         Damage = d;
     }
     public void SetReaction(Reaction r)
@@ -54,8 +54,8 @@ public class SingleTargetHit : IHitBit
     public virtual void Resolve(out string info)
     {
         info = "";
-        Actor.HandleOnBeforeHit(this);
-        if (!BattleField.InRange(Range, Actor.BoardPosition, Target.BoardPosition))
+        ActionUser.HandleOnBeforeHit(this);
+        if (!BattleField.InRange(Range, ActionUser.BoardPosition, Target.BoardPosition))
         {
             info = "miss";
             DamagePopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
@@ -66,7 +66,7 @@ public class SingleTargetHit : IHitBit
         if (TrueStrike > 0f)
         {
             info = "hit"; 
-            Actor.HandleOnHit(Target);
+            ActionUser.HandleOnHit(Target);
             if (Reaction != null)
             {
                 DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
@@ -82,7 +82,7 @@ public class SingleTargetHit : IHitBit
             else
             {
                 info = "hit";
-                Actor.HandleOnHit(Target);
+                ActionUser.HandleOnHit(Target);
             }
         }
     }
@@ -91,7 +91,7 @@ public class SingleTargetHit : IHitBit
         float UniqueMultiplier = 1f;
         float HitDamageBonus = 1f + this.DamageBonus;
 
-        foreach (Buff b in Actor.Buffs)
+        foreach (Buff b in ActionUser.Buffs)
         {
             HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
             if (b.isType(BuffType.DamageMultiplier))
@@ -113,7 +113,7 @@ public class SingleTargetHit : IHitBit
 
 public interface IHitBit : IActionBit
 {
-    Actor Actor { get; }
+    Actor ActionUser { get; }
     float Damage { get; set; }
     bool IsDeft { get; }
     float NegationPen { get; }

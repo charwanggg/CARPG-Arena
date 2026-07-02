@@ -34,7 +34,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         public override int TargetRange => 3;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.ATK * 0.3f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -42,7 +42,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(Actor.Name + " " + Name + " | " + ActionCost + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
+                desc.AppendLine(ActionUser.Name + " " + Name + " | " + ActionCost + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
                 desc.AppendLine("Hits: 2. Range: 3. If target is within Range 3/2/1 deal 1/2/3x damage.");
                 return desc.ToString();
             }
@@ -62,8 +62,8 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
             //Get Actor and Target Positions
-            int actorX = Actor.BoardPosition.x;
-            int actorY = Actor.BoardPosition.y;
+            int actorX = ActionUser.BoardPosition.x;
+            int actorY = ActionUser.BoardPosition.y;
             int targetX = Target.BoardPosition.x;
             int targetY = Target.BoardPosition.y;
             //Get change in x and y of characters
@@ -76,7 +76,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                 for (int i = 0; i < 2; i++) {
                     IHitBit hb = new SingleTargetHit()
                     {
-                        Actor = Actor,
+                        ActionUser = ActionUser,
                         Weapon = Weapon,
                         Damage = damage * damageMultiplyer,
                         Range = 3,
@@ -89,7 +89,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         }
         internal ShotVolley(IWeapon wObj, GameObject t, ShotVolleySkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -99,8 +99,8 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(0.25f);
 

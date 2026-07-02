@@ -32,7 +32,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 3;
         private int health => 1;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -54,7 +54,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         private int damage => Weapon.ATK; 
         internal BeartrapAction(IWeapon wObj, GameObject t, BeartrapSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -64,7 +64,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(0.5f);
                 foreach (Vector2Int spawn in spawnLocations)
                 {
@@ -78,11 +78,11 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         private void SpawnBeartraps(Vector2Int location)
         {
             IBoardEntity onSpace = BattleField.Instance.SpaceAt(location).onThisSpace;
-            if (onSpace == null && BattleField.InRange(TargetRange, Actor.BoardPosition, location))
+            if (onSpace == null && BattleField.InRange(TargetRange, ActionUser.BoardPosition, location))
             {
                 GameObject g = SpawnManager.Instance.InstantiatePrefab(skillObj.BeartrapPrefab);
                 Beartrap b = g.GetComponent<Beartrap>();
-                b.InitializeBeartrap(Actor, health, damage);
+                b.InitializeBeartrap(ActionUser, health, damage);
                 b.Spawn(location);
             } 
         }
@@ -97,7 +97,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         public void TargetSpace(Vector2Int coords)
         {
             if (!spawnLocations.Contains(coords) && currState < 2
-            && BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords))
+            && BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, coords))
             {
                 spawnLocations.Add(coords);
                 currState++;

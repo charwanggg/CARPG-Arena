@@ -32,7 +32,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 1.3f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -60,7 +60,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -71,7 +71,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         }
         internal Crosscourt(IWeapon wObj, GameObject t, CrosscourtSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -81,8 +81,8 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(0.25f);
 
@@ -104,7 +104,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                 return false;
             }
 
-            Vector2Int actorPosition = Actor.ghost.BoardPosition;
+            Vector2Int actorPosition = ActionUser.ghost.BoardPosition;
             Vector2Int targetPosition = target.BoardPosition;
             Vector2Int delta = targetPosition - actorPosition;
 

@@ -102,7 +102,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.WeaponInfo.Range;
         private float AD => Weapon.AD;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -137,7 +137,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             {
                 SingleTargetHit hb = new SingleTargetHit()
                 {
-                    Actor = Actor,
+                    ActionUser = ActionUser,
                     Weapon = Weapon,
                     Damage = AD * mult,
                     Range = TargetRange,
@@ -165,7 +165,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         }
         internal StellarBlitz(IWeapon wObj, GameObject t, StellarBlitzSkill skObj, int lockedStage)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -181,11 +181,11 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 // _bits = new List<IActionBit>();
                 // LoadStageBits(stage);

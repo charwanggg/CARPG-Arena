@@ -33,7 +33,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public Vector2Int Size => new Vector2Int(20, 1);
         private float damage => Weapon.AD * 1.15f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private int direction;
         private Vector2Int origin;
         private List<IActionBit> _bits;
@@ -64,11 +64,11 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             int y = origin.y + direction;
             AOEHit aoeHit = new AOEHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
             };
-            Debug.Log(Actor.BoardPosition);
+            Debug.Log(ActionUser.BoardPosition);
             _bits.Add(aoeHit);
             while (BattleField.Instance.WithinBounds(new Vector2Int(x, y)))
             {
@@ -80,7 +80,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         }
         internal BulletLance(IWeapon wObj, GameObject t, BulletLanceSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -90,17 +90,17 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.83f);
                 skillObj.BeamVFX.Play();
-                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + new Vector3(1.5f, 1.5f, 0f);
+                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition) + new Vector3(1.5f, 1.5f, 0f);
                 skillObj.BeamVFX.transform.rotation = direction > 0 ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.Euler(0f, 270f, 0f);
 
                 yield return new WaitForSeconds(0.15f);
 
                 AOEHit aoeHit = (AOEHit) Bits.ElementAt(0);
-                Vector2Int curr = Actor.BoardPosition + new Vector2Int(0, direction);
+                Vector2Int curr = ActionUser.BoardPosition + new Vector2Int(0, direction);
                 while (BattleField.Instance.WithinBounds(curr))
                 {
                     string info;

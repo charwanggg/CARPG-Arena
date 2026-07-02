@@ -36,7 +36,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.AD * 1.25f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -63,7 +63,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -73,7 +73,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         }
         internal GrandArc(IWeapon wObj, GrandArcSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -83,13 +83,13 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
-                int minX = Mathf.Min(Actor.BoardPosition.x, Target.BoardPosition.x);
-                int maxX = Mathf.Max(Actor.BoardPosition.x, Target.BoardPosition.x);
-                int minY = Mathf.Min(Actor.BoardPosition.y, Target.BoardPosition.y);
-                int maxY = Mathf.Max(Actor.BoardPosition.y, Target.BoardPosition.y);
+                int minX = Mathf.Min(ActionUser.BoardPosition.x, Target.BoardPosition.x);
+                int maxX = Mathf.Max(ActionUser.BoardPosition.x, Target.BoardPosition.x);
+                int minY = Mathf.Min(ActionUser.BoardPosition.y, Target.BoardPosition.y);
+                int maxY = Mathf.Max(ActionUser.BoardPosition.y, Target.BoardPosition.y);
                 
                 int inBetweenUnits = 0;
                 for (int i = minX; i <= maxX; i++)
@@ -117,7 +117,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                     arrowObj = Instantiate(skillObj.ArrowPrefab);
                 }
                 Transform arrow = arrowObj.transform;
-                Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + Vector3.up * 1f;
+                Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition) + Vector3.up * 1f;
                 Vector3 end   = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
                 float arcHeight = 7f;
                 float gravity = -35;

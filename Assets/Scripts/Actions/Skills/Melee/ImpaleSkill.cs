@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-public class ImapleSkill : MonoBehaviour, ISkillObj
+public class ImpaleSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationData animData;
     [SerializeField] public GameObject SkillToken;
@@ -18,7 +18,7 @@ public class ImapleSkill : MonoBehaviour, ISkillObj
 
     private class Impale : WeaponAction, SingleTarget, EndsTurn
     {
-        private ImapleSkill skillObj;
+        private ImpaleSkill skillObj;
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -26,7 +26,7 @@ public class ImapleSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => true;
         public override int TargetRange => 1;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
 
         private List<IActionBit> _bits;
@@ -59,9 +59,9 @@ public class ImapleSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
         }
 
-        internal Impale(IWeapon weapon, ImapleSkill skill)
+        internal Impale(IWeapon weapon, ImpaleSkill skill)
         {
-            Actor = weapon.Owner;
+            ActionUser = weapon.Owner;
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
@@ -71,15 +71,15 @@ public class ImapleSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-                Actor.FaceTransform(Target.ObjectTransform);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(1f);
 
                 IHitBit hb = new SingleTargetHit()
                 {
-                    Actor = Actor,
+                    ActionUser = ActionUser,
                     Damage = 1,
                     Weapon = Weapon,
                     Range = TargetRange,
@@ -92,7 +92,7 @@ public class ImapleSkill : MonoBehaviour, ISkillObj
                 }                
                 
                 hb.Resolve(out _);
-                DuelManager.Instance.ExhaustPlayerImmediate(Actor);
+                DuelManager.Instance.ExhaustPlayerImmediate(ActionUser);
                 yield return new WaitForSeconds(1f);
             }
         }

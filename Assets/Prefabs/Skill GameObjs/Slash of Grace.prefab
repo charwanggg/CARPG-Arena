@@ -75,7 +75,7 @@ Transform:
   m_GameObject: {fileID: 4552065925454708775}
   serializedVersion: 2
   m_LocalRotation: {x: 0.12382072, y: 0.69618136, z: -0.7037501, w: 0.068817355}
-  m_LocalPosition: {x: -10.73, y: 1.26, z: 0}
+  m_LocalPosition: {x: 0, y: 1.26, z: 0}
   m_LocalScale: {x: 1, y: 0.71428996, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -243,6 +243,8 @@ VFXRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_StaticBatchInfo:
@@ -262,6 +264,8 @@ VFXRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0

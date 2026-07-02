@@ -10,16 +10,16 @@ public class StabAttack : WeaponAttack
 
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-        Actor Actor = weapon.Owner;
+        Actor ActionUser = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits.ElementAt(0)).Target.ObjectTransform;
-        Actor.FaceTransform(t);
-        Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
+        ActionUser.FaceTransform(t);
+        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 
         SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 
-        Vector3 pos = Actor.ObjectTransform.position * 0.7f + t.position * 0.3f + new Vector3(0, 1.4f, 0);
-        Vector3 dir = hb.Target.ObjectTransform.position - Actor.ObjectTransform.position;
+        Vector3 pos = ActionUser.ObjectTransform.position * 0.7f + t.position * 0.3f + new Vector3(0, 1.4f, 0);
+        Vector3 dir = hb.Target.ObjectTransform.position - ActionUser.ObjectTransform.position;
         Instantiate(StabVFX, pos, Quaternion.LookRotation(dir));
         string info;
         

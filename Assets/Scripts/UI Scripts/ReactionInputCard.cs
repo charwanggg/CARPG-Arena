@@ -187,6 +187,7 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
 
     public void ClearReactionInputBox(int ind, Reaction r)
     {
+        if (!this.gameObject.activeInHierarchy) return;
         if (ReferenceEquals(r.Reactor, pc.AssignedCharacter))
         {
             reactHitTokens.ElementAt(ind).RemoveReactToken();

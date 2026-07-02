@@ -381,14 +381,14 @@ public class DuelManager : MonoBehaviour
         {
             currIndex = i;
             IResolvable curr = resolveQueue.ElementAt(i);
-            if (curr is ICharacterResolvable cr && !cr.Actor.canAct)
+            if (curr is ICharacterResolvable cr && !cr.ActionUser.canAct)
             {
                 continue;
             }
             OnResolvable?.Invoke(curr);
             if (curr is SimpleAction sa)
             {
-                sa.Actor.HandleBeforeAction(sa);
+                sa.ActionUser.HandleBeforeAction(sa);
             }
 
             yield return StartCoroutine(curr.ResolveCoroutine);

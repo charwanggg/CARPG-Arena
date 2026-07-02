@@ -32,7 +32,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 0.5f;
         private float bonusMaxHpPercent => 0.1f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -60,7 +60,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit firstHit = new SingleTargetHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -69,7 +69,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
 
             IHitBit secondHit = new SingleTargetHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -80,7 +80,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         }
         internal Hydrabane(IWeapon wObj, HydrabaneSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -90,16 +90,16 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, Weapon));
-                Actor.FaceTransform(Target.ObjectTransform);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, Weapon));
+                ActionUser.FaceTransform(Target.ObjectTransform);
                 Debug.Log(Target + " " + Target.ObjectTransform.position);
                 yield return new WaitForSeconds(0.7f);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, Weapon), 1f, skillObj.blendCurve);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, Weapon), 1f, skillObj.blendCurve);
                 yield return new WaitForSeconds(0.3f);
 
                 skillObj.AntiHealSlash.Play();
-                skillObj.AntiHealSlash.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.AntiHealSlash.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 string info;
                 SingleTargetHit firstHit = (SingleTargetHit) Bits[0];
@@ -108,7 +108,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 
                 if (info == "hit")
                 {
-                    if (Target is Actor c && c.TeamID != Actor.TeamID)
+                    if (Target is Actor c && c.TeamID != ActionUser.TeamID)
                     {
                         c.ReceiveBuff(new HealingPrevention(1));
                     }
@@ -118,7 +118,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.7f);
 
                 skillObj.MaxHPSlashVFX.Play();
-                skillObj.MaxHPSlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.MaxHPSlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 float secondHitDamage = damage + GetBonusMaxHealthDamage();
                 SingleTargetHit secondHit = (SingleTargetHit) Bits[1];
@@ -134,7 +134,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
 
         private float GetBonusMaxHealthDamage()
         {
-            if (Target is Actor c && c.TeamID != Actor.TeamID)
+            if (Target is Actor c && c.TeamID != ActionUser.TeamID)
             {
                 return Mathf.Max(0f, c.MaxHP * bonusMaxHpPercent);
             }

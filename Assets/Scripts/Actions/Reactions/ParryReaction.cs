@@ -45,7 +45,7 @@ public class ParryReaction : Reaction
             {
                 Reactor.PlayAnimationTrigger("Parry R");
             }
-            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
+            Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
             yield return null;
@@ -93,7 +93,7 @@ public class StaleParryReaction : Reaction
             {
                 Reactor.PlayAnimationTrigger("Parry R");
             }
-            Reactor.FaceTransform(AffectedHitBits[0].Actor.ObjectTransform);
+            Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this); 
             yield return null;
         }

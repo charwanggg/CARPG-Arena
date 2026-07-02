@@ -27,7 +27,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Owner.STR / 5;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
 
         //Movement
         public int spacesLeft {get; private set; }
@@ -73,7 +73,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
         public LeapStrike(IWeapon weapon, LeapStrikeSkill skill)
         {
-            Actor = weapon.Owner;
+            ActionUser = weapon.Owner;
             Weapon = weapon;
             Owner = weapon.Owner;
             spacesLeft = TargetRange;
@@ -83,17 +83,17 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public void CreateBits()
         {
             _bits = new List<IActionBit>();
-            _bits.Add(new MoveBit(Actor, Destination));
+            _bits.Add(new MoveBit(ActionUser, Destination));
             AOEHit aoeDamage = new AOEHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Damage = 0.75f * Weapon.ATK,
                 Weapon = Weapon
             };
 
             AOEHit aoeDamage2 = new AOEHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Damage = 0.75f * Weapon.ATK,
                 Weapon = Weapon
             };
@@ -113,14 +113,14 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(0.25f);
                 float elapsed = 0f;
                 float arcHeight = 4f;
                 float time = 1f;
-                Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+                Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition);
                 Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
                 Bits.ElementAt(0).Resolve(out _);
@@ -129,12 +129,12 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                     float t = elapsed / time;
                     Vector3 linearPos = Vector3.Lerp(start, end, t);
                     float yOffset = arcHeight * 4f * (t - t * t);
-                    Actor.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+                    ActionUser.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
 
                     elapsed += Time.deltaTime;
                     yield return null;
                 }
-                Actor.ObjectTransform.position = end;
+                ActionUser.ObjectTransform.position = end;
 
                 string info;
                 Bits[1].Resolve(out info);
@@ -145,8 +145,8 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int boardSpace)
         {
-            Starting = Actor.ghost.BoardPosition;
-            if (BattleField.InRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
+            Starting = ActionUser.ghost.BoardPosition;
+            if (BattleField.InRange(spacesLeft, ActionUser.ghost.BoardPosition, boardSpace))
             {
                 if (BattleField.Instance.WithinBounds(boardSpace))
                 {

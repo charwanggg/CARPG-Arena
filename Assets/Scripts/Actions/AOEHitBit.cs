@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class AOEHit : IHitBit
 {
-    public Actor Actor { get; set; }
+    public Actor ActionUser { get; set; }
     public float Damage { get; set; }
     public Vector2Int Range { get; set; }
     public event System.Action<Reaction> OnReactionAdded;
@@ -92,17 +92,17 @@ public class AOEHit : IHitBit
     }
     public void HitOn(Vector2Int coord, out string info, bool HandleBeforeHit = true)
     {
-        if (HandleBeforeHit) Actor.HandleOnBeforeHit(this);
+        if (HandleBeforeHit) ActionUser.HandleOnBeforeHit(this);
         IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {
-            if (target is Actor c && c.TeamID == Actor.TeamID && !HitsAllies)
+            if (target is Actor c && c.TeamID == ActionUser.TeamID && !HitsAllies)
             {
                 info = "same team";
                 return;
             }
-            if (target is Summon s && s.Owner.TeamID == Actor.TeamID && !HitsAllies)
+            if (target is Summon s && s.Owner.TeamID == ActionUser.TeamID && !HitsAllies)
             {
                 info = "same team";
                 return;
@@ -118,7 +118,7 @@ public class AOEHit : IHitBit
                 info = "hit"; 
                 DuelManager.Instance.QueueTurnEvent(reaction.ReactionResolveCoroutine);
                 target.HandleGetsHit(MakeHitInfo(reaction));
-                Actor.HandleOnHit(target);
+                ActionUser.HandleOnHit(target);
                 return;
             }
             else
@@ -132,7 +132,7 @@ public class AOEHit : IHitBit
                 else
                 {
                     info = "hit";
-                    Actor.HandleOnHit(target);
+                    ActionUser.HandleOnHit(target);
                 }
                 return;
             }
@@ -141,7 +141,7 @@ public class AOEHit : IHitBit
     }
     public virtual void Resolve(out string info)
     {
-        Actor.HandleOnBeforeHit(this);
+        ActionUser.HandleOnBeforeHit(this);
         foreach (Vector2Int coord in TargetSpaces)
         {
             info = "";
@@ -155,7 +155,7 @@ public class AOEHit : IHitBit
         float UniqueMultiplier = 1f;
         float HitDamageBonus = 1f + this.DamageBonus;
 
-        foreach (Buff b in Actor.Buffs)
+        foreach (Buff b in ActionUser.Buffs)
         {
             HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
             if (b.isType(BuffType.DamageMultiplier))

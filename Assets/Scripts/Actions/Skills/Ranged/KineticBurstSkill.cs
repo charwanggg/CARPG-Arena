@@ -35,7 +35,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.AD * 1.25f;
         public Vector2Int Size => new Vector2Int(1, 5);
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -62,7 +62,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             AOEHit hb = new AOEHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
             };
@@ -78,7 +78,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
 
         internal KineticBurstAction(IWeapon wObj, KineticBurstSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -87,8 +87,8 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits.ElementAt(0).Resolve(out info);
@@ -105,7 +105,7 @@ public class KineticBurstSkill : MonoBehaviour, ISkillObj
         private Vector2Int TargetedSpace;
         public void TargetSpace(Vector2Int coords)
         {
-            if (BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords)
+            if (BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, coords)
                 && BattleField.Instance.WithinBounds(coords))
             {
                 TargetedSpace = coords;

@@ -27,7 +27,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -55,7 +55,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         }
         internal StunningStrike(IWeapon wObj, GameObject t, StunningStrikeSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -65,12 +65,12 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(0.25f);
                 StunningStrikeBuff b = new StunningStrikeBuff(3);
-                Actor.ReceiveBuff(b);
+                ActionUser.ReceiveBuff(b);
 
                 // yield return new WaitForSeconds(1f);
                 // skillObj.SlashVFX.Stop();

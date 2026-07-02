@@ -30,7 +30,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -52,7 +52,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         }
         internal BattleScream(IWeapon wObj, GameObject t, BattleScreamSKill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -61,14 +61,14 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(0.25f);
 
                 // apply buff
                 BattleScreamBuff buff = new BattleScreamBuff();
-                Actor.ReceiveBuff(buff);
+                ActionUser.ReceiveBuff(buff);
 
                 yield return new WaitForSeconds(1f);
             }
@@ -81,8 +81,8 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             BattleScreamBuff buff = new BattleScreamBuff();
             BattleScreamInstanceBuff wcib = new BattleScreamInstanceBuff();
             InstantResolveBuff = buff;
-            Actor.ghost.ReceiveBuff(buff);
-            Actor.ghost.ReceiveBuff(wcib);
+            ActionUser.ghost.ReceiveBuff(buff);
+            ActionUser.ghost.ReceiveBuff(wcib);
         }
         public override SimpleAction Copy()
         {
@@ -97,7 +97,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
 
         public void Undo()
         {
-            Actor.ghost.RemoveBuff(InstantResolveBuff);
+            ActionUser.ghost.RemoveBuff(InstantResolveBuff);
             InstantResolveBuff = null;
         }
         public void HandleInput(PlayerController pc) { }
