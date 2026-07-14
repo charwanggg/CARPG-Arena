@@ -27,7 +27,7 @@ public class Hero : Actor
     public ResourceField HpField { get; private set; }
     public ResourceField StmField { get; private set; }
     public ResourceField PoiseField { get; private set; }
-    public float DMGnegation;
+    public float DMGnegation {get; private set;} 
     public int BagSize => END / 5 + 2;
     [Header("Gameplay References")]
     [SerializeField] private GameObject _charSkill;
@@ -186,8 +186,10 @@ public class Hero : Actor
 
         _buffs = new List<Buff>();
 
-        LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
-        RightHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.R");
+        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
+        LeftHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_l");
+        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
+        RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
 
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }

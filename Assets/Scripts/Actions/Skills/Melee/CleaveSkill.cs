@@ -76,7 +76,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 Vector3 targetDirWorld = BattleField.Instance.BoardToWorldDirection(boardLoc);
                 if (Vector3.Dot(targetDirWorld, targetDirectionWorld) > 0)
                 {
-                    Debug.Log(boardLoc +" " + targetDirectionWorld + " " + targetDirWorld + " " + Vector3.Dot(targetDirWorld, targetDirectionWorld));
+                    // Debug.Log(boardLoc +" " + targetDirectionWorld + " " + targetDirWorld + " " + Vector3.Dot(targetDirWorld, targetDirectionWorld));
                     cleaveHit.AddSpace(boardLoc + origin);
                 }
             }

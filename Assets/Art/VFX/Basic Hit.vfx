@@ -127,7 +127,7 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: UnityEngine.Gradient, UnityEngine.CoreModule, Version=0.0.0.0,
           Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"colorKeys":[{"color":{"r":0.0,"g":5.879786014556885,"b":11.98431396484375,"a":1.0},"time":0.0},{"color":{"r":11.98431396484375,"g":0.9909272789955139,"b":0.0,"a":1.0},"time":0.5000076293945313},{"color":{"r":1.0592737197875977,"g":0.0,"b":0.003475095611065626,"a":1.0},"time":1.0}],"alphaKeys":[{"alpha":1.0,"time":0.0},{"alpha":1.0,"time":0.10000763088464737},{"alpha":0.2862745225429535,"time":1.0}],"gradientMode":0}'
+      m_SerializableObject: '{"colorKeys":[{"color":{"r":0.0,"g":17.824176788330079,"b":36.32964324951172,"a":1.0},"time":0.0},{"color":{"r":11.98431396484375,"g":0.9909272789955139,"b":0.0,"a":1.0},"time":0.5000076293945313},{"color":{"r":1.0592737197875977,"g":0.0,"b":0.003475095611065626,"a":1.0},"time":1.0}],"alphaKeys":[{"alpha":1.0,"time":0.0},{"alpha":1.0,"time":0.10000763088464737},{"alpha":0.2862745225429535,"time":1.0}],"gradientMode":0}'
     min: -Infinity
     max: Infinity
     enumValues: []
@@ -434,7 +434,7 @@ MonoBehaviour:
       slotIndex: 0
   m_OutputFlowSlot:
   - link: []
-  blendMode: 0
+  blendMode: 1
   cullMode: 0
   zWriteMode: 1
   zTestMode: 7
@@ -1347,7 +1347,7 @@ MonoBehaviour:
   m_Parent: {fileID: 114350483966674976}
   m_Children: []
   m_UIPosition: {x: 0, y: 0}
-  m_UICollapsed: 1
+  m_UICollapsed: 0
   m_UISuperCollapsed: 0
   m_InputSlots: []
   m_OutputSlots:
@@ -1410,7 +1410,7 @@ MonoBehaviour:
       m_Type:
         m_SerializableType: UnityEngine.Gradient, UnityEngine.CoreModule, Version=0.0.0.0,
           Culture=neutral, PublicKeyToken=null
-      m_SerializableObject: '{"colorKeys":[{"color":{"r":0.0,"g":5.879786014556885,"b":11.98431396484375,"a":1.0},"time":0.0},{"color":{"r":11.98431396484375,"g":0.9909272789955139,"b":0.0,"a":1.0},"time":0.5000076293945313},{"color":{"r":1.0592737197875977,"g":0.0,"b":0.003475095611065626,"a":1.0},"time":1.0}],"alphaKeys":[{"alpha":1.0,"time":0.0},{"alpha":1.0,"time":0.10000763088464737},{"alpha":0.2862745225429535,"time":1.0}],"gradientMode":0}'
+      m_SerializableObject: '{"colorKeys":[{"color":{"r":0.0,"g":17.824176788330079,"b":36.32964324951172,"a":1.0},"time":0.0},{"color":{"r":11.98431396484375,"g":0.9909272789955139,"b":0.0,"a":1.0},"time":0.5000076293945313},{"color":{"r":1.0592737197875977,"g":0.0,"b":0.003475095611065626,"a":1.0},"time":1.0}],"alphaKeys":[{"alpha":1.0,"time":0.0},{"alpha":1.0,"time":0.10000763088464737},{"alpha":0.2862745225429535,"time":1.0}],"gradientMode":0}'
     m_Space: -1
   m_Property:
     name: o

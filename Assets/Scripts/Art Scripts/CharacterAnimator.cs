@@ -8,14 +8,13 @@ public class CharacterAnimator : MonoBehaviour
 {
     public Animator Animator;  
     private AnimationMixerPlayable _mixer;
-    private AnimationClipPlayable _clip;
     private PlayableGraph _graph;
     private AnimatorControllerPlayable _controllerPlayable;
     private AnimationClipPlayable _currentClipPlayable;
     private float _blendDuration = 0.15f;
     // private float _blendTime = 0f;
-    private bool _isBlending = false;
     private bool _playingClip = false;
+    [SerializeField] private List<HeroAnimation> Animations; 
 
     private void OnValidate()
     {
@@ -73,8 +72,32 @@ public class CharacterAnimator : MonoBehaviour
         {
             return anim.Right;
         }
-
     }
+
+    public void PlayHeroAnimation(string name, IWeapon weapon)
+    {
+        var anim = Animations.Find(a => a.name == name);
+        Debug.Log("Playing animation: " + name);
+        if (anim != null)
+        {
+            Debug.Log("NOT NULL");
+            var clip = PickClip(anim, weapon);
+            PlayAnim(clip);
+        }
+    }
+
+    public static AnimationClip PickClip(HeroAnimation anim, IWeapon weapon)
+    {
+        if (weapon.InHand == 0)
+        {
+            return anim.left;
+        } 
+        else
+        {
+            return anim.right;
+        }
+    }
+
 
     private int _currentSlot = -1; // 1 or 2
     private AnimationClipPlayable _slot1Clip;
@@ -269,7 +292,6 @@ public class CharacterAnimator : MonoBehaviour
 
         _currentSlot = -1;
         _currentClipPlayable = default;
-        _isBlending = false;
     }
 
     private void OnDestroy()
@@ -277,4 +299,12 @@ public class CharacterAnimator : MonoBehaviour
         if (_graph.IsValid())
             _graph.Destroy();
     }
+}
+
+[System.Serializable]
+public class HeroAnimation
+{
+    public string name;
+    public AnimationClip left;
+    public AnimationClip right;
 }

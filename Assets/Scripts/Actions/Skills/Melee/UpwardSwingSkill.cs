@@ -84,7 +84,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.6f);
 
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);

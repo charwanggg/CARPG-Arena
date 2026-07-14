@@ -1,13 +1,11 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.XR;
 
 public class WeaponFollow : MonoBehaviour
 {
+    [SerializeField] private Transform Handle;
     [SerializeField] private Transform target;
-    [SerializeField] private Vector3 initialPosRight;
-    [SerializeField] private Vector3 initialRotEulerRight;
-    [SerializeField] private Vector3 initialPosLeft;
-    [SerializeField] private Vector3 initialRotEulerLeft;
     private Vector3 offset;
     private Quaternion rotationOffset;
     private bool init = false;
@@ -18,22 +16,26 @@ public class WeaponFollow : MonoBehaviour
 
     public void Initialize(Transform Hero, Transform Hand, int handID)
     {       
-        if (handID == 0)
-        {
-            transform.localPosition = initialPosLeft;
-            transform.localRotation = Quaternion.Euler(initialRotEulerLeft);
-        } 
-        else
-        {
-            transform.localPosition = initialPosRight;
-            transform.localRotation = Quaternion.Euler(initialRotEulerRight);
-        }
+        if (Handle == null) return;
+        Quaternion rotationDelta = Hand.rotation * Quaternion.Inverse(Handle.rotation);
+        transform.rotation = rotationDelta * transform.rotation;
+
+        Vector3 positionDelta = Hand.position - Handle.position;
+        transform.position += positionDelta;
+
         target = Hand;
+
         offset = target.InverseTransformPoint(transform.position);
         rotationOffset = Quaternion.Inverse(target.rotation) * transform.rotation;
+        if (handID == 1)
+        {
+            rotationOffset *= Quaternion.Euler(0, 180, 0);
+        }
+
         
         transform.parent.SetParent(Hero);
         init = true;
+
     }
 
     private IEnumerator waitForAnim()
@@ -45,12 +47,14 @@ public class WeaponFollow : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    void LateUpdate()
     {
         if (init)
         {
             transform.position = target.TransformPoint(offset);
             transform.rotation = target.rotation * rotationOffset;  
+            Handle.transform.position = target.TransformPoint(offset);
+            Handle.transform.rotation = target.rotation * rotationOffset;  
         }
     }
 }

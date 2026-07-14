@@ -41,7 +41,7 @@ public class DamagePopUp : MonoBehaviour
             rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / dur) * yMult);
             time += Time.deltaTime;
             if (time > dur)
-            {
+            {   
                 Destroy(this.gameObject);
             }
         }

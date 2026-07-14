@@ -32,20 +32,11 @@ public class BlockReaction : Reaction
         get
         {
             Reactor.HandleOnBlock();
-
-            if (weapon.InHand == 0)
-            {
-                Reactor.PlayAnimationTrigger("Block L");
-            } else
-            {
-                Reactor.PlayAnimationTrigger("Block R");
-            }
+            Reactor.CharAnimator.PlayHeroAnimation("Block", weapon);
             Actor attacker = AffectedHitBits[0].ActionUser;
             Reactor.FaceTransform(attacker.ObjectTransform);
             ((Hero)Reactor).VFXController.PlayBlockVFX(Reactor, attacker);
             yield return null;
-            //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
-            
         }
     }
 }
@@ -78,14 +69,7 @@ public class StaleBlockReaction : Reaction
         get
         {
             Reactor.HandleOnBlock();
-
-            if (weapon.InHand == 0)
-            {
-                Reactor.PlayAnimationTrigger("Block L");
-            } else
-            {
-                Reactor.PlayAnimationTrigger("Block R");
-            }
+            Reactor.CharAnimator.PlayHeroAnimation("Block", weapon);
             Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             yield return null;
             
