@@ -12,15 +12,15 @@ public class WandAttack : WeaponAttack
     public float windup = 1f;
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-        Actor Actor = weapon.Owner;
-        Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
+        Actor ActionUser = weapon.Owner;
+        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
 
         SingleTargetHit hb = (SingleTargetHit) Bits[0];
 
-        Actor.FaceTransform(hb.Target.ObjectTransform);
+        ActionUser.FaceTransform(hb.Target.ObjectTransform);
         yield return new WaitForSeconds(windup);
 
-        GameObject bullet = Instantiate(MagicBullet, Actor.ObjectTransform);
+        GameObject bullet = Instantiate(MagicBullet, ActionUser.ObjectTransform);
 
         Vector3 start = weapon.ObjectTransform.position - new Vector3(0, 0.45f, 0);
         Vector3 end = hb.Target.ObjectTransform.position + new Vector3(0f, 2f, 0f);
@@ -31,7 +31,7 @@ public class WandAttack : WeaponAttack
         Vector3 direction = Random.onUnitSphere;
         direction.y = Mathf.Abs(direction.y); // optional 2D-ish
         direction.x = 0.7f;
-        direction = Actor.ObjectTransform.TransformDirection(direction);
+        direction = ActionUser.ObjectTransform.TransformDirection(direction);
         direction.Normalize();
 
         float currentSpeed = StartSpeed;

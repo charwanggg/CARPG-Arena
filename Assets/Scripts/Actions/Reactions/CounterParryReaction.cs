@@ -16,7 +16,7 @@ public class CounterParryReaction : ParryReaction
     public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
         
-        Actor enemyTarget = currHB.Actor; 
+        Actor enemyTarget = currHB.ActionUser; 
         ca = new CounterAttack(base.Reactor, enemyTarget, base.weapon, otherWeapon);
         base.ApplyReactionToHits(currHB, actions, bits);
     }
@@ -42,14 +42,14 @@ public class CounterParryReaction : ParryReaction
     }
     internal class CounterAttack : ICharacterResolvable
     {
-        public Actor Actor {get; private set;}
+        public Actor ActionUser {get; private set;}
         private Actor enemyTarget;
         private IWeapon primWeapon;
         private IWeapon secondaryWeapon;
         private IHitBit hb;
         public CounterAttack(Actor a, Actor e, IWeapon p, IWeapon s)
         {
-            Actor = a;
+            ActionUser = a;
             enemyTarget = e;
             primWeapon = p;
             secondaryWeapon = s;
@@ -57,7 +57,7 @@ public class CounterParryReaction : ParryReaction
             if (secondaryWeapon != null) { counterdmg += 0.25f * secondaryWeapon.ATK; }
             hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Target = enemyTarget,
                 Damage = counterdmg,
                 Range = primWeapon.Range
@@ -67,7 +67,7 @@ public class CounterParryReaction : ParryReaction
         {
             get
             {
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);

@@ -10,12 +10,12 @@ public class JumpAction : SimpleAction
     public override int STMCost => 0;
     public override int TargetRange => 0;
     public override bool IsAttack => false;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public override GameObject Token => TokenManager.Instance.MoveToken;
 
     public JumpAction(Actor a)
     {
-        Actor = a;
+        ActionUser = a;
     }
 
     public override List<IActionBit> Bits
@@ -29,14 +29,14 @@ public class JumpAction : SimpleAction
 
     public override SimpleAction Copy()
     {
-        return new JumpAction(Actor);
+        return new JumpAction(ActionUser);
     }
 
     public override bool isInputComplete => true;
 
     public override IInputHandler GetInputHandler()
     {
-        return new JumpInput(Actor);
+        return new JumpInput(ActionUser);
     }
 
     public void HandleInput(PlayerController pc)
@@ -51,13 +51,13 @@ public override IEnumerator ResolveCoroutine
             float elapsed = 0f;
             float arcHeight = 1f;
             float time = 1f;
-            Vector3 start = Actor.ObjectTransform.position;
+            Vector3 start = ActionUser.ObjectTransform.position;
             while (elapsed < time)
             {
                 float t = elapsed / time;
                 Vector3 linearPos = start;
                 float yOffset = arcHeight * 4f * (t - t * t);
-                Actor.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+                ActionUser.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
 
                 elapsed += Time.deltaTime;
                 yield return null;

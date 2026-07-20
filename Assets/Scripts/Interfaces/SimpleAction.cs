@@ -17,7 +17,7 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
     public abstract SimpleAction Copy();
     public abstract IInputHandler GetInputHandler();
     public abstract bool isInputComplete { get; }
-    public abstract Actor Actor { get; }
+    public abstract Actor ActionUser { get; }
     public abstract IEnumerator ResolveCoroutine { get; }
 }
 
@@ -36,7 +36,7 @@ public abstract class SpellAction : WeaponAction
 
 public interface ICharacterResolvable : IResolvable
 {
-    Actor Actor { get; }
+    Actor ActionUser { get; }
 }
 
 public interface IResolvable
@@ -46,7 +46,7 @@ public interface IResolvable
 
 public interface EventOnActor : IResolvable
 {
-    Actor Actor {get; }
+    Actor ActionUser {get; }
 }
 
 public interface InstantResolution

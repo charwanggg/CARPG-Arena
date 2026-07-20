@@ -33,7 +33,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -54,7 +54,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         }
         internal AngerIssues(IWeapon wObj, AngerIssuesSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -64,14 +64,14 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();
-                skillObj.BuffVFX.transform.position = Actor.ObjectTransform.position;
+                skillObj.BuffVFX.transform.position = ActionUser.ObjectTransform.position;
 
-                Actor.ReceiveBuff(new AngerIssuesBuff(7, 2));
+                ActionUser.ReceiveBuff(new AngerIssuesBuff(7, 2));
                 yield return new WaitForSeconds(1f);
             }
         }

@@ -90,7 +90,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
                 IHitBit hb = new SingleTargetHit
                 {
-                    Actor = actor,
+                    ActionUser = actor,
                     Target = enemyTarget,
                     Damage = counterDamage + weapon.ATK * 0.5f,
                     Range = weapon.Range

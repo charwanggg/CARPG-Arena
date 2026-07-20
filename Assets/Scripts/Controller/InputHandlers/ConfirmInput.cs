@@ -48,7 +48,7 @@ public class ConfirmInput : IInputHandler
     public virtual void InitializeInput()
     {
         selfIndicator = (RingIndicator) pc.im.GetIndicatorOfType("Self", IndicatorType.Ring);
-        selfIndicator.MoveIndicator(action.Actor.BoardPosition);
+        selfIndicator.MoveIndicator(action.ActionUser.BoardPosition);
     }
 
     public virtual void HideIndicators()

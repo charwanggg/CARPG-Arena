@@ -61,7 +61,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         public override void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
         {
             base.ApplyReactionToHits(currHB, actions, bits);
-            enemyTarget = currHB.Actor;
+            enemyTarget = currHB.ActionUser;
             ba = new BluntEndStrikeResolvable((Hero)Reactor, enemyTarget, weaponObj, skillObj);
         }
 

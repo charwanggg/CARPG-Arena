@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f560da45f0e01468a87ec4c5d2048c, type: 3}
   m_Name: OutUpMed
   m_EditorClassIdentifier: 
-  Left: {fileID: 7400000, guid: 64269c6e38ce0e349a5cce05ea990c17, type: 2}
-  Right: {fileID: 7400000, guid: 751b76dd1931289469bc15d9a7fec635, type: 2}
+  Left: {fileID: 7400000, guid: 0741781e528e4f64ba226107b38ecdc5, type: 2}
+  Right: {fileID: 7400000, guid: e2b2f5f11f4b76f45b0dc9938135cd7d, type: 2}

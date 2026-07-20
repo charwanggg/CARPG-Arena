@@ -36,7 +36,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         private float highDamage => Weapon.AD * 1.25f;
         private float trueDamage => Weapon.AD * 0.5f;
         public int Mode;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -66,7 +66,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit hbTrueDamage = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = trueDamage,
                 TrueStrike = 1f,
@@ -76,7 +76,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
 
             IHitBit hbHighDamage = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = highDamage,
                 Range = TargetRange,
@@ -95,7 +95,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         }
         internal DeceptiveBoomerang(IWeapon wObj, DeceptiveBoomerangSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -105,16 +105,16 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-                Actor.FaceTransform(Target.ObjectTransform);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.8f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 Vector3 targetPos = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                Vector3 startPos = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                Vector3 startPos = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 float overshootDistance = 3.5f;
                 Vector3 dir = (targetPos - startPos).normalized;
                 Vector3 overshootPos = targetPos + dir * overshootDistance;

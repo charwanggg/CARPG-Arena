@@ -29,9 +29,9 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         public override int ActionCost => 1;
         public override int STMCost => 15;
         public override bool IsAttack => false;
-        public override int TargetRange => ((Hero)Actor).MoveSpeed;
+        public override int TargetRange => ((Hero)ActionUser).MoveSpeed;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public Vector2Int Destination => mhelper.Destination;
         private List<IActionBit> _bits;
         public override string Description
@@ -84,25 +84,25 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         private float AmimationMoveSpeed;
         internal Jacks(IWeapon wObj, JacksSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
-            mhelper = new MovementHelper(Actor, ((Hero)Actor).MoveSpeed);
-            AmimationMoveSpeed = (((Hero)Actor).MoveSpeed) * 5f / 3f;
+            mhelper = new MovementHelper(ActionUser, ((Hero)ActionUser).MoveSpeed);
+            AmimationMoveSpeed = (((Hero)ActionUser).MoveSpeed) * 5f / 3f;
         }
         public override IEnumerator ResolveCoroutine
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(0.25f);
-                Actor.CharAnimator.Animator.SetBool("isSprinting", true);
+                ActionUser.CharAnimator.Animator.SetBool("isSprinting", true);
                 yield return new WaitForSeconds(0.15f);
                 
                 foreach (IActionBit bit in Bits)
                 {
-                    Vector2Int putJacksHere = Actor.BoardPosition;
+                    Vector2Int putJacksHere = ActionUser.BoardPosition;
                     string info;
                     MoveBit mBit = (MoveBit)bit;
                     bit.Resolve(out info);
@@ -111,23 +111,23 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                     {
                         ResolveDuration = 1 / AmimationMoveSpeed;
                     }
-                    Vector3 start = Actor.ObjectTransform.position;
+                    Vector3 start = ActionUser.ObjectTransform.position;
                     Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
                     float elapsed = 0f;
                     while (elapsed < ResolveDuration)
                     {
                         float t = elapsed / ResolveDuration;
-                        Actor.ObjectTransform.position = Vector3.Lerp(start, end, t);
+                        ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, t);
                         elapsed += Time.deltaTime;
                         yield return null;
                     }
-                    Actor.ObjectTransform.position = end;
+                    ActionUser.ObjectTransform.position = end;
 
                     BattleField.Instance.SpaceAt(putJacksHere).ApplyFieldCondition(
                         new JacksField(skillObj, 5, 2)
                     );
                 }
-                Actor.CharAnimator.Animator.SetBool("isSprinting", false);
+                ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
                 yield return new WaitForSeconds(0.3f);
             }
         }

@@ -31,7 +31,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);
         private float damage => Weapon.AD * 1.15f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
         private List<IActionBit> _bits;
@@ -58,10 +58,10 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public void CreateBits()
         {
             _bits = new List<IActionBit>();
-            origin = Actor.ghost.BoardPosition;
+            origin = ActionUser.ghost.BoardPosition;
             AOEHit cleaveHit = new AOEHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
             };
@@ -76,14 +76,14 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 Vector3 targetDirWorld = BattleField.Instance.BoardToWorldDirection(boardLoc);
                 if (Vector3.Dot(targetDirWorld, targetDirectionWorld) > 0)
                 {
-                    Debug.Log(boardLoc +" " + targetDirectionWorld + " " + targetDirWorld + " " + Vector3.Dot(targetDirWorld, targetDirectionWorld));
+                    // Debug.Log(boardLoc +" " + targetDirectionWorld + " " + targetDirWorld + " " + Vector3.Dot(targetDirWorld, targetDirectionWorld));
                     cleaveHit.AddSpace(boardLoc + origin);
                 }
             }
         }
         internal Cleave(IWeapon wObj, CleaveSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -93,12 +93,12 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-                ((Hero)Actor).FaceDirection(targetDirection);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ((Hero)ActionUser).FaceDirection(targetDirection);
                 yield return new WaitForSeconds(0.83f);
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 skillObj.SlashVFX.transform.localScale = new Vector3(TargetRange, TargetRange, TargetRange);
                 float rot = (BattleField.HexRotations.TryGetValue(targetDirection, out var r) ? r : 0f) + 90f;
                 
@@ -174,7 +174,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
                 AOEIndicator.AddSpace(boardLoc - skillAction.origin);
             }
             AOEIndicator.BuildIndicator();
-            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.Actor.ghost.BoardPosition));
+            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
             AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
             Debug.Log("OVERRIDE CALLED");
         }

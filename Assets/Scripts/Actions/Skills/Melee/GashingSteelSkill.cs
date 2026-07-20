@@ -33,7 +33,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 1.5f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -61,7 +61,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -71,7 +71,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         }
         internal GashingSteel(IWeapon wObj, GameObject t, GashingSteelSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -81,13 +81,13 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
-                Actor.FaceTransform(Target.ObjectTransform);
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.FaceTransform(Target.ObjectTransform);
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
@@ -138,7 +138,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private float maxHPdamage;
         private int duration;
-        public Actor Actor {get; private set; }
+        public Actor ActionUser {get; private set; }
 
         Action durationHandler;
         Action triggerHandler;
@@ -152,7 +152,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         public override void OnApply(Actor c)
         {
             AfflictedCharacter = c;
-            Actor = c;
+            ActionUser = c;
 
             durationHandler = () =>
             {

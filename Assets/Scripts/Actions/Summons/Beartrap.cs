@@ -89,7 +89,7 @@ public class Beartrap : Summon
         if (be is ITargetable target)  {
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Owner,
+                ActionUser = Owner,
                 Damage = damage ,
                 Range = 10000,
                 Target = target

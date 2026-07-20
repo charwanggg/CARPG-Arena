@@ -26,7 +26,7 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 10;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
 
         private List<IActionBit> _bits;
@@ -52,7 +52,7 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
 
                 IHitBit hb = new SingleTargetHit()
                 {
-                    Actor = Actor,
+                    ActionUser = ActionUser,
                     Damage = AD,
                     Weapon = Weapon,
                     Range = TargetRange,
@@ -71,7 +71,7 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
 
         internal NewSkillName(IWeapon weapon, NewSkillNameSkill skill)
         {
-            Actor = weapon.Owner;
+            ActionUser = weapon.Owner;
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
@@ -81,8 +81,9 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.25f);
 

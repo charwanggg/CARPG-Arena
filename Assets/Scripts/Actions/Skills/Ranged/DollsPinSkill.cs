@@ -34,7 +34,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.AD * 1.25f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -62,7 +62,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -73,7 +73,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         }
         internal DollsPin(IWeapon wObj, GameObject t, DollsPinSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -83,8 +83,8 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 yield return new WaitForSeconds(0.25f);
 

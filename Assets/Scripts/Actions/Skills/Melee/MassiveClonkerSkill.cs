@@ -27,7 +27,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 1;
         private float damage => Weapon.ATK;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -55,7 +55,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             SingleTargetHit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
                 Range = TargetRange,
@@ -65,7 +65,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         }
         internal MassiveClonker(IWeapon wObj, GameObject t, MassiveClonkerSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -75,12 +75,12 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.8f);
 
                 //skillObj.SlashVFX.Play();
-                //skillObj.SlashVFX.transform.position = Actor.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                //skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
@@ -99,8 +99,8 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         }
         public void TargetTargetable(ITargetable target)
         {
-            if (target is Actor targetCharacter && targetCharacter.TeamID != Actor.TeamID
-                && BattleField.InStepRange(1, Actor.ghost.BoardPosition, target.BoardPosition))
+            if (target is Actor targetCharacter && targetCharacter.TeamID != ActionUser.TeamID
+                && BattleField.InStepRange(1, ActionUser.ghost.BoardPosition, target.BoardPosition))
             {
                 Target = target;
                 CreateBits();

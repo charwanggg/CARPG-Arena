@@ -104,11 +104,12 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
         pc.im.HideAll();
         GhostIndicator ghostbefore =  (GhostIndicator) pc.im.GetIndicatorOfType("BeforeGhost", IndicatorType.Ghost);
         ghostbefore.MoveIndicator(before.BoardPosition);
+        Debug.Log("Ghost Before" + before);
         ghostbefore.Show();
         if (before.BoardPosition != after.BoardPosition)
         {
             locations.Add(BattleField.Instance.BoardToWorldSpace(after.BoardPosition));
-            GhostIndicator ghostafter =  (GhostIndicator) pc.im.GetIndicatorOfType("AfterGhost", IndicatorType.Ghost);
+            GhostIndicator ghostafter = (GhostIndicator) pc.im.GetIndicatorOfType("AfterGhost", IndicatorType.Ghost);
             ghostafter.MoveIndicator(after.BoardPosition);
             ghostafter.Show();
             if (action is Movement m)
@@ -186,6 +187,7 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
 
     public void ClearReactionInputBox(int ind, Reaction r)
     {
+        if (!this.gameObject.activeInHierarchy) return;
         if (ReferenceEquals(r.Reactor, pc.AssignedCharacter))
         {
             reactHitTokens.ElementAt(ind).RemoveReactToken();

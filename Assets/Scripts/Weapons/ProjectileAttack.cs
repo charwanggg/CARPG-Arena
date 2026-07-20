@@ -11,13 +11,13 @@ public class ProjectileAttack : WeaponAttack
     public float windup = 1f;
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-        Actor Actor = weapon.Owner;
+        Actor ActionUser = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
-        Actor.FaceTransform(t);
-        Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
+        ActionUser.FaceTransform(t);
+        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 
-        GameObject bullet = Instantiate(Bullet, Actor.ObjectTransform);
+        GameObject bullet = Instantiate(Bullet, ActionUser.ObjectTransform);
 
         SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 

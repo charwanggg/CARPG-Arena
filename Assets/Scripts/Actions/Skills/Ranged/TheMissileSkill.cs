@@ -35,7 +35,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
          private float damage => Weapon.ATK * 0.9f;
         public Vector2Int Size => new Vector2Int(3, 3);
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -63,7 +63,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             AOEHit centerHit = new AOEHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
             };
@@ -73,7 +73,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             //Rad 1 AOE damage
             AOEHit surroundingHit = new AOEHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
             };
@@ -91,7 +91,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             //Rad 2 AOE damage
             AOEHit surroundingHit2 = new AOEHit()
             {
-                Actor = this.Actor,
+                ActionUser = this.ActionUser,
                 Weapon = Weapon,
                 Damage = damage,
             };
@@ -109,7 +109,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
 
         internal TheMissileAction(IWeapon wObj, TheMissileSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -118,8 +118,8 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits[0].Resolve(out info);
@@ -138,7 +138,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         private Vector2Int TargetedSpace;
         public void TargetSpace(Vector2Int coords)
         {
-            if (BattleField.InRange(TargetRange, Actor.ghost.BoardPosition, coords)
+            if (BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, coords)
                 && BattleField.Instance.WithinBounds(coords))
             {
                 TargetedSpace = coords;

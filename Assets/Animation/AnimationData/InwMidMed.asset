@@ -12,6 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f560da45f0e01468a87ec4c5d2048c, type: 3}
   m_Name: InwMidMed
   m_EditorClassIdentifier: 
-  Left: {fileID: 7400000, guid: e4a7f5a48500e224fb38d82d19ccd4ff, type: 2}
-  Right: {fileID: 7400000, guid: c913f0aac9e6526438aa1fd9ac3ce0af, type: 2}
-  Both: {fileID: 0}
+  Left: {fileID: 7400000, guid: 9dc9e110213a7a848ae085fc33f90471, type: 2}
+  Right: {fileID: 7400000, guid: c19f86c6fdbc35149a2347bc1597ef30, type: 2}

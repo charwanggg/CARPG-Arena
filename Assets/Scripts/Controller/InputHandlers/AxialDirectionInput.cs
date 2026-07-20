@@ -45,10 +45,8 @@ public class AxialDirectionInput : IInputHandler
 
     protected void AimBasedOnInput(Vector2 pos)
     {
-        currDir = pc.RayCastAxialDirection(pos, pc.AssignedCharacter.ghost.transform.position);
-        Debug.Log(currDir);
-
         Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
+        currDir = pc.RayCastAxialDirection(pos, playerPos);
         AOEIndicator.ResetRotation();
         float rot = BattleField.HexRotations.TryGetValue(currDir, out var r) ? r : 0f;
         AOEIndicator.RotateAround(playerPos, rot); 

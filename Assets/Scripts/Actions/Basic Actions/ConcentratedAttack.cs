@@ -12,7 +12,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
     public override int STMCost => 5 + 5 * Stacks;
     public override int TargetRange => 0;
     public override bool IsAttack => false;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public int Stacks => _stacks;
     private int _stacks = 1;
     public override string Description
@@ -35,7 +35,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
     }
     public ConcentratedAttack(IWeapon w, GameObject t)
     {
-        Actor = w.Owner;
+        ActionUser = w.Owner;
         Owner = w.Owner;
         Weapon = w;
         Token = t;

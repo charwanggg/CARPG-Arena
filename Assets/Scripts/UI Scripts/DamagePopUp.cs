@@ -9,6 +9,7 @@ public class DamagePopUp : MonoBehaviour
     public AnimationCurve yCurve;
     public TextMeshProUGUI text;
     public float scaleMult;
+    public float yMult;
     private float time;
     private float dur;
     private bool active;
@@ -37,10 +38,10 @@ public class DamagePopUp : MonoBehaviour
         {
             text.color = new Color(text.color.r, text.color.g, text.color.b, opacityCurve.Evaluate(time / dur));
             rt.localScale = Vector3.one * scaleCurve.Evaluate(time / dur) * scaleMult;
-            rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / dur) * 2f);
+            rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / dur) * yMult);
             time += Time.deltaTime;
             if (time > dur)
-            {
+            {   
                 Destroy(this.gameObject);
             }
         }

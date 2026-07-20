@@ -14,7 +14,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     public override int TargetRange {get; }
     public override bool IsAttack => false;
     public int spacesLeft {get; private set; }
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
     public List<Vector2Int> path
@@ -36,11 +36,11 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     public JumpMoveAction(Actor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
-        Actor = a;
+        ActionUser = a;
         spacesLeft = a.MoveSpeed;
         TargetRange = a.MoveSpeed;
-        Starting = Actor.ghost.BoardPosition;
-        Destination = Actor.ghost.BoardPosition;
+        Starting = ActionUser.ghost.BoardPosition;
+        Destination = ActionUser.ghost.BoardPosition;
     }
 
     public override List<IActionBit> Bits
@@ -48,14 +48,14 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
         get
         {
             List<IActionBit> ret = new List<IActionBit>();
-            ret.Add(new MoveBit(Actor, Destination));
+            ret.Add(new MoveBit(ActionUser, Destination));
             return ret;
         }
     }
     public override GameObject Token => TokenManager.Instance.MoveToken;
     public override SimpleAction Copy()
     {
-        return new JumpMoveAction(Actor);
+        return new JumpMoveAction(ActionUser);
     }
 
     public override bool isInputComplete => true;
@@ -71,7 +71,7 @@ public override IEnumerator ResolveCoroutine
             float elapsed = 0f;
             float arcHeight = 4f;
             float time = 1f;
-            Vector3 start = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition);
+            Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition);
             Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
             Bits.ElementAt(0).Resolve(out _);
@@ -80,19 +80,19 @@ public override IEnumerator ResolveCoroutine
                 float t = elapsed / time;
                 Vector3 linearPos = Vector3.Lerp(start, end, t);
                 float yOffset = arcHeight * 4f * (t - t * t);
-                Actor.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+                ActionUser.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
 
                 elapsed += Time.deltaTime;
                 yield return null;
             }
-            Actor.ObjectTransform.position = end;
+            ActionUser.ObjectTransform.position = end;
             yield return new WaitForSeconds(0.5f);
         }
     }
 
     public void TargetSpace(Vector2Int boardSpace)
     {
-        if (BattleField.InRange(spacesLeft, Actor.ghost.BoardPosition, boardSpace))
+        if (BattleField.InRange(spacesLeft, ActionUser.ghost.BoardPosition, boardSpace))
         {
             if (BattleField.Instance.WithinBounds(boardSpace))
             {

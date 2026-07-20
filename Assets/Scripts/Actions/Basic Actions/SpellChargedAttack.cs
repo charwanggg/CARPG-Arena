@@ -12,7 +12,7 @@ public class SpellChargedAttack: WeaponAction
     public override int STMCost => 10;
     public override int TargetRange => Weapon.Range;
     public override bool IsAttack => true;
-    public override Actor Actor { get; }
+    public override Actor ActionUser { get; }
     private SpellAction spell;
     private IWeapon targetWeapon;
     public override string Description
@@ -32,7 +32,7 @@ public class SpellChargedAttack: WeaponAction
     public SpellChargedAttack(IWeapon targetW, SpellAction sp, GameObject t)
     {
         targetWeapon = targetW;
-        Actor = targetWeapon.Owner;
+        ActionUser = targetWeapon.Owner;
         Owner = targetWeapon.Owner;
         spell = sp;
         Weapon = spell.Weapon;
@@ -134,7 +134,7 @@ public class SpellInput : SingleTargetInput
     public override void OnAltDown(Vector2 pos)
     {
         TargetIndicator.Show();
-        TargetIndicator.MoveIndicator(action.Actor.BoardPosition);
+        TargetIndicator.MoveIndicator(action.ActionUser.BoardPosition);
         TargetIndicator.Down();
     }
 

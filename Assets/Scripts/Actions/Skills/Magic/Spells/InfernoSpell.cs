@@ -32,7 +32,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public override int Damage => Weapon.AD;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -60,7 +60,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             _bits = new List<IActionBit>();
             IHitBit hb = new SingleTargetHit()
             {
-                Actor = Actor,
+                ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = Damage,
                 Range = TargetRange,
@@ -70,7 +70,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         }
         internal Inferno(IWeapon wObj, GameObject t, InfernoSpell skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -83,14 +83,14 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             {
                 ApplySpellChargeEffect();
 
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 
                 Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
-                Actor.FaceTransform(t);
+                ActionUser.FaceTransform(t);
                 
                 yield return new WaitForSeconds(0.8f);
-                GameObject bullet = Instantiate(skillObj.ProjectilePrefab, Actor.ObjectTransform);
+                GameObject bullet = Instantiate(skillObj.ProjectilePrefab, ActionUser.ObjectTransform);
 
                 SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 
@@ -153,9 +153,9 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
                     a.ReceiveBuff(new InfernoBurn(0.06f * (1 + SpellEffectiveness), 2, skillObj.BurnVFX));
                     DuelManager.Instance.QueueTurnEvent(BurnApplication(a));
                 }
-                Actor.OnHit -= handler;
+                ActionUser.OnHit -= handler;
             };
-            Actor.OnHit += handler;
+            ActionUser.OnHit += handler;
         }
 
         public void TargetTargetable(ITargetable target)
@@ -191,7 +191,7 @@ public class InfernoBurn : Buff, EventOnActor
     private float MaxHPDamage;
     private VisualEffect BurnVFX;
     public override bool IsBuff => false;
-    public Actor Actor => AfflictedCharacter;
+    public Actor ActionUser => AfflictedCharacter;
 
     public InfernoBurn(float maxHP, int rounds, VisualEffect burn)
     {

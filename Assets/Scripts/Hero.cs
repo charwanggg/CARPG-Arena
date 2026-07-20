@@ -27,7 +27,7 @@ public class Hero : Actor
     public ResourceField HpField { get; private set; }
     public ResourceField StmField { get; private set; }
     public ResourceField PoiseField { get; private set; }
-    public float DMGnegation;
+    public float DMGnegation {get; private set;} 
     public int BagSize => END / 5 + 2;
     [Header("Gameplay References")]
     [SerializeField] private GameObject _charSkill;
@@ -186,8 +186,10 @@ public class Hero : Actor
 
         _buffs = new List<Buff>();
 
-        LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
-        RightHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.R");
+        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
+        LeftHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_l");
+        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
+        RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
 
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
@@ -494,8 +496,7 @@ public class Hero : Actor
 
         OnGetsHit?.Invoke(hit);
 
-        float actualDMGMult = DMGMult * (1 - hit.NegationPen);
-        int finalDamage = (int) (NormalDamage * actualDMGMult + TrueDamage);
+        int finalDamage = (int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage);
 
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);
@@ -791,9 +792,11 @@ public class Hero : Actor
             declaredReactions.Add(declared);
         }
     }
-
+    
+    private Coroutine airborneCo;
     public override void Airborne()
     {
+        Debug.Log("Airborne!");
         if (toReact != null)
         {
             foreach (IHitBit hitBit in toReact)
@@ -801,6 +804,31 @@ public class Hero : Actor
                 hitBit.RemoveReaction(this);
             }
         }
+        if (airborneCo != null)
+        {
+            StopCoroutine(airborneCo);
+        }
+        airborneCo = StartCoroutine(AirborneCoroutine());
+    }
+
+    private IEnumerator AirborneCoroutine()
+    {
+        yield return new WaitForSeconds(0.25f);
+        float elapsed = 0f;
+        float arcHeight = 1f;
+        float time = 1f;
+        Vector3 start = ObjectTransform.position;
+        while (elapsed < time)
+        {
+            float t = elapsed / time;
+            Vector3 linearPos = start;
+            float yOffset = arcHeight * 4f * (t - t * t);
+            ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        yield return new WaitForSeconds(0.5f);
     }
 
     public void InitializeInventory(List<IWeapon> weapons)
@@ -952,7 +980,7 @@ public class Hero : Actor
     public class HeroStanceBreak : EventOnActor
     {
         private Hero hero;
-        public Actor Actor => hero;
+        public Actor ActionUser => hero;
         public HeroStanceBreak(Hero h)
         {
             hero = h;
@@ -973,7 +1001,7 @@ public class Hero : Actor
     public class HeroStanceBreakRecovery : EventOnActor
     {
         private Hero hero;
-        public Actor Actor => hero;
+        public Actor ActionUser => hero;
         public HeroStanceBreakRecovery(Hero h)
         {
             hero = h;
@@ -991,7 +1019,7 @@ public class Hero : Actor
     public class HeroDeath : EventOnActor
     {
         private Hero hero;
-        public Actor Actor => hero;
+        public Actor ActionUser => hero;
         public HeroDeath(Hero h)
         {
             hero = h;

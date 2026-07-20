@@ -32,7 +32,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 9;
         private float damagePerHit => Weapon.AD * 0.7f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         public override string Description
@@ -61,7 +61,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             for (int i = 0; i < 4; i++) {
                 IHitBit hb = new SingleTargetHit()
                 {
-                    Actor = Actor,
+                    ActionUser = ActionUser,
                     Weapon = Weapon,
                     Damage = damagePerHit,
                     Range = TargetRange,
@@ -72,7 +72,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         }
         internal BladeBeam(IWeapon wObj, BladeBeamSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -82,17 +82,17 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.FaceTransform(Target.ObjectTransform);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.FaceTransform(Target.ObjectTransform);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(0.6f);
 
                 skillObj.BeamVFX.Play();
-                Vector3 dir = (BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) -  BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition)).normalized;
+                Vector3 dir = (BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) -  BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition)).normalized;
 
                 skillObj.BeamVFX.transform.rotation = Quaternion.LookRotation(dir);
 
-                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(Actor.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
+                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
                
 
                 foreach (IActionBit bit in Bits)

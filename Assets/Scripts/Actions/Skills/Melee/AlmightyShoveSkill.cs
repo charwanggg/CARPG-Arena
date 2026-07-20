@@ -28,7 +28,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => 1;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         private float damage => Weapon.ATK * 0.6f;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private Vector2Int targetLocation;
         private List<IActionBit> _bits;
@@ -61,7 +61,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         }
         internal AlmightyShove(IWeapon wObj, AlmightyShoveSkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -72,7 +72,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(STMCost);
                 yield return new WaitForSeconds(0.25f);
                 float elapsed = 0f;
                 float arcHeight = 1f;
@@ -82,7 +82,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 Debug.Log(targetLocation);
                 Vector3 end = BattleField.Instance.BoardToWorldSpace(targetLocation);
 
-                if (BattleField.InStepRange(1, Actor.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, Actor.BoardPosition, targetLocation))
+                if (BattleField.InStepRange(1, ActionUser.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, ActionUser.BoardPosition, targetLocation))
                 {
                     if (Target is Actor targetChar)
                     {
@@ -121,7 +121,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int boardSpace)
         {
-            if (BattleField.InRange(2, Actor.ghost.BoardPosition, boardSpace))
+            if (BattleField.InRange(2, ActionUser.ghost.BoardPosition, boardSpace))
             {
                 targetLocation = boardSpace;
                 inputState = 2;

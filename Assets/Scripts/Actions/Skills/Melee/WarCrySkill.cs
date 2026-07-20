@@ -34,7 +34,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => false;
         public override int TargetRange => 0;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -56,7 +56,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => Weapon.WeaponInfo;        
         internal WarCry(IWeapon wObj, GameObject t, WarCrySkill skObj)
         {
-            Actor = wObj.Owner;
+            ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
@@ -66,15 +66,15 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                Actor.ConsumeSTM(STMCost);
-                Actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();
-                skillObj.BuffVFX.transform.position = Actor.ObjectTransform.position;
+                skillObj.BuffVFX.transform.position = ActionUser.ObjectTransform.position;
 
                 WarCryBuff buff = new WarCryBuff();
-                Actor.ReceiveBuff(buff);
+                ActionUser.ReceiveBuff(buff);
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -86,12 +86,12 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             WarCryBuff buff = new WarCryBuff();
             WarCryInstanceBuff wcib = new WarCryInstanceBuff();
             InstantResolveBuff = buff;
-            Actor.ghost.ReceiveBuff(buff);
-            Actor.ghost.ReceiveBuff(wcib);
+            ActionUser.ghost.ReceiveBuff(buff);
+            ActionUser.ghost.ReceiveBuff(wcib);
         }
         public void Undo()
         {
-            Actor.ghost.RemoveBuff(InstantResolveBuff);
+            ActionUser.ghost.RemoveBuff(InstantResolveBuff);
             InstantResolveBuff = null;
         }
 

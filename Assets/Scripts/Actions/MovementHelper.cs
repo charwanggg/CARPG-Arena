@@ -12,10 +12,10 @@ public class MovementHelper
     public int SpacesLeft { get; private set; }
     public Vector2Int Starting { get; private set; }
     public Vector2Int Destination { get; private set; }
-    public Actor Actor { get; private set; }
+    public Actor ActionUser { get; private set; }
     public MovementHelper(Actor a, int spaces)
     {
-        Actor = a;
+        ActionUser = a;
         moves = new List<MoveBit>();
         MaxSpaces = spaces;
         SpacesLeft = spaces;
@@ -40,7 +40,7 @@ public class MovementHelper
         List<Vector2Int> path = BattleField.DrawStraightLine(Destination, v);
         for (int i = 1; i < path.Count; i++)
         {
-            Add(new MoveBit(Actor, path[i]));
+            Add(new MoveBit(ActionUser, path[i]));
         }
         return Destination;
     }

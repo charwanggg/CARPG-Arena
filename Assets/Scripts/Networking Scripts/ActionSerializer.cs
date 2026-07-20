@@ -17,7 +17,7 @@ public static class ActionSerializer
     {
         if (action == null) return ActionPayload.Empty(ActionKind.Unknown, -1);
 
-        int actorID = ActorDuelID(action.Actor);
+        int actorID = ActorDuelID(action.ActionUser);
 
         switch (action)
         {
@@ -30,7 +30,7 @@ public static class ActionSerializer
             case BasicAttack b:
             {
                 ActionPayload p = ActionPayload.Empty(ActionKind.BasicAttack, actorID);
-                p.weaponSlot = FindWeaponSlot(b.Actor as Hero, b);
+                p.weaponSlot = FindWeaponSlot(b.ActionUser as Hero, b);
                 p.targetDuelID = TargetDuelID(b.Target);
                 return p;
             }

@@ -33,7 +33,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         public override int STMCost => 20;
         public override bool IsAttack => false;
         public override int TargetRange => 3;
-        public override Actor Actor { get; }
+        public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         public override GameObject Token => charSkillObj.Token;
         private List<IActionBit> _bits;
@@ -48,7 +48,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
         internal AirPoisonAction(Actor a, CS_AirPoison csap)
         {
             charSkillObj = csap;
-            Actor = a;
+            ActionUser = a;
         }
 
 
