@@ -47,10 +47,11 @@ Material:
     - _PerlinScale: 5
     - _QueueControl: 0
     - _QueueOffset: 0
+    - _VFXMultiply: 0
     - _VoronoiPower: 0.45
     - _VoronoiScale: 3.89
     m_Colors:
-    - _Color: {r: 9.298026, g: 0.35319456, b: 0, a: 0}
+    - _Color: {r: 9.298026, g: 0.35319456, b: 0, a: 1}
     - _PerlinSpeed: {r: 0, g: 1.1, b: 0, a: 0}
     - _VoronoiSpeed: {r: 0, g: -0.5, b: 0, a: 0}
   m_BuildTextureStacks: []

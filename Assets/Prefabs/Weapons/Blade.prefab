@@ -49,10 +49,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Handle: {fileID: 2536831568039741848}
   target: {fileID: 0}
-  initialPosRight: {x: 0.576, y: 1.475, z: -0.371}
-  initialRotEulerRight: {x: 0, y: 0, z: 68}
-  initialPosLeft: {x: 0.46, y: 1.515, z: 0.297}
-  initialRotEulerLeft: {x: 0, y: 0, z: 73}
 --- !u!1 &4222539600325521144
 GameObject:
   m_ObjectHideFlags: 0
@@ -77,13 +73,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4222539600325521144}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.11466119, w: 0.9934047}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3960280430362090794}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 13.168}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6987934644294137057
 GameObject:
   m_ObjectHideFlags: 0

@@ -401,14 +401,14 @@ public class DuelManager : MonoBehaviour
 
                 } else
                 {
-                    yield return new WaitForSeconds(0.75f);
+                
                 }
             }
             else
             {
-                yield return new WaitForSeconds(1f);
             }
         }
+        yield return new WaitForSeconds(1f);
         OnResolutionEnded?.Invoke(activeChar);
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares

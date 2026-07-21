@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f560da45f0e01468a87ec4c5d2048c, type: 3}
   m_Name: Stab
   m_EditorClassIdentifier: 
-  Left: {fileID: 7400000, guid: 9b4d42b847eedeb4ab213f0524d8154c, type: 2}
-  Right: {fileID: 7400000, guid: 5e101aac4c620644ab0e635ef36d7ab0, type: 2}
+  Left: {fileID: 7400000, guid: 45d9136bbdcc89e49af74e5de5513a04, type: 2}
+  Right: {fileID: 7400000, guid: 82d3f0e0aba4ea64cb7dd71220ede0fc, type: 2}
