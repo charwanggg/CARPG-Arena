@@ -131,7 +131,6 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             TheMissileAction ret = new TheMissileAction(Weapon, skillObj);
-            ret.TargetSpace(TargetedSpace);
             return ret;
         }
 
@@ -180,6 +179,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         {
             Space s = pc.RaycastSpace(pos);
             if (s == null) return;
+            hoveredSpace = s;
             Vector3 position = s.gameObject.transform.position;
             spaceIndicator.IndicateSquare(position, 1f);
             aoe1.MoveIndicator(position);

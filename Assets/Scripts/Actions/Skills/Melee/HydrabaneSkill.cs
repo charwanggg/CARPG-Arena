@@ -95,7 +95,12 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 Debug.Log(Target + " " + Target.ObjectTransform.position);
                 yield return new WaitForSeconds(0.7f);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, Weapon), 1f, skillObj.blendCurve);
+                ActionUser.CharAnimator.PlayAnim(
+                    CharacterAnimator.PickClip(skillObj.animData2, Weapon),
+                    1f,
+                    1f,
+                    skillObj.blendCurve
+                );
                 yield return new WaitForSeconds(0.3f);
 
                 skillObj.AntiHealSlash.Play();

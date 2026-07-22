@@ -435,10 +435,43 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Animator: {fileID: 17337325412576870}
-  Animations:
-  - name: Block
-    left: {fileID: 7400000, guid: 71f06947e30ba1f4489eb433eabda9b9, type: 2}
-    right: {fileID: 7400000, guid: a7056ea8b04560040ba195319aa6e53b, type: 2}
+  lowerBodyMask: {fileID: 31900000, guid: b01931e58f6fae1419c5f6aba5a54064, type: 2}
+  upperBodyMask: {fileID: 31900000, guid: 2ffd5414dd3f7504dbadc95b32caed0a, type: 2}
+  upperBodyBlendDuration: 0.15
+  lowerBodyBlendDuration: 0.75
+  BlendBackCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.60614294
+      value: 0.20166722
+      inSlope: 0.81229186
+      outSlope: 0.81229186
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &4396676322663679104
 GameObject:
   m_ObjectHideFlags: 0

@@ -93,7 +93,9 @@ public class AOEHit : IHitBit
     public void HitOn(Vector2Int coord, out string info, bool HandleBeforeHit = true)
     {
         if (HandleBeforeHit) ActionUser.HandleOnBeforeHit(this);
-        IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
+        Space space = BattleField.Instance.SpaceAt(coord);
+        space.DangerFlash();
+        IBoardEntity be = space.onThisSpace;
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {

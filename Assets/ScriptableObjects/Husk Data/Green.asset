@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HuskData
   Name: Doris Dour
   Icon: {fileID: 21300000, guid: 2ddc648f8f54a9e4d959c1be9de3d8c0, type: 3}
-  material: {fileID: 2100000, guid: 8324d6c96c78f9d4ea373cafde977ccd, type: 2}
+  material: {fileID: 2100000, guid: 11f5d847d24cedc458011abe365655f0, type: 2}

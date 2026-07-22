@@ -32,7 +32,6 @@ public class BlockReaction : Reaction
         get
         {
             Reactor.HandleOnBlock();
-            Reactor.CharAnimator.PlayHeroAnimation("Block", weapon);
             Actor attacker = AffectedHitBits[0].ActionUser;
             Reactor.FaceTransform(attacker.ObjectTransform);
             ((Hero)Reactor).VFXController.PlayBlockVFX(Reactor, attacker);
@@ -69,7 +68,6 @@ public class StaleBlockReaction : Reaction
         get
         {
             Reactor.HandleOnBlock();
-            Reactor.CharAnimator.PlayHeroAnimation("Block", weapon);
             Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             yield return null;
             

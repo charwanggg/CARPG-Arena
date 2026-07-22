@@ -31,11 +31,11 @@ public class AxialDirectionInput : IInputHandler
     {
     }
 
-    private Vector2Int currDir;
+    protected Vector2Int currDirection;
     public virtual void OnMouseUp(Vector2 pos)
     {   
         SimpleAction toAdd = action.Copy();
-        ((AxialAiming) toAdd).TargetDirection(currDir);
+        ((AxialAiming) toAdd).TargetDirection(currDirection);
         pc.AddAction(toAdd);
     }
     public virtual void OnMouseMove(Vector2 pos)
@@ -46,9 +46,9 @@ public class AxialDirectionInput : IInputHandler
     protected void AimBasedOnInput(Vector2 pos)
     {
         Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
-        currDir = pc.RayCastAxialDirection(pos, playerPos);
+        currDirection = pc.RayCastAxialDirection(pos, playerPos);
         AOEIndicator.ResetRotation();
-        float rot = BattleField.HexRotations.TryGetValue(currDir, out var r) ? r : 0f;
+        float rot = BattleField.HexRotations.TryGetValue(currDirection, out var r) ? r : 0f;
         AOEIndicator.RotateAround(playerPos, rot); 
     }
 

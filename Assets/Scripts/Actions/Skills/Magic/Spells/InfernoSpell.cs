@@ -89,7 +89,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
                 Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
                 ActionUser.FaceTransform(t);
                 
-                yield return new WaitForSeconds(0.8f);
+                yield return new WaitForSeconds(0.4f);
                 GameObject bullet = Instantiate(skillObj.ProjectilePrefab, ActionUser.ObjectTransform);
 
                 SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);

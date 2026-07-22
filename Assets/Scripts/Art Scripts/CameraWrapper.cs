@@ -340,7 +340,7 @@ public class CameraWrapper : MonoBehaviour
         currentState = CameraState.Focusing;
         active = StartCoroutine(PointAndZoomCoroutine(focus, radius * ratio));
     }
-
+    float lastCameraChangeTime;
     void HandleCameraWork(IResolvable r)
     {
         List<Vector3> locations = new List<Vector3>();
@@ -354,15 +354,12 @@ public class CameraWrapper : MonoBehaviour
             return;
         }
 
-        bool needsChange = !AreAllPointsInView(locations);
-
-        //if (mainCamera.gameObject.activeSelf) Debug.Log("NEEDS CHANGE: " + needsChange);
-        // if ((Time.time > lastCameraChange + CameraChangeCD || needsChange) && this.gameObject.activeSelf)
-        // {
-        //     FocusCamera2(locations);
-        //     lastCameraChange = Time.time;
-        // }
-        FocusCamera2(locations);
+        if (Time.time > lastCameraChange + 2f)
+        {
+            FocusCamera2(locations);
+            lastCameraChange = Time.time;
+        }
+        
     }
 
     public static List<Vector3> GetCriticalLocations(SimpleAction action, bool includeActorCurrent = true)
