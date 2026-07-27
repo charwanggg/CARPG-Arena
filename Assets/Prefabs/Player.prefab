@@ -8042,7 +8042,7 @@ MonoBehaviour:
   panSpeed: 0.02
   zoomSpeed: 180
   minZoomDistance: 15
-  maxZoomDistance: 50
+  maxZoomDistance: 30
   maxMoveSpeed: 80
   maxRotateSpeed: 360
   transitionDur: 0.35
@@ -13555,8 +13555,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: <sprite name="LeftClick"> Target
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4768e271c4cae79478c3b5e9a60e2e21, type: 2}
-  m_sharedMaterial: {fileID: -8469963838920385572, guid: 4768e271c4cae79478c3b5e9a60e2e21, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c65bee06764c59f47ad3535e16809c57, type: 2}
+  m_sharedMaterial: {fileID: -8196900715605844604, guid: c65bee06764c59f47ad3535e16809c57, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

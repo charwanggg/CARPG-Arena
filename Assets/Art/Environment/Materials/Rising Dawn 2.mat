@@ -58,6 +58,7 @@ Material:
     - _OffsetHorizon: 0
     - _SecNoiseScale: 0.05
     - _Speed: 1.4
+    - _SplitRotation: 0
     - _StarsCutoff: 0.08
     - _StarsSpeed: 0.3
     - _SunGlow: 0.00001

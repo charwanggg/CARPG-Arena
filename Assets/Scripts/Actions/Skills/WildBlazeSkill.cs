@@ -29,6 +29,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
 
         private readonly WildBlazeSkill skillObj;
         private List<IActionBit> bits;
+        private List<List<Vector2Int>> hitLayers;
         private Vector2Int targetDirection;
         private Vector2Int origin;
         private bool hasTargetDirection;
@@ -71,19 +72,21 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
             ActionUser = weapon.Owner;
             skillObj = skill;
         }
-
+        private Vector2Int counterClockwiseDir;
         public void CreateBits()
         {
             bits = new List<IActionBit>();
+            hitLayers = new List<List<Vector2Int>>();
             origin = ActionUser.ghost.BoardPosition;
 
-            AOEHit blazeHit = new AOEHit
-            {
-                ActionUser = ActionUser,
-                Weapon = Weapon,
-                Damage = Weapon.ATK * AttackMultiplier,
-            };
+            // Distance zero is its own layer so the caster's space is hit and
+            // ignited before the cone expands outwards.
+            AOEHit blazeHit = CreateBlazeHit();
             bits.Add(blazeHit);
+
+            List<Vector2Int> casterLayer = new List<Vector2Int> { origin };
+            hitLayers.Add(casterLayer);
+            blazeHit.AddSpace(origin);
 
             if (!hasTargetDirection)
             {
@@ -96,14 +99,16 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
                 return;
             }
 
-            Vector2Int counterClockwiseDirection =
+            counterClockwiseDir =
                 BattleField.AxialDirections[(directionIndex + 1) % BattleField.AxialDirections.Length];
 
             // Every a/b combination lies between the selected axial ray and the
             // next counter-clockwise ray. a + b is its hex distance from origin.
-            // Both boundary rays are included.
+            // Both boundary rays are included. The AOE owns every target space,
+            // while this layer list preserves their closest-to-furthest order.
             for (int distance = 1; distance <= TargetRange; distance++)
             {
+                List<Vector2Int> distanceLayer = new List<Vector2Int>();
                 for (int counterClockwiseSteps = 0;
                      counterClockwiseSteps <= distance;
                      counterClockwiseSteps++)
@@ -111,14 +116,30 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
                     int axialSteps = distance - counterClockwiseSteps;
                     Vector2Int boardPosition = origin
                         + targetDirection * axialSteps
-                        + counterClockwiseDirection * counterClockwiseSteps;
+                        + counterClockwiseDir * counterClockwiseSteps;
 
                     if (BattleField.Instance.WithinBounds(boardPosition))
                     {
+                        distanceLayer.Add(boardPosition);
                         blazeHit.AddSpace(boardPosition);
                     }
                 }
+
+                if (distanceLayer.Count > 0)
+                {
+                    hitLayers.Add(distanceLayer);
+                }
             }
+        }
+
+        private AOEHit CreateBlazeHit()
+        {
+            return new AOEHit
+            {
+                ActionUser = ActionUser,
+                Weapon = Weapon,
+                Damage = Weapon.ATK * AttackMultiplier,
+            };
         }
 
         public void TargetDirection(Vector2Int direction)
@@ -134,14 +155,14 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ((Hero)ActionUser).FaceDirection(targetDirection);
+                ((Hero)ActionUser).FaceDirection(targetDirection + counterClockwiseDir);
                 
                 ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
 
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BlazeVFX.transform.position =
-                        ActionUser.ObjectTransform.position + Vector3.up * 1.4f;
+                        ActionUser.ObjectTransform.position + Vector3.up * 0.2f;
                     float rotation = BattleField.HexRotations.TryGetValue(targetDirection, out float value)
                         ? value
                         : 0f;
@@ -155,22 +176,35 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
 
 
                 AOEHit blazeHit = (AOEHit)Bits[0];
-                string info;
-                blazeHit.Resolve(out info);
-
-                foreach (Vector2Int boardPosition in blazeHit.TargetSpaces)
+                for (int layerIndex = 0; layerIndex < hitLayers.Count; layerIndex++)
                 {
-                    Space space = BattleField.Instance.SpaceAt(boardPosition);
-                    if (space.fieldCondition != null)
+                    List<Vector2Int> distanceLayer = hitLayers[layerIndex];
+                    foreach (Vector2Int boardPosition in distanceLayer)
                     {
-                        space.RemoveFieldCondition();
+                        string info;
+                        blazeHit.HitOn(boardPosition, out info);
+
+                        Space space = BattleField.Instance.SpaceAt(boardPosition);
+                        if (space.fieldCondition != null)
+                        {
+                            space.RemoveFieldCondition();
+                        }
+
+                        space.ApplyFieldCondition(new OnFireField(
+                            skillObj.OnFirePrefab,
+                            ActionUser.TeamID,
+                            FireMaxHealthDamage,
+                            FireDuration));
                     }
 
-                    space.ApplyFieldCondition(new OnFireField(
-                        skillObj.OnFirePrefab,
-                        ActionUser.TeamID,
-                        FireMaxHealthDamage,
-                        FireDuration));
+                    yield return new WaitForSeconds(0.8f / hitLayers.Count);
+
+                    // Separate distance layers by a frame while all spaces in
+                    // this AOE layer continue to resolve in the same frame.
+                    if (layerIndex < hitLayers.Count - 1)
+                    {
+                        yield return null;
+                    }
                 }
 
                 yield return new WaitForSeconds(1.3f);

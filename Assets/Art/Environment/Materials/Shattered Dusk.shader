@@ -10,6 +10,7 @@ Shader "Custom/URP/SimpleGradientSkybox"
         _DayColor2 ("Day Color 2", Color) = (1, 1, 1, 1)
         _NightColor ("Night Color", Color) = (0, 0, 0.8, 1)
         _NightColor2 ("Night Color 2", Color) = (1, 1, 1, 1)
+        _SplitRotation ("Day/Night Divide Rotation", Range(0, 360)) = 0
         _Exposure ("Exposure", Range(0,5)) = 1
 
         [Header(Sun)]
@@ -60,6 +61,7 @@ Shader "Custom/URP/SimpleGradientSkybox"
                 float4 _DayColor;float4 _DayColor2;
                 float4 _NightColor; float4 _NightColor2;
                 float _Exponent;
+                float _SplitRotation;
                 float _Exposure;
 
                 float4 _SunDir; float4 _SunColor; float _SunSize; float _SunSoftness; float _SunGlow;
@@ -269,26 +271,28 @@ Shader "Custom/URP/SimpleGradientSkybox"
                 //
                 t = pow(t, _Exponent);
                 float3 skyCol;
-                float angle = atan2(worldDir.z, worldDir.y);
+                float splitAngle = radians(_SplitRotation);
+                float2 splitDirection = float2(cos(splitAngle), sin(splitAngle));
+                float splitCoordinate = dot(worldDir.xz, splitDirection);
                 float border = 0;
                 float thickness = 0.8;
 
                 float3 nightCol = lerp(_NightColor2.rgb, _NightColor.rgb, saturate(t * 2.0));
                 float3 dayCol =  lerp(_DayColor2.rgb, _DayColor.rgb, saturate(t * 1.0));
 
-                bool isDaySide = worldDir.x > border;
+                bool isDaySide = splitCoordinate > border;
 
-                if (worldDir.x < border - thickness) 
+                if (splitCoordinate < border - thickness)
                 { 
                     skyCol = nightCol;
                 } 
-                else if (worldDir.x > border + thickness) 
+                else if (splitCoordinate > border + thickness)
                 {
                     skyCol = dayCol;
                 } 
                 else 
                 {
-                    float t1 = (worldDir.x - border + thickness)/thickness/2;
+                    float t1 = (splitCoordinate - border + thickness)/thickness/2;
                     t1 = pow(clamp(t1, 0.0, 1.0), 1.7);
                     skyCol = lerp(nightCol, dayCol, t1);
                 }
@@ -371,14 +375,14 @@ Shader "Custom/URP/SimpleGradientSkybox"
                 }
 
                 if (isDaySide) {
-                    if (worldDir.x < 1.0) {
-                        float t = worldDir.x / 1.0;
+                    if (splitCoordinate < 1.0) {
+                        float t = splitCoordinate / 1.0;
                         cloudColor *= smoothstep(0, 1.0, t);
                     }
                     col += cloudColor;
                 } else {
-                    if (worldDir.x > -1.0) {
-                        float t = -worldDir.x / 1.0;
+                    if (splitCoordinate > -1.0) {
+                        float t = -splitCoordinate / 1.0;
                         stardustColor *= smoothstep(0, 1.0, t);
                         stars *= smoothstep(0, 1.0, t);
                     }

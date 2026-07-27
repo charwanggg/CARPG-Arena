@@ -1,28 +1,28 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Animations;
 using UnityEngine.Playables;
+using UnityEngine.Animations;
+using System.Collections;
+using System.Collections.Generic;
 
 public class CharacterAnimator : MonoBehaviour
 {
     public Animator Animator;
 
-    [Header("Masks")]
-    [SerializeField] private AvatarMask lowerBodyMask;
-    [SerializeField] private AvatarMask upperBodyMask;
-
-    [Header("Default Blend Durations")]
-    [SerializeField] private float upperBodyBlendDuration = 0.15f;
-    [SerializeField] private float lowerBodyBlendDuration = 0.5f;
-
-    [SerializeField] private AnimationCurve BlendBackCurve =
-        AnimationCurve.Linear(0f, 0f, 1f, 1f);
-
+    public Animator RigAnimator;
+    private AnimationMixerPlayable _mixer;
     private PlayableGraph _graph;
     private AnimatorControllerPlayable _controllerPlayable;
-    private AnimationLayerMixerPlayable _layerMixer;
-    private BodyLayer _lowerBody;
-    private BodyLayer _upperBody;
+    private AnimationClipPlayable _currentClipPlayable;
+    private AnimationClip _rigIdleSourceClip;
+    private AnimatorOverrideController _rigOverrideController;
+
+    private float _blendDuration = 0.15f;
+    // private float _blendTime = 0f;
+
+    private bool _playingClip = false;
+
+    [SerializeField]
+    private List<HeroAnimation> Animations;
 
     private void OnValidate()
     {
@@ -33,125 +33,363 @@ public class CharacterAnimator : MonoBehaviour
     private void Awake()
     {
         if (!Animator)
-            Animator = GetComponentInChildren<Animator>();
+            Animator = GetComponent<Animator>();
 
-        CreateGraph();
-    }
-    private void CreateGraph()
-    {
         _graph = PlayableGraph.Create($"{gameObject.name} - ActionGraph");
         _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
 
-        AnimationPlayableOutput output =
-            AnimationPlayableOutput.Create(_graph, "AnimationOutput", Animator);
-
-        // Layer 0 is the Animator Controller. Layers 1 and 2 replace only the
-        // transforms enabled in their respective avatar masks.
-        _layerMixer = AnimationLayerMixerPlayable.Create(_graph, 3);
-        _controllerPlayable = AnimatorControllerPlayable.Create(
+        var output = AnimationPlayableOutput.Create(
             _graph,
-            Animator.runtimeAnimatorController
-        );
+            "AnimationOutput",
+            Animator);
 
-        _graph.Connect(_controllerPlayable, 0, _layerMixer, 0);
-        _layerMixer.SetInputWeight(0, 1f);
+        _mixer = AnimationMixerPlayable.Create(_graph, 3);
+        output.SetSourcePlayable(_mixer);
 
-        _lowerBody = new BodyLayer(
-            this,
-            _graph,
-            _layerMixer,
-            layerIndex: 1,
-            defaultBlendDuration: lowerBodyBlendDuration,
-            blendBackCurve: BlendBackCurve
-        );
+        _controllerPlayable =
+            AnimatorControllerPlayable.Create(
+                _graph,
+                Animator.runtimeAnimatorController);
 
-        _upperBody = new BodyLayer(
-            this,
-            _graph,
-            _layerMixer,
-            layerIndex: 2,
-            defaultBlendDuration: upperBodyBlendDuration,
-            blendBackCurve: BlendBackCurve
-        );
+        _mixer.ConnectInput(0, _controllerPlayable, 0);
 
-        if (lowerBodyMask)
-            _layerMixer.SetLayerMaskFromAvatarMask(1, lowerBodyMask);
+        _mixer.SetInputWeight(0, 1f);
+        _mixer.SetInputWeight(1, 0f);
+        _mixer.SetInputWeight(2, 0f);
 
-        if (upperBodyMask)
-            _layerMixer.SetLayerMaskFromAvatarMask(2, upperBodyMask);
-
-        _layerMixer.SetLayerAdditive(1, false);
-        _layerMixer.SetLayerAdditive(2, false);
-
-        output.SetSourcePlayable(_layerMixer);
         Animator.runtimeAnimatorController = null;
+
         _graph.Play();
     }
 
-    private void Update()
+    private int currID;
+
+    void Start()
     {
-        _lowerBody.Update();
-        _upperBody.Update();
     }
+
+    void Update()
+    {
+        if (_playingClip && _currentClipPlayable.IsValid())
+        {
+            if (_currentClipPlayable.GetTime() >= _currentClipPlayable.GetDuration())
+            {
+                StopCurrentClip();
+            }
+        }
+    }
+
+    public static AnimationClip PickClip(AnimationData anim, IWeapon weapon)
+    {
+        if (weapon.InHand == 0)
+            return anim.Left;
+        else
+            return anim.Right;
+    }
+
+    public void PlayHeroAnimation(string name, IWeapon weapon)
+    {
+        var anim = Animations.Find(a => a.name == name);
+
+        Debug.Log("Playing animation: " + name);
+
+        if (anim != null)
+        {
+            Debug.Log("NOT NULL");
+
+            var clip = PickClip(anim, weapon);
+            PlayAnim(clip);
+        }
+    }
+
+
+    public void PlayAnimByName(string name, bool isLeft = false)
+    {
+        HeroAnimation anim = Animations.Find(a => a.name == name);
+        if (isLeft)
+        {
+            PlayAnim(anim.left);
+        }
+        else
+        {
+                PlayAnim(anim.right);
+        }
+    }
+
+    public static AnimationClip PickClip(HeroAnimation anim, IWeapon weapon)
+    {
+        if (weapon.InHand == 0)
+            return anim.left;
+        else
+            return anim.right;
+    }
+
+    public void SetIdle(AnimationClip clip)
+    {
+        if (!RigAnimator || !clip)
+            return;
+
+        var controller = RigAnimator.runtimeAnimatorController;
+        if (!controller)
+            return;
+
+        if (!_rigIdleSourceClip)
+        {
+            RigAnimator.Rebind();
+            RigAnimator.Update(0f);
+
+            var defaultStateClips = RigAnimator.GetCurrentAnimatorClipInfo(0);
+            if (defaultStateClips.Length == 0)
+            {
+                Debug.LogError(
+                    "Could not find the RigAnimator's default-state clip.",
+                    RigAnimator);
+                return;
+            }
+
+            _rigIdleSourceClip = defaultStateClips[0].clip;
+        }
+
+        if (!_rigOverrideController)
+        {
+            _rigOverrideController =
+                controller as AnimatorOverrideController ??
+                new AnimatorOverrideController(controller);
+        }
+
+        _rigOverrideController[_rigIdleSourceClip] = clip;
+        RigAnimator.runtimeAnimatorController = _rigOverrideController;
+        RigAnimator.Rebind();
+        RigAnimator.Update(0f);
+    }
+
+    private int _currentSlot = -1; // 1 or 2
+
+    private AnimationClipPlayable _slot1Clip;
+    private AnimationClipPlayable _slot2Clip;
+
+    private Coroutine _blendRoutine;
 
     public void PlayAnim(
         AnimationClip clip,
-        float blendUpperDuration = -1f,
-        float blendLowerDuration = -1f,
+        float blendDuration = 0.15f,
         AnimationCurve blendCurve = null)
     {
-        if (blendUpperDuration < 0f)
-            blendUpperDuration = upperBodyBlendDuration;
+        if (blendCurve == null)
+        {
+            blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        }
 
-        if (blendLowerDuration < 0f)
-            blendLowerDuration = lowerBodyBlendDuration;
+        int targetSlot;
 
-        PlayUpperBody(clip, blendUpperDuration, blendCurve);
-        PlayLowerBody(clip, blendLowerDuration, blendCurve);
+        if (_currentSlot == -1)
+        {
+            // No clip playing → blend from controller
+            targetSlot = 1;
+        }
+        else
+        {
+            // Ping pong
+            targetSlot = (_currentSlot == 1) ? 2 : 1;
+
+            Debug.Log(
+                "Current slot: " +
+                _currentSlot +
+                ", target slot: " +
+                targetSlot);
+        }
+
+        var newPlayable = AnimationClipPlayable.Create(_graph, clip);
+        newPlayable.SetDuration(clip.length);
+
+        SafeDisconnect(targetSlot);
+
+        _mixer.SetInputWeight(targetSlot, 0f);
+        _mixer.ConnectInput(targetSlot, newPlayable, 0);
+
+        if (_blendRoutine != null)
+            StopCoroutine(_blendRoutine);
+
+        _currentClipPlayable = newPlayable;
+        _playingClip = true;
+
+        if (_currentSlot == -1)
+        {
+            _blendRoutine = StartCoroutine(
+                BlendFromController(
+                    targetSlot,
+                    newPlayable,
+                    blendDuration,
+                    blendCurve));
+        }
+        else
+        {
+            _blendRoutine = StartCoroutine(
+                BlendSlots(
+                    _currentSlot,
+                    targetSlot,
+                    newPlayable,
+                    blendDuration,
+                    blendCurve));
+        }
     }
 
-    public void PlayLowerBody(
-        AnimationClip clip,
-        float blendDuration = -1f,
-        AnimationCurve blendCurve = null)
+    private IEnumerator BlendFromController(
+        int toSlot,
+        AnimationClipPlayable newPlayable,
+        float duration,
+        AnimationCurve blendCurve)
     {
-        _lowerBody.Play(clip, blendDuration, blendCurve);
+        float time = 0f;
+
+        _mixer.SetInputWeight(toSlot == 1 ? 2 : 1, 0f);
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+
+            float t = Mathf.Clamp01(time / duration);
+            float realT = blendCurve.Evaluate(t);
+
+            _mixer.SetInputWeight(0, 1f - realT);
+            _mixer.SetInputWeight(toSlot, realT);
+
+            yield return null;
+        }
+
+        _mixer.SetInputWeight(0, 0f);
+        _mixer.SetInputWeight(toSlot, 1f);
+
+        if (toSlot == 1)
+            _slot1Clip = newPlayable;
+        else
+            _slot2Clip = newPlayable;
+
+        _currentSlot = toSlot;
+        _blendRoutine = null;
     }
 
-    public void PlayUpperBody(
-        AnimationClip clip,
-        float blendDuration = -1f,
-        AnimationCurve blendCurve = null)
+    private IEnumerator BlendSlots(
+        int fromSlot,
+        int toSlot,
+        AnimationClipPlayable newPlayable,
+        float duration,
+        AnimationCurve blendCurve)
     {
-        _upperBody.Play(clip, blendDuration, blendCurve);
+        float time = 0f;
+
+        _mixer.SetInputWeight(0, 0f);
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+
+            float t = Mathf.Clamp01(time / duration);
+            float realT = blendCurve.Evaluate(t);
+
+            _mixer.SetInputWeight(fromSlot, 1f - realT);
+            _mixer.SetInputWeight(toSlot, realT);
+
+            yield return null;
+        }
+
+        _mixer.SetInputWeight(fromSlot, 0f);
+        _mixer.SetInputWeight(toSlot, 1f);
+
+        SafeDisconnect(fromSlot);
+
+        if (fromSlot == 1 && _slot1Clip.IsValid())
+        {
+            _slot1Clip.Destroy();
+            _slot1Clip = default;
+        }
+        else if (fromSlot == 2 && _slot2Clip.IsValid())
+        {
+            _slot2Clip.Destroy();
+            _slot2Clip = default;
+        }
+
+        SafeDisconnect(fromSlot);
+
+        if (toSlot == 1)
+            _slot1Clip = newPlayable;
+        else
+            _slot2Clip = newPlayable;
+
+        _currentSlot = toSlot;
+        _blendRoutine = null;
     }
 
-    public void StopLowerBody(float blendDuration = -1f)
+    private void SafeDisconnect(int slot)
     {
-        _lowerBody.Stop(blendDuration);
+        if (_mixer.GetInput(slot).IsValid())
+        {
+            _mixer.DisconnectInput(slot);
+        }
     }
 
-    public void StopUpperBody(float blendDuration = -1f)
+    private void StopCurrentClip()
     {
-        _upperBody.Stop(blendDuration);
+        if (!_playingClip)
+            return;
+
+        _playingClip = false;
+
+        if (_blendRoutine != null)
+            StopCoroutine(_blendRoutine);
+
+        _blendRoutine = StartCoroutine(BlendBack());
     }
 
-    public void PlaySplitAnimation(
-        AnimationClip lowerClip,
-        AnimationClip upperClip,
-        float lowerBlendDuration = -1f,
-        float upperBlendDuration = -1f)
+    private IEnumerator BlendBack()
     {
-        if (lowerClip)
-            PlayLowerBody(lowerClip, lowerBlendDuration);
+        if (_blendRoutine != null)
+        {
+            StopCoroutine(_blendRoutine);
+            _blendRoutine = null;
+        }
 
-        if (upperClip)
-            PlayUpperBody(upperClip, upperBlendDuration);
-    }
+        int slot = _currentSlot;
 
-    public static AnimationClip PickClip(AnimationData animation, IWeapon weapon)
-    {
-        return weapon.InHand == 0 ? animation.Left : animation.Right;
+        if (slot != 1 && slot != 2)
+            yield break;
+
+        float time = 0f;
+
+        while (time < _blendDuration)
+        {
+            time += Time.deltaTime;
+
+            float t = Mathf.Clamp01(time / _blendDuration);
+
+            _mixer.SetInputWeight(0, t);
+            _mixer.SetInputWeight(slot, 1f - t);
+
+            // Make sure the unused slot is not contributing
+            _mixer.SetInputWeight(slot == 1 ? 2 : 1, 0f);
+
+            yield return null;
+        }
+
+        _mixer.SetInputWeight(0, 1f);
+        _mixer.SetInputWeight(1, 0f);
+        _mixer.SetInputWeight(2, 0f);
+
+        SafeDisconnect(slot);
+
+        if (slot == 1 && _slot1Clip.IsValid())
+        {
+            _slot1Clip.Destroy();
+            _slot1Clip = default;
+        }
+        else if (slot == 2 && _slot2Clip.IsValid())
+        {
+            _slot2Clip.Destroy();
+            _slot2Clip = default;
+        }
+
+        _currentSlot = -1;
+        _currentClipPlayable = default;
     }
 
     private void OnDestroy()
@@ -159,206 +397,12 @@ public class CharacterAnimator : MonoBehaviour
         if (_graph.IsValid())
             _graph.Destroy();
     }
+}
 
-    private sealed class BodyLayer
-    {
-        private readonly MonoBehaviour _owner;
-        private readonly PlayableGraph _graph;
-        private readonly AnimationLayerMixerPlayable _layerMixer;
-        private readonly int _layerIndex;
-        private readonly float _defaultBlendDuration;
-        private readonly AnimationCurve _blendBackCurve;
-        private readonly AnimationMixerPlayable _clipMixer;
-        private readonly AnimationClipPlayable[] _slots = new AnimationClipPlayable[2];
-
-        private AnimationClipPlayable _currentClip;
-        private int _currentSlot = -1;
-        private Coroutine _blendRoutine;
-        private bool _playing;
-
-        public BodyLayer(
-            MonoBehaviour owner,
-            PlayableGraph graph,
-            AnimationLayerMixerPlayable layerMixer,
-            int layerIndex,
-            float defaultBlendDuration,
-            AnimationCurve blendBackCurve)
-        {
-            _owner = owner;
-            _graph = graph;
-            _layerMixer = layerMixer;
-            _layerIndex = layerIndex;
-            _defaultBlendDuration = defaultBlendDuration;
-            _blendBackCurve = blendBackCurve ??
-                AnimationCurve.Linear(0f, 0f, 1f, 1f);
-
-            _clipMixer = AnimationMixerPlayable.Create(graph, 2);
-            _graph.Connect(_clipMixer, 0, _layerMixer, _layerIndex);
-
-            _clipMixer.SetInputWeight(0, 0f);
-            _clipMixer.SetInputWeight(1, 0f);
-            _layerMixer.SetInputWeight(_layerIndex, 0f);
-        }
-
-        public void Update()
-        {
-            if (!_playing || !_currentClip.IsValid())
-                return;
-
-            if (_currentClip.GetTime() >= _currentClip.GetDuration())
-                Stop();
-        }
-
-        public void Play(
-            AnimationClip clip,
-            float blendDuration = -1f,
-            AnimationCurve blendCurve = null)
-        {
-            if (!clip)
-                return;
-
-            if (blendDuration < 0f)
-                blendDuration = _defaultBlendDuration;
-
-            if (blendCurve == null)
-                blendCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
-
-            if (_blendRoutine != null)
-            {
-                _owner.StopCoroutine(_blendRoutine);
-                _blendRoutine = null;
-            }
-
-            int fromSlot = _currentSlot;
-            int targetSlot = fromSlot == 0 ? 1 : 0;
-
-            // When a blend is interrupted, discard the oldest pose. The most
-            // recently requested clip remains the source for the next blend.
-            DisconnectAndDestroy(targetSlot);
-
-            AnimationClipPlayable newPlayable =
-                AnimationClipPlayable.Create(_graph, clip);
-
-            newPlayable.SetDuration(clip.length);
-            newPlayable.SetTime(0d);
-            newPlayable.SetSpeed(1d);
-
-            _graph.Connect(newPlayable, 0, _clipMixer, targetSlot);
-            _clipMixer.SetInputWeight(targetSlot, 0f);
-            _slots[targetSlot] = newPlayable;
-
-            _currentSlot = targetSlot;
-            _currentClip = newPlayable;
-            _playing = true;
-
-            _blendRoutine = _owner.StartCoroutine(
-                BlendTo(fromSlot, targetSlot, blendDuration, blendCurve)
-            );
-        }
-
-        public void Stop(float blendDuration = -1f)
-        {
-            if (_currentSlot == -1)
-                return;
-
-            if (blendDuration < 0f)
-                blendDuration = _defaultBlendDuration;
-
-            _playing = false;
-
-            if (_blendRoutine != null)
-                _owner.StopCoroutine(_blendRoutine);
-
-            _blendRoutine = _owner.StartCoroutine(BlendOut(blendDuration));
-        }
-
-        private IEnumerator BlendTo(
-            int fromSlot,
-            int targetSlot,
-            float duration,
-            AnimationCurve curve)
-        {
-            float startingLayerWeight =
-                _layerMixer.GetInputWeight(_layerIndex);
-            float startingFromWeight = fromSlot >= 0
-                ? _clipMixer.GetInputWeight(fromSlot)
-                : 0f;
-            float time = 0f;
-
-            while (duration > 0f && time < duration)
-            {
-                time += Time.deltaTime;
-                float weight = curve.Evaluate(Mathf.Clamp01(time / duration));
-
-                _layerMixer.SetInputWeight(
-                    _layerIndex,
-                    Mathf.Lerp(startingLayerWeight, 1f, weight)
-                );
-
-                if (fromSlot >= 0)
-                {
-                    _clipMixer.SetInputWeight(
-                        fromSlot,
-                        Mathf.Lerp(startingFromWeight, 0f, weight)
-                    );
-                }
-
-                _clipMixer.SetInputWeight(targetSlot, weight);
-                yield return null;
-            }
-
-            _layerMixer.SetInputWeight(_layerIndex, 1f);
-            _clipMixer.SetInputWeight(targetSlot, 1f);
-
-            if (fromSlot >= 0)
-            {
-                _clipMixer.SetInputWeight(fromSlot, 0f);
-                DisconnectAndDestroy(fromSlot);
-            }
-
-            _blendRoutine = null;
-        }
-
-        private IEnumerator BlendOut(float duration)
-        {
-            float startingWeight =
-                _layerMixer.GetInputWeight(_layerIndex);
-            float time = 0f;
-
-            while (duration > 0f && time < duration)
-            {
-                time += Time.deltaTime;
-                float normalizedTime = Mathf.Clamp01(time / duration);
-                float curveWeight = _blendBackCurve.Evaluate(normalizedTime);
-
-                _layerMixer.SetInputWeight(
-                    _layerIndex,
-                    Mathf.Lerp(startingWeight, 0f, curveWeight)
-                );
-
-                yield return null;
-            }
-
-            _layerMixer.SetInputWeight(_layerIndex, 0f);
-            _clipMixer.SetInputWeight(0, 0f);
-            _clipMixer.SetInputWeight(1, 0f);
-            DisconnectAndDestroy(0);
-            DisconnectAndDestroy(1);
-
-            _currentSlot = -1;
-            _currentClip = default;
-            _blendRoutine = null;
-        }
-
-        private void DisconnectAndDestroy(int slot)
-        {
-            if (_clipMixer.GetInput(slot).IsValid())
-                _clipMixer.DisconnectInput(slot);
-
-            if (_slots[slot].IsValid())
-                _slots[slot].Destroy();
-
-            _slots[slot] = default;
-        }
-    }
+[System.Serializable]
+public class HeroAnimation
+{
+    public string name;
+    public AnimationClip left;
+    public AnimationClip right;
 }

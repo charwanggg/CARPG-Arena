@@ -15,7 +15,7 @@ public class StabAttack : WeaponAttack
         Actor ActionUser = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits.ElementAt(0)).Target.ObjectTransform;
         ActionUser.FaceTransform(t);
-        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon), 0.15f, 1f);
+        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon), 0.15f);
         
         yield return new WaitForSeconds(windup - VFXDelay);
 

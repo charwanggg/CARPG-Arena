@@ -98,7 +98,6 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(
                     CharacterAnimator.PickClip(skillObj.animData2, Weapon),
                     1f,
-                    1f,
                     skillObj.blendCurve
                 );
                 yield return new WaitForSeconds(0.3f);

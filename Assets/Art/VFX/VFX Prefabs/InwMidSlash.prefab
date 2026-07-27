@@ -78,22 +78,22 @@ VisualEffect:
             inWeight: 0
             outWeight: 0
           - serializedVersion: 3
-            time: 0.1825211
-            value: 0.03472601
-            inSlope: -0.19724151
-            outSlope: -0.19724151
-            tangentMode: 0
+            time: 0.11188981
+            value: 0.0315703
+            inSlope: -2.1264026
+            outSlope: -0.06734596
+            tangentMode: 1
             weightedMode: 0
-            inWeight: 0
-            outWeight: 0.09044556
+            inWeight: 0.21627961
+            outWeight: 0.24888313
           - serializedVersion: 3
             time: 1
             value: 0
-            inSlope: 0
-            outSlope: 0
+            inSlope: -0.035625175
+            outSlope: -0.035625175
             tangentMode: 0
             weightedMode: 0
-            inWeight: 0
+            inWeight: 0.21232542
             outWeight: 0
           m_PreInfinity: 2
           m_PostInfinity: 2
@@ -191,6 +191,8 @@ VFXRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_StaticBatchInfo:
@@ -210,6 +212,8 @@ VFXRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0

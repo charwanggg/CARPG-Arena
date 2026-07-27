@@ -15,7 +15,7 @@ public class ProjectileAttack : WeaponAttack
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
         ActionUser.FaceTransform(t);
         //ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon), 0.05f, 1f);
-        ActionUser.CharAnimator.PlayUpperBody(CharacterAnimator.PickClip(AttackAnimation, weapon));
+        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
         yield return new WaitForSeconds(windup);
 
         GameObject bullet = Instantiate(Bullet, ActionUser.ObjectTransform);

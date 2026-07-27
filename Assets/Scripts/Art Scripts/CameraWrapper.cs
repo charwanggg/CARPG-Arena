@@ -66,7 +66,7 @@ public class CameraWrapper : MonoBehaviour
 
         targetPos = BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition);
         targetDir = this.transform.forward;
-        zoomDist = Vector3.Distance(this.transform.position, Vector3.zero);
+        zoomDist = maxZoomDistance;
         this.transform.position = targetPos + targetDir * -zoomDist;
         currentState = CameraState.FreeControl;
     }

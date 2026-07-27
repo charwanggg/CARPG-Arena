@@ -311,6 +311,7 @@ public class DuelManager : MonoBehaviour
                             foreach (Hero h in players)
                             {
                                 if (h.TeamID == activeChar.TeamID) continue;
+                                if (!threatened.Contains(h)) continue;
                                 if (heroesToReact.TryGetValue(h, out toReact))
                                 {
                                     toReact.Add(hbit);

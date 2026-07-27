@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f560da45f0e01468a87ec4c5d2048c, type: 3}
   m_Name: Staff_Heavy
   m_EditorClassIdentifier: 
-  Left: {fileID: 7400000, guid: 371ec129c7c9dad47b7a38b18f3af2cd, type: 2}
-  Right: {fileID: 7400000, guid: c7d3bcaed45070140b3cacbb357ac263, type: 2}
+  Left: {fileID: 7400000, guid: 0baf2cf8b76ab53468cdf826d93148bb, type: 2}
+  Right: {fileID: 7400000, guid: 0baf2cf8b76ab53468cdf826d93148bb, type: 2}

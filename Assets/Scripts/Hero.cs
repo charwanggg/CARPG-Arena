@@ -310,6 +310,7 @@ public class Hero : Actor
         _name = huskData.name;
         ModelRenderer.material = huskData.material;
         icon = huskData.Icon;
+        charAnimator.SetIdle(huskData.idlePose);
     }
 
     public override void MoveTo(Vector2Int boardLoc, out string info)
@@ -945,6 +946,17 @@ public class Hero : Actor
     public void FaceDirection(Vector2Int direction)
     {
         Vector3 dir = BattleField.Instance.BoardToWorldDirection(direction);
+        if (currRotation != null)
+        {
+            StopCoroutine(currRotation);
+        }
+        currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
+    public override void FacePosition(Vector3 position)
+    {
+        Vector3 dir = position - ObjectTransform.position;
+        dir.y = 0f;
         if (currRotation != null)
         {
             StopCoroutine(currRotation);

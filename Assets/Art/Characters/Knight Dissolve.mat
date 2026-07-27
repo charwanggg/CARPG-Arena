@@ -53,11 +53,11 @@ Material:
     - _DissolveAmount: 0
     - _DissolveGlowWidth: 0.03
     - _DissolveScale: 80.62
-    - _Metal: 0.93
+    - _Metal: 0.81
     - _Metallic: 0
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Smoothness: 3.08
+    - _Smoothness: 3.36
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _DissolveColor: {r: 3.0452201, g: 0.2835734, b: 0, a: 0}
