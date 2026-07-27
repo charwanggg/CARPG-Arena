@@ -151,7 +151,9 @@ public Vector2Int PathTo(Vector2Int v)
                 elapsed += Time.deltaTime;
                 yield return null;
             } 
+            yield return new WaitForSeconds(0.2f);
         }
+        
     }
 }
 

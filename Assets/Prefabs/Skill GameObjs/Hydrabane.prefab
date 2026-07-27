@@ -195,6 +195,8 @@ VFXRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_StaticBatchInfo:
@@ -214,9 +216,11 @@ VFXRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
 --- !u!1 &2468566888776606011
 GameObject:
   m_ObjectHideFlags: 0
@@ -263,7 +267,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 525a9ad3b4014114386ffcc1d48ea0a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData1: {fileID: 11400000, guid: 08b84a81cc8d4a648a844d6fc60e7ef0, type: 2}
+  animData1: {fileID: 11400000, guid: 0cd4f9afc27e3594d9ff1ac4b7c725a9, type: 2}
   animData2: {fileID: 11400000, guid: 5f8eb9c37312cae4f9d438f3254be9d0, type: 2}
   AntiHealSlash: {fileID: 7335451620493631578}
   MaxHPSlashVFX: {fileID: 6370243877069296799}
@@ -496,6 +500,8 @@ VFXRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_StaticBatchInfo:
@@ -515,6 +521,8 @@ VFXRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0

@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4906cab69d8793a4da57198800a00608, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 11400000, guid: 1f545581ea6c8044788afed419d5e21e, type: 2}
+  animData: {fileID: 11400000, guid: 2b569e09d6eeb6a4493bc89fa93965ba, type: 2}
   VFX: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
   TheMissilePrefab: {fileID: 2555107781136641847, guid: a7db335a6bba3174781916ba05751224, type: 3}

@@ -191,6 +191,8 @@ public class Hero : Actor
         //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
         RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
 
+        ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
 
@@ -270,7 +272,7 @@ public class Hero : Actor
 
         ObjectTransform.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
 
-        ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+        
         ghost.UpdateGhost(this);
         ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
@@ -310,6 +312,7 @@ public class Hero : Actor
         _name = huskData.name;
         ModelRenderer.material = huskData.material;
         icon = huskData.Icon;
+        CharacterAnimator.SetIdle(ghost.GhostAnimator, huskData.idlePose);
         charAnimator.SetIdle(huskData.idlePose);
     }
 

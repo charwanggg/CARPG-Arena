@@ -44,5 +44,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b82696699491f445926b4eb825c2a18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::LeapStrikeSkill
-  animData: {fileID: 11400000, guid: 08b84a81cc8d4a648a844d6fc60e7ef0, type: 2}
+  animData: {fileID: 11400000, guid: 08180475b1ae79e4f8507c8e02323529, type: 2}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

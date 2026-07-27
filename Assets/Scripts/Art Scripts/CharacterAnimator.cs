@@ -126,6 +126,10 @@ public class CharacterAnimator : MonoBehaviour
 
     public void SetIdle(AnimationClip clip)
     {
+        SetIdle(RigAnimator, clip);
+    }
+    public static void SetIdle(Animator RigAnimator, AnimationClip clip)
+    {
         if (!RigAnimator || !clip)
             return;
 
@@ -133,34 +137,18 @@ public class CharacterAnimator : MonoBehaviour
         if (!controller)
             return;
 
-        if (!_rigIdleSourceClip)
-        {
-            RigAnimator.Rebind();
-            RigAnimator.Update(0f);
 
-            var defaultStateClips = RigAnimator.GetCurrentAnimatorClipInfo(0);
-            if (defaultStateClips.Length == 0)
-            {
-                Debug.LogError(
-                    "Could not find the RigAnimator's default-state clip.",
-                    RigAnimator);
-                return;
-            }
+        var defaultStateClips = RigAnimator.GetCurrentAnimatorClipInfo(0);
+        var _rigIdleSourceClip = defaultStateClips[0].clip;
 
-            _rigIdleSourceClip = defaultStateClips[0].clip;
-        }
-
-        if (!_rigOverrideController)
-        {
-            _rigOverrideController =
+        AnimatorOverrideController _rigOverrideController =
                 controller as AnimatorOverrideController ??
                 new AnimatorOverrideController(controller);
-        }
 
         _rigOverrideController[_rigIdleSourceClip] = clip;
         RigAnimator.runtimeAnimatorController = _rigOverrideController;
         RigAnimator.Rebind();
-        RigAnimator.Update(0f);
+        RigAnimator.Update(0f); 
     }
 
     private int _currentSlot = -1; // 1 or 2

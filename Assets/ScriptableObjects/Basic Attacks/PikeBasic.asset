@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b38096c4d31555340a965a9b0a618b20, type: 3}
   m_Name: PikeBasic
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 11400000, guid: b6606af2b79d3a74c8deda7e5b41e9e8, type: 2}
+  AttackAnimation: {fileID: 11400000, guid: 4eed4e11797648841b9120be9ff2e7ec, type: 2}
   StabVFX: {fileID: 2680302578313190113, guid: efca2eb6781f4ae4b9b4e6c7ad84b1cb, type: 3}
   windup: 0.4
   VFXDelay: 0.1

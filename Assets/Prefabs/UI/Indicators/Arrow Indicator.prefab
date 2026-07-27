@@ -104,11 +104,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f93ede0b86356b4290074605651806f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArrowIndicator
+  blue: {fileID: 0}
+  red: {fileID: 0}
   points: []
   shaftRadius: 0.15
   cornerRadius: 0.35
   cornerSegments: 6
-  verticalOffset: 0.36
+  verticalOffset: 0
   arrowHead: {fileID: 1065317882043356575}
 --- !u!1 &6030111573618823222
 GameObject:
