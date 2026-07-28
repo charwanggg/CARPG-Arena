@@ -209,7 +209,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.GetModelCenter());
                     }
                 }
 

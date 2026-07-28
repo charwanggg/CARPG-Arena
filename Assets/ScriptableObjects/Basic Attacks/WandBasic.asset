@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d56ea45dc34924549807bc22b5e16211, type: 3}
   m_Name: WandBasic
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 11400000, guid: c250a20c8b817714382455c3d0892f77, type: 2}
+  AttackAnimation: {fileID: 7400000, guid: 9d80f69c51511e844a7fd6999a537511, type: 2}
   MagicBullet: {fileID: 285698082091605581, guid: 58e56e0d1a0819a4188cb0631ce5c421, type: 3}
   StartSpeed: 3
-  MaxSpeed: 20
+  MaxSpeed: 30
   Acceleration: 15
   windup: 0.4

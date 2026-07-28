@@ -15,4 +15,4 @@ MonoBehaviour:
   Name: Doris Dour
   Icon: {fileID: 21300000, guid: 2ddc648f8f54a9e4d959c1be9de3d8c0, type: 3}
   material: {fileID: 2100000, guid: 8324d6c96c78f9d4ea373cafde977ccd, type: 2}
-  idlePose: {fileID: 7400000, guid: 1ea51b94aed6b4b49a74d848a4baa52a, type: 2}
+  idlePose: {fileID: 7400000, guid: 6b941836966ceb043b8cb7fca21e49ec, type: 2}

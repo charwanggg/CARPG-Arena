@@ -67,13 +67,13 @@ public class CounterParryReaction : ParryReaction
         {
             get
             {
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
+                ActionUser.CharAnimator.PlayAnim(primWeapon.BasicAttack.AttackAnimation);
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);
                 if (info == "hit")
                 {
-                    primWeapon.TriggerHitVFX(enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    primWeapon.TriggerHitVFX(enemyTarget.GetModelCenter());
                 }
             }
         }

@@ -7,7 +7,7 @@ using UnityEngine.VFX;
 
 public class WildBlazeSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BlazeVFX;
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public GameObject OnFirePrefab;
@@ -157,9 +157,9 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ((Hero)ActionUser).FaceDirection(targetDirection + counterClockwiseDir);
                 
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.8f);
 
                 skillObj.BlazeVFX.transform.position =
                         ActionUser.ObjectTransform.position + Vector3.up * 0.2f;

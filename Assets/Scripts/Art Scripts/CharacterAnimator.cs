@@ -10,6 +10,8 @@ public class CharacterAnimator : MonoBehaviour
 
     public Animator RigAnimator;
     private AnimationMixerPlayable _mixer;
+    private AnimationMixerPlayable _getsHitMixer;
+    private AnimationLayerMixerPlayable _layerMixer;
     private PlayableGraph _graph;
     private AnimatorControllerPlayable _controllerPlayable;
     private AnimationClipPlayable _currentClipPlayable;
@@ -24,6 +26,22 @@ public class CharacterAnimator : MonoBehaviour
     [SerializeField]
     private List<HeroAnimation> Animations;
 
+    [Header("Gets Hit")]
+    [SerializeField] private Transform shifter;
+    [SerializeField] private float getsHitShakeStrength = 0.05f;
+    [SerializeField] private AnimationClip GetsHitFront;
+    [SerializeField] private AnimationClip GetsHitBack;
+    [SerializeField] private AnimationClip GetsHitLeft;
+    [SerializeField] private AnimationClip GetsHitRight;
+
+    private AnimationClipPlayable _getsHitFrontPlayable;
+    private AnimationClipPlayable _getsHitBackPlayable;
+    private AnimationClipPlayable _getsHitLeftPlayable;
+    private AnimationClipPlayable _getsHitRightPlayable;
+    private Coroutine _getsHitRoutine;
+    private Vector3 _shifterRestLocalPosition;
+    private bool _hasShifterRestLocalPosition;
+
     private void OnValidate()
     {
         if (!Animator)
@@ -35,6 +53,8 @@ public class CharacterAnimator : MonoBehaviour
         if (!Animator)
             Animator = GetComponent<Animator>();
 
+        CacheShifterRestPosition();
+
         _graph = PlayableGraph.Create($"{gameObject.name} - ActionGraph");
         _graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
 
@@ -44,7 +64,15 @@ public class CharacterAnimator : MonoBehaviour
             Animator);
 
         _mixer = AnimationMixerPlayable.Create(_graph, 3);
-        output.SetSourcePlayable(_mixer);
+        _getsHitMixer = AnimationMixerPlayable.Create(_graph, 4);
+        _layerMixer = AnimationLayerMixerPlayable.Create(_graph, 2);
+
+        _layerMixer.ConnectInput(0, _mixer, 0);
+        _layerMixer.ConnectInput(1, _getsHitMixer, 0);
+        _layerMixer.SetInputWeight(0, 1f);
+        _layerMixer.SetInputWeight(1, 0f);
+
+        output.SetSourcePlayable(_layerMixer);
 
         _controllerPlayable =
             AnimatorControllerPlayable.Create(
@@ -102,6 +130,147 @@ public class CharacterAnimator : MonoBehaviour
         }
     }
 
+    public void PlayGetsHit(Transform objectTransform, Vector3 attackerPosition, float percentStrength)
+    {
+        if (!objectTransform || !InitializeGetsHitPlayables())
+            return;
+
+        Vector3 damageDirection = attackerPosition - objectTransform.position;
+        Vector3 localDir = new Vector3(
+            Vector3.Dot(damageDirection, -objectTransform.forward),
+            Vector3.Dot(damageDirection, objectTransform.up),
+            Vector3.Dot(damageDirection, objectTransform.right)
+        );
+
+        Vector2 planarDir = new Vector2(localDir.x, localDir.z);
+        if (planarDir.sqrMagnitude > Mathf.Epsilon)
+            planarDir.Normalize();
+        else
+            planarDir = Vector2.up;
+
+        float frontWeight = Mathf.Max(0f, planarDir.y);
+        float backWeight = Mathf.Max(0f, -planarDir.y);
+        float leftWeight = Mathf.Max(0f, -planarDir.x);
+        float rightWeight = Mathf.Max(0f, planarDir.x);
+        float directionalWeight =
+            frontWeight + backWeight + leftWeight + rightWeight;
+
+        Debug.Log("f b l r :" + frontWeight + " " + backWeight + " " + leftWeight + " " + rightWeight);
+
+        // Keep the directional mix normalized so percentStrength exclusively
+        // controls the blend between the base animation and the hit reaction.
+        frontWeight /= directionalWeight;
+        backWeight /= directionalWeight;
+        leftWeight /= directionalWeight;
+        rightWeight /= directionalWeight;
+
+        _getsHitMixer.SetInputWeight(0, frontWeight);
+        _getsHitMixer.SetInputWeight(1, backWeight);
+        _getsHitMixer.SetInputWeight(2, leftWeight);
+        _getsHitMixer.SetInputWeight(3, rightWeight);
+
+        _getsHitFrontPlayable.SetTime(0d);
+        _getsHitBackPlayable.SetTime(0d);
+        _getsHitLeftPlayable.SetTime(0d);
+        _getsHitRightPlayable.SetTime(0d);
+
+        float strength = Mathf.Clamp01(percentStrength);
+        _layerMixer.SetInputWeight(1, strength);
+
+        if (_getsHitRoutine != null)
+        {
+            StopCoroutine(_getsHitRoutine);
+            ResetShifterPosition();
+        }
+
+        float duration = Mathf.Max(
+            GetsHitFront.length,
+            GetsHitBack.length,
+            GetsHitLeft.length,
+            GetsHitRight.length);
+        _getsHitRoutine = StartCoroutine(BlendBackFromGetsHit(strength, duration * strength));
+    }
+
+    private bool InitializeGetsHitPlayables()
+    {
+        if (_getsHitFrontPlayable.IsValid())
+            return true;
+
+        if (!GetsHitFront || !GetsHitBack || !GetsHitLeft || !GetsHitRight)
+        {
+            Debug.LogWarning(
+                "All four Gets Hit animation clips must be assigned.",
+                this);
+            return false;
+        }
+
+        _getsHitFrontPlayable =
+            AnimationClipPlayable.Create(_graph, GetsHitFront);
+        _getsHitBackPlayable =
+            AnimationClipPlayable.Create(_graph, GetsHitBack);
+        _getsHitLeftPlayable =
+            AnimationClipPlayable.Create(_graph, GetsHitLeft);
+        _getsHitRightPlayable =
+            AnimationClipPlayable.Create(_graph, GetsHitRight);
+
+        _getsHitMixer.ConnectInput(0, _getsHitFrontPlayable, 0);
+        _getsHitMixer.ConnectInput(1, _getsHitBackPlayable, 0);
+        _getsHitMixer.ConnectInput(2, _getsHitLeftPlayable, 0);
+        _getsHitMixer.ConnectInput(3, _getsHitRightPlayable, 0);
+
+        return true;
+    }
+
+    private IEnumerator BlendBackFromGetsHit(float strength, float duration)
+    {
+        float shakeTime = 0f;
+        Debug.Log("Dur" + duration);
+        while (shakeTime < duration)
+        {
+            shakeTime += 0.1f;
+
+            if (shifter)
+            {
+                CacheShifterRestPosition();
+                shifter.localPosition =
+                    _shifterRestLocalPosition +
+                    Random.insideUnitSphere *
+                    getsHitShakeStrength *
+                    strength;
+            }
+
+            yield return new WaitForSeconds(0.1f);
+        }
+
+        ResetShifterPosition();
+
+        float time = 0f;
+        while (time < _blendDuration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / _blendDuration);
+            _layerMixer.SetInputWeight(1, Mathf.Lerp(strength, 0f, t));
+            yield return null;
+        }
+
+        _layerMixer.SetInputWeight(1, 0f);
+        _getsHitRoutine = null;
+    }
+
+    private void CacheShifterRestPosition()
+    {
+        if (!shifter || _hasShifterRestLocalPosition)
+            return;
+
+        _shifterRestLocalPosition = shifter.localPosition;
+        _hasShifterRestLocalPosition = true;
+    }
+
+    private void ResetShifterPosition()
+    {
+        if (shifter && _hasShifterRestLocalPosition)
+            shifter.localPosition = _shifterRestLocalPosition;
+    }
 
     public void PlayAnimByName(string name, bool isLeft = false)
     {
@@ -378,6 +547,11 @@ public class CharacterAnimator : MonoBehaviour
 
         _currentSlot = -1;
         _currentClipPlayable = default;
+    }
+
+    private void OnDisable()
+    {
+        ResetShifterPosition();
     }
 
     private void OnDestroy()

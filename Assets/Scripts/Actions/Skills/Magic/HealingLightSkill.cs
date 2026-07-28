@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class HealingLightSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect HealVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Nature's Light";
@@ -90,7 +90,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.HealVFX.Play();

@@ -304,6 +304,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeroVFX
   modelRenderer: {fileID: 8236859791187376819}
+  parent: {fileID: 6670059543246751117}
+  baseRenderer: {fileID: 6996244528676265321}
   deathParticles: {fileID: 6038274113922036960}
   blockVFX: {fileID: 7656126687287482060, guid: 559b729f9de3cbc4e98c43d87ce65cca, type: 3}
   dashParticles: {fileID: 0}
@@ -406,12 +408,11 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3756795012785134076}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 79eaa9d5fb04c8b4eb91edf525217b06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TokenCircle
-  ModelContainer: {fileID: 6705087510835591300}
   materials:
   - {fileID: 2100000, guid: 33325c141541d804d9e3647b01fd6595, type: 2}
   - {fileID: 2100000, guid: a50ac1a6699c67041b265f8163ed784c, type: 2}
@@ -472,6 +473,12 @@ MonoBehaviour:
   - name: Sprint
     left: {fileID: 7400000, guid: 43137ec07c578674b8dacae8c19136e5, type: 2}
     right: {fileID: 7400000, guid: 43137ec07c578674b8dacae8c19136e5, type: 2}
+  shifter: {fileID: 4709837878113694844}
+  getsHitShakeStrength: 0.3
+  GetsHitFront: {fileID: 7400000, guid: c523d5d916efd85498e9ab9e989be91e, type: 2}
+  GetsHitBack: {fileID: 7400000, guid: 4f6b8ed77495c1149840807d23573764, type: 2}
+  GetsHitLeft: {fileID: 7400000, guid: 86ca6927a245d2549b0bd2b7ffedf980, type: 2}
+  GetsHitRight: {fileID: 7400000, guid: 7033a6ad27b75e04eb804f51310078d3, type: 2}
 --- !u!1 &4396676322663679104
 GameObject:
   m_ObjectHideFlags: 0
@@ -2462,6 +2469,11 @@ Transform:
 --- !u!4 &6044173919392791377 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -7774490119401427302, guid: fd880b57ba7946b47881c4d69e8d2b17, type: 3}
+  m_PrefabInstance: {fileID: 5186543980897981899}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6670059543246751117 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7247838170116517818, guid: fd880b57ba7946b47881c4d69e8d2b17, type: 3}
   m_PrefabInstance: {fileID: 5186543980897981899}
   m_PrefabAsset: {fileID: 0}
 --- !u!137 &8236859791187376819 stripped

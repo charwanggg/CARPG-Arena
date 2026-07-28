@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b57bfe7b9adf924789fcead7d5cc487, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfernoSpell
-  animData: {fileID: 11400000, guid: c250a20c8b817714382455c3d0892f77, type: 2}
+  animClip: {fileID: 7400000, guid: 9d80f69c51511e844a7fd6999a537511, type: 2}
   ProjectilePrefab: {fileID: 2817110588170215842, guid: 92554a72bbf0e234eb19b3f2b84990eb, type: 3}
   ExplosionVFX: {fileID: 2297620160688528001}
   BurnVFX: {fileID: 8570372163454665137}

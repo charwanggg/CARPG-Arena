@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Rogue Step";
     public float stacks { get; private set; }

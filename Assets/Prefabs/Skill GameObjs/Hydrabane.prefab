@@ -267,8 +267,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 525a9ad3b4014114386ffcc1d48ea0a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData1: {fileID: 11400000, guid: 0cd4f9afc27e3594d9ff1ac4b7c725a9, type: 2}
-  animData2: {fileID: 11400000, guid: 5f8eb9c37312cae4f9d438f3254be9d0, type: 2}
+  animClip1: {fileID: 7400000, guid: e9cf0d883d60e8b42aca3cfd48f96459, type: 2}
+  animClip2: {fileID: 7400000, guid: effb186ea4bb1284182e2995f5c9c25c, type: 2}
   AntiHealSlash: {fileID: 7335451620493631578}
   MaxHPSlashVFX: {fileID: 6370243877069296799}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

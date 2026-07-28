@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class StunningStrikeSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Stunning Strike";
@@ -66,7 +66,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
                 StunningStrikeBuff b = new StunningStrikeBuff(3);
@@ -135,7 +135,6 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             if (buffedCharacter != null)
             {
                 buffedCharacter.OnHit -= OnTriggerEffect;
-                buffedCharacter.RemoveBuff(this);
             }
         }
     }

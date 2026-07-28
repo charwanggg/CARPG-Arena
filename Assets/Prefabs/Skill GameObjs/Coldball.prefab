@@ -44,6 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 570f474a8b5bbab4fb4d798f83d4d45a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 11400000, guid: c250a20c8b817714382455c3d0892f77, type: 2}
+  animClip: {fileID: 7400000, guid: 58b4e260fd7213845b35c305c432408e, type: 2}
   ColdballPrefab: {fileID: 285698082091605581, guid: 8479b6b9d429e69428e3237066588d65, type: 3}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

@@ -7,7 +7,7 @@ using UnityEngine.VFX;
 
 public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Massive Clonker";
@@ -76,7 +76,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.8f);
 
                 //skillObj.SlashVFX.Play();
@@ -89,7 +89,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Hero targetHero)
                     {
                         targetHero.Stun(3);

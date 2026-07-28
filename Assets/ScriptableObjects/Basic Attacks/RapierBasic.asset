@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b38096c4d31555340a965a9b0a618b20, type: 3}
   m_Name: RapierBasic
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 11400000, guid: 76baf299d0820d04dba26ecf89d94d96, type: 2}
+  AttackAnimation: {fileID: 7400000, guid: d763ed8f01280cb48abf45964eadeb83, type: 2}
   StabVFX: {fileID: 2680302578313190113, guid: a4f8e1b33a43de44dac1a5841d937aaa, type: 3}
   windup: 0.5
   VFXDelay: 0.18

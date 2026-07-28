@@ -1,0 +1,162 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Unity.VisualScripting.Antlr3.Runtime;
+using UnityEngine;
+using UnityEngine.TextCore.Text;
+using UnityEngine.VFX;
+
+public class ConcussSpell : MonoBehaviour, ISkillObj
+{
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    [SerializeField] public AnimationClip animation;
+    [SerializeField] public GameObject ProjectilePrefab;
+    [SerializeField] public GameObject StunEffect;
+    [SerializeField] public GameObject SkillToken;
+    public string SkillName => "Concuss";
+    public SimpleAction GetSkillAction(IWeapon Weapon)
+    {
+        return new Concuss(Weapon, this);
+    }
+
+    private class Concuss : SpellAction, SingleTarget
+    {
+        private ConcussSpell skillObj;
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => Weapon.xA;
+        public override int STMCost => 15;
+        public override bool IsAttack => true;
+        public override int TargetRange => Weapon.Range;
+        public override int Damage => Weapon.AD;
+        public override Actor ActionUser { get; }
+        public ITargetable Target { get; private set; }
+        private List<IActionBit> _bits;
+        public override string Description
+        {
+            get
+            {
+                StringBuilder desc = new StringBuilder();
+                desc.AppendLine("On-hit, burn the enemy for 6% Max HP every round for 2 rounds.");
+                return desc.ToString();
+            }
+        }
+        public override List<IActionBit> Bits
+        {
+            get
+            {
+                if (_bits == null)
+                {
+                    CreateBits();
+                }
+                return _bits;
+            }
+        }
+        private void CreateBits()
+        {
+            _bits = new List<IActionBit>();
+            IHitBit hb = new SingleTargetHit()
+            {
+                ActionUser = ActionUser,
+                Weapon = Weapon,
+                Damage = Damage,
+                Range = TargetRange,
+                Target = Target
+            };
+            _bits.Add(hb);
+        }
+        internal Concuss(IWeapon wObj, ConcussSpell skObj)
+        {
+            ActionUser = wObj.Owner;
+            Weapon = wObj;
+            Owner = wObj.Owner;
+            skillObj = skObj;
+        }
+
+        private float BulletSpeed = 20f;
+        public override IEnumerator ResolveCoroutine
+        {
+            get
+            {
+                ApplySpellChargeEffect();
+
+                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animation);
+                
+                Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
+                ActionUser.FaceTransform(t);
+                
+                yield return new WaitForSeconds(0.4f);
+                GameObject bullet = Instantiate(skillObj.ProjectilePrefab, ActionUser.ObjectTransform);
+
+                SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
+
+                Vector3 start = Weapon.ObjectTransform.position - new Vector3(0, 0.45f, 0);
+                Vector3 end = t.position;
+                end.y = start.y;
+
+                bullet.transform.position = start;
+
+                Vector3 direction = (end - start).normalized;
+                bullet.transform.forward = direction;
+                
+                float distance = Vector3.Distance(start, end);
+                float traveled = 0f;
+
+                while (traveled < distance)
+                {
+                    float step = BulletSpeed * Time.deltaTime;
+                    bullet.transform.position += direction * step;
+                    traveled += step;
+
+                    yield return null;
+                }
+                bullet.transform.position = end;
+
+                string info;
+                hb.Resolve(out info);
+            
+                Destroy(bullet);
+
+                yield return new WaitForSeconds(0.5f);
+            }
+        }
+
+        public override void ApplySpellChargeEffect()
+        {
+            Action<ITargetable> handler = null;
+            handler = (target) =>
+            {
+                if (target is Actor a)
+                {
+                    a.Stun((int) (1f * (1f + SpellEffectiveness) + 0.01f));
+                    Instantiate(skillObj.StunEffect, a.ObjectTransform.position + Vector3.up * 1.4f, Quaternion.identity);
+                }
+
+                ActionUser.OnHit -= handler;
+            };
+            ActionUser.OnHit += handler;
+        }
+
+        public void TargetTargetable(ITargetable target)
+        {
+            Target = target;
+            CreateBits();
+        }
+
+        public override SimpleAction Copy()
+        {
+            Concuss ret = new Concuss(Weapon, skillObj);
+            return ret;
+        }
+
+        public override bool isInputComplete => (Target != null);
+        public override IInputHandler GetInputHandler()
+        {
+            return new SpellInput(this);
+        }
+    }
+}
+

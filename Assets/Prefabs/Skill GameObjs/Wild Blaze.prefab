@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c95a9dc20fb14a39ae7bbde802772b68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::WildBlazeSkill
-  animData: {fileID: 11400000, guid: 3a95dd402a3af6946910750424784295, type: 2}
+  animClip: {fileID: 7400000, guid: c892641333d517340829b0acffdcb276, type: 2}
   BlazeVFX: {fileID: 6096796206191415926}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
   OnFirePrefab: {fileID: 218104713905229909, guid: 31659ab190fd8624393b38465a207b57, type: 3}

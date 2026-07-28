@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public Canvas CustomUICanvas;
@@ -106,15 +106,15 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
-                yield return new WaitForSeconds(0.8f);
-                skillObj.SlashVFX.enabled = true;
+                yield return new WaitForSeconds(0.6f);
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                Vector3 targetPos = Target.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-                Vector3 startPos = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.GetModelCenter();
+
+                Vector3 targetPos = Target.GetModelCenter();
+                Vector3 startPos = ActionUser.GetModelCenter();
                 float overshootDistance = 3.5f;
                 Vector3 dir = (targetPos - startPos).normalized;
                 Vector3 overshootPos = targetPos + dir * overshootDistance;
@@ -149,7 +149,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             bit.Resolve(out info);
                             if (info == "hit")
                             {
-                                Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                                Weapon.TriggerHitVFX(Target.GetModelCenter());
                             }
                         }
                     }
@@ -180,7 +180,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             bit.Resolve(out info);
                             if (info == "hit")
                             {
-                                Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                                Weapon.TriggerHitVFX(Target.GetModelCenter());
                             }
                         }
                     }

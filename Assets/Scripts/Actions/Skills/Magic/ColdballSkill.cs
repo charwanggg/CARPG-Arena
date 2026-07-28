@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class ColdballSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ColdballPrefab;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Coldball";
@@ -77,7 +77,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.8f);
                 IActionBit bit = Bits.ElementAt(0);
@@ -150,7 +150,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Actor tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);

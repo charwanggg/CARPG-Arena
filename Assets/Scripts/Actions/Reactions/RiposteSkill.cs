@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Riposte";
 
@@ -84,7 +84,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         {
             get
             {
-                // AnimationClip clip = skillObj.animData != null ? skillObj.animData : weapon.BasicAttackAnimation;
+                // AnimationClip clip = skillObj.animClip != null ? skillObj.animClip : weapon.BasicAttackAnimation;
                 // actor.CharAnimator.PlayAnim(clip);
                 yield return new WaitForSeconds(1f);
 
@@ -100,7 +100,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
                 hb.Resolve(out info);
                 if (info == "hit")
                 {
-                    weapon.TriggerHitVFX(enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    weapon.TriggerHitVFX(enemyTarget.GetModelCenter());
                 }
                 yield return new WaitForSeconds(1f);
             }

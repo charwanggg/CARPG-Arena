@@ -491,6 +491,7 @@ public class Hero : Actor
 
     public override int HandleGetsHit(HitInfo hit)
     {
+        int prevHP = HP;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
 
@@ -506,17 +507,8 @@ public class Hero : Actor
         TakeFinalDamage(finalDamage);
 
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
-        if (hit.Reaction == null)
-        {
-            if (percentMaxHPTaken > 0.25f)
-            {
-                PlayAnimationTrigger("HitLight");
-            }
-            else if (finalDamage > 0.01f)
-            {
-                PlayAnimationTrigger("HitHeavy");
-            }
-        }
+        float getsHitStrength = Mathf.Clamp01(Mathf.InverseLerp(0.05f, 0.5f, percentMaxHPTaken));
+        charAnimator.PlayGetsHit(ObjectTransform, hit.DamageOrigin, getsHitStrength);
         return finalDamage;
     }
     private bool deathEventQueued = false;
@@ -681,11 +673,13 @@ public class Hero : Actor
 
     public void RemoveAllBuffs()
     {
-        foreach (Buff b in Buffs)
-        {
-            b.OnRemove();
-        }
+        Buff[] removedBuffs = _buffs.ToArray();
         _buffs.Clear();
+
+        foreach (Buff buff in removedBuffs)
+        {
+            buff.OnRemove();
+        }
     }
     public void RefundAction(int i)
     {
@@ -946,7 +940,7 @@ public class Hero : Actor
         currRotation = StartCoroutine(RotateTowardsDirection(dir));
     }
 
-    public void FaceDirection(Vector2Int direction)
+    public override void FaceDirection(Vector2Int direction)
     {
         Vector3 dir = BattleField.Instance.BoardToWorldDirection(direction);
         if (currRotation != null)
@@ -954,6 +948,17 @@ public class Hero : Actor
             StopCoroutine(currRotation);
         }
         currRotation = StartCoroutine(RotateTowardsDirection(dir));
+    }
+
+    public override Vector3 GetProjectileSpawnPoint(Vector3 targetPos)
+    {
+        Vector3 dir = targetPos - this.transform.position;
+        return GetModelCenter() + dir.normalized * 2f;
+    }
+
+    public override Vector3 GetModelCenter()
+    {
+        return ObjectTransform.position + Vector3.up * 1.6f;
     }
 
     public override void FacePosition(Vector3 position)

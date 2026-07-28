@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class LowSweepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Low Sweep";
@@ -76,7 +76,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 
                 yield return new WaitForSeconds(0.8f);
@@ -94,7 +94,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
                         a.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
                         DuelManager.Instance.Delay(a, 1);
                     }
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
             }
         }
@@ -158,10 +158,6 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            if (afflictedCharacter != null)
-            {
-                afflictedCharacter.RemoveBuff(this);
-            }
         }
 
         private void DurationTickDown()

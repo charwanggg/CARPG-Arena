@@ -35475,7 +35475,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 515785c751435ec46bc46d47153ac727, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ImapleSkill
-  animData: {fileID: 11400000, guid: bf24bd91b7b176841aa4762ac327e30f, type: 2}
+  animClip: {fileID: 7400000, guid: 82d3f0e0aba4ea64cb7dd71220ede0fc, type: 2}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &1122542871
 GameObject:

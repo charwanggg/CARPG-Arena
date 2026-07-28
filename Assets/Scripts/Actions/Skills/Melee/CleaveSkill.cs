@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class CleaveSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Cleave";
@@ -74,7 +74,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             foreach (Vector2Int boardLoc in potential)
             {
                 Vector3 targetDirWorld = BattleField.Instance.BoardToWorldDirection(boardLoc);
-                if (Vector3.Dot(targetDirWorld, targetDirectionWorld) > 0)
+                if (Vector3.Dot(targetDirWorld, targetDirectionWorld) > 0.01)
                 {
                     // Debug.Log(boardLoc +" " + targetDirectionWorld + " " + targetDirWorld + " " + Vector3.Dot(targetDirWorld, targetDirectionWorld));
                     cleaveHit.AddSpace(boardLoc + origin);
@@ -94,22 +94,22 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ((Hero)ActionUser).FaceDirection(targetDirection);
                 yield return new WaitForSeconds(0.83f);
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
                 skillObj.SlashVFX.transform.localScale = new Vector3(TargetRange, TargetRange, TargetRange);
                 float rot = (BattleField.HexRotations.TryGetValue(targetDirection, out var r) ? r : 0f) + 90f;
-                
-                if (Weapon.InHand == 0)
-                {
-                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 180f);
-                }
-                else
-                {
-                    skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
-                }
+                skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
+                // if (Weapon.InHand == 0)
+                // {
+                //     skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 180f);
+                // }
+                // else
+                // {
+                //     skillObj.SlashVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
+                // }
                 
 
                 yield return new WaitForSeconds(0.15f);

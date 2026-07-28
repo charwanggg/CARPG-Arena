@@ -6,7 +6,7 @@ using UnityEngine.VFX;
 
 public class UpwardSwingSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animationClip;
     [SerializeField] public GameObject SkillToken;
     public VisualEffect SlashVFX;
 
@@ -81,7 +81,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 
                 yield return new WaitForSeconds(0.6f);
@@ -97,7 +97,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                     {
                         a.Airborne();
                     }
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
             }
         }

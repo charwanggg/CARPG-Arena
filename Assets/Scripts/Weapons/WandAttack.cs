@@ -13,7 +13,7 @@ public class WandAttack : WeaponAttack
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
         Actor ActionUser = weapon.Owner;
-        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
+        ActionUser.CharAnimator.PlayAnim(AttackAnimation);
 
         SingleTargetHit hb = (SingleTargetHit) Bits[0];
 
@@ -77,7 +77,7 @@ public class WandAttack : WeaponAttack
         hb.Resolve(out info);
         if (info == "hit")
         {
-            weapon.TriggerHitVFX(end);
+            weapon.TriggerHitVFX(hb.Target.GetModelCenter());
         }
         Destroy(bullet);
 

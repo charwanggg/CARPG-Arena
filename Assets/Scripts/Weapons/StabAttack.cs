@@ -15,7 +15,7 @@ public class StabAttack : WeaponAttack
         Actor ActionUser = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits.ElementAt(0)).Target.ObjectTransform;
         ActionUser.FaceTransform(t);
-        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon), 0.15f);
+        ActionUser.CharAnimator.PlayAnim(AttackAnimation, 0.15f);
         
         yield return new WaitForSeconds(windup - VFXDelay);
 
@@ -31,7 +31,7 @@ public class StabAttack : WeaponAttack
         hb.Resolve(out info);
         if (info == "hit")
         {
-            weapon.TriggerHitVFX(t.position + new Vector3(0, 1.4f, 0));
+            weapon.TriggerHitVFX(hb.Target.GetModelCenter());
         }
         yield return new WaitForSeconds(endlag);
     }

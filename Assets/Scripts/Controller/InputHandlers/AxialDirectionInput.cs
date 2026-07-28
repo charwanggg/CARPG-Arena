@@ -43,7 +43,7 @@ public class AxialDirectionInput : IInputHandler
         AimBasedOnInput(pos);
     }
 
-    protected void AimBasedOnInput(Vector2 pos)
+    protected virtual void AimBasedOnInput(Vector2 pos)
     {
         Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
         currDirection = pc.RayCastAxialDirection(pos, playerPos);
