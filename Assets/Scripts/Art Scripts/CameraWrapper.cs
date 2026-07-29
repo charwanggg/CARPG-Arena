@@ -236,7 +236,7 @@ public class CameraWrapper : MonoBehaviour
         return true;
     }
 
-    public void FocusCamera2(List<Vector3> locations)
+    public void FocusCamera2(HashSet<Vector3> locations)
     {
         if (locations == null || locations.Count == 0) return;
         Vector3 centroid = Vector3.zero;
@@ -298,7 +298,7 @@ public class CameraWrapper : MonoBehaviour
         active = StartCoroutine(LerpTransform(transform, tp, tr, transitionDur));
     }
 
-    public void FocusCamera3(List<Vector3> locations)
+    public void FocusCamera3(HashSet<Vector3> locations)
     {
         if (locations == null || locations.Count == 0) return;
         Vector3 centroid = Vector3.zero;
@@ -341,9 +341,10 @@ public class CameraWrapper : MonoBehaviour
         active = StartCoroutine(PointAndZoomCoroutine(focus, radius * ratio));
     }
     float lastCameraChangeTime;
+    private HashSet<Vector3> lastCriticalLocations = new HashSet<Vector3>();
     void HandleCameraWork(IResolvable r)
     {
-        List<Vector3> locations = new List<Vector3>();
+        HashSet<Vector3> locations = new HashSet<Vector3>();
         if (r is SimpleAction a)
         {
             locations = GetCriticalLocations(a);
@@ -354,17 +355,27 @@ public class CameraWrapper : MonoBehaviour
             return;
         }
 
-        if (Time.time > lastCameraChange + 2f)
+        if (!lastCriticalLocations.SetEquals(locations))
         {
+            lastCriticalLocations = new HashSet<Vector3>(locations);
             FocusCamera2(locations);
-            lastCameraChange = Time.time;
         }
+        else
+        {
+            Debug.Log("Same shot, no change");
+        }     
+
+        // if (Time.time > lastCameraChange + 2f)
+        // {
+            
+        //     lastCameraChange = Time.time;
+        // }
         
     }
 
-    public static List<Vector3> GetCriticalLocations(SimpleAction action, bool includeActorCurrent = true)
+    public static HashSet<Vector3> GetCriticalLocations(SimpleAction action, bool includeActorCurrent = true)
     {
-        List<Vector3> locations = new List<Vector3>();
+        HashSet<Vector3> locations = new HashSet<Vector3>();
         if (includeActorCurrent) locations.Add(BattleField.Instance.BoardToWorldSpace(action.ActionUser.BoardPosition));
         if (action is Movement m)
         {

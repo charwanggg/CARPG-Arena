@@ -80,7 +80,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);   
                 
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSeconds(0.5f);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();

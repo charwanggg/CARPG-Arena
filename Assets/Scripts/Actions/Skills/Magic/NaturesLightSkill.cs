@@ -6,7 +6,7 @@ using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
 
-public class HealingLightSkill : MonoBehaviour, ISkillObj
+public class NaturesLightSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
@@ -28,7 +28,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
             Weapon.Owner.OnRoundEnd += (d) => ResetStacks(Weapon);
             subscribed = true;
         }
-        return new HealingLight(Weapon, SkillToken, this);
+        return new NaturesLight(Weapon, SkillToken, this);
     }
 
     public void ResetStacks(IWeapon Weapon)
@@ -41,9 +41,9 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class HealingLight : WeaponAction, SingleTarget
+    private class NaturesLight : WeaponAction, SingleTarget
     {
-        private HealingLightSkill skillObj;
+        private NaturesLightSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 3;
@@ -77,7 +77,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
         }
-        internal HealingLight(IWeapon wObj, GameObject t, HealingLightSkill skObj)
+        internal NaturesLight(IWeapon wObj, GameObject t, NaturesLightSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -92,7 +92,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
-                yield return new WaitForSeconds(2.0f);
+                yield return new WaitForSeconds(0.75f);
                 skillObj.HealVFX.Play();
                 skillObj.HealVFX.transform.position = Target.ObjectTransform.position + new Vector3(0, 0.3f, 0);
 
@@ -123,7 +123,7 @@ public class HealingLightSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            HealingLight ret = new HealingLight(Weapon, Token, skillObj);
+            NaturesLight ret = new NaturesLight(Weapon, Token, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

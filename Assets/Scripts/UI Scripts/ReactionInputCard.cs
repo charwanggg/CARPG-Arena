@@ -98,7 +98,7 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
     public void HandleOnSelect()
     {
         if (action == null) return;
-        List<Vector3> locations = CameraWrapper.GetCriticalLocations(action, false);
+        HashSet<Vector3> locations = CameraWrapper.GetCriticalLocations(action, false);
         locations.Add(BattleField.Instance.BoardToWorldSpace(before.BoardPosition));
         
         pc.im.HideAll();

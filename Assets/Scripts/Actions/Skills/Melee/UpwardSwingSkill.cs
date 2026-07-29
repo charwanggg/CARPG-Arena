@@ -84,10 +84,10 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 
-                yield return new WaitForSeconds(0.6f);
+                yield return new WaitForSeconds(0.4f);
 
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.GetModelCenter();
 
                 string info;
                 Bits[0].Resolve(out info);
@@ -99,6 +99,8 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                     }
                     Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
+
+                yield return new WaitForSeconds(0.6f);
             }
         }
 

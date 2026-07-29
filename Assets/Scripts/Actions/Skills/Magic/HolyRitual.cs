@@ -67,7 +67,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
-                yield return new WaitForSeconds(2.0f);
+                yield return new WaitForSeconds(0.75f);
                 skillObj.vfx.Play();
                 skillObj.vfx.transform.position = Target.ObjectTransform.position;
 

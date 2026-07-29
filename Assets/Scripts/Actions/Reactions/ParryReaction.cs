@@ -37,18 +37,24 @@ public class ParryReaction : Reaction
         get
         {
             Reactor.HandleOnParry();
-            Reactor.ChangeActionCount(1);
-            if (weapon.InHand == 0)
-            {
-                Reactor.PlayAnimationTrigger("Parry L");
-            } else
-            {
-                Reactor.PlayAnimationTrigger("Parry R");
-            }
-            Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            
+            Reactor.CharAnimator.PlayAnimByName("Parry");
+            Actor attacker = AffectedHitBits[0].ActionUser;
+            ((Hero)Reactor).VFXController.PlayParryVFX(Reactor, attacker);
+            
+            // if (weapon.InHand == 0)
+            // {
+            //     Reactor.PlayAnimationTrigger("Parry L");
+            // } else
+            // {
+            //     Reactor.PlayAnimationTrigger("Parry R");
+            // }
+            //Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
+            DuelManager.Instance.TimePulse(0.15f, 0.15f);
+            //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
-            yield return null;
+            yield return new WaitForSeconds(0.2f); 
+            Reactor.ChangeActionCount(1);
         }
     }
     public bool isInputComplete => true;

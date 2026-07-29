@@ -275,22 +275,12 @@ public class CharacterAnimator : MonoBehaviour
     public void PlayAnimByName(string name, bool isLeft = false)
     {
         HeroAnimation anim = Animations.Find(a => a.name == name);
-        if (isLeft)
-        {
-            PlayAnim(anim.left);
-        }
-        else
-        {
-                PlayAnim(anim.right);
-        }
+        PlayAnim(anim.clip);
     }
 
     public static AnimationClip PickClip(HeroAnimation anim, IWeapon weapon)
     {
-        if (weapon.InHand == 0)
-            return anim.left;
-        else
-            return anim.right;
+        return anim.clip;
     }
 
     public void SetIdle(AnimationClip clip)
@@ -565,6 +555,5 @@ public class CharacterAnimator : MonoBehaviour
 public class HeroAnimation
 {
     public string name;
-    public AnimationClip left;
-    public AnimationClip right;
+    public AnimationClip clip;
 }

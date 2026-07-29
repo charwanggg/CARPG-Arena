@@ -109,7 +109,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
-                yield return new WaitForSeconds(0.6f);
+                yield return new WaitForSeconds(0.5f);
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = ActionUser.GetModelCenter();
 

@@ -484,7 +484,7 @@ public class Hero : Actor
             HP += finalHeal;
         }
 
-        DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
+        //DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 
     public override void RestorePoise(int p)
@@ -584,7 +584,6 @@ public class Hero : Actor
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
     }
-
     public void DeclareAction(SimpleAction action)
     {
         if (CurrState == PCState.Acting)
@@ -815,22 +814,62 @@ public class Hero : Actor
 
     private IEnumerator AirborneCoroutine()
     {
-        yield return new WaitForSeconds(0.25f);
+        yield return new WaitForSeconds(0.0f);
+
+        //UP
         float elapsed = 0f;
         float arcHeight = 1f;
         float time = 1f;
         Vector3 start = ObjectTransform.position;
-        while (elapsed < time)
+
+        while (elapsed < time * 0.5f)
         {
             float t = elapsed / time;
-            Vector3 linearPos = start;
             float yOffset = arcHeight * 4f * (t - t * t);
-            ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+            ObjectTransform.position = start + Vector3.up * yOffset;
 
             elapsed += Time.deltaTime;
             yield return null;
         }
+
+        ObjectTransform.position = start + Vector3.up * arcHeight;
+
+        //DOWN
+        Vector3 end = BattleField.Instance.BoardToWorldSpace(BoardPosition);
+        start = ObjectTransform.position;
+        
+        float gravity = Physics.gravity.y;
+        float fallDistance = start.y - end.y;
+
+        if (gravity >= 0f || fallDistance <= 0f)
+        {
+            ObjectTransform.position = end;
+            yield break;
+        }
+
+        float fallTime = Mathf.Sqrt(2f * fallDistance / -gravity);
+        Vector3 horizontalVelocity = new Vector3(
+            end.x - start.x,
+            0f,
+            end.z - start.z
+        ) / fallTime;
+        
+        elapsed = 0f;
+
+        while (elapsed < fallTime)
+        {
+            elapsed = Mathf.Min(elapsed + Time.deltaTime, fallTime);
+            Vector3 position = start + horizontalVelocity * elapsed;
+            position.y = start.y + 0.5f * gravity * elapsed * elapsed;
+            ObjectTransform.position = position;
+
+            yield return null;
+        }
+
+        ObjectTransform.position = end;
+
         yield return new WaitForSeconds(0.5f);
+        airborneCo = null;
     }
 
     public void InitializeInventory(List<IWeapon> weapons)
@@ -956,8 +995,8 @@ public class Hero : Actor
 
     public override Vector3 GetProjectileSpawnPoint(Vector3 targetPos)
     {
-        Vector3 dir = targetPos - this.transform.position;
-        return GetModelCenter() + dir.normalized * 2f;
+        Vector3 dir = targetPos - ObjectTransform.position;
+        return GetModelCenter() + dir.normalized * 1.5f;
     }
 
     public override Vector3 GetModelCenter()

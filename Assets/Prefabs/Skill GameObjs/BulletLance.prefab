@@ -51,7 +51,7 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 0.5
+      - m_Value: 1
         m_Name: Duration
         m_Overridden: 1
       - m_Value: 6
@@ -69,7 +69,7 @@ VisualEffect:
       - m_Value: {x: 3.6256459, y: 3.6256459, z: 3.6256459, w: 0}
         m_Name: Color 2
         m_Overridden: 1
-      - m_Value: {x: 1, y: 0, z: 0, w: 0}
+      - m_Value: {x: 4.867144, y: 0, z: 0, w: 0.5294118}
         m_Name: Color Dark
         m_Overridden: 1
       - m_Value: {x: 3.4415903, y: 0, z: 0.14415039, w: 0}
@@ -88,16 +88,89 @@ VisualEffect:
     m_Matrix4x4f:
       m_Array: []
     m_AnimationCurve:
-      m_Array: []
+      m_Array:
+      - m_Value:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 4
+            outSlope: 4
+            tangentMode: 34
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0.33333334
+          - serializedVersion: 3
+            time: 1
+            value: 4
+            inSlope: 4
+            outSlope: 4
+            tangentMode: 34
+            weightedMode: 0
+            inWeight: 0.33333334
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        m_Name: Scale Y Curve
+        m_Overridden: 1
+      - m_Value:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 3.6986768
+            outSlope: 3.6986768
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 0.09172627
+            value: 1.9972649
+            inSlope: 0.015284236
+            outSlope: 0.015284236
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 0.60715634
+            value: 1.9972572
+            inSlope: -0.0006271633
+            outSlope: -0.0006271633
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 0
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        m_Name: Scale X Curve
+        m_Overridden: 1
     m_Gradient:
       m_Array: []
     m_NamedObject:
-      m_Array: []
+      m_Array:
+      - m_Value: {fileID: 2800000, guid: 85971be62629fa34c8f81922b167fb93, type: 3}
+        m_Name: BeamMask
+        m_Overridden: 1
     m_Bool:
       m_Array:
       - m_Value: 1
         m_Name: Orb Enabled
-        m_Overridden: 1
+        m_Overridden: 0
       - m_Value: 1
         m_Name: Particles Enabled
         m_Overridden: 1

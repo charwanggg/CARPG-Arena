@@ -84,10 +84,10 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
-                yield return new WaitForSeconds(1.0f);
-                skillObj.SlashVFX.enabled = true;
+                
+                yield return new WaitForSeconds(0.6f);
                 skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.SlashVFX.transform.position = ActionUser.GetModelCenter();
                 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);

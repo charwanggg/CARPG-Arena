@@ -14,11 +14,11 @@ public class ProjectileAttack : WeaponAttack
         Actor ActionUser = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
         ActionUser.FaceTransform(t);
-        //ActionUser.CharAnimator.PlayAnim(AttackAnimation, 0.05f, 1f);
         ActionUser.CharAnimator.PlayAnim(AttackAnimation);
+        
         yield return new WaitForSeconds(windup);
 
-        GameObject bullet = Instantiate(Bullet, ActionUser.ObjectTransform);
+        GameObject bullet = Instantiate(Bullet);
 
         SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 

@@ -26,13 +26,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3342808347394200904}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12382072, y: 0.69618136, z: -0.7037501, w: 0.068817355}
+  m_LocalRotation: {x: 0, y: 0.70710677, z: -0.70710677, w: 0}
   m_LocalPosition: {x: 0, y: 1.076, z: 0}
-  m_LocalScale: {x: 1, y: 0.71428996, z: 1}
-  m_ConstrainProportionsScale: 1
+  m_LocalScale: {x: 1.3, y: 0.71428996, z: 1.3}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6370243598717013753}
-  m_LocalEulerAnglesHint: {x: 94.5, y: 90, z: -74.33}
+  m_LocalEulerAnglesHint: {x: 90, y: 90, z: -90}
 --- !u!2083052967 &6282238477658550052
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -266,6 +266,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b500e4fa2720a845b395fc2cc3c5d0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::UpwardSwingSkill
-  animationClip: {fileID: 7400000, guid: 70c1a5d4c4e5bdd4a9a334cab0b80de2, type: 2}
+  animationClip: {fileID: 7400000, guid: bfd460b802d172a49a1d73ac9b78d52e, type: 2}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
   SlashVFX: {fileID: 6282238477658550052}

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class HeroVFX : MonoBehaviour
 {
@@ -11,6 +12,10 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private MeshRenderer baseRenderer;
     [SerializeField] private ParticleSystem deathParticles;
     [SerializeField] private BlockVFX blockVFX;
+    [Header("Parry")]
+    [SerializeField] private VisualEffect parryVFX;
+    [SerializeField] private GameObject parrySparks;
+
     public DashParticles dashParticles;
     public StunParticles stanceBreakParticles;
     private float dissolveRate;
@@ -30,9 +35,20 @@ public class HeroVFX : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        // if (Input.GetKeyUp(KeyCode.N))
+        // {
+        //     PlayParryVFX();
+        // }
     }
 
+    public void PlayParryVFX(Actor assignedChar, Actor attacker)
+    {
+        GameObject sparks = Instantiate(parrySparks);
+        sparks.transform.position = assignedChar.GetProjectileSpawnPoint(attacker.ObjectTransform.position);
+        //sparks.transform.forward = attacker.ObjectTransform.position - assignedChar.ObjectTransform.position;
+        sparks.transform.rotation = Quaternion.LookRotation(assignedChar.ObjectTransform.position - attacker.ObjectTransform.position);
+        parryVFX.Play();
+    }
     public void PlayBlockVFX(Actor assignedChar, Actor attacker)
     {
         BlockVFX bvfx = Instantiate(blockVFX);

@@ -588,6 +588,25 @@ public class DuelManager : MonoBehaviour
         }
         return false;    
     }
+
+    private Coroutine TimePulseCor;
+    public void TimePulse(float startUp = 0.2f, float dur = 0.5f)
+    {
+        if (TimePulseCor != null)
+        {
+            StopCoroutine(TimePulseCor);
+        }
+        TimePulseCor = StartCoroutine(TimePulseCoroutine(startUp, dur));
+    }
+
+    private IEnumerator TimePulseCoroutine(float startUp, float dur) {
+
+        yield return new WaitForSeconds(startUp);
+        Time.timeScale = 0.05f;
+        yield return new WaitForSecondsRealtime(dur);
+        Time.timeScale = 1f;
+        TimePulseCor = null;
+    }
     
     
     //==================================================

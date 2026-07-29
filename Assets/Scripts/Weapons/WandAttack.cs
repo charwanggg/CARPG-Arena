@@ -20,9 +20,9 @@ public class WandAttack : WeaponAttack
         ActionUser.FaceTransform(hb.Target.ObjectTransform);
         yield return new WaitForSeconds(windup);
 
-        GameObject bullet = Instantiate(MagicBullet, ActionUser.ObjectTransform);
+        GameObject bullet = Instantiate(MagicBullet);
 
-        Vector3 start = weapon.ObjectTransform.position + new Vector3(0, 0.45f, 0);
+        Vector3 start = ActionUser.GetProjectileSpawnPoint(hb.Target.ObjectTransform.position);
         Vector3 end = hb.Target.ObjectTransform.position + new Vector3(0f, 2f, 0f);
 
         bullet.transform.position = start;
@@ -36,6 +36,7 @@ public class WandAttack : WeaponAttack
 
         float currentSpeed = StartSpeed;
         float randomTravelTime = 0.25f;
+        float maxTravelTime = 1.5f;
         float turnRate = 540f;
         float timer = 0f;
         //Random dir
@@ -51,7 +52,8 @@ public class WandAttack : WeaponAttack
         }
 
         //Homing
-        while (Vector3.Distance(bullet.transform.position, end) > 0.2f)
+        while (Vector3.Distance(bullet.transform.position, end) > 0.2f
+            && timer < maxTravelTime)
         {
             // Accelerate
             currentSpeed = Mathf.Min(currentSpeed + Acceleration * Time.deltaTime, MaxSpeed);
@@ -67,6 +69,20 @@ public class WandAttack : WeaponAttack
             );
 
             bullet.transform.position += direction * currentSpeed * Time.deltaTime;
+
+            timer += Time.deltaTime;
+            yield return null;
+        }
+
+        // Stop curving after 1.5 seconds so the projectile cannot orbit the target forever.
+        while (Vector3.Distance(bullet.transform.position, end) > 0.2f)
+        {
+            currentSpeed = Mathf.Min(currentSpeed + Acceleration * Time.deltaTime, MaxSpeed);
+            bullet.transform.position = Vector3.MoveTowards(
+                bullet.transform.position,
+                end,
+                currentSpeed * Time.deltaTime
+            );
 
             yield return null;
         }

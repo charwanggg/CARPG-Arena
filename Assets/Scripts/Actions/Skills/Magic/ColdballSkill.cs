@@ -79,17 +79,18 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
-                yield return new WaitForSeconds(0.8f);
+                yield return new WaitForSeconds(0.5f);
                 IActionBit bit = Bits.ElementAt(0);
 
                 GameObject coldballObj = Instantiate(skillObj.ColdballPrefab);
 
-                Transform arrow = coldballObj.transform;
-                Vector3 start = Weapon.ObjectTransform.position;
-                Vector3 end   = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) + Vector3.up * 1f;
+                Transform coldball = coldballObj.transform;
+                Vector3 end = Target.GetModelCenter();
+                Vector3 start = ActionUser.GetModelCenter();
+                
                 float arcHeight = 0.5f;
                 float gravity = -35;
-                arrow.position = start;
+                coldball.position = start;
 
                 // Determine the peak height relative to the higher point
                 float maxYy = Mathf.Max(start.y, end.y) + arcHeight;
@@ -131,19 +132,19 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                     // Update position using kinematics
                     velocity.y += gravity * dt;
 
-                    arrow.position += velocity * dt;
+                    coldball.position += velocity * dt;
 
                     // Rotate to align with velocity direction
                     if (velocity.sqrMagnitude > 0.0001f)
                     {
-                        arrow.rotation = Quaternion.LookRotation(velocity.normalized);
+                        coldball.rotation = Quaternion.LookRotation(velocity.normalized);
                     }
 
                     yield return null;
                 }
 
                 // Snap exactly to end position
-                arrow.position = end;
+                coldball.position = end;
                 string info;
                 Destroy(coldballObj);
 

@@ -163,7 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d27a3a79b9fb084588eab7d8b2d7636, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: 7400000, guid: 1dd7d3d1077bf084ca705b235e66309f, type: 2}
+  animClip: {fileID: 7400000, guid: 44e46d950e2a6174bad760c5c44622ea, type: 2}
   HealVFX: {fileID: 1757877004546861455}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
   isUsedThisRound: 0
