@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public AnimationData animData;
+    public AnimationClip animationClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Spinning Slash";
@@ -106,12 +106,12 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.FaceTransform(Target.ObjectTransform);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
                 skillObj.isUsedThisRound = true;
                 skillObj.stacks++;
 
                 Debug.Log("Spinning Slash: " + skillObj.stacks + "Stacks");
-                yield return new WaitForSeconds(0.7f);
+                yield return new WaitForSeconds(0.2f);
 
                 skillObj.SlashVFX.Play();
                 skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
@@ -124,7 +124,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
                 //yield return new WaitForSeconds(0.25f);
             }

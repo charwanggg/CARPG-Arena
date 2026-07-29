@@ -11,7 +11,7 @@ using UnityEngine.VFX;
 public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BuffVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Anger Issues";
@@ -65,7 +65,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(1f);
 
                 skillObj.BuffVFX.Play();

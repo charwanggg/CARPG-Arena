@@ -48,7 +48,7 @@ Material:
     - _QueueOffset: 0
     - _Speed: 0.52
     - _Time: 0
-    - _t: 0
+    - _t: 3.2
     m_Colors:
     - _Color: {r: 6.9644055, g: 3.9568062, b: 1.2154858, a: 0}
   m_BuildTextureStacks: []

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class KatanaWaveSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "New Skill Name";
@@ -82,7 +82,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.25f);

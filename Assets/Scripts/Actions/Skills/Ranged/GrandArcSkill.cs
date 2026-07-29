@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class GrandArcSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ArrowPrefab;
     [SerializeField] public GameObject EmpoweredArrowPrefab;
     [SerializeField] public GameObject SkillToken;
@@ -25,7 +25,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         return new GrandArc(Weapon, this);
     }
 
-    private class GrandArc : WeaponAction, SingleTarget
+    private class GrandArc : WeaponAction, SingleTarget, EndsTurn
     {
         private GrandArcSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -84,33 +84,27 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
-                int minX = Mathf.Min(ActionUser.BoardPosition.x, Target.BoardPosition.x);
-                int maxX = Mathf.Max(ActionUser.BoardPosition.x, Target.BoardPosition.x);
-                int minY = Mathf.Min(ActionUser.BoardPosition.y, Target.BoardPosition.y);
-                int maxY = Mathf.Max(ActionUser.BoardPosition.y, Target.BoardPosition.y);
-                
-                int inBetweenUnits = 0;
-                for (int i = minX; i <= maxX; i++)
+                int adjacentEmptySpaces = 0;
+                foreach(Vector2Int dir in BattleField.AxialDirections)
                 {
-                    for (int j = minY; j <= maxY; j++)
+                    Vector2Int adjacentSpace = Target.BoardPosition + dir;
+                    if (BattleField.Instance.SpaceAt(adjacentSpace).onThisSpace == null)
                     {
-                        if (BattleField.Instance.SpaceAt(i, j).onThisSpace != null)
-                        {
-                            inBetweenUnits++;
-                        }
+                        adjacentEmptySpaces++;
                     }
                 }
 
-                bool empowered = inBetweenUnits == 3;
-                yield return new WaitForSeconds(0.7f);
+                Debug.Log("Empty Spaces: " + adjacentEmptySpaces);
+                bool empowered = adjacentEmptySpaces <= 3;
+                yield return new WaitForSeconds(0.5f);
 
                 GameObject arrowObj;
                 if (empowered)
                 {
                     arrowObj = Instantiate(skillObj.EmpoweredArrowPrefab);
-                    ((SingleTargetHit) Bits.ElementAt(0)).TrueStrike = 0.2f;
+                    ((SingleTargetHit) Bits.ElementAt(0)).Damage *= 1.5f;
                 } 
                 else
                 {
@@ -183,11 +177,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                 
                 if (info == "hit")
                 {
-                    if (Target is Hero h && empowered)
-                    {
-                        h.ChangeActionCount(-1);
-                    } 
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
             }
         }

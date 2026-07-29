@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class TheMissileSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect VFX;
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public GameObject TheMissilePrefab;
@@ -119,7 +119,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.7f);
                 string info;
                 Bits[0].Resolve(out info);
@@ -131,7 +131,6 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             TheMissileAction ret = new TheMissileAction(Weapon, skillObj);
-            ret.TargetSpace(TargetedSpace);
             return ret;
         }
 
@@ -180,6 +179,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         {
             Space s = pc.RaycastSpace(pos);
             if (s == null) return;
+            hoveredSpace = s;
             Vector3 position = s.gameObject.transform.position;
             spaceIndicator.IndicateSquare(position, 1f);
             aoe1.MoveIndicator(position);

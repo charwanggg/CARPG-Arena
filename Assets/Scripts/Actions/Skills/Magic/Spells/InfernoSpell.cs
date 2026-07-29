@@ -11,7 +11,7 @@ using UnityEngine.VFX;
 public class InfernoSpell : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] public VisualEffect ExplosionVFX;
     [SerializeField] public VisualEffect BurnVFX;
@@ -84,12 +84,12 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
                 ApplySpellChargeEffect();
 
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
                 ActionUser.FaceTransform(t);
                 
-                yield return new WaitForSeconds(0.8f);
+                yield return new WaitForSeconds(0.4f);
                 GameObject bullet = Instantiate(skillObj.ProjectilePrefab, ActionUser.ObjectTransform);
 
                 SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);

@@ -99,46 +99,61 @@ public Vector2Int PathTo(Vector2Int v)
     {
         get
         {
-            yield return new WaitForSeconds(0.25f);
-            ActionUser.CharAnimator.Animator.SetBool("isSprinting", true);
-            yield return new WaitForSeconds(0.15f);
-            foreach (IActionBit bit in Bits)
+            // ActionUser.CharAnimator.Animator.SetBool("isSprinting", true);
+            // yield return new WaitForSeconds(0.15f);
+            ActionUser.CharAnimator.PlayAnimByName("Walk");
+            ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
+            //total time is 1s
+
+            float tperBit = 1f / Bits.Count;
+
+            float elapsed = 0f;
+            float duration = 0.8f;
+            
+            float nextT = tperBit;
+            int currBitInd = 0;
+            MoveBit currBit = (MoveBit) Bits[currBitInd];;
+            bool resolveNextIter = true;
+
+            Vector3 start = ActionUser.ObjectTransform.position;
+            Vector3 end = ActionUser.ObjectTransform.position;
+
+            while (elapsed < duration)
             {
-                string info;
-                MoveBit mBit = (MoveBit)bit;
-                bit.Resolve(out info);
-                if (info == "fail")
+                if (resolveNextIter)
                 {
-                    ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
-                    yield break;
+                    resolveNextIter = false;
+                    string info;
+                    currBit.Resolve(out info);
+                    if (info == "fail")
+                    {
+                        //ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
+                        break;
+                    }
+                    start = ActionUser.ObjectTransform.position;
+                    end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
                 }
-                float ResolveDuration = 0.2f;
-                if (AmimationMoveSpeed != 0) ResolveDuration = 1 / AmimationMoveSpeed;
+                float t = elapsed / duration;
+                float smoothT = t * t * (3f - 2f * t);
 
+                float movementT = (smoothT - nextT + tperBit) / tperBit;
 
-                //Physically Moving the model
-                Vector3 start = ActionUser.ObjectTransform.position;
-                Vector3 end = BattleField.Instance.BoardToWorldSpace(mBit.destination);
-                float elapsed = 0f;
+                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
 
-                while (elapsed < ResolveDuration)
+                if (smoothT > nextT)
                 {
-                    float t = elapsed / ResolveDuration;
-                    ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, t);
-                    elapsed += Time.deltaTime;
-                    yield return null;
+                    currBitInd++;
+                    Debug.Log("currBitInd " + currBitInd);
+                    currBit = (MoveBit) Bits[currBitInd];
+                    nextT += tperBit;
+                    resolveNextIter = true;
                 }
-                ActionUser.ObjectTransform.position = end;
-                
-                // if (info == "break")
-                // {
-                //     ActionUser.CharAnimator.animator.SetBool("isSprinting", false);
-                //     yield break;
-                // }
-            }
-            ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
-            yield return new WaitForSeconds(0.3f);
+                elapsed += Time.deltaTime;
+                yield return null;
+            } 
+            yield return new WaitForSeconds(0.2f);
         }
+        
     }
 }
 

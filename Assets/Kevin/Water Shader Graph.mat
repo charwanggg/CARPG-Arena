@@ -83,7 +83,7 @@ Material:
     - _Surface_Foam_Distortion_Amount: 1.3
     - _Surface_Foam_Speed: 0.02
     - _Surface_Foam_Tiling: 1
-    - _Wave_Scale: 0.24
+    - _Wave_Scale: 0.12
     - _Wave_Speed: 0.009
     m_Colors:
     - _Color_Deep: {r: 0, g: 0.12045763, b: 0.2924528, a: 0.84705883}

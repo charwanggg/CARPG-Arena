@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class GashingSteelSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Gashing Steel";
@@ -82,7 +82,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 yield return new WaitForSeconds(1.0f);
                 skillObj.SlashVFX.enabled = true;
@@ -99,7 +99,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(b);
                     }
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     
                 }
             }

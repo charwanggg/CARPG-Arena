@@ -13,7 +13,7 @@ public class WandAttack : WeaponAttack
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
         Actor ActionUser = weapon.Owner;
-        ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(AttackAnimation, weapon));
+        ActionUser.CharAnimator.PlayAnim(AttackAnimation);
 
         SingleTargetHit hb = (SingleTargetHit) Bits[0];
 
@@ -22,7 +22,7 @@ public class WandAttack : WeaponAttack
 
         GameObject bullet = Instantiate(MagicBullet, ActionUser.ObjectTransform);
 
-        Vector3 start = weapon.ObjectTransform.position - new Vector3(0, 0.45f, 0);
+        Vector3 start = weapon.ObjectTransform.position + new Vector3(0, 0.45f, 0);
         Vector3 end = hb.Target.ObjectTransform.position + new Vector3(0f, 2f, 0f);
 
         bullet.transform.position = start;
@@ -77,10 +77,10 @@ public class WandAttack : WeaponAttack
         hb.Resolve(out info);
         if (info == "hit")
         {
-            weapon.TriggerHitVFX(end);
+            weapon.TriggerHitVFX(hb.Target.GetModelCenter());
         }
         Destroy(bullet);
 
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.2f);
     }
 }

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Leap Strike";
@@ -113,7 +113,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 yield return new WaitForSeconds(0.25f);
                 float elapsed = 0f;

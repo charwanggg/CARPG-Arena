@@ -326,6 +326,7 @@ public class DuelManager : MonoBehaviour
                             foreach (Hero h in players)
                             {
                                 if (h.TeamID == activeChar.TeamID) continue;
+                                if (!threatened.Contains(h)) continue;
                                 if (heroesToReact.TryGetValue(h, out toReact))
                                 {
                                     toReact.Add(hbit);
@@ -436,14 +437,14 @@ public class DuelManager : MonoBehaviour
 
                 } else
                 {
-                    yield return new WaitForSeconds(0.75f);
+                
                 }
             }
             else
             {
-                yield return new WaitForSeconds(1f);
             }
         }
+        yield return new WaitForSeconds(1f);
         OnResolutionEnded?.Invoke(activeChar);
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares

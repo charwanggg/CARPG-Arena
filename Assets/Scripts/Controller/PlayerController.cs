@@ -359,6 +359,20 @@ public class PlayerController : MonoBehaviour
         return Vector2Int.zero;
     }
 
+    public Vector2Int RayCastAxialOffDirection(Vector2 pos, Vector3 center)
+    {
+        Ray ray = PlayerCamera.main.ScreenPointToRay(pos);
+        Plane plane = new Plane(Vector3.up, AssignedCharacter.ObjectTransform.position);
+
+        if (plane.Raycast(ray, out float distance))
+        {
+            Vector3 worldDirection = ray.GetPoint(distance) - center;
+            return ToAxialOffDirection(new Vector2(worldDirection.x, worldDirection.z));
+        }
+
+        return Vector2Int.zero;
+    }
+
     private Vector2Int ToAxialDirection(Vector2 worldDir)
     {
         if (worldDir.sqrMagnitude < 0.0001f)
@@ -373,6 +387,39 @@ public class PlayerController : MonoBehaviour
         {
             Vector2 worldAxialDir = BattleField.Instance.AxialToWorldDirection(axialDir).normalized;
             float dot = Vector2.Dot(worldDir, worldAxialDir);
+
+            if (dot > bestDot)
+            {
+                bestDot = dot;
+                bestDir = axialDir;
+            }
+        }
+
+        return bestDir;
+    }
+
+    private Vector2Int ToAxialOffDirection(Vector2 worldDir)
+    {
+        if (worldDir.sqrMagnitude < 0.0001f)
+            return Vector2Int.zero;
+
+        worldDir.Normalize();
+
+        const float rotationDegrees = 30f;
+        float sin = Mathf.Sin(rotationDegrees * Mathf.Deg2Rad);
+        float cos = Mathf.Cos(rotationDegrees * Mathf.Deg2Rad);
+
+        Vector2Int bestDir = Vector2Int.zero;
+        float bestDot = float.NegativeInfinity;
+
+        foreach (Vector2Int axialDir in BattleField.AxialDirections)
+        {
+            Vector2 worldAxialDir = BattleField.Instance.AxialToWorldDirection(axialDir);
+            Vector2 rotatedAxialDir = new Vector2(
+                worldAxialDir.x * cos - worldAxialDir.y * sin,
+                worldAxialDir.x * sin + worldAxialDir.y * cos).normalized;
+
+            float dot = Vector2.Dot(worldDir, rotatedAxialDir);
 
             if (dot > bestDot)
             {

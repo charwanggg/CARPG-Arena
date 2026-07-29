@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 public class BladeBeamSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect BeamVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Blade Beam";
@@ -84,7 +84,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.FaceTransform(Target.ObjectTransform);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.6f);
 
                 skillObj.BeamVFX.Play();
@@ -101,7 +101,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.GetModelCenter());
                     }
                     yield return new WaitForSeconds(0.25f);
                 }

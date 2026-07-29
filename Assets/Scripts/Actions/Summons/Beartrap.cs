@@ -134,7 +134,6 @@ public class Beartrap : Summon
         }
         public override void OnRemove()
         {
-            appliedChar.RemoveBuff(this);
             DuelManager.Instance.OnResolvable -= OnEnd;
         }
 

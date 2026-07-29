@@ -9,8 +9,8 @@ using UnityEngine.VFX;
 public class HydrabaneSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData1;
-    [SerializeField] public AnimationData animData2;
+    [SerializeField] public AnimationClip animClip1;
+    [SerializeField] public AnimationClip animClip2;
     [SerializeField] public VisualEffect AntiHealSlash;
     [SerializeField] public VisualEffect MaxHPSlashVFX;
     [SerializeField] public GameObject SkillToken;
@@ -91,11 +91,15 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData1, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip1);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 Debug.Log(Target + " " + Target.ObjectTransform.position);
                 yield return new WaitForSeconds(0.7f);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData2, Weapon), 1f, skillObj.blendCurve);
+                ActionUser.CharAnimator.PlayAnim(
+                    skillObj.animClip2,
+                    1f,
+                    skillObj.blendCurve
+                );
                 yield return new WaitForSeconds(0.3f);
 
                 skillObj.AntiHealSlash.Play();
@@ -112,7 +116,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(new HealingPrevention(1));
                     }
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
 
                 yield return new WaitForSeconds(0.7f);
@@ -127,7 +131,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 secondHit.Resolve(out info);
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
             }
         }

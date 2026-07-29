@@ -25,7 +25,7 @@ public class SpaceTargetInput : IInputHandler
         spaceIndicator.Show();
     }
 
-    private Space hoveredSpace;
+    protected Space hoveredSpace;
     public virtual void OnMouseDown(Vector2 pos)
     {
         Space s = pc.RaycastSpace(pos);

@@ -15,3 +15,4 @@ MonoBehaviour:
   Name: Alegababa
   Icon: {fileID: 21300000, guid: f41d7829b99d42f4e8b3722e7e69c462, type: 3}
   material: {fileID: 2100000, guid: 2d32fc588cd65de41a0c5daeb990db6b, type: 2}
+  idlePose: {fileID: 7400000, guid: fb342410cf4768547bba2c126e8ab885, type: 2}

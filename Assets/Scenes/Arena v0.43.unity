@@ -23501,7 +23501,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cd13b31acc2b7f4eaa7964595ee2aa4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 0}
+  animClip: {fileID: 0}
   SlashVFX: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &1197883633
@@ -33490,7 +33490,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 570f474a8b5bbab4fb4d798f83d4d45a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 0}
+  animClip: {fileID: 0}
   ColdballPrefab: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &1482506638
@@ -33646,7 +33646,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49c21827b0304134d9738d28852a1c9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 0}
+  animClip: {fileID: 0}
   VFX: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
   KineticBurstPrefab: {fileID: 0}
@@ -45643,7 +45643,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 570f474a8b5bbab4fb4d798f83d4d45a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 0}
+  animClip: {fileID: 0}
   ColdballPrefab: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!4 &1973437733
@@ -46457,7 +46457,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e785168efb79a0e4d8bede138cfb550d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animData: {fileID: 0}
+  animClip: {fileID: 0}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1001 &2125876379
 PrefabInstance:

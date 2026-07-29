@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class Space : MonoBehaviour
@@ -10,6 +11,8 @@ public class Space : MonoBehaviour
     public Terrain terrainOnThisSpace;
     public bool hasTerrain; //This is a flag for Battlefield to spawn terrain on this space.
     public IFieldCondition fieldCondition {get; private set;}
+    [SerializeField] private GameObject DangerFlashObj;
+    [SerializeField] private AnimationCurve animationCurve;
     public System.Action<IBoardEntity> OnEnterEvent;
     public System.Action<IBoardEntity> OnExitEvent;
     public bool Occupied;
@@ -46,7 +49,38 @@ public class Space : MonoBehaviour
                 punched = false;
             }
         }
+
+        if (Input.GetKeyUp(KeyCode.B))
+        {
+            DangerFlash();
+        }
         Occupied = onThisSpace != null;
+    }
+    private Coroutine dangerFlash;
+    public void DangerFlash()
+    {
+        if (dangerFlash != null)
+        {
+            StopCoroutine(dangerFlash);
+        }
+        dangerFlash = StartCoroutine(DangerFlashCoroutine());
+    }
+
+    private IEnumerator DangerFlashCoroutine()
+    {
+        float elapsed = 0f;
+        float duration = 0.75f;
+        MeshRenderer renderer = DangerFlashObj.GetComponent<MeshRenderer>();
+        Material m = renderer.material;
+
+        while (elapsed <= duration)
+        {
+            float t = elapsed/duration;
+            float mult = animationCurve.Evaluate(t);
+            m.SetFloat("_Gradient_Mult", mult);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
     }
 
     public void PunchScale(float multiplier)

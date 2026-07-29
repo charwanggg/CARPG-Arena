@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class DollsPinSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Shot Volley";
@@ -84,7 +84,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 yield return new WaitForSeconds(0.25f);
 
@@ -94,7 +94,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.GetModelCenter());
                         // Apply the immobilize debuff if the target is a character
                         if (Target is Actor character)
                         {
@@ -154,7 +154,6 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            appliedChar.RemoveBuff(this);
         }
 
         public override void OnTrigger()

@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animationClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Slash of Grace";
@@ -77,9 +77,10 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
+                ActionUser.FaceTransform(Target.ObjectTransform);   
                 
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.25f);
 
                 skillObj.SlashVFX.enabled = true;
                 skillObj.SlashVFX.Play();
@@ -91,9 +92,11 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                     bit.Resolve(out info);
                     if (info == "hit")
                     {
-                        Weapon.TriggerHitVFX(Target.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                        Weapon.TriggerHitVFX(Target.GetModelCenter());
                     }
                 }
+
+                yield return new WaitForSeconds(0.7f);
             }
         }
 

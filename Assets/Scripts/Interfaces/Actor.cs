@@ -66,6 +66,12 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract void Spawn(Vector2Int boardLoc);
     public abstract void MoveTo(Vector2Int boardLoc, out string info);
     public abstract void FaceTransform(Transform t);
+    public abstract void FacePosition(Vector3 pos);
+    public abstract void FaceDirection(Vector2Int direction);
+
+    public abstract Vector3 GetProjectileSpawnPoint(Vector3 targetPos);
+
+    public abstract Vector3 GetModelCenter();
     public virtual void PlayAnimationTrigger(string triggerName)
     {
         if (string.IsNullOrEmpty(triggerName)) return;

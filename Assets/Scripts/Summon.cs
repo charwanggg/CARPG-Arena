@@ -23,6 +23,13 @@ public abstract class Summon : MonoBehaviour, ITargetable
     {
         return true;
     }
+
+    public virtual Vector3 GetModelCenter()
+    {
+        Renderer modelRenderer = GetComponentInChildren<Renderer>();
+        return modelRenderer != null ? modelRenderer.bounds.center : ObjectTransform.position;
+    }
+
     public bool IsGhosted {get; protected set; }
     public virtual void Spawn(Vector2Int boardLoc)
     {

@@ -20,7 +20,7 @@ MonoBehaviour:
   baActionCount: 2
   scalingFactor: 1
   blockNeg: 0.4
-  parryNeg: 0.2
-  Range: 4
+  parryRed: 0
+  Range: 3
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
-  WeaponAttributes: 
+  WeaponAttributes: 03000000

@@ -87,13 +87,20 @@ public class AOEHit : IHitBit
     }
     public void RemoveReaction(Actor reactor)
     {
-        OnReactionRemoved?.Invoke(Reactions[reactor]);
-        Reactions[reactor] = null;
+        if (!Reactions.TryGetValue(reactor, out Reaction reaction) || reaction == null)
+        {
+            return;
+        }
+
+        OnReactionRemoved?.Invoke(reaction);
+        Reactions.Remove(reactor);
     }
     public void HitOn(Vector2Int coord, out string info, bool HandleBeforeHit = true)
     {
         if (HandleBeforeHit) ActionUser.HandleOnBeforeHit(this);
-        IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
+        Space space = BattleField.Instance.SpaceAt(coord);
+        space.DangerFlash();
+        IBoardEntity be = space.onThisSpace;
         // Debug.Log(be);
         if (be != null && (be is ITargetable target))
         {
@@ -171,6 +178,7 @@ public class AOEHit : IHitBit
         return new HitInfo
         {
             Reaction = r,
+            DamageOrigin = ActionUser.ObjectTransform.position,
             Damage = (int) preMitDamage,
             TrueStrike = this.TrueStrike,
             NegationPen = this.NegationPen,

@@ -103,6 +103,7 @@ public class SingleTargetHit : IHitBit
         return new HitInfo
         {
             Reaction = this.Reaction,
+            DamageOrigin = ActionUser.ObjectTransform.position,
             Damage = (int) preMitDamage,
             TrueStrike = this.TrueStrike,
             NegationPen = this.NegationPen,
@@ -130,6 +131,7 @@ public interface IHitBit : IActionBit
 public struct HitInfo
 {
     public Reaction Reaction;
+    public Vector3 DamageOrigin;
     public int Damage;
     public float TrueStrike;
     public float NegationPen;

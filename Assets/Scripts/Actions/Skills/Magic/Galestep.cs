@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class GalestepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SpellVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Galestep";
@@ -64,7 +64,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 //NEED VFX
                 yield return new WaitForSeconds(0.25f);
                 ActionUser.ReceiveBuff(new GalestepBuff(2, 2));
@@ -123,7 +123,6 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         public override void OnRemove()
         {
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            buffedCharacter.RemoveBuff(this);
         }
         public override void OnTrigger()
         {

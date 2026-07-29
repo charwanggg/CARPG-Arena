@@ -39,5 +39,18 @@ public class BattleFieldEditor : Editor
 
             EditorUtility.SetDirty(battlefield);
         }
+
+        if (GUILayout.Button("Write Terrain JSON"))
+        {
+            battlefield.WriteTerrain();
+        }
+
+        if (GUILayout.Button("Read Terrain JSON & Build"))
+        {
+            battlefield.ReadTerrain();
+
+            
+        }
+
     }
 }

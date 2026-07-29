@@ -10,7 +10,7 @@ using UnityEngine.VFX;
 public class HolyRitualSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper vfx;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Holy Ritual";
@@ -65,7 +65,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
                 yield return new WaitForSeconds(2.0f);
                 skillObj.vfx.Play();

@@ -1,8 +1,16 @@
 using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
 using UnityEngine;
 
 public class BattleField : MonoBehaviour
 {
+    [System.Serializable]
+    private class TerrainTileData
+    {
+        public List<Vector2Int> coordinates = new();
+    }
+
     private static BattleField instance;
     public static BattleField Instance
     {
@@ -12,6 +20,7 @@ public class BattleField : MonoBehaviour
     [SerializeField] private int radius;
     [SerializeField] private GameObject tile;
     [SerializeField] private GameObject terrainPrefab;
+    [SerializeField] private string filename = "terrain.json";
     private Space[,] board;
     private float xSpacing;
     private float ySpacing;
@@ -117,6 +126,69 @@ public class BattleField : MonoBehaviour
             }
         }
     }
+
+    public void WriteTerrain()
+    {
+        TerrainTileData terrainTiles = new();
+
+        foreach (Transform child in transform)
+        {
+            Space space = child.GetComponent<Space>();
+            if (space != null && child.GetComponentInChildren<Terrain>(true) != null)
+            {
+                terrainTiles.coordinates.Add(space.boardPosition);
+            }
+        }
+
+        string path = Path.Combine(Application.dataPath, filename);
+        File.WriteAllText(path, JsonUtility.ToJson(terrainTiles, true));
+
+#if UNITY_EDITOR
+        AssetDatabase.Refresh();
+#endif
+
+        Debug.Log($"Wrote {terrainTiles.coordinates.Count} terrain tile coordinates to {path}");
+    }
+
+    public void ReadTerrain()
+    {
+        string fileLocation = Path.Combine(Application.dataPath, filename);
+
+        if (string.IsNullOrWhiteSpace(fileLocation) || !File.Exists(fileLocation))
+        {
+            Debug.LogError($"Terrain file does not exist: {fileLocation}");
+            return;
+        }
+
+        TerrainTileData terrainTiles = JsonUtility.FromJson<TerrainTileData>(File.ReadAllText(fileLocation));
+        if (terrainTiles == null || terrainTiles.coordinates == null)
+        {
+            Debug.LogError($"Could not read terrain coordinates from {fileLocation}");
+            return;
+        }
+
+        ClearBattleField();
+        InitializeBattleField();
+        CalibrateBattleField();
+
+        int terrainCount = 0;
+        foreach (Vector2Int coordinate in terrainTiles.coordinates)
+        {
+            Space space = SpaceAt(coordinate);
+            if (space == null)
+            {
+                Debug.LogWarning($"Terrain coordinate {coordinate} is outside the battlefield and was skipped.");
+                continue;
+            }
+
+            space.hasTerrain = true;
+            terrainCount++;
+        }
+
+        BuildTerrain();
+        Debug.Log($"Read and built {terrainCount} terrain tiles from {fileLocation}");
+    }
+
     public void InitializeBattleField()
     {
         xSpacing = meter * Mathf.Sqrt(3);

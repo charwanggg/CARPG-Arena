@@ -1,0 +1,295 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: KnightUpperbody
+  m_Mask: 00000000010000000100000000000000000000000100000001000000010000000100000000000000000000000100000001000000
+  m_Elements:
+  - m_Path: 
+    m_Weight: 1
+  - m_Path: Geometry
+    m_Weight: 1
+  - m_Path: Geometry/msh_Cape
+    m_Weight: 1
+  - m_Path: Geometry/msh_Cape/cape
+    m_Weight: 1
+  - m_Path: Geometry/msh_Cape/cape_Hood
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/basebody
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody4
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody5
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody6
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody9
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody12
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody13
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody15
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody16
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody24
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody26
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/baseBody27
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube7
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube15
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube16
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube17
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube21
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube22
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube28
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube33
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube34
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube36
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube65
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube82
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pCube83
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/polySurface1
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/polySurface2
+    m_Weight: 1
+  - m_Path: Geometry/msh_knight/pSphere2
+    m_Weight: 1
+  - m_Path: Geometry/sword
+    m_Weight: 1
+  - m_Path: Group
+    m_Weight: 1
+  - m_Path: Group/MotionSystem
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/MainSystem
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/MainSystem/Main
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/RootSystem
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/RootSystem/FKOffsetroot_M
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/RootSystem/FKOffsetroot_M/FKFollowroot_M
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/RootSystem/FKOffsetroot_M/FKFollowroot_M/FKExtraroot_M
+    m_Weight: 1
+  - m_Path: Group/MotionSystem/RootSystem/FKOffsetroot_M/FKFollowroot_M/FKExtraroot_M/FKroot_M
+    m_Weight: 1
+  - m_Path: root
+    m_Weight: 1
+  - m_Path: root/jnt_sword01
+    m_Weight: 1
+  - m_Path: root/jnt_sword01/sword02
+    m_Weight: 1
+  - m_Path: root/pelvis
+    m_Weight: 1
+  - m_Path: root/pelvis/joint3_r
+    m_Weight: 1
+  - m_Path: root/pelvis/joint3_r/joint2_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0101
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0101/cape0102
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0101/cape0102/cape0103
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0101/cape0102/cape0103/cape0104
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0101/cape0102/cape0103/cape0104/cape0105
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_l/cape01021_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_l/cape01021_l/cape01031_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_l/cape01021_l/cape01031_l/cape01041_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_l/cape01021_l/cape01031_l/cape01041_l/cape01051_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_r/cape01021_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_r/cape01021_r/cape01031_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_r/cape01021_r/cape01031_r/cape01041_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/cape0106_r/cape01021_r/cape01031_r/cape01041_r/cape01051_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_01_l/index_02_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_01_l/index_02_l/index_03_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_01_l/index_02_l/index_03_l/IndexFinger4_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_01_l/middle_02_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_01_l/middle_02_l/middle_03_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_01_l/middle_02_l/middle_03_l/MiddleFinger4_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_01_l/pinky_02_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_01_l/pinky_02_l/pinky_03_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_01_l/pinky_02_l/pinky_03_l/PinkyFinger4_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_01_l/ring_02_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_01_l/ring_02_l/ring_03_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_01_l/ring_02_l/ring_03_l/RingFinger4_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l/thumb_02_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l/thumb_02_l/thumb_03_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l/thumb_02_l/thumb_03_l/ThumbFinger4_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_twist_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_01_r/index_02_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_01_r/index_02_r/index_03_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_01_r/index_02_r/index_03_r/IndexFinger4_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_01_r/middle_02_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_01_r/middle_02_r/middle_03_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_01_r/middle_02_r/middle_03_r/MiddleFinger4_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_01_r/pinky_02_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_01_r/pinky_02_r/pinky_03_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_01_r/pinky_02_r/pinky_03_r/PinkyFinger4_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_01_r/ring_02_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_01_r/ring_02_r/ring_03_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_01_r/ring_02_r/ring_03_r/RingFinger4_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r/thumb_02_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r/thumb_02_r/thumb_03_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r/thumb_02_r/thumb_03_r/ThumbFinger4_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_twist_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/head
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/head/HeadEnd
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/head/Plume01
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/head/Plume01/Plume02
+    m_Weight: 1
+  - m_Path: root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/head/Plume01/Plume02/Plume03
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l/calf_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l/calf_l/calf_twist_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l/calf_l/foot_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l/calf_l/foot_l/ball_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l/calf_l/foot_l/ball_l/ToesEnd_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_l/thigh_twist_01_l
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r/calf_r
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r/calf_r/calf_twist_01_r
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r/calf_r/foot_r
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r/calf_r/foot_r/ball_r
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r/calf_r/foot_r/ball_r/ToesEnd_r
+    m_Weight: 1
+  - m_Path: root/pelvis/thigh_r/thigh_twist_01_r
+    m_Weight: 1

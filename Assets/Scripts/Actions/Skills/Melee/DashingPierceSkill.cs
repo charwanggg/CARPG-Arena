@@ -9,7 +9,7 @@ using UnityEngine.VFX;
 
 public class DashingPierceSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationData animData;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public DashParticles dashParticles;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Dashing Pierce";
@@ -132,7 +132,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 Owner.FaceDirection(targetDirection);
                 IgnoreUnits buff = new IgnoreUnits();
                 ActionUser.ReceiveBuff(buff);
-                ActionUser.CharAnimator.PlayAnim(CharacterAnimator.PickClip(skillObj.animData, Weapon));
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.45f);
             
                 // move to destination

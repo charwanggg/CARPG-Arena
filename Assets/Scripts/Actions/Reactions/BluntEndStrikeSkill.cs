@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    // [SerializeField] public AnimationData animData;
+    // [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Blunt End Strike";
@@ -103,7 +103,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
         {
             get
             {
-                actor.CharAnimator.PlayAnim(CharacterAnimator.PickClip(primWeapon.BasicAttack.AttackAnimation, primWeapon));
+                actor.CharAnimator.PlayAnim(primWeapon.BasicAttack.AttackAnimation);
                 yield return new WaitForSeconds(1.0f);
                 if (BattleField.InRange(primWeapon.Range, actor.BoardPosition, enemyTarget.BoardPosition))
                 {
@@ -113,7 +113,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
                         ((Hero)enemyTarget).ChangeActionCount(-1);
                     }
                 }
-                primWeapon.TriggerHitVFX(enemyTarget.ObjectTransform.position + new Vector3(0, 1.4f, 0));
+                primWeapon.TriggerHitVFX(enemyTarget.GetModelCenter());
             }
         }
     }
