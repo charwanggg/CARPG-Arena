@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Networking.Transport;
 using Unity.Networking.Transport.Relay;
@@ -12,6 +13,16 @@ public class Server : MonoBehaviour
     {
         Instance = this;
     }
+
+    public void ActivateAsSessionTransport()
+    {
+        Instance = this;
+        foreach (Server other in FindObjectsByType<Server>(FindObjectsSortMode.None))
+        {
+            if (other != this) other.enabled = false;
+        }
+        enabled = true;
+    }
     #endregion
 
     public const int MaxConnections = 4;
@@ -24,10 +35,12 @@ public class Server : MonoBehaviour
     private const float keepAliveTickRate = 20.0f;
     private float lastKeepAlive;
     private int welcomedCount = 0;
+    private readonly Dictionary<NetworkConnection, int> assignedTeams = new Dictionary<NetworkConnection, int>();
 
     public System.Action connectionDropped;
+    public System.Action allPlayersWelcomed;
 
-    public void Init(ushort port, RelayServerData? relayData = null)
+    public void Init(ushort port, RelayServerData? relayData = null, bool hasLocalHost = false)
     {
         if (relayData.HasValue)
         {
@@ -58,6 +71,9 @@ public class Server : MonoBehaviour
         }
 
         connections = new NativeList<NetworkConnection>(MaxConnections, Allocator.Persistent);
+        // Relay hosts run in this process and do not join their own allocation.
+        // Reserve team 0 so the first transport connection is the remote guest.
+        welcomedCount = hasLocalHost ? 1 : 0;
         isActive = true;
 
         NetUtility.SubscribeOnServer(OpCode.WELCOME, OnWelcomeOnServer);
@@ -71,6 +87,7 @@ public class Server : MonoBehaviour
             connections.Dispose();
             isActive = false;
             welcomedCount = 0;
+            assignedTeams.Clear();
         }
     }
 
@@ -138,6 +155,7 @@ public class Server : MonoBehaviour
                 else if (cmd == NetworkEvent.Type.Disconnect)
                 {
                     Debug.Log($"Client disconnected from server (slot {i})");
+                    assignedTeams.Remove(connections[i]);
                     connections[i] = default(NetworkConnection);
                     connectionDropped?.Invoke();
                 }
@@ -169,15 +187,8 @@ public class Server : MonoBehaviour
     // Convention defined in plan: team 0 = DuelIDs 0,1 ; team 1 = DuelIDs 2,3.
     private void OnWelcomeOnServer(NetMessage msg, NetworkConnection cnn)
     {
-        int team = -1;
-        for (int i = 0; i < connections.Length; i++)
-        {
-            if (connections[i] == cnn)
-            {
-                team = i;
-                break;
-            }
-        }
+        int team = assignedTeams.TryGetValue(cnn, out int existingTeam) ? existingTeam : welcomedCount;
+        assignedTeams[cnn] = team;
 
         NetWelcome reply = new NetWelcome { assignedTeam = team };
         SendToClient(cnn, reply);
@@ -188,6 +199,13 @@ public class Server : MonoBehaviour
         {
             Debug.Log($"All {RequiredPlayersForStart} players welcomed; broadcasting NetStartGame");
             Broadcast(new NetStartGame());
+            allPlayersWelcomed?.Invoke();
         }
+    }
+
+
+    public bool TryGetAssignedTeam(NetworkConnection connection, out int team)
+    {
+        return assignedTeams.TryGetValue(connection, out team);
     }
 }

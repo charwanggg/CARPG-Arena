@@ -12,6 +12,16 @@ public class Client : MonoBehaviour
     {
         Instance = this;
     }
+
+    public void ActivateAsSessionTransport()
+    {
+        Instance = this;
+        foreach (Client other in FindObjectsByType<Client>(FindObjectsSortMode.None))
+        {
+            if (other != this) other.enabled = false;
+        }
+        enabled = true;
+    }
     #endregion
 
     public NetworkDriver driver;

@@ -1,12 +1,11 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Scripts/CARPG.Runtime.asmdef.meta
 guid: 621d902cd83b7194c9e64088993df71b
-AssemblyDefinitionImporter:
-========
-guid: 91f2a8c7f74267f42a239905e5202c3a
-DefaultImporter:
->>>>>>>> origin/main:Assets/Scripts/Art Scripts/Indicators/AOEBuilderIndicator.cs.meta
+MonoImporter:
   externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
   userData: 
   assetBundleName: 
   assetBundleVariant: 

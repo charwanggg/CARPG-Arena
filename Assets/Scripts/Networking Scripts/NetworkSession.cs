@@ -8,6 +8,7 @@ using Unity.Services.Core;
 using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Gameplay-facing seam between DuelManager / Hero and the transport layer.
 // Owns IsHost, LocalTeam, IsLocalCharacter, and the OnMatchReady event.
@@ -17,6 +18,13 @@ using UnityEngine;
 //   team 1 = guest = DuelIDs 2,3
 public class NetworkSession : MonoBehaviour
 {
+    private const string ArenaSceneName = "Arena v0.6";
+    private const string LobbySceneName = "Networking stuff";
+    private NetSkillLoadout pendingSkillLoadout;
+    private List<SimpleAction> pendingHostActions;
+    private List<GhostState> pendingHostGhostStates;
+    private int pendingHostDuelID = -1;
+    private bool relayHostWithoutLoopback;
     public static NetworkSession Instance { get; private set; }
 
     public bool IsHost { get; private set; }
@@ -26,6 +34,7 @@ public class NetworkSession : MonoBehaviour
 
     public event System.Action OnMatchReady;
     public event System.Action OnDisconnected;
+    public event System.Action<int, int> OnReactionPrompt;
 
     [SerializeField] private Server server;
     [SerializeField] private Client client;
@@ -38,11 +47,24 @@ public class NetworkSession : MonoBehaviour
             return;
         }
         Instance = this;
+        if (server != null) server.ActivateAsSessionTransport();
+        if (client != null) client.ActivateAsSessionTransport();
+        PreserveTransport(server);
+        PreserveTransport(client);
         DontDestroyOnLoad(gameObject);
+    }
+
+    private static void PreserveTransport(Component transport)
+    {
+        if (transport == null) return;
+        DontDestroyOnLoad(transport.gameObject);
     }
 
     private void OnEnable()
     {
+        if (server != null) server.connectionDropped += HandleTransportDropped;
+        if (server != null) server.allPlayersWelcomed += HandleAllPlayersWelcomed;
+        if (client != null) client.connectionDropped += HandleTransportDropped;
         NetUtility.SubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
         NetUtility.SubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
         NetUtility.SubscribeOnClient(OpCode.TURN_LOCK, OnTurnLockOnClient);
@@ -54,10 +76,16 @@ public class NetworkSession : MonoBehaviour
         NetUtility.SubscribeOnClient(OpCode.BUFF_EVENT, OnBuffEventOnClient);
         NetUtility.SubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
         NetUtility.SubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
+        NetUtility.SubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
+        NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
+        NetUtility.SubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
     }
 
     private void OnDisable()
     {
+        if (server != null) server.connectionDropped -= HandleTransportDropped;
+        if (server != null) server.allPlayersWelcomed -= HandleAllPlayersWelcomed;
+        if (client != null) client.connectionDropped -= HandleTransportDropped;
         NetUtility.UnsubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.TURN_LOCK, OnTurnLockOnClient);
@@ -69,6 +97,9 @@ public class NetworkSession : MonoBehaviour
         NetUtility.UnsubscribeOnClient(OpCode.BUFF_EVENT, OnBuffEventOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
 
         UnhookHostBroadcasters();
     }
@@ -105,11 +136,18 @@ public class NetworkSession : MonoBehaviour
         IsHost = true;
         Allocation allocation = await RelayService.Instance.CreateAllocationAsync(2);
         string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-        var relayData = new RelayServerData(allocation, "dtls");
         if (server == null) server = Server.Instance;
         if (client == null) client = Client.Instance;
-        server.Init(0, relayData);
-        client.Init(string.Empty, 0, relayData);
+
+        var hostRelayData = new RelayServerData(allocation, "dtls");
+        server.Init(0, hostRelayData, hasLocalHost: true);
+
+        // A Relay allocation's host is already a participant. Joining the same
+        // allocation again with the host identity is rejected by Relay.
+        relayHostWithoutLoopback = true;
+        LocalTeam = 0;
+        IsConnected = true;
+        Debug.Log("NetworkSession: Relay host ready as local team 0");
         return joinCode;
     }
 
@@ -131,7 +169,26 @@ public class NetworkSession : MonoBehaviour
         LocalTeam = -1;
         IsConnected = false;
         MatchStarted = false;
+        relayHostWithoutLoopback = false;
         OnDisconnected?.Invoke();
+        ReturnToLobby();
+    }
+
+    private void HandleTransportDropped()
+    {
+        IsHost = false;
+        LocalTeam = -1;
+        IsConnected = false;
+        MatchStarted = false;
+        relayHostWithoutLoopback = false;
+        OnDisconnected?.Invoke();
+        ReturnToLobby();
+    }
+
+    private static void ReturnToLobby()
+    {
+        if (SceneManager.GetActiveScene().name != LobbySceneName)
+            SceneManager.LoadScene(LobbySceneName);
     }
 
     public bool IsLocalCharacter(int duelID)
@@ -157,6 +214,32 @@ public class NetworkSession : MonoBehaviour
     {
         MatchStarted = true;
         Debug.Log($"NetworkSession: match ready (LocalTeam={LocalTeam}, IsHost={IsHost})");
+        if (SceneManager.GetActiveScene().name != ArenaSceneName)
+        {
+            SceneManager.sceneLoaded += OnArenaSceneLoaded;
+            SceneManager.LoadScene(ArenaSceneName);
+            return;
+        }
+        FinishMatchStart();
+    }
+
+    private void HandleAllPlayersWelcomed()
+    {
+        // The remote guest receives NetStartGame through Relay. A Relay host has
+        // no loopback Client, so start its local scene from the server event.
+        if (IsHost && relayHostWithoutLoopback)
+            OnStartGameOnClient(new NetStartGame());
+    }
+
+    private void OnArenaSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name != ArenaSceneName) return;
+        SceneManager.sceneLoaded -= OnArenaSceneLoaded;
+        FinishMatchStart();
+    }
+
+    private void FinishMatchStart()
+    {
         OnMatchReady?.Invoke();
         // Defer authority+broadcaster hookup until DuelManager has spawned the four
         // Heroes. Match-ready fires before Start completes on guest in some orderings,
@@ -258,6 +341,33 @@ public class NetworkSession : MonoBehaviour
         Server.Instance.Broadcast(new NetStateHash { hash = hash });
     }
 
+    public void BroadcastReactionPrompt(int reactorDuelID, int timerMs)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetReactionPrompt { reactorDuelID = reactorDuelID, timerMs = timerMs });
+    }
+
+    private void OnReactionPromptOnClient(NetMessage nm)
+    {
+        if (IsHost) return;
+        var prompt = (NetReactionPrompt)nm;
+        if (!IsLocalCharacter(prompt.reactorDuelID)) return;
+        OnReactionPrompt?.Invoke(prompt.reactorDuelID, prompt.timerMs);
+        Debug.Log($"Reaction prompt for hero {prompt.reactorDuelID}: {prompt.timerMs}ms");
+    }
+
+    private void CacheSkillLoadoutOnClient(NetMessage nm)
+    {
+        if (!IsHost) pendingSkillLoadout = (NetSkillLoadout)nm;
+    }
+
+    public bool TryConsumePendingSkillLoadout(out NetSkillLoadout loadout)
+    {
+        loadout = pendingSkillLoadout;
+        pendingSkillLoadout = null;
+        return loadout != null;
+    }
+
     // Guest-side delta handlers.
 
     private Hero FindHero(int duelID)
@@ -317,19 +427,36 @@ public class NetworkSession : MonoBehaviour
 
     // ----------- Turn lock submission & handling -----------
 
-    public void SubmitTurnLock(List<SimpleAction> actions, int duelID)
+    public void SubmitTurnLock(List<SimpleAction> actions, List<GhostState> ghostStates, int duelID)
     {
         if (!IsConnected)
         {
             // Offline: direct call into DuelManager.
             if (DuelManager.Instance != null)
-                DuelManager.Instance.LockInTurn(actions, null, duelID);
+                DuelManager.Instance.LockInTurn(actions, ghostStates, duelID);
             return;
         }
 
-        // Networked (host or guest): both go through their own Client → Server (loopback for host).
-        // The server handler validates and re-broadcasts.
+        if (IsHost && relayHostWithoutLoopback)
+        {
+            var turn = new NetTurnLock
+            {
+                declaredCharID = duelID,
+                actions = ActionSerializer.ListToPayloads(actions)
+            };
+            Server.Instance?.Broadcast(turn);
+            DuelManager.Instance?.LockInTurn(actions, ghostStates, duelID);
+            return;
+        }
+
+        // LAN host and all guests go through Client → Server.
         if (Client.Instance == null) return;
+        if (IsHost)
+        {
+            pendingHostActions = actions;
+            pendingHostGhostStates = ghostStates;
+            pendingHostDuelID = duelID;
+        }
         Client.Instance.SendToServer(new NetTurnLock
         {
             declaredCharID = duelID,
@@ -348,6 +475,21 @@ public class NetworkSession : MonoBehaviour
 
         NetTurnLock tl = (NetTurnLock)nm;
 
+        if (!Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)
+            || TeamForDuelID(tl.declaredCharID) != senderTeam)
+        {
+            Debug.LogWarning($"Rejected turn submission for hero {tl.declaredCharID}: sender does not own that team");
+            return;
+        }
+        if (DuelManager.Instance == null
+            || DuelManager.Instance.CurrentState != DuelManager.State.Turn
+            || DuelManager.Instance.CurrentActiveCharacter == null
+            || (int)DuelManager.Instance.CurrentActiveCharacter.DuelID != tl.declaredCharID)
+        {
+            Debug.LogWarning($"Rejected out-of-phase turn submission for hero {tl.declaredCharID}");
+            return;
+        }
+
         // Re-broadcast to all clients (host's loopback + guest) so both ends see the commit.
         // Host's DuelManager will run LockInTurn from C_TURN_LOCK below — single code path.
         Server.Instance.Broadcast(tl);
@@ -362,14 +504,40 @@ public class NetworkSession : MonoBehaviour
         if (IsHost)
         {
             if (DuelManager.Instance == null) return;
-            var actions = ActionSerializer.ListFromPayloads(tl.actions);
-            DuelManager.Instance.LockInTurn(actions, null, tl.declaredCharID);
+            List<SimpleAction> actions;
+            List<GhostState> ghostStates = null;
+            if (pendingHostDuelID == tl.declaredCharID && pendingHostActions != null)
+            {
+                actions = pendingHostActions;
+                ghostStates = pendingHostGhostStates;
+                pendingHostActions = null;
+                pendingHostGhostStates = null;
+                pendingHostDuelID = -1;
+            }
+            else
+            {
+                actions = ActionSerializer.ListFromPayloads(tl.actions);
+            }
+            DuelManager.Instance.LockInTurn(actions, ghostStates, tl.declaredCharID);
         }
         else
         {
             // Guest: turn was committed by host. Phase 6/8 will react to this for UI updates.
             Debug.Log($"NetworkSession (guest): char {tl.declaredCharID} turn committed by host");
         }
+    }
+
+    public void BroadcastTurnAdvanced(int nextDuelID)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetTurnAdvanced { nextDuelID = nextDuelID });
+    }
+
+    private void OnTurnAdvancedOnClient(NetMessage nm)
+    {
+        if (IsHost || DuelManager.Instance == null) return;
+        var advanced = (NetTurnAdvanced)nm;
+        DuelManager.Instance.AdvanceMirroredTurn(advanced.nextDuelID);
     }
 
     // ----------- Reaction lock submission & handling -----------
@@ -379,6 +547,18 @@ public class NetworkSession : MonoBehaviour
         if (!IsConnected)
         {
             // Offline: caller should invoke Hero.DeclareReaction directly. Nothing to do here.
+            return;
+        }
+        if (IsHost && relayHostWithoutLoopback)
+        {
+            var reaction = new NetReactionLock
+            {
+                reactorDuelID = reactorDuelID,
+                reactionID = reactionID,
+                hitBitIndex = hitBitIndex,
+            };
+            Server.Instance?.Broadcast(reaction);
+            OnReactionLockOnClient(reaction);
             return;
         }
         if (Client.Instance == null) return;
@@ -393,7 +573,13 @@ public class NetworkSession : MonoBehaviour
     private void OnReactionLockOnServer(NetMessage nm, NetworkConnection cnn)
     {
         if (!IsHost || Server.Instance == null) return;
-        // Sanity check (Decision #7) skipped here for v1; trust the client.
+        NetReactionLock reaction = (NetReactionLock)nm;
+        if (!Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)
+            || TeamForDuelID(reaction.reactorDuelID) != senderTeam)
+        {
+            Debug.LogWarning($"Rejected reaction submission for hero {reaction.reactorDuelID}: sender does not own that team");
+            return;
+        }
         Server.Instance.Broadcast(nm);
     }
 

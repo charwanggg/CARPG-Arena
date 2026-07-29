@@ -40,3 +40,32 @@ public class NetReactionLock : NetMessage
     }
 
 }
+
+public class NetReactionPrompt : NetMessage
+{
+    public int reactorDuelID;
+    public int timerMs;
+
+    public NetReactionPrompt()
+    {
+        Code = OpCode.REACTION_PROMPT_V1;
+    }
+
+    public NetReactionPrompt(DataStreamReader reader) : this()
+    {
+        Deserialize(reader);
+    }
+
+    public override void Serialize(ref DataStreamWriter writer)
+    {
+        base.Serialize(ref writer);
+        writer.WriteInt(reactorDuelID);
+        writer.WriteInt(timerMs);
+    }
+
+    public override void Deserialize(DataStreamReader reader)
+    {
+        reactorDuelID = reader.ReadInt();
+        timerMs = reader.ReadInt();
+    }
+}

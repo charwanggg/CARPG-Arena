@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class NetworkLobbyUI : MonoBehaviour
 {
@@ -24,6 +25,8 @@ public class NetworkLobbyUI : MonoBehaviour
     [SerializeField] private GameObject onlinePanel;
     [SerializeField] private TMP_Text joinCodeDisplay;      // host: shows generated code
     [SerializeField] private TMP_InputField joinCodeInput;  // guest: enter code to join
+    [SerializeField] private Button onlineHostButton;
+    [SerializeField] private Button onlineConnectButton;
 
     [SerializeField] private RectTransform screenRoot;
     [SerializeField] private TMP_Text statusLabel;
@@ -43,8 +46,6 @@ public class NetworkLobbyUI : MonoBehaviour
 
     void Start()
     {
-        _isOnlineMode = PlayerPrefs.GetInt(OnlineModePrefKey, 0) == 1;
-
         if (portInput != null)
             portInput.text = PlayerPrefs.GetInt(PortPrefKey, DefaultPort).ToString();
         if (addressInput != null)
@@ -78,6 +79,7 @@ public class NetworkLobbyUI : MonoBehaviour
     private void HandleDisconnected()
     {
         if (screenRoot != null) screenRoot.gameObject.SetActive(true);
+        SetOnlineControlsInteractable(true);
         SetStatus(string.Empty);
     }
 
@@ -91,10 +93,44 @@ public class NetworkLobbyUI : MonoBehaviour
 
     private void RefreshModeUI()
     {
-        if (lanPanel != null) lanPanel.SetActive(!_isOnlineMode);
-        if (onlinePanel != null) onlinePanel.SetActive(_isOnlineMode);
+        // This lobby presents LAN and Online as separate sections. Keep both
+        // visible; their button handlers select the appropriate transport.
+        if (lanPanel != null) lanPanel.SetActive(true);
+        if (onlinePanel != null) onlinePanel.SetActive(true);
         if (joinCodeDisplay != null) joinCodeDisplay.text = string.Empty;
+        SetOnlineControlsInteractable(true);
         SetStatus(string.Empty);
+    }
+
+    private void SetOnlineControlsInteractable(bool interactable)
+    {
+        if (joinCodeInput != null) joinCodeInput.interactable = interactable;
+        if (onlineHostButton != null) onlineHostButton.interactable = interactable;
+        if (onlineConnectButton != null) onlineConnectButton.interactable = interactable;
+    }
+
+    public void OnHostOnlineButton()
+    {
+        _isOnlineMode = true;
+        OnHostButton();
+    }
+
+    public void OnConnectOnlineButton()
+    {
+        _isOnlineMode = true;
+        OnConnectButton();
+    }
+
+    public void OnHostLanButton()
+    {
+        _isOnlineMode = false;
+        OnHostButton();
+    }
+
+    public void OnConnectLanButton()
+    {
+        _isOnlineMode = false;
+        OnConnectButton();
     }
 
     public async void OnHostButton()
@@ -103,15 +139,17 @@ public class NetworkLobbyUI : MonoBehaviour
         if (_isOnlineMode)
         {
             SetStatus("Creating online game...");
+            SetOnlineControlsInteractable(false);
             try
             {
                 string code = await session.StartHostOnline();
                 if (joinCodeDisplay != null) joinCodeDisplay.text = "Join Code: " + code;
-                SetStatus(string.Empty);
+                SetStatus("Hosting game — waiting for opponent...");
                 Debug.Log($"OnHostButton (online) join code: {code}");
             }
             catch (System.Exception e)
             {
+                SetOnlineControlsInteractable(true);
                 SetStatus("Error: " + e.Message);
                 Debug.LogError("StartHostOnline failed: " + e);
             }

@@ -19,6 +19,8 @@ public enum OpCode : byte
     ANIMATION_TRIGGER = 14,
     TURN_ORDER = 15,
     OPPONENT_LEFT = 16,
+    REACTION_PROMPT_V1 = 17,
+    TURN_ADVANCED = 18,
 }
 
 public class NetMessage

@@ -6,6 +6,7 @@ using UnityEngine;
 
 public class DuelManager : MonoBehaviour
 {
+    private const float NetworkReactionTimeoutSeconds = 30f;
     private static DuelManager instance;
     public static DuelManager Instance
     {
@@ -93,7 +94,9 @@ public class DuelManager : MonoBehaviour
         for (int i = 0; i < 4; i++) {
             players[i] = Instantiate(heroPrefab);
             players[i].AssignDuelID(i);
-            players[i].AssignTeamID(i % 2);
+            // Network ownership uses contiguous DuelID pairs:
+            // host/team 0 = 0,1; guest/team 1 = 2,3.
+            players[i].AssignTeamID(i / 2);
             players[i].AssignHuskData(HuskDatas[i]);
             playerControllers[i] = players[i].GetComponentInChildren<PlayerController>();
         }
@@ -133,6 +136,12 @@ public class DuelManager : MonoBehaviour
 
         if (isNetworkedGuest)
         {
+            if (NetworkSession.Instance.TryConsumePendingSkillLoadout(out NetSkillLoadout cachedLoadout))
+            {
+                ApplyBroadcastLoadout(cachedLoadout);
+                CompleteMatchInit();
+                return;
+            }
             NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
             return;
         }
@@ -193,6 +202,7 @@ public class DuelManager : MonoBehaviour
     private void OnSkillLoadoutReceived(NetMessage nm)
     {
         NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
+        NetworkSession.Instance?.TryConsumePendingSkillLoadout(out _);
         NetSkillLoadout loadout = (NetSkillLoadout)nm;
         ApplyBroadcastLoadout(loadout);
         CompleteMatchInit();
@@ -256,6 +266,11 @@ public class DuelManager : MonoBehaviour
 
     void Update()
     {
+        // Character switching is an offline debug convenience. Never let it
+        // bypass network ownership and activate another player's controller.
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
+            return;
+
         for (int i = 0; i < PlayerArray().Length; i++)
         {
             if (Input.GetKeyUp(KeyCode.Alpha1 + i))
@@ -333,6 +348,10 @@ public class DuelManager : MonoBehaviour
                 {
                     ((Hero)kv.Key).PromptReaction(kv.Value, declaredActions);
                     currState = State.Reaction;
+                    if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+                    {
+                        NetworkSession.Instance.BroadcastReactionPrompt((int)((Hero)kv.Key).DuelID, (int)(NetworkReactionTimeoutSeconds * 1000));
+                    }
                 
                 }
                 else
@@ -350,6 +369,22 @@ public class DuelManager : MonoBehaviour
                 currState = State.Resolve;
                 StartCoroutine(ResolveActions());
             }
+            else if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+            {
+                StartCoroutine(NetworkReactionTimeout());
+            }
+        }
+    }
+
+    private IEnumerator NetworkReactionTimeout()
+    {
+        yield return new WaitForSecondsRealtime(NetworkReactionTimeoutSeconds);
+        if (currState != State.Reaction || heroesToReact == null) yield break;
+
+        foreach (Actor reactor in heroesToReact.Keys.ToList())
+        {
+            if (reactor is Hero hero) hero.EndReactionDeclaration();
+            LockInReaction(reactor);
         }
     }
     public void LockInReaction(Actor c)
@@ -607,6 +642,30 @@ public class DuelManager : MonoBehaviour
         else
         {
             StartNextTurn();
+            if (NetworkSession.Instance != null
+                && NetworkSession.Instance.IsHost
+                && NetworkSession.Instance.IsConnected
+                && activeChar != null)
+            {
+                NetworkSession.Instance.BroadcastTurnAdvanced((int)activeChar.DuelID);
+            }
+        }
+    }
+
+    public void AdvanceMirroredTurn(int expectedNextDuelID)
+    {
+        if (NetworkSession.Instance == null || NetworkSession.Instance.IsHost) return;
+        if (activeChar == null) return;
+
+        activeChar.EndTurn();
+        round.Requeue();
+        ExhaustQueue = new List<Actor>();
+        OnActionOrderChanged?.Invoke(null);
+        StartNextTurn();
+
+        if (activeChar == null || (int)activeChar.DuelID != expectedNextDuelID)
+        {
+            Debug.LogError($"Turn queue desync: host advanced to {expectedNextDuelID}, guest advanced to {(activeChar == null ? -1 : (int)activeChar.DuelID)}");
         }
     }
 
@@ -632,10 +691,22 @@ public class DuelManager : MonoBehaviour
     {
         OnTurnStarted?.Invoke(activeChar);
         yield return StartCoroutine(ResolveQueue(turnStartEventQueue));
+        ConfigureLocalTurnController();
         t.Execute();
         OnTurnPrompted?.Invoke(activeChar);
         currState = State.Turn; 
-    }  
+    }
+
+    private void ConfigureLocalTurnController()
+    {
+        for (int i = 0; i < playerControllers.Length; i++)
+        {
+            bool isActive = players[i] == activeChar;
+            if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
+                isActive &= NetworkSession.Instance.IsLocalCharacter((int)players[i].DuelID);
+            playerControllers[i].SetEnabledDebug(isActive);
+        }
+    }
     
     //==================================================
     // Round End

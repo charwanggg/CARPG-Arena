@@ -362,6 +362,9 @@ public class Hero : Actor
         {
             BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
         }
+        // Guest movement is applied from NetPositionDelta rather than running
+        // the host's resolve coroutine, so it must update the visual explicitly.
+        ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
     public enum Direction
     {
@@ -751,12 +754,13 @@ public class Hero : Actor
         {
             sentTurn.Add(a);
         }
+        List<GhostState> sentGhostStates = ghost.GetGhostStates();
         declaredTurn = new List<SimpleAction>();
         EndDeclaration(sentTurn);
         // Route through NetworkSession when networked. Offline call falls through to DuelManager directly.
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
         {
-            NetworkSession.Instance.SubmitTurnLock(sentTurn, (int)DuelID);
+            NetworkSession.Instance.SubmitTurnLock(sentTurn, sentGhostStates, (int)DuelID);
         }
         else
         {

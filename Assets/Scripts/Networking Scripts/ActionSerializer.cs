@@ -27,6 +27,28 @@ public static class ActionSerializer
                 p.path = m.path != null ? m.path.ToArray() : new Vector2Int[0];
                 return p;
             }
+            case SprintAction sprint:
+            {
+                ActionPayload p = ActionPayload.Empty(ActionKind.Sprint, actorID);
+                p.path = sprint.path != null ? sprint.path.ToArray() : new Vector2Int[0];
+                return p;
+            }
+            case JumpMoveAction jumpMove:
+            {
+                ActionPayload p = ActionPayload.Empty(ActionKind.JumpMove, actorID);
+                p.targetSpace = jumpMove.Destination;
+                return p;
+            }
+            case JumpSprintAction jumpSprint:
+            {
+                ActionPayload p = ActionPayload.Empty(ActionKind.JumpSprint, actorID);
+                p.targetSpace = jumpSprint.Destination;
+                return p;
+            }
+            case JumpAction:
+                return ActionPayload.Empty(ActionKind.Jump, actorID);
+            case SaveAction:
+                return ActionPayload.Empty(ActionKind.Save, actorID);
             case BasicAttack b:
             {
                 ActionPayload p = ActionPayload.Empty(ActionKind.BasicAttack, actorID);
@@ -63,6 +85,31 @@ public static class ActionSerializer
                 }
                 return m;
             }
+            case ActionKind.Sprint:
+            {
+                SprintAction sprint = new SprintAction(actor);
+                if (p.path != null)
+                {
+                    for (int i = 1; i < p.path.Length; i++) sprint.PathTo(p.path[i]);
+                }
+                return sprint;
+            }
+            case ActionKind.Jump:
+                return new JumpAction(actor);
+            case ActionKind.JumpMove:
+            {
+                JumpMoveAction jumpMove = new JumpMoveAction(actor);
+                jumpMove.TargetSpace(p.targetSpace);
+                return jumpMove;
+            }
+            case ActionKind.JumpSprint:
+            {
+                JumpSprintAction jumpSprint = new JumpSprintAction(actor);
+                jumpSprint.TargetSpace(p.targetSpace);
+                return jumpSprint;
+            }
+            case ActionKind.Save:
+                return new SaveAction(actor);
             case ActionKind.BasicAttack:
             {
                 if (p.weaponSlot < 0 || p.weaponSlot >= actor.Inventory.Length) return null;

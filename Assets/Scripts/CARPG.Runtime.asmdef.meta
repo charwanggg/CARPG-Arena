@@ -1,11 +1,6 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Scripts/CARPG.Runtime.asmdef.meta
 guid: 881e9a2e51c9fd643b137859f6917ca6
 AssemblyDefinitionImporter:
-========
-guid: 91f2a8c7f74267f42a239905e5202c3a
-DefaultImporter:
->>>>>>>> origin/main:Assets/Scripts/Art Scripts/Indicators/AOEBuilderIndicator.cs.meta
   externalObjects: {}
   userData: 
   assetBundleName: 

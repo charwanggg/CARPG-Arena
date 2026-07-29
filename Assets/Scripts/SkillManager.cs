@@ -27,14 +27,9 @@ public class SkillManager : MonoBehaviour
     // Apply a deterministic, host-decided skill list to a weapon. Used by guest in Phase 3.
     public void ApplySkillIDs(IWeapon w, IReadOnlyList<int> skillIDs)
     {
-        if (registry == null)
-        {
-            Debug.LogError("SkillManager.ApplySkillIDs: no SkillRegistry assigned");
-            return;
-        }
         for (int i = 0; i < skillIDs.Count; i++)
         {
-            GameObject prefab = registry.GetByID(skillIDs[i]);
+            GameObject prefab = GetSkillByStableID(skillIDs[i]);
             if (prefab == null) continue;
             GameObject g = Instantiate(prefab);
             w.AddSkill(g);
@@ -76,13 +71,32 @@ public class SkillManager : MonoBehaviour
         {
             GameObject g = Instantiate(shuffled[i]);
             w.AddSkill(g);
-            if (registry != null)
-            {
-                int id = registry.GetID(shuffled[i]);
-                if (id >= 0) ids.Add(id);
-            }
+            int id = GetStableSkillID(shuffled[i]);
+            if (id >= 0) ids.Add(id);
         }
         return ids;
+    }
+
+    private int GetStableSkillID(GameObject prefab)
+    {
+        if (registry != null) return registry.GetID(prefab);
+        int index = Melee_SkillGameObjects.IndexOf(prefab);
+        if (index >= 0) return index;
+        index = Ranged_SkillGameObjects.IndexOf(prefab);
+        if (index >= 0) return Melee_SkillGameObjects.Count + index;
+        index = Magic_SkillGameObjects.IndexOf(prefab);
+        return index < 0 ? -1 : Melee_SkillGameObjects.Count + Ranged_SkillGameObjects.Count + index;
+    }
+
+    private GameObject GetSkillByStableID(int id)
+    {
+        if (registry != null) return registry.GetByID(id);
+        if (id < 0) return null;
+        if (id < Melee_SkillGameObjects.Count) return Melee_SkillGameObjects[id];
+        id -= Melee_SkillGameObjects.Count;
+        if (id < Ranged_SkillGameObjects.Count) return Ranged_SkillGameObjects[id];
+        id -= Ranged_SkillGameObjects.Count;
+        return id < Magic_SkillGameObjects.Count ? Magic_SkillGameObjects[id] : null;
     }
 
     // Update is called once per frame

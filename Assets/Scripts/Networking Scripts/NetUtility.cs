@@ -33,6 +33,8 @@ public static class NetUtility
         Register(OpCode.BUFF_EVENT, r => new NetBuffEvent(r));
         Register(OpCode.STATE_HASH, r => new NetStateHash(r));
         Register(OpCode.ANIMATION_TRIGGER, r => new NetAnimationTrigger(r));
+        Register(OpCode.REACTION_PROMPT_V1, r => new NetReactionPrompt(r));
+        Register(OpCode.TURN_ADVANCED, r => new NetTurnAdvanced(r));
     }
 
     public static void Register(OpCode op, Func<DataStreamReader, NetMessage> factory)

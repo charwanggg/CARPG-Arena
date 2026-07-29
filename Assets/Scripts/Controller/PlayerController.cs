@@ -208,6 +208,16 @@ public class PlayerController : MonoBehaviour
     
     public void SetEnabledDebug(bool b)
     {
+        if (b
+            && NetworkSession.Instance != null
+            && NetworkSession.Instance.IsConnected
+            && (AssignedCharacter == null
+                || !AssignedCharacter.DuelID.HasValue
+                || !NetworkSession.Instance.IsLocalCharacter((int)AssignedCharacter.DuelID)))
+        {
+            b = false;
+        }
+
         SetEnabled(b);
         playerCanvas.GetComponent<Canvas>().enabled = b;
         PlayerCamera.gameObject.SetActive(b);
