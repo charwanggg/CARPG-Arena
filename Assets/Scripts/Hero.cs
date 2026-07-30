@@ -294,6 +294,9 @@ public class Hero : Actor
             FaceClosestEnemy();
         };
 
+        heroVFX.Initialize(this);
+        charAnimator.Initialize(this);
+
         this.GetComponentInChildren<TokenCircle>().Initialize(TeamID);
 
         declaredTurn = new List<SimpleAction>();
@@ -307,8 +310,11 @@ public class Hero : Actor
     {
         teamID = id;
     }
+    public HuskData HuskData => _huskData;
+    private HuskData _huskData;
     public void AssignHuskData(HuskData huskData)
     {
+        _huskData = huskData;
         _name = huskData.name;
         ModelRenderer.material = huskData.material;
         icon = huskData.Icon;
@@ -353,6 +359,9 @@ public class Hero : Actor
     {
         if (!BattleField.Instance.WithinBounds(boardLoc)) return;
         WritePosition(boardLoc);
+        // Guests do not run the authoritative movement coroutine, so network
+        // position deltas must update their visual separately from board state.
+        ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
 
     private void WritePosition(Vector2Int boardLoc)
@@ -366,9 +375,6 @@ public class Hero : Actor
         {
             BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
         }
-        // Guest movement is applied from NetPositionDelta rather than running
-        // the host's resolve coroutine, so it must update the visual explicitly.
-        ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
     public enum Direction
     {
@@ -511,7 +517,11 @@ public class Hero : Actor
 
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
         float getsHitStrength = Mathf.Clamp01(Mathf.InverseLerp(0.05f, 0.5f, percentMaxHPTaken));
-        charAnimator.PlayGetsHit(ObjectTransform, hit.DamageOrigin, getsHitStrength);
+        if (hit.Reaction == null)
+        {
+            charAnimator.PlayGetsHit(ObjectTransform, hit.DamageOrigin, getsHitStrength);
+        }
+        
         return finalDamage;
     }
     private bool deathEventQueued = false;

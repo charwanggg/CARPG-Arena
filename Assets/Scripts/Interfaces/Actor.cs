@@ -92,6 +92,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract event System.Action<List<SimpleAction>> OnDeclareTurn;
     public abstract event System.Action<List<Reaction>> OnDeclareReaction;
     public event System.Action<ITargetable> OnHit;
+    public event System.Action<IHitBit> OnHitFailed;
     public event System.Action<IHitBit> OnBeforeHit;
     public event System.Action<SimpleAction> OnBeforeAction;
     public event System.Action<SimpleAction> OnAfterAction;
@@ -111,6 +112,11 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public virtual void HandleOnHit(ITargetable target)
     {
         OnHit?.Invoke(target);
+    }
+
+    public virtual void HandleOnHitFailed(IHitBit hb)
+    {
+        OnHitFailed?.Invoke(hb);
     }
     public abstract Ghost ghost { get; protected set; }
     public abstract Sprite Icon { get; }

@@ -127,13 +127,16 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             
                 Destroy(bullet);
 
+                ActionUser.OnHit -= handler;
+
                 yield return new WaitForSeconds(0.5f);
             }
         }
 
+        private Action<ITargetable> handler;
         public override void ApplySpellChargeEffect()
         {
-            Action<ITargetable> handler = null;
+            handler = null;
             handler = (target) =>
             {
                 if (target is Actor a)

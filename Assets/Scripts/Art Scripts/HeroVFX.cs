@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -12,9 +13,11 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private MeshRenderer baseRenderer;
     [SerializeField] private ParticleSystem deathParticles;
     [SerializeField] private BlockVFX blockVFX;
+
     [Header("Parry")]
     [SerializeField] private VisualEffect parryVFX;
     [SerializeField] private GameObject parrySparks;
+
 
     public DashParticles dashParticles;
     public StunParticles stanceBreakParticles;
@@ -39,21 +42,30 @@ public class HeroVFX : MonoBehaviour
         // {
         //     PlayParryVFX();
         // }
+
+        
     }
 
-    public void PlayParryVFX(Actor assignedChar, Actor attacker)
+    private Hero AssignedCharacter;
+    public void Initialize(Hero h)
+    {
+        AssignedCharacter = h;
+    }
+
+
+    public void PlayParryVFX(Actor attacker)
     {
         GameObject sparks = Instantiate(parrySparks);
-        sparks.transform.position = assignedChar.GetProjectileSpawnPoint(attacker.ObjectTransform.position);
+        sparks.transform.position = AssignedCharacter.GetProjectileSpawnPoint(attacker.ObjectTransform.position);
         //sparks.transform.forward = attacker.ObjectTransform.position - assignedChar.ObjectTransform.position;
-        sparks.transform.rotation = Quaternion.LookRotation(assignedChar.ObjectTransform.position - attacker.ObjectTransform.position);
+        sparks.transform.rotation = Quaternion.LookRotation(AssignedCharacter.ObjectTransform.position - attacker.ObjectTransform.position);
         parryVFX.Play();
     }
-    public void PlayBlockVFX(Actor assignedChar, Actor attacker)
+    public void PlayBlockVFX(Actor attacker)
     {
         BlockVFX bvfx = Instantiate(blockVFX);
-        bvfx.transform.position = assignedChar.ObjectTransform.position + Vector3.up * 1.5f;
-        Vector3 face = attacker.ObjectTransform.position - assignedChar.ObjectTransform.position;
+        bvfx.transform.position = AssignedCharacter.ObjectTransform.position + Vector3.up * 1.5f;
+        Vector3 face = attacker.ObjectTransform.position - AssignedCharacter.ObjectTransform.position;
         bvfx.transform.forward = face;
         bvfx.Play();
     }

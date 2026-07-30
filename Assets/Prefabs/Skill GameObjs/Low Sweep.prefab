@@ -26,13 +26,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1123497991272136047}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0.7071068, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: -1.3999999, y: 1, z: 1.3999999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1214118135918093067}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 180}
 --- !u!2083052967 &5493731433079469004
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -54,7 +54,7 @@ VisualEffect:
       - m_Value: 10
         m_Name: Speed
         m_Overridden: 1
-      - m_Value: 0.7
+      - m_Value: 0.5
         m_Name: Lifetime
         m_Overridden: 1
       - m_Value: 6
@@ -72,10 +72,10 @@ VisualEffect:
       m_Array: []
     m_Vector4f:
       m_Array:
-      - m_Value: {x: 105.19517, y: 4.523215, z: 0, w: 1}
+      - m_Value: {x: 4.532565, y: 0.8546993, z: 0.4983448, w: 20}
         m_Name: Shadow Color
         m_Overridden: 1
-      - m_Value: {x: 41.681103, y: 0, z: 0.5116248, w: 1}
+      - m_Value: {x: 5.992157, y: 0.1837432, z: 0, w: 1}
         m_Name: Main Color
         m_Overridden: 1
     m_Uint:
@@ -99,10 +99,10 @@ VisualEffect:
             inWeight: 0
             outWeight: 0.3548086
           - serializedVersion: 3
-            time: 0.2
-            value: -0.05
+            time: 0.37142673
+            value: -0.04510193
             inSlope: 0.40168777
-            outSlope: 0.125
+            outSlope: 0.15129808
             tangentMode: 65
             weightedMode: 0
             inWeight: 0.2212885
@@ -110,7 +110,7 @@ VisualEffect:
           - serializedVersion: 3
             time: 1
             value: 0.05
-            inSlope: 0.125
+            inSlope: 0.15129808
             outSlope: -0.08898065
             tangentMode: 5
             weightedMode: 0
@@ -325,7 +325,7 @@ VisualEffect:
       - m_Value: 10
         m_Name: Speed
         m_Overridden: 1
-      - m_Value: 0.7
+      - m_Value: 0.5
         m_Name: Lifetime
         m_Overridden: 1
       - m_Value: 6
@@ -343,7 +343,7 @@ VisualEffect:
       m_Array: []
     m_Vector4f:
       m_Array:
-      - m_Value: {x: 0, y: 11.358225, z: 542.348, w: 1}
+      - m_Value: {x: 0.4825773, y: 0.52684003, z: 4.532565, w: 20}
         m_Name: Shadow Color
         m_Overridden: 1
       - m_Value: {x: 0, y: 0.11064392, z: 6.048619, w: 1}
@@ -370,10 +370,10 @@ VisualEffect:
             inWeight: 0
             outWeight: 0.3548086
           - serializedVersion: 3
-            time: 0.2
-            value: -0.05
+            time: 0.37142673
+            value: -0.04510193
             inSlope: 0.40168777
-            outSlope: 0.125
+            outSlope: 0.15129808
             tangentMode: 65
             weightedMode: 0
             inWeight: 0.2212885
@@ -381,7 +381,7 @@ VisualEffect:
           - serializedVersion: 3
             time: 1
             value: 0.05
-            inSlope: 0.125
+            inSlope: 0.15129808
             outSlope: -0.08898065
             tangentMode: 5
             weightedMode: 0

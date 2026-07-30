@@ -106,6 +106,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
                     if (Target is Actor c)
                     {
                         c.ReceiveHealing((int) heal);
+                        DuelManager.Instance.DamagePopUp(c, "+" + ((int) heal).ToString(), DamageNumberColor.Green);
                     }
                 }
                 skillObj.isUsedThisRound = true;

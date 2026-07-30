@@ -4,6 +4,10 @@ public class Terrain : MonoBehaviour, IBoardEntity
 {
     public Vector2Int BoardPosition { get; private set; }
     public Transform ObjectTransform => transform;
+    public Vector3 GetModelCenter()
+    {
+        return this.transform.position;
+    }
     public bool IsGhosted => false;
     public bool canMove => false;
     public bool IsObstacleTo(IBoardEntity entity)

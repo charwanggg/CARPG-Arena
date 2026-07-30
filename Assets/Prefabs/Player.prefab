@@ -1475,7 +1475,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.0002076191, y: 0.00072540424}
+  m_AnchoredPosition: {x: 0.0002076191, y: 0.00051270943}
   m_SizeDelta: {x: 0.00000005590846, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &8386027599386486753
@@ -9981,8 +9981,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Total Damage
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
-  m_sharedMaterial: {fileID: -439771696532668469, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: d3e6806541363ea41bf53c39b7106960, type: 2}
+  m_sharedMaterial: {fileID: 129440376216972812, guid: d3e6806541363ea41bf53c39b7106960, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -14840,12 +14840,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '78
-
-'
+  m_text: 54
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
-  m_sharedMaterial: {fileID: -439771696532668469, guid: 829c84d5b975d35429786de81f41c8aa, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 009604d9554ed7a4ab5c6471192801cb, type: 2}
+  m_sharedMaterial: {fileID: 3551775445183788087, guid: 009604d9554ed7a4ab5c6471192801cb, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

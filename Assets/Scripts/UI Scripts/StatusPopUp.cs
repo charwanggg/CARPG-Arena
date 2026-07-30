@@ -40,6 +40,17 @@ public class StatusPopUp : MonoBehaviour
         BaseInit();        
         text.text = b.Name;        
     }
+    
+    public void InitializeBuff(Actor a, string s, PlayerCanvas pCanvas)
+    {
+        playerCanvas = pCanvas;
+        origin = playerCanvas.WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 0.5f);
+
+        BaseInit();        
+        text.text = s;   
+    }
+
+
 
     void Update()
     {

@@ -63,7 +63,7 @@ Material:
     - _QueueControl: 0
     - _QueueOffset: 0
     m_Colors:
-    - _Color_1: {r: 147.03337, g: 0, b: 0, a: 0}
+    - _Color_1: {r: 5.2164755, g: 0.06877674, b: 0.021090124, a: 1}
     - _Color_2: {r: 13.928809, g: 0, b: 0.26192498, a: 0}
     - _DissolveSpeed: {r: -0.5, g: 0, b: 0, a: 0}
     - _TrailVelocity: {r: -1, g: 0, b: 0, a: 0}

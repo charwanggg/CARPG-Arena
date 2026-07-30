@@ -60,7 +60,9 @@ public class DuelManager : MonoBehaviour
 
     //Pop Up Events
     public event System.Action<Actor, int> OnCharacterTakeDamage; //character, damage taken
+    public event System.Action<ITargetable, string, DamageNumberColor> OnCharacterSpecialDamagePopUp;
     public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
+    public event System.Action<Actor, string> OnCharacterSpecialStatus;
     public event System.Action<Actor, int> OnCharacterActionCountAffected;
     public event System.Action<Actor> OnCharacterStanceBreak;
     public event System.Action<int> OnDeclareWin;
@@ -443,8 +445,13 @@ public class DuelManager : MonoBehaviour
             else
             {
             }
+
+            if (curr is SimpleAction sa2)
+            {
+                sa2.ActionUser.HandleAfterAction(sa2);
+            }
         }
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(0.5f);
         OnResolutionEnded?.Invoke(activeChar);
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
@@ -719,11 +726,34 @@ public class DuelManager : MonoBehaviour
 
     private void ConfigureLocalTurnController()
     {
+        CameraWrapper outgoingCamera = null;
+        for (int i = 0; i < playerControllers.Length; i++)
+        {
+            CameraWrapper candidate = playerControllers[i].PlayerCamera;
+            if (candidate != null && candidate.gameObject.activeSelf)
+            {
+                outgoingCamera = candidate;
+                break;
+            }
+        }
+
         for (int i = 0; i < playerControllers.Length; i++)
         {
             bool isActive = players[i] == activeChar;
             if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
                 isActive &= NetworkSession.Instance.IsLocalCharacter((int)players[i].DuelID);
+
+            CameraWrapper incomingCamera = playerControllers[i].PlayerCamera;
+            if (isActive
+                && outgoingCamera != null
+                && incomingCamera != null
+                && incomingCamera != outgoingCamera)
+            {
+                incomingCamera.transform.SetPositionAndRotation(
+                    outgoingCamera.transform.position,
+                    outgoingCamera.transform.rotation);
+            }
+
             playerControllers[i].SetEnabledDebug(isActive);
         }
     }
@@ -829,11 +859,23 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Duel manager Damage called");
         OnCharacterTakeDamage?.Invoke(character, damage);
+        //OnCharacterDamagePopUp?.Invoke(character, damage.ToString(), damage);
+    }
+
+    public void DamagePopUp(ITargetable targetable, string text, DamageNumberColor col = DamageNumberColor.Red)
+    {
+        OnCharacterSpecialDamagePopUp?.Invoke(targetable, text, col);
     }
     public void CharacterReceivesStatus(Actor character, Buff status)
     {
         Debug.Log("Duel manager Recieve Status called");
         OnCharacterReceiveStatus?.Invoke(character, status);
+    }
+
+    public void CharacterSpecialStatus(Actor character, string status)
+    {
+        Debug.Log("Duel manager Recieve Status called");
+        OnCharacterSpecialStatus?.Invoke(character, status);
     }
 
     // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and

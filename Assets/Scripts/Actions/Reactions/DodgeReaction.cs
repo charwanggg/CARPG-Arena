@@ -2,12 +2,13 @@ using System;
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.UIElements;
 
 
 public class DodgeReaction : Reaction, IHandlesInput, Movement
 {
     public override GameObject Token => TokenManager.Instance.DodgeToken;
-    private MoveAction dodgeMove;
+    private DodgeMove dodgeMove;
     public int spacesLeft => dodgeMove.spacesLeft;
     public Vector2Int Destination => dodgeMove.Destination;
     public List<Vector2Int> path => dodgeMove.path;
@@ -21,22 +22,22 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
         ReactionType = FocusType.Dodge;
         Reactor = p;
         
-        dodgeMove = new MoveAction(p);
+        dodgeMove = new DodgeMove(p);
         moveQueued = false;
     }
-
+    private int currReact = 0;
     public override IEnumerator ReactionResolveCoroutine
     {
         get
         {
+            
             Reactor.HandleOnDodge();
-            int r = UnityEngine.Random.Range(0, 1);
-            if (r == 0)
-                Reactor.PlayAnimationTrigger("DodgeL");
-            else
-                Reactor.PlayAnimationTrigger("DodgeR");
+            Actor attacker = AffectedHitBits[currReact].ActionUser;
+            currReact++;
+            Reactor.CharAnimator.PlayDodge(attacker);
+            DuelManager.Instance.CharacterSpecialStatus(Reactor, "Dodge");
             if (!moveQueued) { DuelManager.Instance.InsertActionEnd(dodgeMove); moveQueued = true; }
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+            //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             yield return null;
         }
     }
@@ -100,6 +101,80 @@ public class DodgeMoveInput : MovementInput
             
         }
         currSpace = null;
+    }
+}
+
+public class DodgeMove : MoveAction
+{
+    public DodgeMove(Actor a) : base(a)
+    {
+        
+    }
+
+    public override IEnumerator ResolveCoroutine
+    {
+        get
+        {
+            //ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
+            yield return new WaitForSeconds(0.25f);
+            ActionUser.CharAnimator.SetAfterimages(true, 0.07f);
+        
+            //total time is 1s
+
+            float tperBit = 0.75f / Bits.Count;
+
+            float elapsed = 0f;
+            float duration = 0.8f;
+            
+            float nextT = tperBit;
+            int currBitInd = 0;
+            MoveBit currBit = (MoveBit) Bits[currBitInd];;
+            bool resolveNextIter = true;
+
+            Vector3 start = ActionUser.ObjectTransform.position;
+            Vector3 end = ActionUser.ObjectTransform.position;
+
+            while (elapsed < duration)
+            {
+                if (resolveNextIter)
+                {
+                    resolveNextIter = false;
+                    string info;
+                    currBit.Resolve(out info);
+                    if (info == "fail")
+                    {
+                        //ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
+                        break;
+                    }
+                    start = ActionUser.ObjectTransform.position;
+                    end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
+                }
+                float t = elapsed / duration;
+                float smoothT = 1f - (1f - t) * (1f - t);
+
+                float movementT = (smoothT - nextT + tperBit) / tperBit;
+
+                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
+
+                if (smoothT > nextT)
+                {
+                    currBitInd++;
+                    Debug.Log("currBitInd " + currBitInd);
+                    if (currBitInd >= Bits.Count)
+                    {
+                        break;
+                    }
+                    currBit = (MoveBit) Bits[currBitInd];
+                    nextT += tperBit;
+                    resolveNextIter = true;
+                }
+                elapsed += Time.deltaTime;
+                yield return null;
+            } 
+            yield return new WaitForSeconds(0.2f);
+            ActionUser.CharAnimator.SetAfterimages(false);
+        }
+        
     }
 }
 

@@ -386,9 +386,9 @@ public class CameraWrapper : MonoBehaviour
         }
         foreach (IActionBit bit in action.Bits)
         {
-            if (bit is SingleTargetHit st)
+            if (bit is SingleTargetHit sth)
             {
-                locations.Add(st.Target.ObjectTransform.position);
+                locations.Add(sth.Target.ObjectTransform.position);
             }
             if (bit is AOEHit aoe)
             {
@@ -397,6 +397,11 @@ public class CameraWrapper : MonoBehaviour
                     locations.Add(BattleField.Instance.BoardToWorldSpace(v));
                 }
             }
+        }
+
+        if (action.Bits.Count == 0 && action is SingleTarget st)
+        {
+            locations.Add(BattleField.Instance.BoardToWorldSpace(st.Target.BoardPosition));
         }
         return locations;
     }

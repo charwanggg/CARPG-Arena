@@ -34,6 +34,20 @@ public class CharacterAnimator : MonoBehaviour
     [SerializeField] private AnimationClip GetsHitLeft;
     [SerializeField] private AnimationClip GetsHitRight;
 
+    [Header("Dodge")]
+    [SerializeField] private AnimationCurve dodgeCurve;
+    [SerializeField] private AnimationCurve returnCurve;
+
+
+    [Header("Afterimages")]
+    [SerializeField] private Afterimage afterimage;
+    private float afterImageInterval;
+    [SerializeField] private float afterImageDistance = 0.5f;
+    private bool isProducingAfterImages;
+    private Vector3 lastAfterImagePosition;
+    private float lastAfterImageTime;
+
+
     private AnimationClipPlayable _getsHitFrontPlayable;
     private AnimationClipPlayable _getsHitBackPlayable;
     private AnimationClipPlayable _getsHitLeftPlayable;
@@ -90,11 +104,17 @@ public class CharacterAnimator : MonoBehaviour
         _graph.Play();
     }
 
-    private int currID;
+    private Hero AssignedCharacter;
+    public void Initialize(Hero h)
+    {
+        AssignedCharacter = h;
+    }
 
     void Start()
     {
     }
+
+
 
     void Update()
     {
@@ -103,6 +123,21 @@ public class CharacterAnimator : MonoBehaviour
             if (_currentClipPlayable.GetTime() >= _currentClipPlayable.GetDuration())
             {
                 StopCurrentClip();
+            }
+        }
+
+        if (isProducingAfterImages)
+        {
+            if (Time.time > lastAfterImageTime + afterImageInterval)
+            {
+                if ((shifter.position - lastAfterImagePosition).sqrMagnitude > afterImageDistance)
+                {
+                    Afterimage af = Instantiate(afterimage);
+                    af.SetHero(AssignedCharacter);
+                    af.transform.position = shifter.position;  
+                    af.transform.rotation = Quaternion.LookRotation(AssignedCharacter.ObjectTransform.forward);
+                    lastAfterImageTime = Time.time;
+                }
             }
         }
     }
@@ -128,6 +163,92 @@ public class CharacterAnimator : MonoBehaviour
             var clip = PickClip(anim, weapon);
             PlayAnim(clip);
         }
+    }
+
+    private Transform dodgeParent;
+    private Coroutine _dodgeRoutine;
+
+    public void PlayDodge(Actor attacker)
+    {
+        if (!AssignedCharacter || !AssignedCharacter.ObjectTransform || !shifter || !BattleField.Instance)
+            return;
+
+        if (_dodgeRoutine != null)
+        {
+            isProducingAfterImages = false;
+            StopCoroutine(_dodgeRoutine);
+        }
+
+        dodgeParent = AssignedCharacter.ObjectTransform;
+        Vector3[] dodgePositions =
+            BattleField.Instance.GetDodgePositions(AssignedCharacter.BoardPosition, attacker.BoardPosition);
+        int positionIndex = Random.Range(0, dodgePositions.Length);
+        float proximity = Mathf.Max(0.01f, BattleField.Instance.meter * 0.05f);
+        
+        Vector3 newPosition = dodgePositions[positionIndex];
+        while ((shifter.position - newPosition).sqrMagnitude
+            <= proximity * proximity
+            )
+        {
+            newPosition = dodgePositions[Random.Range(0, dodgePositions.Length)];
+        }
+
+        _dodgeRoutine =
+            StartCoroutine(DodgeToPosition(newPosition));
+    }
+
+    private IEnumerator DodgeToPosition(Vector3 dodgePosition)
+    {
+        SetAfterimages(true, 0.03f);
+        lastAfterImagePosition = shifter.position;
+        lastAfterImageTime = Time.time;
+
+        const float dodgeDuration = 0.1f;
+        const float holdDuration = 0.1f;
+        const float returnDuration = 1f;
+
+        Vector3 dodgeStart = shifter.position;
+        float time = 0f;
+
+        while (time < dodgeDuration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / dodgeDuration);
+            float curvedT = dodgeCurve.Evaluate(t);
+            shifter.position =
+                Vector3.LerpUnclamped(dodgeStart, dodgePosition, curvedT);
+            yield return null;
+        }
+
+        SetAfterimages(false);
+        shifter.position = dodgePosition;
+        yield return new WaitForSeconds(holdDuration);
+
+        Vector3 returnStart = shifter.position;
+        time = 0f;
+
+        while (time < returnDuration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / returnDuration);
+            float curvedT = returnCurve.Evaluate(t);
+            shifter.position = Vector3.LerpUnclamped(
+                returnStart,
+                dodgeParent.position,
+                curvedT);
+            yield return null;
+        }
+
+        shifter.position = dodgeParent.position;
+        _dodgeRoutine = null;
+
+        
+    }
+
+    public void SetAfterimages(bool on, float timeInterval = 0.05f)
+    {
+        isProducingAfterImages = on;
+        afterImageInterval = timeInterval;
     }
 
     public void PlayGetsHit(Transform objectTransform, Vector3 attackerPosition, float percentStrength)
