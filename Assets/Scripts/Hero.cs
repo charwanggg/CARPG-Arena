@@ -113,11 +113,11 @@ public class Hero : Actor
     {
         get
         {
-            foreach (Buff b in Buffs)
-            {
-                if (b.isType(BuffType.Dazed))
-                    return false;
-            }
+            // foreach (Buff b in Buffs)
+            // {
+            //     if (b.isType(BuffType.Dazed))
+            //         return false;
+            // }
             return true;
         }
     }
@@ -557,6 +557,11 @@ public class Hero : Actor
         if (Poise <= 0 && !IsStanceBroken)
         {
             IsStanceBroken = true;
+            heroVFX.PlayStanceBreakVFX();
+            charAnimator.NextHitNoShake();
+            DuelManager.Instance.TimePulse(0.4f, 0.6f, 0.1f);
+            DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
+            DuelManager.Instance.AddFillerTime(1f);
             DuelManager.Instance.QueueTurnEvent(new HeroStanceBreak(this).ResolveCoroutine);
         }
         return postMit;
@@ -570,7 +575,20 @@ public class Hero : Actor
     {
         if (IsDead || deathEventQueued) return;
         deathEventQueued = true;
-        DuelManager.Instance.AddEventQueue(new HeroDeath(this));
+
+        DuelManager duelManager = DuelManager.Instance;
+        int deathIndex = duelManager.CurrResolveIndex + 1;
+
+        for (int i = duelManager.CurrResolveIndex; i < duelManager.CurrentQueue.Count; i++)
+        {
+            if (duelManager.CurrentQueue[i] is SimpleAction action &&
+                action.Bits.Any(bit => bit is SingleTargetHit hit && ReferenceEquals(hit.Target, this)))
+            {
+                deathIndex = i + 1;
+            }
+        }
+
+        duelManager.InsertActionAt(new HeroDeath(this), deathIndex);
     }
 
     public void Die()
@@ -1061,7 +1079,8 @@ public class Hero : Actor
         public IEnumerator ResolveCoroutine
         {
             get {
-                hero.VFXController.stanceBreakParticles.PlayFor(5f);
+                hero.VFXController.StunnedParticles.gameObject.SetActive(true);
+                yield return new WaitForSeconds(0.75f);
                 hero.ChangeActionCount(-1 * hero.ActionCount);
                 DuelManager.Instance.ExhaustPlayerImmediate(hero);
                 
@@ -1083,6 +1102,7 @@ public class Hero : Actor
         public IEnumerator ResolveCoroutine
         {
             get {
+                hero.VFXController.StunnedParticles.gameObject.SetActive(true);
                 hero.RestorePoise(hero.MaxPoise);
                 yield return new WaitForSeconds(1f);
             }   
@@ -1100,6 +1120,8 @@ public class Hero : Actor
         public IEnumerator ResolveCoroutine
         {
             get {
+                yield return new WaitForSeconds(0.75f);
+                hero.CharAnimator.PlayDeath();
                 hero.VFXController.Dissolve(2f);
                 hero.RemoveAllBuffs();
                 yield return new WaitForSeconds(2f);

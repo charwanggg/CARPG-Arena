@@ -103,15 +103,25 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
         
         pc.im.HideAll();
         GhostIndicator ghostbefore =  (GhostIndicator) pc.im.GetIndicatorOfType("BeforeGhost", IndicatorType.Ghost);
+        
+        ghostbefore.GhostObj.SetMaterial(GhostColors.Red);
         ghostbefore.MoveIndicator(before.BoardPosition);
-        Debug.Log("Ghost Before" + before);
         ghostbefore.Show();
+        ghostbefore.GhostObj.SetActor(before.Actor);
+
+        // Debug.Log("Ghost Before" + before);
+        
         if (before.BoardPosition != after.BoardPosition)
         {
             locations.Add(BattleField.Instance.BoardToWorldSpace(after.BoardPosition));
             GhostIndicator ghostafter = (GhostIndicator) pc.im.GetIndicatorOfType("AfterGhost", IndicatorType.Ghost);
+            
+            ghostafter.GhostObj.SetMaterial(GhostColors.Red);
             ghostafter.MoveIndicator(after.BoardPosition);
             ghostafter.Show();
+            ghostafter.GhostObj.SetActor(after.Actor);
+
+            
             if (action is Movement m)
             {
                 ArrowIndicator arrow = (ArrowIndicator) pc.im.GetIndicatorOfType("Arrow", IndicatorType.Arrow);

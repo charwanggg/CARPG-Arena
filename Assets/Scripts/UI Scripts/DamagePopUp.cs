@@ -57,7 +57,7 @@ public class DamagePopUp : MonoBehaviour
             selectedText.color = new Color(selectedText.color.r, selectedText.color.g, selectedText.color.b, opacityCurve.Evaluate(time / duration));
             rt.localScale = Vector3.one * scaleCurve.Evaluate(time / duration) * scaleMult;
             rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / duration) * yMult);
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             if (time > duration)
             {   
                 Destroy(this.gameObject);

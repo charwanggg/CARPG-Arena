@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 
 public class GhostIndicator : Indicator
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public GhostObject GhostObj;
     void Start()
     {
         

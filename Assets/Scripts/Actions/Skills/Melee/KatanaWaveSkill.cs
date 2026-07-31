@@ -7,37 +7,31 @@ using UnityEngine;
 public class KatanaWaveSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
+    [SerializeField] public AnimationClip empoweredClip;
     [SerializeField] public GameObject defaultWave;
     [SerializeField] public GameObject empoweredWave;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Katana Wave";
     private bool subscribed;
+    public int Stacks => stacks;
     private int stacks;
     public void Awake()
     {
         subscribed = false;
     }
 
+    public void AddStack()
+    {
+        stacks++;
+    }
 
+    public void ClearStacks()
+    {
+        stacks = 0;
+    }
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
         return new KatanaWave(weapon, this);
-    }
-
-    private void OnOwnerAddAction(SimpleAction action)
-    {
-        if (action is KatanaWave kw && kw.IsFromSkill(this))
-        {
-            
-        }
-    }
-
-    private void OnOwnerRemoveAction(SimpleAction action)
-    {
-        if (action is KatanaWave kw && kw.IsFromSkill(this))
-        {
-            
-        }
     }
 
     private class KatanaWave : WeaponAction, SingleTarget
@@ -80,15 +74,6 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
                     CreateBits();
                 }
 
-                IHitBit hb = new SingleTargetHit()
-                {
-                    ActionUser = ActionUser,
-                    Damage = damage,
-                    Weapon = Weapon,
-                    Range = TargetRange,
-                    Target = this.Target,
-                };
-
                 return _bits;
             }
         }
@@ -96,7 +81,15 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            // Add hit, move, heal, status, or other action bits here.
+            IHitBit hb = new SingleTargetHit()
+            {
+                ActionUser = ActionUser,
+                Damage = damage,
+                Weapon = Weapon,
+                Range = TargetRange,
+                Target = this.Target,
+            };
+            _bits.Add(hb);
         }
 
         internal KatanaWave(IWeapon weapon, KatanaWaveSkill skill)
@@ -111,20 +104,28 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
+                bool isEmpowered = false;
+                if (skillObj.Stacks == 2)
+                {
+                    isEmpowered = true;
+                    skillObj.ClearStacks();
+                    ((IHitBit) Bits[0]).Damage = 0.8f * Weapon.ATK;
+                } 
+                else
+                {
+                    skillObj.AddStack();
+                }
+                
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.CharAnimator.PlayAnim(isEmpowered ? skillObj.empoweredClip : skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSeconds(isEmpowered ? 0.75f : 0.3f);
 
-                GameObject bullet = Instantiate(skillObj.defaultWave);
-
-                float bulletSpeed = 30f;
-
-                SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
+                GameObject bullet = Instantiate(isEmpowered ? skillObj.empoweredWave : skillObj.defaultWave);
                 Transform t = Target.ObjectTransform;
 
-                Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+                Vector3 start = ActionUser.GetModelCenter();
                 Vector3 end = t.position;
                 end.y = start.y;
 
@@ -132,29 +133,40 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
 
                 Vector3 direction = (end - start).normalized;
                 bullet.transform.forward = direction;
-                
-                float distance = Vector3.Distance(start, end);
-                float traveled = 0f;
 
-                while (traveled < distance)
+                // yield return new WaitForSeconds(0.1f);
+
+                float travelDuration = isEmpowered ? 0.2f : 0.3f;
+                float elapsed = 0f;
+
+                while (elapsed < travelDuration)
                 {
-                    float step = bulletSpeed * Time.deltaTime;
-                    bullet.transform.position += direction * step;
-                    traveled += step;
+                    elapsed += Time.deltaTime;
+                    float progress = Mathf.Clamp01(elapsed / travelDuration);
+                    bullet.transform.position = Vector3.Lerp(start, end, progress);
 
                     yield return null;
                 }
                 bullet.transform.position = end;
 
+                SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
                 string info;
                 hb.Resolve(out info);
                 if (info == "hit")
                 {
                     Weapon.TriggerHitVFX(hb.Target.GetModelCenter());
+                    if (isEmpowered)
+                    {
+                        if (Target is Actor a)
+                        {
+                            a.ReceiveBuff(new Crippled());
+                        }
+                    }
                 }
-                Destroy(bullet);
-
+                yield return new WaitForSeconds(0.1f);
                 
+
+                yield return new WaitForSeconds(0.2f);
             }
         }
 

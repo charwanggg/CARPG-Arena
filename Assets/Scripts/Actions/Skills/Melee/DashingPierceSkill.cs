@@ -154,7 +154,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                         yield break;
                     }
 
-                    float duration = 0.05f;
+                    float duration = 0.04f;
                     float elapsed = 0f;
                     while (elapsed < duration)
                     {

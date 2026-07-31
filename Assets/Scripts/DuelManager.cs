@@ -79,6 +79,7 @@ public class DuelManager : MonoBehaviour
     private List<SimpleAction> declaredActions;
     public IReadOnlyList<GhostState> DeclaredACtionGhostStates => _declaredActionGhostStates;
     private List<GhostState> _declaredActionGhostStates;
+    public IReadOnlyList<IResolvable> CurrentQueue => resolveQueue;
     private List<IResolvable> resolveQueue;
     private List<IResolvable> eventQueue {get; set;}
     private List<IResolvable> turnStartEventQueue = new List<IResolvable>();
@@ -405,6 +406,7 @@ public class DuelManager : MonoBehaviour
             Debug.Log(react.Key.Name);
         }
     }
+    public int CurrResolveIndex => currIndex;
     private int currIndex;
     IEnumerator ResolveActions()
     {
@@ -450,9 +452,17 @@ public class DuelManager : MonoBehaviour
             {
                 sa2.ActionUser.HandleAfterAction(sa2);
             }
+            
+            if (fillerTime != 0)
+            {
+                yield return new WaitForSeconds(fillerTime);
+                fillerTime = 0;
+            }
         }
-        yield return new WaitForSeconds(0.5f);
+
         OnResolutionEnded?.Invoke(activeChar);
+        yield return new WaitForSeconds(0.5f);
+        
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
         // in its NetStateHash handler. Mismatch is logged loudly but is not fatal.
@@ -502,6 +512,17 @@ public class DuelManager : MonoBehaviour
         if (currState == State.Resolve)
         {
             resolveQueue.Insert(currIndex + 1, a);
+        }
+        else
+        {
+            Debug.Log("CANNOT INSERT NOW");
+        }
+    }
+    public void InsertActionAt(IResolvable a, int index)
+    {
+        if (currState == State.Resolve)
+        {
+            resolveQueue.Insert(index, a);
         }
         else
         {
@@ -559,6 +580,11 @@ public class DuelManager : MonoBehaviour
         Debug.Log(c.Name + " has exhausted");
         ExhaustQueue.Add(c);
     }
+    private float fillerTime;
+    public void AddFillerTime(float t)
+    {
+        fillerTime = t;
+    }
 
     public void ExhaustPlayerImmediate(Actor c)
     {
@@ -597,19 +623,19 @@ public class DuelManager : MonoBehaviour
     }
 
     private Coroutine TimePulseCor;
-    public void TimePulse(float startUp = 0.2f, float dur = 0.5f)
+    public void TimePulse(float effect = 0.05f, float dur = 0.5f, float startUp = 0.0f)
     {
         if (TimePulseCor != null)
         {
             StopCoroutine(TimePulseCor);
         }
-        TimePulseCor = StartCoroutine(TimePulseCoroutine(startUp, dur));
+        TimePulseCor = StartCoroutine(TimePulseCoroutine(effect, dur, startUp));
     }
 
-    private IEnumerator TimePulseCoroutine(float startUp, float dur) {
+    private IEnumerator TimePulseCoroutine(float effect, float dur, float startUp) {
 
         yield return new WaitForSeconds(startUp);
-        Time.timeScale = 0.05f;
+        Time.timeScale = effect;
         yield return new WaitForSecondsRealtime(dur);
         Time.timeScale = 1f;
         TimePulseCor = null;

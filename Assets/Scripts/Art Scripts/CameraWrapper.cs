@@ -351,12 +351,12 @@ public class CameraWrapper : MonoBehaviour
         }
         if (r is EventOnActor ct)
         {
-            PointAndZoom(BattleField.Instance.BoardToWorldSpace(ct.ActionUser.BoardPosition));
-            return;
+            locations.Add(BattleField.Instance.BoardToWorldSpace(ct.ActionUser.BoardPosition));
         }
 
-        if (!lastCriticalLocations.SetEquals(locations))
+        if (!lastCriticalLocations.SetEquals(locations) || Time.time > lastCameraChange + 3f)
         {
+            lastCameraChange = Time.time;
             lastCriticalLocations = new HashSet<Vector3>(locations);
             FocusCamera2(locations);
         }

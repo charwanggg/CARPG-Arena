@@ -3,6 +3,7 @@ using UnityEngine.Playables;
 using UnityEngine.Animations;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 
 public class CharacterAnimator : MonoBehaviour
 {
@@ -29,6 +30,8 @@ public class CharacterAnimator : MonoBehaviour
     [Header("Gets Hit")]
     [SerializeField] private Transform shifter;
     [SerializeField] private float getsHitShakeStrength = 0.05f;
+    [SerializeField] private float getsHitShakeFrequency = 7f;
+    [SerializeField] private float getsHitShakeDamping = 7f;
     [SerializeField] private AnimationClip GetsHitFront;
     [SerializeField] private AnimationClip GetsHitBack;
     [SerializeField] private AnimationClip GetsHitLeft;
@@ -47,12 +50,16 @@ public class CharacterAnimator : MonoBehaviour
     private Vector3 lastAfterImagePosition;
     private float lastAfterImageTime;
 
+    [Header("Death")]
+    [SerializeField] private Rigidbody rb;
+    [SerializeField] private float deathForce;
 
     private AnimationClipPlayable _getsHitFrontPlayable;
     private AnimationClipPlayable _getsHitBackPlayable;
     private AnimationClipPlayable _getsHitLeftPlayable;
     private AnimationClipPlayable _getsHitRightPlayable;
     private Coroutine _getsHitRoutine;
+    private bool nextHitStanceBreak;
     private Vector3 _shifterRestLocalPosition;
     private bool _hasShifterRestLocalPosition;
 
@@ -165,14 +172,30 @@ public class CharacterAnimator : MonoBehaviour
         }
     }
 
+    public void PlayDeath()
+    {
+        StopAllCoroutines();
+        Animator.enabled = false;
+        //rb.transform.position += Vector3.up * 0.05f;
+        rb.isKinematic = false;
+
+        float randomAngle = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 forceDirection = new Vector3(Mathf.Cos(randomAngle), 0f, Mathf.Sin(randomAngle));
+        Vector3 forcePosition = rb.transform.position +
+                                transform.up * 2.5f;
+
+        rb.AddForceAtPosition(
+            forceDirection * deathForce,
+            forcePosition,
+            ForceMode.Impulse);
+        //StartCoroutine(ApplyDeathForce());
+    }
+
     private Transform dodgeParent;
     private Coroutine _dodgeRoutine;
 
     public void PlayDodge(Actor attacker)
     {
-        if (!AssignedCharacter || !AssignedCharacter.ObjectTransform || !shifter || !BattleField.Instance)
-            return;
-
         if (_dodgeRoutine != null)
         {
             isProducingAfterImages = false;
@@ -295,7 +318,7 @@ public class CharacterAnimator : MonoBehaviour
         _getsHitLeftPlayable.SetTime(0d);
         _getsHitRightPlayable.SetTime(0d);
 
-        float strength = Mathf.Clamp01(percentStrength);
+        float strength = nextHitStanceBreak ? 1f : Mathf.Clamp01(percentStrength);
         _layerMixer.SetInputWeight(1, strength);
 
         if (_getsHitRoutine != null)
@@ -309,7 +332,12 @@ public class CharacterAnimator : MonoBehaviour
             GetsHitBack.length,
             GetsHitLeft.length,
             GetsHitRight.length);
-        _getsHitRoutine = StartCoroutine(BlendBackFromGetsHit(strength, duration * strength));
+        _getsHitRoutine = StartCoroutine(BlendBackFromGetsHit(strength, duration));
+    }
+
+    public void NextHitNoShake()
+    {
+        nextHitStanceBreak = true;
     }
 
     private bool InitializeGetsHitPlayables()
@@ -345,25 +373,40 @@ public class CharacterAnimator : MonoBehaviour
     private IEnumerator BlendBackFromGetsHit(float strength, float duration)
     {
         float shakeTime = 0f;
-        Debug.Log("Dur" + duration);
+        Vector3 shakeDirection = Random.onUnitSphere;
+
+        if (shifter)
+        {
+            CacheShifterRestPosition();
+            shifter.localPosition =
+                _shifterRestLocalPosition +
+                shakeDirection * getsHitShakeStrength * strength;
+        }
+
         while (shakeTime < duration)
         {
-            shakeTime += 0.1f;
+            shakeTime += Time.unscaledDeltaTime;
 
-            if (shifter)
+            if (shifter && !nextHitStanceBreak)
             {
-                CacheShifterRestPosition();
-                shifter.localPosition =
-                    _shifterRestLocalPosition +
-                    Random.insideUnitSphere *
+                // Start displaced, overshoot the rest pose, and rapidly lose
+                // energy like Smash's elastic hit reaction instead of snapping
+                // to a new random position every few frames.
+                float displacement =
                     getsHitShakeStrength *
-                    strength;
+                    strength *
+                    Mathf.Exp(-getsHitShakeDamping * shakeTime) *
+                    Mathf.Cos(2f * Mathf.PI * getsHitShakeFrequency * shakeTime);
+
+                shifter.localPosition =
+                    _shifterRestLocalPosition + shakeDirection * displacement;
             }
 
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
         }
 
         ResetShifterPosition();
+        nextHitStanceBreak = false;
 
         float time = 0f;
         while (time < _blendDuration)

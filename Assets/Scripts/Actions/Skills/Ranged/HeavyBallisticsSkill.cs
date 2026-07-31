@@ -88,25 +88,31 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                 Transform t = Target.ObjectTransform;
                 ActionUser.FaceTransform(t);
 
-                yield return new WaitForSeconds(1.0f);
+                yield return new WaitForSeconds(0.9f);
 
                 GameObject bullet = Instantiate(skillObj.Bullet);
 
                 SingleTargetHit hb = (SingleTargetHit) Bits[0];
                 float BulletSpeed = 20f;
-                
 
+                Vector3 dir = (t.position - ActionUser.ObjectTransform.position).normalized;
                 Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
-                Vector3 end = t.position - (t.position - ActionUser.ObjectTransform.position).normalized * 1f;
+                
+                Vector3 end = t.position - dir * 1f;
                 end.y = start.y;
 
-                bullet.transform.position = start;
+                bullet.transform.position = start - dir * 5f;
 
                 Vector3 direction = (end - start).normalized;
                 bullet.transform.forward = -direction;
                 
                 float distance = Vector3.Distance(start, end);
                 float traveled = 0f;
+                
+                yield return null;
+
+                 bullet.transform.position = start;
+                
 
                 while (traveled < distance)
                 {

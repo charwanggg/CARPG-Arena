@@ -157,6 +157,8 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                         DuelManager.Instance.Delay(tc, 2);
                     }
                 }
+
+                yield return new WaitForSeconds(0.2f);
             }
         }
 

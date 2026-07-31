@@ -50,7 +50,7 @@ public class ParryReaction : Reaction
             //     Reactor.PlayAnimationTrigger("Parry R");
             // }
             //Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
-            DuelManager.Instance.TimePulse(0.15f, 0.15f);
+            DuelManager.Instance.TimePulse(0.05f, 0.15f, 0.15f);
             //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
             DuelManager.Instance.CharacterSpecialStatus(Reactor, "Parry");

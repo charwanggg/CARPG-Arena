@@ -11,16 +11,18 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     [SerializeField] private GameObject parent;
     [SerializeField] private MeshRenderer baseRenderer;
-    [SerializeField] private ParticleSystem deathParticles;
     [SerializeField] private BlockVFX blockVFX;
-
+    [SerializeField] private VFXWrapper stanceBreakVFX;
     [Header("Parry")]
     [SerializeField] private VisualEffect parryVFX;
     [SerializeField] private GameObject parrySparks;
 
+    [Header("Death")]
+    [SerializeField] private GameObject TeamTokenRing;
+    [SerializeField] private ParticleSystem deathParticles;
 
     public DashParticles dashParticles;
-    public StunParticles stanceBreakParticles;
+    public StunParticles StunnedParticles;
     private float dissolveRate;
     private float dissolveInterval = 0.025f;
     //private Material[] materials;
@@ -47,12 +49,23 @@ public class HeroVFX : MonoBehaviour
     }
 
     private Hero AssignedCharacter;
+
+    private Vector3 lastDamageOrigin; 
     public void Initialize(Hero h)
     {
         AssignedCharacter = h;
+        lastDamageOrigin = AssignedCharacter.ObjectTransform.position + AssignedCharacter.ObjectTransform.forward;
+        h.OnGetsHit += (a) => {lastDamageOrigin = a.DamageOrigin;};
+        h.OnTurnEnd += () => {lastDamageOrigin = AssignedCharacter.ObjectTransform.position + AssignedCharacter.ObjectTransform.forward;};
     }
 
+    public void PlayStanceBreakVFX()
+    {
+        stanceBreakVFX.transform.position = AssignedCharacter.GetModelCenter();
 
+        stanceBreakVFX.transform.rotation = Quaternion.LookRotation(AssignedCharacter.ObjectTransform.position - lastDamageOrigin);
+        stanceBreakVFX.Play();
+    }
     public void PlayParryVFX(Actor attacker)
     {
         GameObject sparks = Instantiate(parrySparks);
@@ -72,6 +85,7 @@ public class HeroVFX : MonoBehaviour
 
     public void Dissolve(float duration)
     {
+        
         StartCoroutine(DissolveCoroutine(duration));    
     }
 
@@ -89,6 +103,11 @@ public class HeroVFX : MonoBehaviour
             {
                 mat.SetFloat("_DissolveAmount", currAmount);
             }
+
+            if (currAmount < 0.5f)
+            {
+                TeamTokenRing.SetActive(false);
+            } 
 
             foreach (SkinnedMeshRenderer skr in skinRenderers)
             {

@@ -105,6 +105,8 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     }
                     yield return new WaitForSeconds(0.25f);
                 }
+
+                yield return new WaitForSeconds(0.25f);
             }
         }
 

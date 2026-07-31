@@ -50,10 +50,6 @@ public class Space : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyUp(KeyCode.B))
-        {
-            DangerFlash();
-        }
         Occupied = onThisSpace != null;
     }
     private Coroutine dangerFlash;

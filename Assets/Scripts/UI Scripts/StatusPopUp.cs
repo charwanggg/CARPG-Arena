@@ -58,7 +58,7 @@ public class StatusPopUp : MonoBehaviour
         {
             cg.alpha = opacityCurve.Evaluate(time / Duration);
             rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / Duration)) * yScale;
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             if (time > Duration)
             {
                 Destroy(this.gameObject);
