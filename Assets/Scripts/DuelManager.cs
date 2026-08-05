@@ -276,18 +276,30 @@ public class DuelManager : MonoBehaviour
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
             return;
 
-        for (int i = 0; i < PlayerArray().Length; i++)
+        // for (int i = 0; i < PlayerArray().Length; i++)
+        // {
+        //     if (Input.GetKeyUp(KeyCode.Alpha1 + i))
+        //     {
+        //         for (int j = 0; j < PlayerArray().Length; j++) 
+        //         {
+        //             if (i != j) {
+        //                 playerControllers[j].SetEnabledDebug(false);
+        //             } else {
+        //                 playerControllers[j].SetEnabledDebug(true);
+        //             }
+        //         }
+        //     }
+        // }
+    }
+
+    public void ToggleControllerTo(int i)
+    {
+        for (int j = 0; j < PlayerArray().Length; j++) 
         {
-            if (Input.GetKeyUp(KeyCode.Alpha1 + i))
-            {
-                for (int j = 0; j < PlayerArray().Length; j++) 
-                {
-                    if (i != j) {
-                        playerControllers[j].SetEnabledDebug(false);
-                    } else {
-                        playerControllers[j].SetEnabledDebug(true);
-                    }
-                }
+            if (i != j) {
+                playerControllers[j].SetEnabledDebug(false);
+            } else {
+                playerControllers[j].SetEnabledDebug(true);
             }
         }
     }

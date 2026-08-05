@@ -4,6 +4,7 @@ using UnityEngine;
 public class WeaponData : ScriptableObject
 {
     public string WeaponName;
+    public Sprite sprite;
     public int id;
     public int BD;
     public WeaponType weaponType;

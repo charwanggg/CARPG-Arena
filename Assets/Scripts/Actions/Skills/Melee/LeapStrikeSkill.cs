@@ -7,6 +7,8 @@ using UnityEngine;
 public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
+    [SerializeField] public GameObject slashBullet;
+    [SerializeField] public Transform dashTrail;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Leap Strike";
@@ -124,6 +126,11 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition);
                 Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
+
+                skillObj.dashTrail.transform.position = ActionUser.GetModelCenter();
+                skillObj.dashTrail.transform.rotation = ActionUser.CharAnimator.Animator.transform.rotation;
+                skillObj.dashTrail.SetParent(ActionUser.CharAnimator.Animator.transform);
+                skillObj.dashTrail.gameObject.SetActive(true);
                 Bits.ElementAt(0).Resolve(out _);
                 while (elapsed < time)
                 {
@@ -136,10 +143,39 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                     yield return null;
                 }
                 ActionUser.ObjectTransform.position = end;
-
                 string info;
                 Bits[1].Resolve(out info);
-                Bits[2].Resolve(out info);
+
+                AOEHit slashHit = (AOEHit) Bits[2];
+                GameObject bullet = Instantiate(skillObj.slashBullet);
+                bullet.transform.position = end;
+
+                Vector3 slashDirection = BattleField.Instance.BoardToWorldSpace(Destination + targetDirection) - end;
+                slashDirection.y = 0f;
+                bullet.transform.forward = slashDirection.normalized;
+
+                const float bulletSpeed = 20f;
+                foreach (Vector2Int targetSpace in slashHit.TargetSpaces)
+                {
+                    Vector3 targetPosition = BattleField.Instance.BoardToWorldSpace(targetSpace);
+                    while ((bullet.transform.position - targetPosition).sqrMagnitude > 0.0001f)
+                    {
+                        bullet.transform.position = Vector3.MoveTowards(
+                            bullet.transform.position,
+                            targetPosition,
+                            bulletSpeed * Time.deltaTime);
+                        yield return null;
+                    }
+
+                    bullet.transform.position = targetPosition;
+                    slashHit.HitOn(targetSpace, out info);
+                    if (info == "hit")
+                    {
+                        Weapon.TriggerHitVFX(BattleField.Instance.SpaceAt(targetSpace).onThisSpace.GetModelCenter());
+                    }
+                }
+
+                skillObj.dashTrail.gameObject.SetActive(false);
                 yield return new WaitForSeconds(0.5f);
             }
         }
