@@ -66,14 +66,14 @@ public class PlayerCanvas : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyUp(KeyCode.N))
-        {
-            PlayEndScreen(true);
-        }
-        if (Input.GetKeyUp(KeyCode.M))
-        {
-            PlayEndScreen(false);
-        }
+        // if (Input.GetKeyUp(KeyCode.N))
+        // {
+        //     PlayEndScreen(true);
+        // }
+        // if (Input.GetKeyUp(KeyCode.M))
+        // {
+        //     PlayEndScreen(false);
+        // }
     }
     public void InitializeCanvas()
     {

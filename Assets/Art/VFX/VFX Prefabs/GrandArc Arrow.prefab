@@ -4844,7 +4844,7 @@ GameObject:
   - component: {fileID: 2733227031747520679}
   - component: {fileID: 4982789059808767077}
   m_Layer: 0
-  m_Name: Arrow
+  m_Name: GrandArc Arrow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

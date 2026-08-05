@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: e9cf0d883d60e8b42aca3cfd48f96459, type: 2}
   BuffVFX: {fileID: 6775424239945088002}
+  persistentBuff: {fileID: 1551621594512192742, guid: e51efceef9b0d724b9d691ac61303bbf, type: 3}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &2648683248916860194
 GameObject:
@@ -5032,7 +5033,7 @@ Transform:
   m_GameObject: {fileID: 5651581060303627751}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.608, z: 0}
+  m_LocalPosition: {x: 0, y: 0.16, z: 0}
   m_LocalScale: {x: 0.57, y: 0.57, z: 0.07284794}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -9927,7 +9928,7 @@ Transform:
   m_GameObject: {fileID: 7907197372560584351}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.608, z: 0}
+  m_LocalPosition: {x: 0, y: 0.16, z: 0}
   m_LocalScale: {x: 0.57, y: 0.57, z: 0.07284794}
   m_ConstrainProportionsScale: 1
   m_Children: []

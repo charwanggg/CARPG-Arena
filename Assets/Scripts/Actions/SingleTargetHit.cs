@@ -69,7 +69,7 @@ public class SingleTargetHit : IHitBit
             ActionUser.HandleOnHit(Target);
             if (Reaction != null)
             {
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+                DuelManager.Instance.DispatchCoroutine(Reaction.ReactionResolveCoroutine);
             }
         }
         else
@@ -77,7 +77,7 @@ public class SingleTargetHit : IHitBit
             if (Reaction != null)
             {
                 info = Reaction.ResolutionInfo;
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+                DuelManager.Instance.DispatchCoroutine(Reaction.ReactionResolveCoroutine);
             }
             else
             {

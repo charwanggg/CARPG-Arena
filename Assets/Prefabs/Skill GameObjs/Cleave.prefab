@@ -26,13 +26,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1611821714981410514}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 1.27, z: 0}
   m_LocalScale: {x: -1.1, y: 1, z: 1.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2531818750692512621}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!2083052967 &757575415073585559
 VisualEffect:
   m_ObjectHideFlags: 0
@@ -99,10 +99,10 @@ VisualEffect:
             inWeight: 0
             outWeight: 0.3548086
           - serializedVersion: 3
-            time: 0.2
+            time: 0.16000672
             value: -0.05
             inSlope: 0.40168777
-            outSlope: 0.125
+            outSlope: 0.11904857
             tangentMode: 65
             weightedMode: 0
             inWeight: 0.2212885
@@ -110,7 +110,7 @@ VisualEffect:
           - serializedVersion: 3
             time: 1
             value: 0.05
-            inSlope: 0.125
+            inSlope: 0.11904857
             outSlope: -0.08898065
             tangentMode: 5
             weightedMode: 0
@@ -263,6 +263,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a8386c95aa6b0d44b6db14cc515299a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  animClip: {fileID: 7400000, guid: f31a63c8f3513984ca55232a72940401, type: 2}
+  animClip: {fileID: 7400000, guid: e7983a2cc3e6a934bb6dc28637dc326f, type: 2}
   SlashVFX: {fileID: 757575415073585559}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

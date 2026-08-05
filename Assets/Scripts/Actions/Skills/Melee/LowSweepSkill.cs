@@ -91,6 +91,11 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
                     if (Target is Actor a)
                     {
                         a.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
+                        GameObject debuff = Instantiate(VFXManager.Instance.GetVFXByName("Debuff"));
+                        debuff.GetComponent<BuffVFX>().Play();
+                        debuff.AddComponent<SelfDestruct>();
+                        debuff.transform.position = Target.ObjectTransform.position;
+
                         DuelManager.Instance.Delay(a, 1);
                     }
                     Weapon.TriggerHitVFX(Target.GetModelCenter());

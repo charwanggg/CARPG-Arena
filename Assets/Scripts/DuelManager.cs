@@ -88,6 +88,7 @@ public class DuelManager : MonoBehaviour
     private List<IResolvable> roundEndEventQueue = new List<IResolvable>();
     
     private Actor[] initialOrder;
+    private List<Hero> activeActors;
 
     void Start()
     {
@@ -130,6 +131,7 @@ public class DuelManager : MonoBehaviour
         }
 
         initialOrder = result.ToArray();
+        activeActors = new List<Hero>(players);
         round = new Round(initialOrder);
 
         // Branch on networking. Guest defers RNG-dependent init until it receives NetSkillLoadout.
@@ -329,7 +331,7 @@ public class DuelManager : MonoBehaviour
                             foreach (Hero h in players)
                             {
                                 if (h.TeamID == activeChar.TeamID) continue;
-                                if (!threatened.Contains(h)) continue;
+                                // if (!threatened.Contains(h)) continue;
                                 if (heroesToReact.TryGetValue(h, out toReact))
                                 {
                                     toReact.Add(hbit);
@@ -545,6 +547,7 @@ public class DuelManager : MonoBehaviour
     {
         bool b = ExhaustQueue.Remove(c);
         if (b) Debug.Log("Removed from EndRoundQueue" + c);
+        if (c is Hero hero) activeActors.Remove(hero);
         round.RemoveCharacterTurnFromRound(c);
 
         int winningTeam;
@@ -594,6 +597,11 @@ public class DuelManager : MonoBehaviour
     public Hero[] PlayerArray()
     {
         return players;
+    }
+
+    public List<Hero> ActiveActorsList()
+    {
+        return activeActors;
     }
 
     private bool EvaluateWinCondition(out int winningTeam)
@@ -835,10 +843,11 @@ public class DuelManager : MonoBehaviour
     //==================================================
     // Turn Events (May be Deprecated Soon)
     //==================================================
-    public void QueueTurnEvent(IEnumerator coroutine)
+    public void DispatchCoroutine(IEnumerator coroutine)
     {
-        events.Enqueue(coroutine);
-        StartCoroutine(RunEvents());
+        StartCoroutine(coroutine);
+        // events.Enqueue(coroutine);
+        // StartCoroutine(RunEvents());
     }
     private IEnumerator RunEvents()
     {

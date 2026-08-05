@@ -378,10 +378,9 @@ public class BattleField : MonoBehaviour
         return SpaceAt(boardLoc) != null;
     }
 
-    public Vector2Int DistanceBetween(IBoardEntity a, IBoardEntity b)
+    public int DistanceBetween(IBoardEntity a, IBoardEntity b)
     {
-        return new Vector2Int(Mathf.Abs(a.BoardPosition.x - b.BoardPosition.x),
-        Mathf.Abs(a.BoardPosition.y - b.BoardPosition.y));
+        return Distance(a.BoardPosition, b.BoardPosition);
     }
 
     public static bool InStepRange(int step, Vector2Int posA, Vector2Int posB)

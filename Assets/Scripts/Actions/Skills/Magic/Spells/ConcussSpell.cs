@@ -11,7 +11,7 @@ using UnityEngine.VFX;
 public class ConcussSpell : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animation;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] public GameObject StunEffect;
     [SerializeField] public GameObject SkillToken;
@@ -83,7 +83,7 @@ public class ConcussSpell : MonoBehaviour, ISkillObj
                 ApplySpellChargeEffect();
 
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animation);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
                 ActionUser.FaceTransform(t);

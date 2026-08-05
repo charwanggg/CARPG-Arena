@@ -132,14 +132,14 @@ public override SimpleAction Copy()
 
         public override void OnTrigger()
         {
-            DuelManager.Instance.QueueTurnEvent(EventCoroutine);
+            DuelManager.Instance.DispatchCoroutine(EventCoroutine);
         }
 
         public void OnSTMTrigger(int stm)
         {
             
             lastSTM = -1 * stm;
-            DuelManager.Instance.QueueTurnEvent(EventCoroutineSTM);
+            DuelManager.Instance.DispatchCoroutine(EventCoroutineSTM);
         }
         private void DurationTickDown()
         {

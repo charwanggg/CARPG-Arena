@@ -1016,7 +1016,7 @@ MonoBehaviour:
   afterimage: {fileID: 4173870134892151608, guid: 9534368679d44e5439ebb4fac6d217d9, type: 3}
   afterImageDistance: 0.3
   rb: {fileID: 2725111401846935565}
-  deathForce: 2
+  deathForce: 2.5
 --- !u!1 &4396676322663679104
 GameObject:
   m_ObjectHideFlags: 0
@@ -1503,8 +1503,8 @@ Rigidbody:
   serializedVersion: 5
   m_Mass: 1
   m_LinearDamping: 0
-  m_AngularDamping: 0
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_AngularDamping: 1
+  m_CenterOfMass: {x: 0, y: 1.6, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:
@@ -1513,7 +1513,7 @@ Rigidbody:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 192
-  m_ImplicitCom: 1
+  m_ImplicitCom: 0
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 1

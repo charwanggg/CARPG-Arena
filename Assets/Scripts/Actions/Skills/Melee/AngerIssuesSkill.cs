@@ -12,7 +12,10 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VFXWrapper BuffVFX;
+    [SerializeField] public VFXWrapper GetBuffVFX;
+    [SerializeField] public BuffVFX persistentVFX;
+    [SerializeField] public GameObject OnHitVFX;
+
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Anger Issues";
     void Awake()
@@ -68,10 +71,10 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(1f);
 
-                skillObj.BuffVFX.Play();
-                skillObj.BuffVFX.transform.position = ActionUser.ObjectTransform.position;
+                skillObj.GetBuffVFX.Play();
+                skillObj.GetBuffVFX.transform.position = ActionUser.ObjectTransform.position;
 
-                ActionUser.ReceiveBuff(new AngerIssuesBuff(7, 2));
+                ActionUser.ReceiveBuff(new AngerIssuesBuff(7, 2, skillObj));
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -88,7 +91,7 @@ public override IInputHandler GetInputHandler()
     }
     private class AngerIssuesBuff : Buff
     {
-        public int FlatDamageBonus { get; private set; }
+        public int FlatDamage { get; private set; }
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
         {
@@ -102,29 +105,53 @@ public override IInputHandler GetInputHandler()
         private int roundsRemaining;
         private int duration;
         private Actor buffedCharacter;
+        private AngerIssuesSkill skillObj;
+        private BuffVFX buffVFX;
         private System.Action<ITargetable> OnHitEffect;
-        public AngerIssuesBuff(int flatDamageBonus, int dur)
+        public AngerIssuesBuff(int flatDamageBonus, int dur, AngerIssuesSkill skill)
         {
             Name = "Anger Issues";
-            FlatDamageBonus = flatDamageBonus;
+            FlatDamage = flatDamageBonus;
             duration = dur;
             roundsRemaining = dur;
+            skillObj = skill;
+
         }
         public override void OnApply(Actor c)
         {
+            buffVFX = Instantiate(skillObj.persistentVFX);
+            Quaternion rot = buffVFX.transform.rotation;
+           
+            buffVFX.transform.position = c.CharAnimator.Animator.transform.position;
+            buffVFX.transform.rotation = c.CharAnimator.Animator.transform.rotation;
+            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
+            buffVFX.Play();
+            
             buffedCharacter = c;
+
             OnHitEffect = (t) =>
             {
                 if (t is Actor h)
                 {
-                    h.TakeDamageMitigated(FlatDamageBonus);
+                    DuelManager.Instance.DispatchCoroutine(OnHitCoroutine(h));
                 }
             };
             c.OnHit += OnHitEffect;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
+        private IEnumerator OnHitCoroutine(Actor target)
+        {
+            DuelManager.Instance.AddFillerTime(0.2f);
+            yield return new WaitForSeconds(0.2f);
+            GameObject g = Instantiate(skillObj.OnHitVFX);
+            g.transform.position = target.GetModelCenter();
+            yield return new WaitForSeconds(0.2f);
+            target.TakeDamageMitigated(FlatDamage);
+        }
         public override void OnRemove()
         {
+            buffVFX.PlayReverse(true);
+
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnHit -= OnHitEffect;
             Debug.Log("Anger Issues removed.");

@@ -184,8 +184,6 @@ public class Hero : Actor
 
         dm = DuelManager.Instance;
 
-        _buffs = new List<Buff>();
-
         //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
         LeftHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_l");
         //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
@@ -218,8 +216,7 @@ public class Hero : Actor
             default: return null;
         }
     }
-    private List<Buff> _buffs;
-    public override IReadOnlyList<Buff> Buffs => _buffs;
+    protected override bool CanModifyBuffs => IsAuthoritative;
     public override int MoveSpeed
     {
         get
@@ -227,12 +224,27 @@ public class Hero : Actor
             int baseMS = (int)(SPD / 5);
             float msPercent = 1f;
             int flatMS = 0;
-            foreach (Buff b in Buffs)
-            {
-                flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
-                msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
-            }
+            
 
+            if (CurrState == PCState.Acting)
+            {
+                foreach (Buff b in ghost.Buffs)
+                {
+                    if (b.isType(BuffType.Immobilize)) return 0; 
+                    flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
+                    msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
+                }
+                
+            }
+            else
+            {
+                foreach (Buff b in Buffs)
+                {
+                    if (b.isType(BuffType.Immobilize)) return 0; 
+                    flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
+                    msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
+                }
+            }
             int ms = ((int) (((float)baseMS) * msPercent)) + flatMS;
             return Mathf.Max(1, ms);
         }
@@ -434,6 +446,8 @@ public class Hero : Actor
 
     public override void StartTurn()
     {
+        ghost.SetGhostActive(true);
+        ghost.UpdateGhost(this);
         base.StartTurn();
     }
     public override void EndTurn()
@@ -447,6 +461,16 @@ public class Hero : Actor
     }
     public void EndReactionDeclaration()
     {
+        // Reaction selection spends resources on the ghost so the player can
+        // preview and undo choices. Commit that preview when the declaration
+        // is locked; otherwise only Action Count is copied by OnBeginResolve
+        // and Focus (as well as stale-reaction stamina) is never consumed.
+        ActionCount = ghost.ActionCount;
+        STM = ghost.STM;
+        BlockFocus = ghost.CurrentState.BlockFocus;
+        DodgeFocus = ghost.CurrentState.DodgeFocus;
+        ParryFocus = ghost.CurrentState.ParryFocus;
+
         OnDeclareReaction?.Invoke(null);
         CurrState = PCState.Waiting;
         ghost.SetGhostActive(false);
@@ -562,7 +586,8 @@ public class Hero : Actor
             DuelManager.Instance.TimePulse(0.4f, 0.6f, 0.1f);
             DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
             DuelManager.Instance.AddFillerTime(1f);
-            DuelManager.Instance.QueueTurnEvent(new HeroStanceBreak(this).ResolveCoroutine);
+            DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
+            
         }
         return postMit;
     }
@@ -593,6 +618,7 @@ public class Hero : Actor
 
     public void Die()
     {
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         IsDead = true;
     }
 
@@ -609,8 +635,7 @@ public class Hero : Actor
         OnTurnPrompt?.Invoke();
         CurrState = PCState.Acting;
         declaredTurn = new List<SimpleAction>();
-        ghost.SetGhostActive(true);
-        ghost.UpdateGhost(this);
+        
     }
     public void DeclareAction(SimpleAction action)
     {
@@ -637,22 +662,8 @@ public class Hero : Actor
         }
     }
 
-    public override void ReceiveBuff(Buff b)
-    {
-        if (!IsAuthoritative) return;  // Guest receives buffs via NetBuffEvent → ApplyAuthoritativeBuffApply.
-        ApplyBuffInternal(b);
-        BroadcastBuffIfHost(b, isApply: true);
-    }
-
-    public override void RemoveBuff(Buff b)
-    {
-        if (!IsAuthoritative) return;
-        if (b.isRemoveable)
-        {
-            RemoveBuffInternal(b);
-            BroadcastBuffIfHost(b, isApply: false);
-        }
-    }
+    protected override void OnBuffApplied(Buff b) => BroadcastBuffIfHost(b, isApply: true);
+    protected override void OnBuffRemoved(Buff b) => BroadcastBuffIfHost(b, isApply: false);
 
     private void BroadcastBuffIfHost(Buff b, bool isApply)
     {
@@ -678,37 +689,13 @@ public class Hero : Actor
         var t = BuffRegistry.GetType(buffID);
         if (t == null) return;
         // Remove first matching instance by runtime type.
-        for (int i = 0; i < _buffs.Count; i++)
+        for (int i = 0; i < Buffs.Count; i++)
         {
-            if (_buffs[i].GetType() == t)
+            if (Buffs[i].GetType() == t)
             {
-                RemoveBuffInternal(_buffs[i]);
+                RemoveBuffInternal(Buffs[i]);
                 return;
             }
-        }
-    }
-
-    private void ApplyBuffInternal(Buff b)
-    {
-        _buffs.Add(b);
-        b.OnApply(this);
-        DuelManager.Instance.CharacterReceivesStatus(this, b);
-    }
-
-    private void RemoveBuffInternal(Buff b)
-    {
-        _buffs.Remove(b);
-        b.OnRemove();
-    }
-
-    public void RemoveAllBuffs()
-    {
-        Buff[] removedBuffs = _buffs.ToArray();
-        _buffs.Clear();
-
-        foreach (Buff buff in removedBuffs)
-        {
-            buff.OnRemove();
         }
     }
     public void RefundAction(int i)
@@ -972,17 +959,21 @@ public class Hero : Actor
         Hero closest = null;
         float minDistSq = float.MaxValue;
 
-        foreach (Hero h in DuelManager.Instance.PlayerArray())
+        foreach (Hero hero in DuelManager.Instance.ActiveActorsList())
         {
-            if (h.TeamID != TeamID)
+            if (hero.TeamID != TeamID)
             {
-                float distSq = (h.ObjectTransform.position - this.ObjectTransform.position).sqrMagnitude;
+                float distSq = (hero.ObjectTransform.position - this.ObjectTransform.position).sqrMagnitude;
                 if (distSq < minDistSq)
                 {
                     minDistSq = distSq;
-                    closest = h;
+                    closest = hero;
                 }
             }
+        }
+        if (closest == null)
+        {
+            return ObjectTransform.forward;
         }
 
         Vector3 dir = closest.ObjectTransform.position - ObjectTransform.position;
@@ -1120,15 +1111,26 @@ public class Hero : Actor
         public IEnumerator ResolveCoroutine
         {
             get {
-                yield return new WaitForSeconds(0.75f);
-                hero.CharAnimator.PlayDeath();
-                hero.VFXController.Dissolve(2f);
                 hero.RemoveAllBuffs();
+                yield return new WaitForSeconds(1f);
+                hero.CharAnimator.PlayDeath();
+                yield return new WaitForSeconds(1.8f);
+                hero.VFXController.Dissolve(2f);           
                 yield return new WaitForSeconds(2f);
                 hero.Die();
                 DuelManager.Instance.RemoveCharacterFromPlay(hero);
                 hero.OnDeath.Invoke();
                 hero.ObjectTransform.gameObject.SetActive(false);
+                // hero.RemoveAllBuffs();
+                // yield return new WaitForSeconds(0.5f);
+                // hero.VFXController.Dissolve(2f);
+                // yield return new WaitForSeconds(1f);
+                // hero.CharAnimator.PlayDeath();                
+                // yield return new WaitForSeconds(2f);
+                // hero.Die();
+                // DuelManager.Instance.RemoveCharacterFromPlay(hero);
+                // hero.OnDeath.Invoke();
+                // hero.ObjectTransform.gameObject.SetActive(false);
             }
         }
     }

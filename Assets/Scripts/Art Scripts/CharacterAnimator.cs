@@ -176,7 +176,16 @@ public class CharacterAnimator : MonoBehaviour
     {
         StopAllCoroutines();
         Animator.enabled = false;
-        //rb.transform.position += Vector3.up * 0.05f;
+
+        // PhysX permits mesh colliders on a dynamic rigidbody only when they
+        // are convex. Limit the conversion to shapes owned by this body so
+        // unrelated child colliders are left untouched.
+        foreach (MeshCollider meshCollider in rb.GetComponentsInChildren<MeshCollider>())
+        {
+            if (meshCollider.attachedRigidbody == rb && !meshCollider.convex)
+                meshCollider.convex = true;
+        }
+
         rb.isKinematic = false;
 
         float randomAngle = Random.Range(0f, Mathf.PI * 2f);

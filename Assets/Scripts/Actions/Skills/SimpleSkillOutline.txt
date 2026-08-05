@@ -25,9 +25,12 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         public override int ActionCost => 1;
         public override int STMCost => 10;
         public override bool IsAttack => true;
+        private int damage => 1f * weapon.ATK;
+
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        
 
         private List<IActionBit> _bits;
 
@@ -53,7 +56,7 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
                 IHitBit hb = new SingleTargetHit()
                 {
                     ActionUser = ActionUser,
-                    Damage = AD,
+                    Damage = damage,
                     Weapon = Weapon,
                     Range = TargetRange,
                     Target = this.Target,
@@ -116,3 +119,33 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         }
     }
 }
+
+
+
+Bullet Coroutine
+
+GameObject bullet = Instantiate(skillObj.Bullet, ActionUser.ObjectTransform);
+Transform t = Target.ObjectTransform;
+
+float BulletSpeed = 30f;
+Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+Vector3 end = t.position;
+end.y = start.y;
+
+bullet.transform.position = start;
+
+Vector3 direction = (end - start).normalized;
+bullet.transform.forward = direction;
+
+float distance = Vector3.Distance(start, end);
+float traveled = 0f;
+
+while (traveled < distance)
+{
+    float step = BulletSpeed * Time.deltaTime;
+    bullet.transform.position += direction * step;
+    traveled += step;
+
+    yield return null;
+}
+bullet.transform.position = end;

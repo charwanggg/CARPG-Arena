@@ -94,7 +94,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
 
                 SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 
-                Vector3 start = Weapon.ObjectTransform.position - new Vector3(0, 0.45f, 0);
+                Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
                 Vector3 end = t.position;
                 end.y = start.y;
 
@@ -154,7 +154,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
                         a.RemoveBuff(b);
                     }
                     a.ReceiveBuff(new InfernoBurn(0.06f * (1 + SpellEffectiveness), 2, skillObj.BurnVFX));
-                    DuelManager.Instance.QueueTurnEvent(BurnApplication(a));
+                    DuelManager.Instance.DispatchCoroutine(BurnApplication(a));
                 }
                 ActionUser.OnHit -= handler;
             };

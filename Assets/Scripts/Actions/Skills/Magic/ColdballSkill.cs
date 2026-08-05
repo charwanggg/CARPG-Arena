@@ -78,6 +78,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.5f);
                 IActionBit bit = Bits.ElementAt(0);

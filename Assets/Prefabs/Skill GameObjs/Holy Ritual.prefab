@@ -60,7 +60,10 @@ VisualEffect:
     m_Uint:
       m_Array: []
     m_Int:
-      m_Array: []
+      m_Array:
+      - m_Value: 3
+        m_Name: Flash Cross
+        m_Overridden: 1
     m_Matrix4x4f:
       m_Array: []
     m_AnimationCurve:
@@ -344,6 +347,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: c892641333d517340829b0acffdcb276, type: 2}
   vfx: {fileID: 8952444910119684906}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  buffVFX: {fileID: 757776874198857812, guid: 0bf7fc06394de1b4bbef35c00c92b5b6, type: 3}
 --- !u!1 &6424851079474607504
 GameObject:
   m_ObjectHideFlags: 0

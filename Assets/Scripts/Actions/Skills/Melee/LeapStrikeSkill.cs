@@ -113,9 +113,11 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                
                 
                 yield return new WaitForSeconds(0.25f);
+                ActionUser.FaceDirection(targetDirection);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 float elapsed = 0f;
                 float arcHeight = 4f;
                 float time = 1f;

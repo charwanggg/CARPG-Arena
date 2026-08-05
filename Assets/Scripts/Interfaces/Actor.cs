@@ -5,6 +5,8 @@ using UnityEngine;
 //Actor is a targetable entity that takes turns, react, and consumes Action Count. 
 public abstract class Actor : MonoBehaviour, ITargetable
 {
+    private readonly List<Buff> _buffs = new List<Buff>();
+
     public abstract int? DuelID { get; protected set; }
     public abstract int TeamID { get; }
     public abstract int HP { get; protected set; }
@@ -27,9 +29,52 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract Transform ObjectTransform { get; }
     public abstract bool IsGhosted { get; }
     public abstract IEnumerable<SimpleAction> GetAvailableActions();
-    public abstract IReadOnlyList<Buff> Buffs { get; }
-    public abstract void ReceiveBuff(Buff b);
-    public abstract void RemoveBuff(Buff b);
+    public IReadOnlyList<Buff> Buffs => _buffs;
+
+    protected virtual bool CanModifyBuffs => true;
+
+    public void ReceiveBuff(Buff b)
+    {
+        if (!CanModifyBuffs) return;
+
+        ApplyBuffInternal(b);
+        OnBuffApplied(b);
+    }
+
+    public void RemoveBuff(Buff b)
+    {
+        if (!CanModifyBuffs || !b.isRemoveable) return;
+
+        RemoveBuffInternal(b);
+        OnBuffRemoved(b);
+    }
+
+    protected void ApplyBuffInternal(Buff b)
+    {
+        _buffs.Add(b);
+        b.OnApply(this);
+        DuelManager.Instance.CharacterReceivesStatus(this, b);
+    }
+
+    protected void RemoveBuffInternal(Buff b)
+    {
+        _buffs.Remove(b);
+        b.OnRemove();
+    }
+
+    protected virtual void OnBuffApplied(Buff b) { }
+    protected virtual void OnBuffRemoved(Buff b) { }
+
+    public void RemoveAllBuffs()
+    {
+        Buff[] removedBuffs = _buffs.ToArray();
+        _buffs.Clear();
+
+        foreach (Buff buff in removedBuffs)
+        {
+            buff.OnRemove();
+        }
+    }
     public abstract void ReceiveHealing(int healAmount);
     public abstract void RestorePoise(int p);
     public abstract int HandleGetsHit(HitInfo hit);

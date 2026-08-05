@@ -136,7 +136,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
 
                 // yield return new WaitForSeconds(0.1f);
 
-                float travelDuration = isEmpowered ? 0.2f : 0.3f;
+                float travelDuration = isEmpowered ? 0.2f : 0.4f;
                 float elapsed = 0f;
 
                 while (elapsed < travelDuration)
@@ -163,9 +163,6 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
                         }
                     }
                 }
-                yield return new WaitForSeconds(0.1f);
-                
-
                 yield return new WaitForSeconds(0.2f);
             }
         }

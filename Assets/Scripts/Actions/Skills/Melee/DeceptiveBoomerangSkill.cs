@@ -12,11 +12,9 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
-    [SerializeField] public Canvas CustomUICanvas;
     public string SkillName => "Deceptive Boomerang";
     void Awake()
     {
-        CustomUICanvas.enabled = false;
     }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
@@ -219,11 +217,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             skillAction = deceptiveBoomerang;
         }
 
-        public override void FirstInitialize()
-        {
-            pc.PlayerCanvas.inputInfo.Open();
-            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Forward   <sprite name=\"RightClick\"> Reverse");
-        }
 
         public override void OnAltDown(Vector2 pos)
         {

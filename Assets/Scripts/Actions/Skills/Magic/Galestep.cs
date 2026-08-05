@@ -11,7 +11,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SpellVFX;
+    [SerializeField] public BuffVFX buffVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Galestep";
     void Awake()
@@ -23,7 +23,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         return new Galestep(Weapon, SkillToken, this);
     }
 
-    private class Galestep : WeaponAction
+    private class Galestep : WeaponAction, InstantResolution
     {
         private GalestepSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -58,6 +58,20 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             Owner = wObj.Owner;
             skillObj = skObj;
         }
+        private Buff InstantResolveBuff;
+        public void InstantResolve()
+        {
+            Debug.Log("Instant Resolve");
+            GalestepBuff buff = new GalestepBuff(2, 2, skillObj.buffVFX);
+            InstantResolveBuff = buff;
+            ActionUser.ghost.ReceiveBuff(buff);
+        }
+
+        public void Undo()
+        {
+            ActionUser.ghost.RemoveBuff(InstantResolveBuff);
+            InstantResolveBuff = null;
+        }
 
         public override IEnumerator ResolveCoroutine
         {
@@ -65,10 +79,9 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                //NEED VFX
-                yield return new WaitForSeconds(0.25f);
-                ActionUser.ReceiveBuff(new GalestepBuff(2, 2));
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.6f);
+                ActionUser.ReceiveBuff(new GalestepBuff(2, 2, skillObj.buffVFX));
+                yield return new WaitForSeconds(0.3f);
             }
         }
         public override SimpleAction Copy()
@@ -98,7 +111,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         {
             return t switch
             {
-                BuffType.DamageBonus => MoveSpeedInt,
+                BuffType.MoveSpeedInt => MoveSpeedInt,
                 _ => 0f,
             };
         }
@@ -107,21 +120,32 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private int duration; //Rounds
         private Actor buffedCharacter;
-        public GalestepBuff(int moveSpeed, int dur)
+        private BuffVFX vfxPrefab;
+        private BuffVFX buffVFX;
+        public GalestepBuff(int moveSpeed, int dur, BuffVFX prefab)
         {
             Name = "Galestep";
             MoveSpeedInt = moveSpeed;
             duration = dur;
             roundsRemaining = duration;
+            vfxPrefab = prefab;
         }
         public override void OnApply(Actor c)
         {
+            buffVFX = Instantiate(vfxPrefab);
+            Quaternion rot = buffVFX.transform.rotation;
+           
+            buffVFX.transform.position = c.CharAnimator.Animator.transform.position;
+            buffVFX.transform.rotation = c.CharAnimator.Animator.transform.rotation;
+            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
+            buffVFX.Play();
+
             buffedCharacter = c;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
-            Debug.Log("Battle Ready Rounds Remaining: " + roundsRemaining);
         }
         public override void OnRemove()
         {
+            buffVFX.PlayReverse(true);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
         }
         public override void OnTrigger()

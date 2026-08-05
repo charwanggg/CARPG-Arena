@@ -10,7 +10,6 @@ public class Ghost : MonoBehaviour
     public Animator GhostAnimator;
     [SerializeField] GameObject canvas;
     [SerializeField] GhostObject ghostObj;
-    public bool isJumped { get; set;}
 
     //Current State [i] should represent the Husk's State after this action ends. 
     public GhostState CurrentState;

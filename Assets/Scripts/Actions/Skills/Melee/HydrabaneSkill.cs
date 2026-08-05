@@ -93,21 +93,20 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip1);
                 ActionUser.FaceTransform(Target.ObjectTransform);
-                Debug.Log(Target + " " + Target.ObjectTransform.position);
-                yield return new WaitForSeconds(0.7f);
-                ActionUser.CharAnimator.PlayAnim(
-                    skillObj.animClip2,
-                    1f,
-                    skillObj.blendCurve
-                );
-                yield return new WaitForSeconds(0.3f);
+
+                //yield return new WaitForSeconds(0.5f);
+                // ActionUser.CharAnimator.PlayAnim(
+                //     skillObj.animClip2,
+                //     1f,
+                //     skillObj.blendCurve
+                // );
+                yield return new WaitForSeconds(0.5f);
 
                 skillObj.AntiHealSlash.Play();
                 skillObj.AntiHealSlash.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
                 string info;
                 SingleTargetHit firstHit = (SingleTargetHit) Bits[0];
-                Vector3 targetPos = firstHit.Target.ObjectTransform.position;
                 firstHit.Resolve(out info);
                 
                 if (info == "hit")
@@ -119,7 +118,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                     Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
 
-                yield return new WaitForSeconds(0.7f);
+                yield return new WaitForSeconds(0.3f);
 
                 skillObj.MaxHPSlashVFX.Play();
                 skillObj.MaxHPSlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
@@ -133,6 +132,8 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 {
                     Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
+
+                yield return new WaitForSeconds(0.2f);
             }
         }
 

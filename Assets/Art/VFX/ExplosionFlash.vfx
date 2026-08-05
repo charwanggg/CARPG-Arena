@@ -172,38 +172,6 @@ MonoBehaviour:
     max: Infinity
     enumValues: []
     descendantCount: 0
-  - name: SmokeParticles
-    path: SmokeParticles
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Int
-    realType: Int32
-    defaultValue:
-      m_Type:
-        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      m_SerializableObject: 64
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
-  - name: SizeMultBurst
-    path: SizeMultBurst
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Float
-    realType: Single
-    defaultValue:
-      m_Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      m_SerializableObject: 1
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
   - name: SizeMultBright
     path: SizeMultBright
     tooltip: 
@@ -268,6 +236,22 @@ MonoBehaviour:
     max: Infinity
     enumValues: []
     descendantCount: 0
+  - name: SmokeParticles
+    path: SmokeParticles
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Int
+    realType: Int32
+    defaultValue:
+      m_Type:
+        m_SerializableType: System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 64
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
   - name: Lifetime
     path: Lifetime
     tooltip: 
@@ -280,6 +264,22 @@ MonoBehaviour:
         m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
           PublicKeyToken=b77a5c561934e089
       m_SerializableObject: 0.2
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
+  - name: SizeMultBurst
+    path: SizeMultBurst
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Float
+    realType: Single
+    defaultValue:
+      m_Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 1
     min: -Infinity
     max: Infinity
     enumValues: []
@@ -6592,7 +6592,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615647}
   m_ExposedName: SizeMultBright
   m_Exposed: 1
-  m_Order: 3
+  m_Order: 1
   m_Category: 
   m_Min:
     m_Type:
@@ -6673,7 +6673,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615649}
   m_ExposedName: SizeMultSmoke
   m_Exposed: 1
-  m_Order: 4
+  m_Order: 2
   m_Category: 
   m_Min:
     m_Type:
@@ -6754,7 +6754,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615654}
   m_ExposedName: FlashGradient
   m_Exposed: 1
-  m_Order: 5
+  m_Order: 3
   m_Category: 
   m_Min:
     m_Type:
@@ -6835,7 +6835,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615658}
   m_ExposedName: SmallFlashGradient
   m_Exposed: 1
-  m_Order: 6
+  m_Order: 4
   m_Category: 
   m_Min:
     m_Type:
@@ -6916,7 +6916,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615660}
   m_ExposedName: SmokeParticles
   m_Exposed: 1
-  m_Order: 1
+  m_Order: 5
   m_Category: 
   m_Min:
     m_Type:
@@ -6997,7 +6997,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615663}
   m_ExposedName: Lifetime
   m_Exposed: 1
-  m_Order: 7
+  m_Order: 6
   m_Category: 
   m_Min:
     m_Type:
@@ -7510,7 +7510,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615677}
   m_ExposedName: SizeMultBurst
   m_Exposed: 1
-  m_Order: 2
+  m_Order: 7
   m_Category: 
   m_Min:
     m_Type:
