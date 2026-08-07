@@ -285,8 +285,15 @@ public class CharacterAnimator : MonoBehaviour
 
     public void PlayGetsHit(Transform objectTransform, Vector3 attackerPosition, float percentStrength)
     {
+        
         if (!objectTransform || !InitializeGetsHitPlayables())
             return;
+
+        if (nextHitDelay > 0)
+        {
+            StartCoroutine(WaitBeforePlayGetsHit(objectTransform, attackerPosition, percentStrength));
+            return;
+        }
 
         Vector3 damageDirection = attackerPosition - objectTransform.position;
         Vector3 localDir = new Vector3(
@@ -308,7 +315,7 @@ public class CharacterAnimator : MonoBehaviour
         float directionalWeight =
             frontWeight + backWeight + leftWeight + rightWeight;
 
-        Debug.Log("f b l r :" + frontWeight + " " + backWeight + " " + leftWeight + " " + rightWeight);
+        // Debug.Log("f b l r :" + frontWeight + " " + backWeight + " " + leftWeight + " " + rightWeight);
 
         // Keep the directional mix normalized so percentStrength exclusively
         // controls the blend between the base animation and the hit reaction.
@@ -341,12 +348,22 @@ public class CharacterAnimator : MonoBehaviour
             GetsHitBack.length,
             GetsHitLeft.length,
             GetsHitRight.length);
+        
         _getsHitRoutine = StartCoroutine(BlendBackFromGetsHit(strength, duration));
     }
 
-    public void NextHitNoShake()
+    private IEnumerator WaitBeforePlayGetsHit(Transform objectTransform, Vector3 attackerPosition, float percentStrength)
+    {
+        yield return new WaitForSecondsRealtime(nextHitDelay);
+        nextHitDelay = 0f;
+        PlayGetsHit(objectTransform, attackerPosition, 1f);
+    }
+
+    float nextHitDelay;
+    public void NextHitNoShakeAndDelay()
     {
         nextHitStanceBreak = true;
+        nextHitDelay = 0.7f;
     }
 
     private bool InitializeGetsHitPlayables()
@@ -379,7 +396,7 @@ public class CharacterAnimator : MonoBehaviour
         return true;
     }
 
-    private IEnumerator BlendBackFromGetsHit(float strength, float duration)
+    private IEnumerator BlendBackFromGetsHit(float strength, float shakeDuration)
     {
         float shakeTime = 0f;
         Vector3 shakeDirection = Random.onUnitSphere;
@@ -392,11 +409,11 @@ public class CharacterAnimator : MonoBehaviour
                 shakeDirection * getsHitShakeStrength * strength;
         }
 
-        while (shakeTime < duration)
+        while (shakeTime < shakeDuration)
         {
             shakeTime += Time.unscaledDeltaTime;
 
-            if (shifter && !nextHitStanceBreak)
+            if (shifter)
             {
                 // Start displaced, overshoot the rest pose, and rapidly lose
                 // energy like Smash's elastic hit reaction instead of snapping
@@ -415,17 +432,18 @@ public class CharacterAnimator : MonoBehaviour
         }
 
         ResetShifterPosition();
-        nextHitStanceBreak = false;
-
+        
+        float blendBackDur = nextHitStanceBreak ? 0.35f : _blendDuration;
         float time = 0f;
-        while (time < _blendDuration)
+        while (time < blendBackDur)
         {
             time += Time.deltaTime;
-            float t = Mathf.Clamp01(time / _blendDuration);
+            float t = Mathf.Clamp01(time / blendBackDur);
             _layerMixer.SetInputWeight(1, Mathf.Lerp(strength, 0f, t));
             yield return null;
         }
 
+        nextHitStanceBreak = false;
         _layerMixer.SetInputWeight(1, 0f);
         _getsHitRoutine = null;
     }

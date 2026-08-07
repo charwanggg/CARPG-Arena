@@ -31,7 +31,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => true;
         public override int TargetRange => 9;
-        private float damagePerHit => Weapon.AD * 0.7f;
+        private float damagePerHit => Weapon.ATK * 0.7f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;

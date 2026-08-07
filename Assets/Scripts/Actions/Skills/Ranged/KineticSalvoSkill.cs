@@ -1,0 +1,387 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+public class KineticSalvoSkill : MonoBehaviour, ISkillObj
+{
+    [SerializeField] public AnimationClip animClip;
+    [SerializeField] public GameObject ArrowPrefab;
+    [SerializeField] public GameObject SkillToken;
+
+    public string SkillName => "Kinetic Salvo";
+
+    public SimpleAction GetSkillAction(IWeapon weapon)
+    {
+        return new KineticSalvo(weapon, this);
+    }
+
+    private class KineticSalvo : WeaponAction, SpaceTarget, AxialAiming
+    {
+        private readonly KineticSalvoSkill skillObj;
+
+        public override string Name => skillObj.SkillName;
+        public override GameObject Token => skillObj.SkillToken;
+        public override int ActionCost => Weapon.xA;
+        public override int STMCost => 10;
+        public override bool IsAttack => true;
+        private float damage => 1.25f * Weapon.AD;
+
+        public override int TargetRange => Weapon.Range;
+        public override Actor ActionUser { get; }
+
+        public Vector2Int StartSpace { get; private set; }
+        public Vector2Int Direction { get; private set; }
+
+        private bool hasStartSpace;
+        private bool hasDirection;
+        private List<IActionBit> _bits;
+
+        public override string Description
+        {
+            get
+            {
+                StringBuilder desc = new StringBuilder();
+                desc.AppendLine("Describe what the skill does.");
+                return desc.ToString();
+            }
+        }
+
+        public override List<IActionBit> Bits
+        {
+            get
+            {
+                if (_bits == null)
+                {
+                    CreateBits();
+                }
+
+                return _bits;
+            }
+        }
+
+        internal KineticSalvo(IWeapon weapon, KineticSalvoSkill skill)
+        {
+            ActionUser = weapon.Owner;
+            Weapon = weapon;
+            Owner = weapon.Owner;
+            skillObj = skill;
+        }
+
+        private void CreateBits()
+        {
+            _bits = new List<IActionBit>();
+            AOEHit hit = new AOEHit
+            {
+                ActionUser = ActionUser,
+                Damage = damage,
+                Weapon = Weapon,
+            };
+
+            foreach (Vector2Int targetSpace in GetTargetSpaces())
+            {
+                hit.AddSpace(targetSpace);
+            }
+
+            _bits.Add(hit);
+        }
+
+        private IEnumerable<Vector2Int> GetTargetSpaces()
+        {
+            if (!hasStartSpace || !hasDirection) yield break;
+
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2Int targetSpace = StartSpace + Direction * i;
+                if (!BattleField.Instance.WithinBounds(targetSpace) ||
+                    !BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, targetSpace))
+                {
+                    yield break;
+                }
+
+                yield return targetSpace;
+            }
+        }
+
+        public override IEnumerator ResolveCoroutine
+        {
+            get
+            {
+                ActionUser.ConsumeSTM(STMCost);
+
+                AOEHit salvoHit = (AOEHit)Bits[0];
+                if (salvoHit.TargetSpaces.Count == 0) yield break;
+
+                Vector3 firstPosition = BattleField.Instance.BoardToWorldSpace(StartSpace);
+                Vector3 lastPosition = BattleField.Instance.BoardToWorldSpace(
+                    salvoHit.TargetSpaces[salvoHit.TargetSpaces.Count - 1]);
+                ActionUser.FacePosition((firstPosition + lastPosition) / 2f);
+
+                yield return new WaitForSeconds(0.25f);
+
+                for (int i = 0; i < 5; i++)
+                {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                    yield return new WaitForSeconds(0.1f);
+                    Vector2Int hitOn = StartSpace + Direction * i;
+                    if (BattleField.InRange(TargetRange, ActionUser.BoardPosition, hitOn))
+                    {
+                        DuelManager.Instance.DispatchCoroutine(ArrowCoroutine(hitOn));
+                    }
+                    else
+                    {
+                        break;
+                    }
+                    //yield return new WaitForSeconds(0.2f);
+                }
+                yield return new WaitForSeconds(0.7f);
+            }
+        }
+
+        private IEnumerator ArrowCoroutine(Vector2Int hitOn)
+        {
+            
+            GameObject arrowObj = Instantiate(skillObj.ArrowPrefab);
+            Transform arrow = arrowObj.transform;
+            Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition) + Vector3.up;
+            Vector3 end = BattleField.Instance.BoardToWorldSpace(hitOn) + Vector3.up;
+            const float arcHeight = 5f;
+            const float totalTime = 1f;
+            arrow.position = start;
+
+            float gravity = -8f * arcHeight / (totalTime * totalTime);
+            float initialVelocityY = (end.y - start.y) / totalTime
+                - 0.5f * gravity * totalTime;
+            Vector3 horizontalDisplacement = new Vector3(end.x - start.x, 0f, end.z - start.z);
+            Vector3 horizontalVelocity = horizontalDisplacement / totalTime;
+            Vector3 velocity = new Vector3(
+                horizontalVelocity.x,
+                initialVelocityY,
+                horizontalVelocity.z);
+            float elapsed = 0f;
+
+            while (elapsed < totalTime)
+            {
+                float deltaTime = Time.deltaTime;
+                elapsed += deltaTime;
+                velocity.y += gravity * deltaTime;
+                arrow.position += velocity * deltaTime;
+
+                if (velocity.sqrMagnitude > 0.0001f)
+                {
+                    arrow.rotation = Quaternion.LookRotation(velocity.normalized);
+                }
+
+                yield return null;
+            }
+
+            arrow.position = end;
+            string info;
+            ((AOEHit)Bits[0]).HitOn(hitOn, out info);
+            if (info == "hit")
+            {
+                Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(hitOn) + new Vector3(0, 1.4f, 0));
+            }
+            Destroy(arrowObj);
+}
+
+        public void TargetSpace(Vector2Int boardPosition)
+        {
+            if (!BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, boardPosition) ||
+                !BattleField.Instance.WithinBounds(boardPosition)) return;
+
+            StartSpace = boardPosition;
+            hasStartSpace = true;
+            _bits = null;
+        }
+
+        public void TargetDirection(Vector2Int direction)
+        {
+            if (!BattleField.AxialDirections.Contains(direction)) return;
+
+            Direction = direction;
+            hasDirection = true;
+            CreateBits();
+        }
+
+        public override SimpleAction Copy()
+        {
+            return new KineticSalvo(Weapon, skillObj);
+        }
+
+        public override bool isInputComplete => hasStartSpace && hasDirection;
+
+        public override IInputHandler GetInputHandler()
+        {
+            return new KineticSalvoInput(this);
+        }
+    }
+
+    private class KineticSalvoInput : IInputHandler
+    {
+        private readonly KineticSalvo kineticSalvo;
+        private PlayerController pc;
+        private DotIndicator spaceIndicator;
+        private AOEBuilderIndicator aoeIndicator;
+        private Space hoveredSpace;
+        private Vector2Int lockedStartSpace;
+        private Vector2Int currentDirection = new Vector2Int(1, 0);
+        private int currentStage;
+
+        public KineticSalvoInput(KineticSalvo kineticSalvo)
+        {
+            this.kineticSalvo = kineticSalvo;
+        }
+
+        public void FirstInitialize()
+        {
+            pc.PlayerCanvas.inputInfo.Open();
+            SetInputPrompt();
+        }
+
+        public void SetController(PlayerController controller)
+        {
+            pc = controller;
+            spaceIndicator = (DotIndicator)pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
+            aoeIndicator = (AOEBuilderIndicator)pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
+
+            currentStage = 0;
+            spaceIndicator.Show();
+            aoeIndicator.Reset();
+            aoeIndicator.Hide();
+            OnMouseMove(pc.mousePosAction.ReadValue<Vector2>());
+        }
+
+        public void OnMouseDown(Vector2 pos) { }
+
+        public void OnMouseUp(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                if (hoveredSpace == null) return;
+
+                lockedStartSpace = hoveredSpace.boardPosition;
+                kineticSalvo.TargetSpace(lockedStartSpace);
+                currentStage = 1;
+
+                spaceIndicator.MoveIndicator(lockedStartSpace);
+                aoeIndicator.Show();
+                AimBasedOnInput(pos);
+                SetInputPrompt();
+                return;
+            }
+
+            AimBasedOnInput(pos);
+            SimpleAction actionToAdd = kineticSalvo.Copy();
+            ((SpaceTarget)actionToAdd).TargetSpace(lockedStartSpace);
+            ((AxialAiming)actionToAdd).TargetDirection(currentDirection);
+
+            if (!actionToAdd.isInputComplete) return;
+
+            pc.AddAction(actionToAdd);
+            pc.im.HideAll();
+            pc.DefaultInitializeInput(kineticSalvo);
+            currentStage = 0;
+            spaceIndicator.Show();
+            SetInputPrompt();
+        }
+
+        public void OnMouseMove(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                Space space = pc.RaycastSpace(pos);
+                if (space == null) return;
+
+                if (!BattleField.InRange(kineticSalvo.TargetRange, space.boardPosition,
+                        pc.AssignedCharacter.ghost.BoardPosition))
+                {
+                    space = SpaceClosestToCursorInRange(pos);
+                    if (space == null) return;
+                }
+
+                hoveredSpace = space;
+                spaceIndicator.MoveIndicator(space.boardPosition);
+                return;
+            }
+
+            AimBasedOnInput(pos);
+        }
+
+        private void AimBasedOnInput(Vector2 pos)
+        {
+            Vector3 center = BattleField.Instance.BoardToWorldSpace(lockedStartSpace);
+            Vector2Int direction = pc.RayCastAxialDirection(pos, center);
+            if (direction != Vector2Int.zero)
+            {
+                currentDirection = direction;
+            }
+
+            aoeIndicator.Reset();
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2Int targetSpace = lockedStartSpace + currentDirection * i;
+                if (!BattleField.Instance.WithinBounds(targetSpace) ||
+                    !BattleField.InRange(kineticSalvo.TargetRange,
+                        pc.AssignedCharacter.ghost.BoardPosition, targetSpace))
+                {
+                    break;
+                }
+
+                aoeIndicator.AddSpace(targetSpace - lockedStartSpace);
+            }
+
+            aoeIndicator.BuildIndicator();
+            aoeIndicator.MoveIndicator(center);
+        }
+
+        private Space SpaceClosestToCursorInRange(Vector2 pos)
+        {
+            Vector2Int origin = pc.AssignedCharacter.ghost.BoardPosition;
+            Space closestSpace = null;
+            float closestDistance = float.PositiveInfinity;
+
+            foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(kineticSalvo.TargetRange))
+            {
+                Space candidate = BattleField.Instance.SpaceAt(origin + offset);
+                if (candidate == null) continue;
+
+                Vector3 screenPosition = pc.PlayerCamera.main.WorldToScreenPoint(candidate.transform.position);
+                if (screenPosition.z < 0f) continue;
+
+                float distance = ((Vector2)screenPosition - pos).sqrMagnitude;
+                if (distance >= closestDistance) continue;
+
+                closestDistance = distance;
+                closestSpace = candidate;
+            }
+
+            return closestSpace;
+        }
+
+        private void SetInputPrompt()
+        {
+            string prompt = currentStage == 0 ? "Select Start" : "Fire";
+            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {prompt}");
+        }
+
+        public void OnAltUp(Vector2 pos) { }
+        public void OnAltDown(Vector2 pos) { }
+
+        public void InitializeInput()
+        {
+            pc.DefaultInitializeInput(kineticSalvo);
+        }
+
+        public void HideIndicators()
+        {
+            pc?.im.Hide("Default");
+            spaceIndicator?.Hide();
+            aoeIndicator?.Hide();
+        }
+
+        public void Enter() { }
+        public void Exit() { }
+    }
+}

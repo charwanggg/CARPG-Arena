@@ -12,7 +12,9 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private GameObject parent;
     [SerializeField] private MeshRenderer baseRenderer;
     [SerializeField] private BlockVFX blockVFX;
-    [SerializeField] private VFXWrapper stanceBreakVFX;
+    [Header("Stance Break")]
+    [SerializeField] private ParticleSystem shatter;
+    [SerializeField] private VisualEffect breakExplosion;
     [Header("Parry")]
     [SerializeField] private VisualEffect parryVFX;
     [SerializeField] private GameObject parrySparks;
@@ -61,10 +63,18 @@ public class HeroVFX : MonoBehaviour
 
     public void PlayStanceBreakVFX()
     {
-        stanceBreakVFX.transform.position = AssignedCharacter.GetModelCenter();
+        StartCoroutine(StanceBreakVFXCo());
+    }
 
-        stanceBreakVFX.transform.rotation = Quaternion.LookRotation(AssignedCharacter.ObjectTransform.position - lastDamageOrigin);
-        stanceBreakVFX.Play();
+    private IEnumerator StanceBreakVFXCo()
+    {
+        shatter.transform.position = AssignedCharacter.GetModelCenter();
+        breakExplosion.transform.position = AssignedCharacter.GetModelCenter();
+        shatter.Play();
+        yield return new WaitForSecondsRealtime(0.7f);
+        breakExplosion.Play();
+        
+        
     }
     public void PlayParryVFX(Actor attacker)
     {

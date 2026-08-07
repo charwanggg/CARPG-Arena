@@ -87,7 +87,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
 
                 Instantiate(skillObj.kickVFX, ActionUser.GetProjectileSpawnPoint(Target.ObjectTransform.position), 
                         Quaternion.LookRotation(Target.ObjectTransform.position - ActionUser.ObjectTransform.position));
-                
+
                 Bits[0].Resolve(out info);
                 if (info == "hit")
                 {   
@@ -98,7 +98,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
                     }
                 }
 
-                yield return new WaitForSeconds(0.2f);
+                yield return new WaitForSeconds(0.3f);
             }
         }
 

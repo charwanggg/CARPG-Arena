@@ -581,14 +581,20 @@ public class Hero : Actor
         {
             IsStanceBroken = true;
             heroVFX.PlayStanceBreakVFX();
-            charAnimator.NextHitNoShake();
-            DuelManager.Instance.TimePulse(0.4f, 0.6f, 0.1f);
-            DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
+            charAnimator.NextHitNoShakeAndDelay();
+            DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
             DuelManager.Instance.AddFillerTime(1f);
+            StartCoroutine(WaitStanceBreakText());
             DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
             
         }
         return (int) postMit;
+    }
+
+    public IEnumerator WaitStanceBreakText()
+    {
+        yield return new WaitForSecondsRealtime(0.7f);
+        DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
     public override int ConsumeSTM(int amount)
     {
