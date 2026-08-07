@@ -79,7 +79,16 @@ public class ArrowIndicator : Indicator
             return;
         }
 
+        Vector3 arrowDisplacement = points[points.Count - 1] - points[0];
         Vector3 lastDir = points[points.Count - 1] - points[points.Count - 2];
+        if (arrowDisplacement.sqrMagnitude <= PointEpsilonSqr ||
+            lastDir.sqrMagnitude <= PointEpsilonSqr)
+        {
+            ClearMesh();
+            arrowHead.gameObject.SetActive(false);
+            return;
+        }
+
         //points[points.Count - 1] -= lastDir * 0.866025f * BattleField.Instance.meter; 
         
 

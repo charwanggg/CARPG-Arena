@@ -6,13 +6,12 @@ using UnityEngine.VFX;
 public class MoveBit : IActionBit
 {
     private IBoardEntity actingEntity;
-    public Vector2Int destination { get; private set; }
+    public Vector2Int destination { get; set; }
     public MoveBit(IBoardEntity a, Vector2Int d)
     {
         actingEntity = a;
         destination = d;
     }
-
     public void Resolve(out string info)
     {
         IBoardEntity onSpace = BattleField.Instance.SpaceAt(destination).onThisSpace;

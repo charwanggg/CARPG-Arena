@@ -397,6 +397,10 @@ public class CameraWrapper : MonoBehaviour
                     locations.Add(BattleField.Instance.BoardToWorldSpace(v));
                 }
             }
+            if (bit is MoveBit mb)
+            {
+                locations.Add(BattleField.Instance.BoardToWorldSpace(mb.destination));
+            }
         }
 
         if (action.Bits.Count == 0 && action is SingleTarget st)

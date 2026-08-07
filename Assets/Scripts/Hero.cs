@@ -495,7 +495,7 @@ public class Hero : Actor
         Exhausted = true;
     }
 
-    public override void ReceiveHealing(int healAmount)
+    public override void ReceiveHealing(float healAmount)
     {
         if (IsDead) return;
         float healingMultiplier = 1f;
@@ -529,12 +529,12 @@ public class Hero : Actor
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
 
         float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
-        float finalNegation = ((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen);
+        float finalNegation = Mathf.Clamp01(((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen));
         float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
 
         OnGetsHit?.Invoke(hit);
 
-        int finalDamage = (int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage);
+        int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
 
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);
@@ -549,11 +549,12 @@ public class Hero : Actor
         return finalDamage;
     }
     private bool deathEventQueued = false;
-    public override int TakeFinalDamage(int damage)
+    public override int TakeFinalDamage(float damage)
     {
-        HP -= damage;
-        DuelManager.Instance.CharacterTakesDamage(this, damage);
-        OnTakeDamage?.Invoke(damage);
+        int damageAsInt = (int) (damage + 0.001f);
+        HP -= damageAsInt;
+        DuelManager.Instance.CharacterTakesDamage(this, damageAsInt);
+        OnTakeDamage?.Invoke(damageAsInt);
 
         if (HP <= 0)
         {
@@ -562,19 +563,17 @@ public class Hero : Actor
         // Death is triggered by HpField.OnChanged -> HandleDeath when curr <= 0, so both
         // authoritative damage and an incoming NetStateDelta(HP=0) on guest converge to
         // the same death path.
-        return damage;
+        return damageAsInt;
     }
 
-    public override int TakeDamageMitigated(int damage)
+    public override int TakeDamageMitigated(float damage)
     {
-        float fdmg = damage;
-        float postMit = fdmg * (1 - DMGnegation);
-        TakeFinalDamage((int)postMit);
-        return (int)postMit;
+        float postMit = damage * (1 - DMGnegation);
+        return TakeFinalDamage(postMit);;
     }
 
 
-    public override int TakePoiseDamage(int postMit)
+    public override int TakePoiseDamage(float postMit)
     {
         Poise -= (int)postMit;
 
@@ -589,7 +588,7 @@ public class Hero : Actor
             DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
             
         }
-        return postMit;
+        return (int) postMit;
     }
     public override int ConsumeSTM(int amount)
     {

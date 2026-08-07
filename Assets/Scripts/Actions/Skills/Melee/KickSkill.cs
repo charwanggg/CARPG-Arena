@@ -10,12 +10,13 @@ public class KickSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject kickVFX;
+
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Kick";
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Kick(Weapon, SkillToken, this);
+        return new Kick(Weapon, this);
     }
 
     private class Kick : WeaponAction, SingleTarget
@@ -27,7 +28,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 10;
         public override bool IsAttack => true;
         public override int TargetRange => WeaponData.Range;
-         private float damage => Owner.STR;
+        private float damage => Owner.STR;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
@@ -65,7 +66,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(hb);
         }
-        internal Kick(IWeapon wObj, GameObject t, KickSkill skObj)
+        internal Kick(IWeapon wObj, KickSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -78,26 +79,26 @@ public class KickSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
+                ActionUser.FaceTransform(Target.ObjectTransform);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSeconds(0.4f);
                 string info = "";
-                IActionBit bit = Bits.ElementAt(0);
 
-                ((SingleTargetHit)bit).Damage = damage;
-                bit.Resolve(out info);
+                Instantiate(skillObj.kickVFX, ActionUser.GetProjectileSpawnPoint(Target.ObjectTransform.position), 
+                        Quaternion.LookRotation(Target.ObjectTransform.position - ActionUser.ObjectTransform.position));
+                
+                Bits[0].Resolve(out info);
                 if (info == "hit")
-                {
+                {   
                     Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Actor c)
                     {
                         c.TakePoiseDamage(15);
                     }
                 }
+
+                yield return new WaitForSeconds(0.2f);
             }
         }
 
@@ -109,8 +110,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Kick ret = new Kick(Weapon, Token, skillObj);
-            ret.TargetTargetable(Target);
+            Kick ret = new Kick(Weapon, skillObj);
             return ret;
         }
 

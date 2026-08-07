@@ -75,12 +75,12 @@ public abstract class Actor : MonoBehaviour, ITargetable
             buff.OnRemove();
         }
     }
-    public abstract void ReceiveHealing(int healAmount);
+    public abstract void ReceiveHealing(float healAmount);
     public abstract void RestorePoise(int p);
     public abstract int HandleGetsHit(HitInfo hit);
-    public abstract int TakeFinalDamage(int damage);
-    public abstract int TakeDamageMitigated(int damage);
-    public abstract int TakePoiseDamage(int poiseDamage);
+    public abstract int TakeFinalDamage(float damage);
+    public abstract int TakeDamageMitigated(float damage);
+    public abstract int TakePoiseDamage(float poiseDamage);
     public abstract int ConsumeSTM(int amount);
     public abstract void ResetActionCount();
     public abstract void SaveActionCount();

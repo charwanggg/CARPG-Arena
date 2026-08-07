@@ -6,6 +6,8 @@ public class WeaponFollow : MonoBehaviour
 {
     [SerializeField] private Transform Handle;
     [SerializeField] private Transform target;
+    [SerializeField] private bool FlipForDiffHands;
+    [SerializeField] private Vector3 perSideEulerRot;
     private Vector3 offset;
     private Quaternion rotationOffset;
     private bool init = false;
@@ -27,10 +29,13 @@ public class WeaponFollow : MonoBehaviour
 
         offset = target.InverseTransformPoint(transform.position);
         rotationOffset = Quaternion.Inverse(target.rotation) * transform.rotation;
-        if (handID == 1)
+        
+        if (handID == 1 && !FlipForDiffHands)
         {
             rotationOffset *= Quaternion.Euler(0, 180, 0);
         }
+
+        rotationOffset *=  Quaternion.Euler((handID == 1 ? -1 : 1) * perSideEulerRot);
 
         
         transform.parent.SetParent(Hero);

@@ -7,6 +7,7 @@ using UnityEngine;
 public class ImpaleSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
+    [SerializeField] public GameObject impaleVFX;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Impale";
@@ -70,12 +71,16 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
         public override IEnumerator ResolveCoroutine
         {
             get
-            {
+            {  
+                ActionUser.FaceTransform(Target.ObjectTransform); 
+                yield return new WaitForSeconds(0.3f);
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                ActionUser.FaceTransform(Target.ObjectTransform);
+                
 
-                yield return new WaitForSeconds(1f);
+                yield return new WaitForSeconds(0.5f);
+
+               
 
                 IHitBit hb = new SingleTargetHit()
                 {
@@ -88,6 +93,9 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
 
                 if (Target is Actor a && a.IsStanceBroken)
                 {
+                    DuelManager.Instance.TimePulse(0.4f, 0.6f, 0.1f);
+                    Instantiate(skillObj.impaleVFX, Target.GetModelCenter(), 
+                        Quaternion.LookRotation(Target.ObjectTransform.position - ActionUser.ObjectTransform.position));
                     hb.Damage = Target.MaxHP * 0.3f;
                 }                
                 
