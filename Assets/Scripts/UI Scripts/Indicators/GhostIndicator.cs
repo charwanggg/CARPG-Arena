@@ -21,12 +21,12 @@ public class GhostIndicator : Indicator
         
     }
 
-    public void MoveIndicator(Vector2Int boardPosition)
+    public override void MoveIndicator(Vector2Int boardPosition)
     {
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
     }
     
-    public void MoveIndicator(Vector3 worldPosition)
+    public override void MoveIndicator(Vector3 worldPosition)
     {
         this.transform.position = worldPosition;
     }   

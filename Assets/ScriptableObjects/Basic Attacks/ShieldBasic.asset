@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7dfe843b3b27a7644ad43b76303a2f88, type: 3}
+  m_Script: {fileID: 11500000, guid: 01d62a5cdc3ed734cac77be2a63c7677, type: 3}
   m_Name: ShieldBasic
-  m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 7400000, guid: 784949f9356e48f45bb17815d1a9f2e5, type: 2}
-  slashVFX: {fileID: 1709438196003934715, guid: 6e2e9b9c7810d864984d00a84ff863d3, type: 3}
+  m_EditorClassIdentifier: CARPG.Runtime::BashAttack
+  AttackAnimation: {fileID: 7400000, guid: fdb8b47d717e5c3498cf8ab10044e8d0, type: 2}
+  bashVFX: {fileID: 1709438196003934715, guid: 6e2e9b9c7810d864984d00a84ff863d3, type: 3}
   windup: 0.5

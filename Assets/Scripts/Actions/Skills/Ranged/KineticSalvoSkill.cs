@@ -8,6 +8,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ArrowPrefab;
+    [SerializeField] public GameObject ExplosionVFX;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Kinetic Salvo";
@@ -118,12 +119,12 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
                     salvoHit.TargetSpaces[salvoHit.TargetSpaces.Count - 1]);
                 ActionUser.FacePosition((firstPosition + lastPosition) / 2f);
 
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.25f);
 
                 for (int i = 0; i < 5; i++)
                 {
-                    ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                    yield return new WaitForSeconds(0.1f);
+                    yield return new WaitForSeconds(0.05f);
                     Vector2Int hitOn = StartSpace + Direction * i;
                     if (BattleField.InRange(TargetRange, ActionUser.BoardPosition, hitOn))
                     {
@@ -147,7 +148,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition) + Vector3.up;
             Vector3 end = BattleField.Instance.BoardToWorldSpace(hitOn) + Vector3.up;
             const float arcHeight = 5f;
-            const float totalTime = 1f;
+            const float totalTime = 0.5f;
             arrow.position = start;
 
             float gravity = -8f * arcHeight / (totalTime * totalTime);
@@ -179,10 +180,12 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             arrow.position = end;
             string info;
             ((AOEHit)Bits[0]).HitOn(hitOn, out info);
+            GameObject g = Instantiate(skillObj.ExplosionVFX, end - Vector3.up * 0.5f, Quaternion.identity);
             if (info == "hit")
             {
                 Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(hitOn) + new Vector3(0, 1.4f, 0));
             }
+
             Destroy(arrowObj);
 }
 

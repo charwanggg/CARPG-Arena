@@ -43,13 +43,13 @@ public class RingIndicator : Indicator
         isFast = on;
     }
 
-    public void MoveIndicator(Vector2Int boardPosition)
+    public override void MoveIndicator(Vector2Int boardPosition)
     {
         if (current != null) return;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
     }
     
-    public void MoveIndicator(Vector3 worldPosition)
+    public override void MoveIndicator(Vector3 worldPosition)
     {
         if (current != null) return;
         this.transform.position = worldPosition;

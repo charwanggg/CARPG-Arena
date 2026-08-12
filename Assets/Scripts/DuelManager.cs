@@ -682,11 +682,6 @@ public class DuelManager : MonoBehaviour
         turnEndEventQueue.Add(r);
     }
 
-    public void AddEventQueue(IResolvable r)
-    {
-        eventQueue.Add(r);
-    }
-
 
     //==================================================
     // Turn End
@@ -841,10 +836,11 @@ public class DuelManager : MonoBehaviour
 
     IEnumerator ResolveQueue(List<IResolvable> r)
     {
-        eventQueue = r;
-        for (int i = 0; i < eventQueue.Count; i++)
+        resolveQueue = r;
+        for (int i = 0; i < resolveQueue.Count; i++)
         {
-            IResolvable resolvable = eventQueue[i];
+            currIndex = i;
+            IResolvable resolvable = resolveQueue[i];
             OnResolvable?.Invoke(resolvable);
             yield return StartCoroutine(resolvable.ResolveCoroutine);
         }

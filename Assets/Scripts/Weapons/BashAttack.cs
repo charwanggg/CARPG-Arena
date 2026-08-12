@@ -16,7 +16,6 @@ public class BashAttack : WeaponAttack
         ActionUser.CharAnimator.PlayAnim(AttackAnimation);
         yield return new WaitForSeconds(windup);
 
-        //((BasicWeapon)weapon).weaponTrail?.gameObject.SetActive(true);
         Instantiate(bashVFX, ActionUser.GetProjectileSpawnPoint(t.position), Quaternion.LookRotation(t.position - ActionUser.ObjectTransform.position));
         string info;
         SingleTargetHit hb = (SingleTargetHit) Bits[0];

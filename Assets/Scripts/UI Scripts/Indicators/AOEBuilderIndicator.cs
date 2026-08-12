@@ -57,7 +57,7 @@ public class AOEBuilderIndicator : Indicator
         this.transform.RotateAround(center, Vector3.up, angle);
     }
 
-    public void MoveIndicator(Vector3 pos)
+    public override void MoveIndicator(Vector3 pos)
     {
         this.transform.position = pos;
     }

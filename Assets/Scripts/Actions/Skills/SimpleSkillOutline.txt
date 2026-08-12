@@ -25,7 +25,7 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         public override int ActionCost => 1;
         public override int STMCost => 10;
         public override bool IsAttack => true;
-        private int damage => 1f * weapon.ATK;
+        private float damage => 1f * Weapon.ATK;
 
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
@@ -149,3 +149,5 @@ while (traveled < distance)
     yield return null;
 }
 bullet.transform.position = end;
+
+

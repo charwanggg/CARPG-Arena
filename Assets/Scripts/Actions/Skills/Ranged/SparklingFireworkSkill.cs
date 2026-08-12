@@ -10,7 +10,12 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject ExplosionVFX;
+    [SerializeField] public GameObject Bullet;
+    [SerializeField, Min(0f)] private float BulletInitialSpeed = 8f;
+    [SerializeField, Min(0f)] private float BulletAcceleration = 28f;
+    [SerializeField, Min(0f)] private float SpiralRadius = 0.75f;
+    [SerializeField, Min(0f)] private float SpiralTurns = 2.5f;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Sparking Firework";
     public SimpleAction GetSkillAction(IWeapon Weapon)
@@ -80,25 +85,88 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
-
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSeconds(0.3f);
+                yield return BulletCoroutine();
 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
                 bit.Resolve(out info);
+
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
+                   Weapon.TriggerHitVFX(Target.GetModelCenter());
 
                     if (Target is Hero heroTarget) {
                         heroTarget.Airborne();
                         heroTarget.Stun(1);
                     }
-                }
+
+                    yield return new WaitForSeconds(0.2f);
+                    GameObject g = Instantiate(skillObj.ExplosionVFX);
+                    g.transform.position = Target.GetModelCenter();
+                }              
+                
+                yield return new WaitForSeconds(0.6f);
             }
+        }
+
+        private IEnumerator BulletCoroutine()
+        {
+            Vector3 end = Target.GetModelCenter();
+            Vector3 start = ActionUser.GetProjectileSpawnPoint(end);
+            Vector3 displacement = end - start;
+            float distance = displacement.magnitude;
+
+            GameObject bullet = Instantiate(skillObj.Bullet);
+            bullet.transform.position = start;
+
+            if (distance <= Mathf.Epsilon)
+            {
+                bullet.transform.position = end;
+                Destroy(bullet);
+                yield break;
+            }
+
+            Vector3 direction = displacement / distance;
+            Vector3 spiralRight = Vector3.Cross(direction, Vector3.up);
+            if (spiralRight.sqrMagnitude < 0.001f)
+            {
+                spiralRight = Vector3.Cross(direction, Vector3.right);
+            }
+            spiralRight.Normalize();
+            Vector3 spiralUp = Vector3.Cross(direction, spiralRight).normalized;
+
+            float speed = skillObj.BulletInitialSpeed;
+            float traveled = 0f;
+            Vector3 previousPosition = start;
+
+            while (traveled < distance)
+            {
+                speed += skillObj.BulletAcceleration * Time.deltaTime;
+                traveled = Mathf.Min(traveled + speed * Time.deltaTime, distance);
+
+                float progress = traveled / distance;
+                float angle = progress * skillObj.SpiralTurns * Mathf.PI * 2f;
+                float radius = skillObj.SpiralRadius * Mathf.Sin(progress * Mathf.PI);
+                Vector3 spiralOffset = (spiralRight * Mathf.Cos(angle)
+                    + spiralUp * Mathf.Sin(angle)) * radius;
+                Vector3 nextPosition = Vector3.Lerp(start, end, progress) + spiralOffset;
+                Vector3 velocity = nextPosition - previousPosition;
+
+                bullet.transform.position = nextPosition;
+                if (velocity.sqrMagnitude > 0.0001f)
+                {
+                    bullet.transform.forward = velocity.normalized;
+                }
+                previousPosition = nextPosition;
+
+                yield return null;
+            }
+
+            bullet.transform.position = end;
+            Destroy(bullet);
+
+           
         }
 
         public void TargetTargetable(ITargetable target)

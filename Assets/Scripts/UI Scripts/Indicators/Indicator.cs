@@ -18,6 +18,14 @@ public abstract class Indicator : MonoBehaviour
         
     }
 
+    public virtual void MoveIndicator(Vector2Int boardPosition)
+    {
+    }
+
+    public virtual void MoveIndicator(Vector3 worldPosition)
+    {
+    }
+
     public void HideAfterDelay(float delay)
     {
         StartCoroutine(HideAfterDelayCoroutine(delay));

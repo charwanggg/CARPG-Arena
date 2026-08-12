@@ -345,15 +345,24 @@ public class CameraWrapper : MonoBehaviour
     void HandleCameraWork(IResolvable r)
     {
         HashSet<Vector3> locations = new HashSet<Vector3>();
-        if (r is SimpleAction a)
-        {
-            locations = GetCriticalLocations(a);
-        }
-        if (r is EventOnActor ct)
-        {
-            locations.Add(BattleField.Instance.BoardToWorldSpace(ct.ActionUser.BoardPosition));
-        }
 
+        if (r is SpecialCameraRule spr)
+        {
+            locations.AddRange(spr.CriticalLocations);
+        }
+        else
+        {
+            if (r is SimpleAction a)
+            {
+                locations = GetCriticalLocations(a);
+            }
+            
+            if (r is EventOnActor ct)
+            {
+                locations.Add(BattleField.Instance.BoardToWorldSpace(ct.ActionUser.BoardPosition));
+            }
+        }
+        
         if (!lastCriticalLocations.SetEquals(locations) || Time.time > lastCameraChange + 3f)
         {
             lastCameraChange = Time.time;
@@ -377,6 +386,7 @@ public class CameraWrapper : MonoBehaviour
     {
         HashSet<Vector3> locations = new HashSet<Vector3>();
         if (includeActorCurrent) locations.Add(BattleField.Instance.BoardToWorldSpace(action.ActionUser.BoardPosition));
+        
         if (action is Movement m)
         {
             foreach (Vector2Int v in m.path)
@@ -450,4 +460,9 @@ public enum CameraState
     Resolving,
     FreeControl,
     Focusing,
+}
+
+public interface SpecialCameraRule
+{
+    List<Vector3> CriticalLocations {get;}
 }
