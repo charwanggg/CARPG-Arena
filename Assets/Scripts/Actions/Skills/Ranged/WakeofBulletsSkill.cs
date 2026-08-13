@@ -150,7 +150,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                 float tperBit = 1f / (Bits.Count - 1);
 
                 float elapsed = 0f;
-                float duration = 0.6f;
+                float duration = 0.45f;
 
                 float nextT = tperBit;
                 int currBitInd = 0;
@@ -226,13 +226,13 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                     buffVFX.transform.position = ActionUser.ObjectTransform.position;
                 }
                 
-                yield return new WaitForSeconds(0.4f);
+                yield return new WaitForSeconds(0.6f);
 
             }
         }
 
 
-        private IEnumerator BulletCoroutine(SingleTargetHit sth, float delay = 0.45f)
+        private IEnumerator BulletCoroutine(SingleTargetHit sth, float delay = 0.3f)
         {
             GameObject bullet = Instantiate(skillObj.Bullet);
             Transform t = Target.ObjectTransform;

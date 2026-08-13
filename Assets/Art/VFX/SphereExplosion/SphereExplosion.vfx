@@ -153,22 +153,6 @@ MonoBehaviour:
   m_UIInfos: {fileID: 114340500867371532}
   m_CustomAttributes: []
   m_ParameterInfo:
-  - name: Delay
-    path: Delay
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Float
-    realType: Single
-    defaultValue:
-      m_Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      m_SerializableObject: 0
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
   - name: Color
     path: Color
     tooltip: 
@@ -341,6 +325,22 @@ MonoBehaviour:
         m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
           PublicKeyToken=b77a5c561934e089
       m_SerializableObject: 4
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
+  - name: Delay
+    path: Delay
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Float
+    realType: Single
+    defaultValue:
+      m_Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 0
     min: -Infinity
     max: Infinity
     enumValues: []
@@ -2069,7 +2069,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614608}
   m_ExposedName: Color
   m_Exposed: 1
-  m_Order: 1
+  m_Order: 0
   m_Category: 
   m_Min:
     m_Type:
@@ -2286,7 +2286,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614614}
   m_ExposedName: Emission
   m_Exposed: 1
-  m_Order: 2
+  m_Order: 1
   m_Category: 
   m_Min:
     m_Type:
@@ -2503,7 +2503,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614620}
   m_ExposedName: NoiseOverTime
   m_Exposed: 1
-  m_Order: 3
+  m_Order: 2
   m_Category: 
   m_Min:
     m_Type:
@@ -2971,7 +2971,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614635}
   m_ExposedName: OpacityOverTime
   m_Exposed: 1
-  m_Order: 4
+  m_Order: 3
   m_Category: 
   m_Min:
     m_Type:
@@ -3180,7 +3180,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614641}
   m_ExposedName: ThresholdOverTime
   m_Exposed: 1
-  m_Order: 5
+  m_Order: 4
   m_Category: 
   m_Min:
     m_Type:
@@ -3389,7 +3389,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614649}
   m_ExposedName: LifeTime
   m_Exposed: 1
-  m_Order: 6
+  m_Order: 5
   m_Category: 
   m_Min:
     m_Type:
@@ -3470,7 +3470,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614651}
   m_ExposedName: SizeOverTime
   m_Exposed: 1
-  m_Order: 7
+  m_Order: 6
   m_Category: 
   m_Min:
     m_Type:
@@ -3551,7 +3551,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614653}
   m_ExposedName: FresnelPowerOverTime
   m_Exposed: 1
-  m_Order: 8
+  m_Order: 7
   m_Category: 
   m_Min:
     m_Type:
@@ -3760,7 +3760,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614659}
   m_ExposedName: IntersectionDepthOverTime
   m_Exposed: 1
-  m_Order: 9
+  m_Order: 8
   m_Category: 
   m_Min:
     m_Type:
@@ -4004,7 +4004,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614667}
   m_ExposedName: EdgeSoftness
   m_Exposed: 1
-  m_Order: 10
+  m_Order: 9
   m_Category: 
   m_Min:
     m_Type:
@@ -4085,7 +4085,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614669}
   m_ExposedName: Size
   m_Exposed: 1
-  m_Order: 11
+  m_Order: 10
   m_Category: 
   m_Min:
     m_Type:
@@ -4166,7 +4166,7 @@ MonoBehaviour:
   - {fileID: 8926484042661614672}
   m_ExposedName: Delay
   m_Exposed: 1
-  m_Order: 0
+  m_Order: 11
   m_Category: 
   m_Min:
     m_Type:
