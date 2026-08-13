@@ -94,11 +94,13 @@ public class SingleTargetHit : IHitBit
         foreach (Buff b in ActionUser.Buffs)
         {
             HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
+            
             if (b.isType(BuffType.DamageMultiplier))
             {
                 UniqueMultiplier *= b.getModifierOfType(BuffType.DamageMultiplier);
             }
         }
+        Debug.Log("Damage bonus " + HitDamageBonus);
         float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {

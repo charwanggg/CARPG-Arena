@@ -1,14 +1,18 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using UnityEngine.VFX;
 
-public class NewSkillNameSkill : MonoBehaviour, ISkillObj
+public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
+    [SerializeField] public ParticleSystem ContinuousShots;
+    [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject SkillToken;
-    
+    [SerializeField] public DashParticles dashParticles;
 
     public string SkillName => "Wake of Bullets";
 
@@ -17,24 +21,38 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         return new WakeofBullets(weapon, this);
     }
 
-    private class WakeofBullets : WeaponAction, SingleTarget
+    private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget
     {
-        private NewSkillNameSkill skillObj;
+        private WakeofBulletsSkill skillObj;
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override int ActionCost => 1;
         public override int STMCost => 25;
         public override bool IsAttack => true;
-        private float damage => 1f * Weapon.ATK;
+        private float damage => 0.2f * Weapon.ATK;
 
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        private int dashRange;
+        private Vector2Int targetDirection;
+        private Vector2Int targetSpace;
+        public int DashRange => dashRange;
+        public Vector2Int Destination => targetSpace;
         
+        private List<Vector2Int> _path;
+        public List<Vector2Int> path => _path ?? new List<Vector2Int> { ActionUser.BoardPosition };
+        public int spacesLeft
+        {
+            get
+            {
+                int used = Mathf.Max(0, (path.Count) - 1);
+                return Mathf.Max(0, dashRange - used);
+            }
+        }
 
         private List<IActionBit> _bits;
-
         public override string Description
         {
             get
@@ -53,16 +71,6 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
                 {
                     CreateBits();
                 }
-
-                IHitBit hb = new SingleTargetHit()
-                {
-                    ActionUser = ActionUser,
-                    Damage = damage,
-                    Weapon = Weapon,
-                    Range = TargetRange,
-                    Target = this.Target,
-                };
-
                 return _bits;
             }
         }
@@ -70,17 +78,60 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            // Add hit, move, heal, status, or other action bits here.
+            Vector2Int location = ActionUser.ghost.BoardPosition;
+            while (location != targetSpace)
+            {
+                Vector2Int starting = location;
+                location += targetDirection;
+                MoveBit moveBit = new MoveBit(ActionUser, starting, location)
+                {
+                    IsFinalStep = location == targetSpace
+                };
+                _bits.Add(moveBit);
+            }
+
+            IHitBit hb = new SingleTargetHit()
+            {
+                ActionUser = ActionUser,
+                Damage = damage,
+                Weapon = Weapon,
+                Range = TargetRange,
+                Target = this.Target,
+            };
+            _bits.Add(hb);
         }
 
-        internal WakeofBullets(IWeapon weapon, NewSkillNameSkill skill)
+        internal WakeofBullets(IWeapon weapon, WakeofBulletsSkill skill)
         {
             ActionUser = weapon.Owner;
             Weapon = weapon;
             Owner = weapon.Owner;
+            dashRange = 1 + weapon.Owner.MoveSpeed;
             skillObj = skill;
         }
 
+        public void TargetDirection(Vector2Int dir)
+        {
+            targetDirection = dir;
+            _bits = null;
+        }
+        private bool hasTargetSpace;
+        public void TargetSpace(Vector2Int coords)
+        {
+            if (targetDirection == Vector2Int.zero) return;
+
+            Vector2Int origin = ActionUser.ghost.BoardPosition;
+            Vector2Int delta = coords - origin;
+            int dist = BattleField.Distance(origin, coords);
+            if (dist <= 0 || dist > dashRange) return;
+
+            if (delta == targetDirection * dist)
+            {
+                targetSpace = coords;
+                hasTargetSpace = true;
+                CreateBits();
+            }
+        }
         public override IEnumerator ResolveCoroutine
         {
             get
@@ -90,13 +141,150 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.25f);
+                //ParticleSystem continuousShots = Instantiate(skillObj.ContinuousShots);
+                // var emit = continuousShots.emission;
+                // emit.rateOverTime = (Bits.Count - 1f) * 4f;
+                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
+                //total time is 1s
 
-                string info = "";
-                foreach (IActionBit bit in Bits)
+                float tperBit = 1f / (Bits.Count - 1);
+
+                float elapsed = 0f;
+                float duration = 0.6f;
+
+                float nextT = tperBit;
+                int currBitInd = 0;
+                MoveBit currBit = (MoveBit) Bits[currBitInd];;
+                bool resolveNextIter = true;
+
+                Vector3 start = ActionUser.ObjectTransform.position;
+                Vector3 end = ActionUser.ObjectTransform.position;
+
+                skillObj.dashParticles.StartPlaying(ActionUser.ObjectTransform);
+                
+                int traveledSpaces = 0;
+                while (elapsed < duration)
                 {
-                    bit.Resolve(out info);
+                    if (resolveNextIter)
+                    {
+                        resolveNextIter = false;
+                        string info;
+                        currBit.Resolve(out info);
+                        if (info == "fail")
+                        {
+                            break;
+                        }
+                        traveledSpaces++;
+                        DuelManager.Instance.DispatchCoroutine(BulletCoroutine(null));
+                        start = ActionUser.ObjectTransform.position;
+                        end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
+                    }
+                    float t = elapsed / duration;
+                    float smoothT = t * t * (3f - 2f * t);
+
+                    float movementT = (smoothT - nextT + tperBit) / tperBit;
+
+                    ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
+
+                    if (smoothT > nextT)
+                    {
+                        currBitInd++;
+                        Debug.Log("currBitInd " + currBitInd);
+                        currBit = (MoveBit) Bits[currBitInd];
+                        nextT += tperBit;
+                        resolveNextIter = true;
+                    }
+
+                    // Vector3 spawnPosition =
+                    // ActionUser.GetProjectileSpawnPoint(Target.ObjectTransform.position);
+
+                    // Vector3 direction = Target.GetModelCenter() - spawnPosition;
+
+                    // continuousShots.transform.SetPositionAndRotation(
+                    //     spawnPosition,
+                    //     Quaternion.LookRotation(direction, Vector3.up));
+
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+
+                //continuousShots.Stop();
+                skillObj.dashParticles.StopPlaying();
+
+                SingleTargetHit sth = (SingleTargetHit) Bits[Bits.Count - 1];
+                sth.Damage = damage * traveledSpaces;
+                yield return BulletCoroutine(sth);
+                
+                float buffFloat = (dashRange - traveledSpaces) * 0.1f;
+                if (buffFloat > 0f)
+                {
+                    WakeofBulletsBuff buff = new WakeofBulletsBuff(buffFloat, this);
+                    ActionUser.ReceiveBuff(buff);
+                    GameObject buffVFX = Instantiate(VFXManager.Instance.GetVFXByName("Buff"));
+                    buffVFX.GetComponent<BuffVFX>().Play();
+                    buffVFX.AddComponent<SelfDestruct>();
+                    buffVFX.transform.position = ActionUser.ObjectTransform.position;
+                }
+                
+                yield return new WaitForSeconds(0.4f);
+
+            }
+        }
+
+
+        private IEnumerator BulletCoroutine(SingleTargetHit sth, float delay = 0.45f)
+        {
+            GameObject bullet = Instantiate(skillObj.Bullet);
+            Transform t = Target.ObjectTransform;
+
+            Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+            Vector3 end = t.position;
+            end.y = start.y;
+
+            Vector3 direction = (end - start).normalized;
+            bullet.transform.forward = direction;
+
+            Vector3 prestart = start - direction * 1f;
+            bullet.transform.position = prestart;
+
+            float elapsed = 0f;
+            float duration = delay;
+            while (elapsed < duration)
+            {
+                float time = elapsed/duration;
+                time = 1f - (1f - time) * (1f - time);
+                bullet.transform.position = Vector3.Lerp(prestart, start, time);
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            float BulletSpeed = 30f;           
+
+            float distance = Vector3.Distance(start, end);
+            float traveled = 0f;
+
+            while (traveled < distance)
+            {
+                float step = BulletSpeed * Time.deltaTime;
+                bullet.transform.position += direction * step;
+                traveled += step;
+
+                yield return null;
+            }
+            bullet.transform.position = end;
+            Destroy(bullet);
+
+
+            if (sth != null)
+            {
+                string info;
+                sth.Resolve(out info);
+                if (info == "hit")
+                {
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
             }
+                
         }
 
         public void TargetTargetable(ITargetable target)
@@ -107,16 +295,351 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            WakeofBullets copy = new WakeofBullets(Weapon, skillObj);
-            copy.TargetTargetable(Target);
-            return copy;
+            return new WakeofBullets(Weapon, skillObj);
         }
 
-        public override bool isInputComplete => Target != null;
+        public override bool isInputComplete => Target != null && hasTargetSpace;
 
         public override IInputHandler GetInputHandler()
         {
-            return new SingleTargetInput(this);
+            return new WakeofBulletsInput(this);
         }
+    }
+
+    private class WakeofBulletsBuff : Buff
+    {
+        float damageBuff;
+        SimpleAction applyingAction;
+        public WakeofBulletsBuff(float modifier, SimpleAction applying)
+        {
+            Name = "Damage Boost";
+            applyingAction = applying;
+            Debug.Log("Modifier: " + modifier);
+            damageBuff = modifier;   
+        }
+        public override bool isType(BuffType t)
+        {
+            return t == BuffType.DamageBonus;
+        }
+        public override float getModifierOfType(BuffType t)
+        {
+            if (t == BuffType.DamageBonus)
+            {
+                return damageBuff;
+            }
+            return 0f;
+        }
+
+        public override bool IsBuff => true;
+        private Actor buffed;
+        public override void OnApply(Actor c)
+        {
+            buffed = c;
+            c.OnAfterAction += TryRemove;
+            c.OnRoundEnd += EndOfRoundRemove;
+        }
+
+
+        public void TryRemove(SimpleAction a)
+        {
+            if (a.IsAttack && !ReferenceEquals(a, applyingAction))
+            {
+                buffed.RemoveBuff(this);
+            }
+        } 
+
+        public void EndOfRoundRemove(int r)
+        {
+            buffed.RemoveBuff(this);
+        }
+
+        public override void OnRemove()
+        {
+            buffed.OnAfterAction -= TryRemove;
+            buffed.OnRoundEnd -= EndOfRoundRemove;
+        }
+
+    }
+
+    private class WakeofBulletsInput : IInputHandler, IUndoableInput
+    {
+        private readonly WakeofBullets skillAction;
+        private PlayerController pc;
+        private AOEBuilderIndicator dashIndicator;
+        private DotIndicator destinationIndicator;
+        private RingIndicator targetIndicator;
+        private HexPlaneIndicator rangeIndicator;
+
+        private Vector2Int currentDirection = new Vector2Int(1, 0);
+        private Vector2Int currentDestination;
+        private ITargetable currentTarget;
+        private bool hasDestination;
+        private int currentStage;
+
+        public WakeofBulletsInput(WakeofBullets action)
+        {
+            skillAction = action;
+        }
+
+        public bool canUndo => currentStage == 1;
+
+        public void Undo()
+        {
+            currentStage--;
+            currentTarget = null;
+            targetIndicator.Hide();
+            rangeIndicator.Reset();
+            rangeIndicator.Hide();
+            dashIndicator.Show();
+            destinationIndicator.Show();
+            AimDash(pc.mousePosAction.ReadValue<Vector2>());
+            SetInputPrompt();
+        }
+
+        public void FirstInitialize()
+        {
+            pc.PlayerCanvas.inputInfo.Open();
+            SetInputPrompt();
+        }
+
+        public void SetController(PlayerController controller)
+        {
+            pc = controller;
+            dashIndicator = (AOEBuilderIndicator)pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
+            destinationIndicator = (DotIndicator)pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
+            targetIndicator = (RingIndicator)pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
+            rangeIndicator = (HexPlaneIndicator)pc.im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
+
+            currentStage = 0;
+            targetIndicator.Hide();
+            rangeIndicator.Hide();
+            dashIndicator.Show();
+            destinationIndicator.Show();
+            AimDash(pc.mousePosAction.ReadValue<Vector2>());
+        }
+
+        public void OnMouseDown(Vector2 pos)
+        {
+            if (currentStage == 1 && currentTarget != null)
+            {
+                targetIndicator.Down();
+            }
+        }
+
+        public void OnMouseUp(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                AimDash(pos);
+                if (!hasDestination) return;
+
+                skillAction.TargetDirection(currentDirection);
+                skillAction.TargetSpace(currentDestination);
+                currentStage = 1;
+
+                dashIndicator.Hide();
+                ShowAttackRange();
+                UpdateTarget(pos);
+                SetInputPrompt();
+                return;
+            }
+
+            UpdateTarget(pos);
+            targetIndicator.Up();
+            if (currentTarget == null) return;
+
+            SimpleAction actionToAdd = skillAction.Copy();
+            ((AxialAiming)actionToAdd).TargetDirection(currentDirection);
+            ((SpaceTarget)actionToAdd).TargetSpace(currentDestination);
+            ((SingleTarget)actionToAdd).TargetTargetable(currentTarget);
+
+            if (!actionToAdd.isInputComplete) return;
+
+            pc.AddAction(actionToAdd);
+            ResetForNextAction();
+        }
+
+        public void OnMouseMove(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                AimDash(pos);
+            }
+            else
+            {
+                UpdateTarget(pos);
+            }
+        }
+
+        private void AimDash(Vector2 pos)
+        {
+            Space hoveredSpace = pc.RaycastSpace(pos);
+            Vector2Int origin = skillAction.ActionUser.ghost.BoardPosition;
+            hasDestination = hoveredSpace != null
+                && TryGetDashTarget(hoveredSpace.boardPosition, origin, out currentDirection, out currentDestination);
+
+            if (!hasDestination)
+            {
+                Vector2Int projectedDirection = pc.RayCastAxialDirection(
+                    pos, pc.AssignedCharacter.ghost.transform.position);
+                if (projectedDirection != Vector2Int.zero)
+                {
+                    currentDirection = projectedDirection;
+                }
+
+                int projectedDistance = hoveredSpace != null
+                    ? Mathf.Clamp(BattleField.Distance(origin, hoveredSpace.boardPosition), 1, skillAction.DashRange)
+                    : skillAction.DashRange;
+
+                hasDestination = TryProjectDashTarget(
+                    origin, currentDirection, projectedDistance, out currentDestination);
+            }
+
+            int length = hasDestination ? BattleField.Distance(origin, currentDestination) : 0;
+            DrawDashIndicator(origin, length);
+
+            if (hasDestination)
+            {
+                destinationIndicator.Show();
+                destinationIndicator.MoveIndicator(currentDestination);
+            }
+            else
+            {
+                destinationIndicator.Hide();
+            }
+        }
+
+        private bool TryGetDashTarget(
+            Vector2Int boardPosition,
+            Vector2Int origin,
+            out Vector2Int direction,
+            out Vector2Int destination)
+        {
+            Vector2Int delta = boardPosition - origin;
+            int distance = BattleField.Distance(origin, boardPosition);
+            direction = Vector2Int.zero;
+            destination = boardPosition;
+
+            if (distance <= 0 || distance > skillAction.DashRange)
+            {
+                return false;
+            }
+
+            foreach (Vector2Int axialDirection in BattleField.AxialDirections)
+            {
+                if (delta == axialDirection * distance)
+                {
+                    direction = axialDirection;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool TryProjectDashTarget(
+            Vector2Int origin,
+            Vector2Int direction,
+            int distance,
+            out Vector2Int destination)
+        {
+            destination = origin;
+            if (direction == Vector2Int.zero) return false;
+
+            for (int i = Mathf.Min(distance, skillAction.DashRange); i > 0; i--)
+            {
+                Vector2Int projectedSpace = origin + direction * i;
+                if (BattleField.Instance.WithinBounds(projectedSpace))
+                {
+                    destination = projectedSpace;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void DrawDashIndicator(Vector2Int origin, int length)
+        {
+            dashIndicator.Reset();
+            dashIndicator.ResetRotation();
+
+            for (int i = 1; i <= length; i++)
+            {
+                dashIndicator.AddSpace(new Vector2Int(i, 0));
+            }
+
+            dashIndicator.BuildIndicator();
+            Vector3 originPosition = BattleField.Instance.BoardToWorldSpace(origin);
+            dashIndicator.MoveIndicator(originPosition);
+
+            float rotation = BattleField.HexRotations.TryGetValue(currentDirection, out var value)
+                ? value
+                : 0f;
+            dashIndicator.RotateAround(originPosition, rotation);
+        }
+
+        private void ShowAttackRange()
+        {
+            rangeIndicator.Reset();
+            rangeIndicator.IndicateRadius(currentDestination, skillAction.TargetRange);
+            rangeIndicator.Show();
+        }
+
+        private void UpdateTarget(Vector2 pos)
+        {
+            ITargetable target = pc.RaycastEnemy(pos);
+            currentTarget = target != null
+                && BattleField.InRange(skillAction.TargetRange, currentDestination, target.BoardPosition)
+                    ? target
+                    : null;
+
+            if (currentTarget != null)
+            {
+                targetIndicator.Show();
+                targetIndicator.MoveIndicator(currentTarget.BoardPosition);
+            }
+            else
+            {
+                targetIndicator.Hide();
+            }
+        }
+
+        private void ResetForNextAction()
+        {
+            currentStage = 0;
+            currentTarget = null;
+            targetIndicator.Hide();
+            rangeIndicator.Reset();
+            rangeIndicator.Hide();
+            dashIndicator.Show();
+            destinationIndicator.Show();
+            AimDash(pc.mousePosAction.ReadValue<Vector2>());
+            SetInputPrompt();
+        }
+
+        private void SetInputPrompt()
+        {
+            string prompt = currentStage == 0 ? "Dash" : "Attack";
+            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {prompt}");
+        }
+
+        public void InitializeInput()
+        {
+            rangeIndicator?.Hide();
+        }
+
+        public void HideIndicators()
+        {
+            dashIndicator?.Hide();
+            destinationIndicator?.Hide();
+            targetIndicator?.Hide();
+            rangeIndicator?.Hide();
+        }
+
+        public void OnAltUp(Vector2 pos) { }
+        public void OnAltDown(Vector2 pos) { }
+        public void Enter() { }
+        public void Exit() { }
     }
 }

@@ -36,7 +36,7 @@ public class DuelManager : MonoBehaviour
     [SerializeField] private int teamCount;
     [SerializeField] private List<HuskData> HuskDatas;
     [SerializeField] private SkillManager skillManager;
-    public LayerMask Units;
+    public LayerMask Targetable;
     public LayerMask Ground;
     public Actor CurrentActiveCharacter => activeChar;
     private Actor activeChar;
@@ -462,9 +462,9 @@ public class DuelManager : MonoBehaviour
             {
             }
 
-            if (curr is SimpleAction sa2)
+            if (curr is SimpleAction currSimpleAction)
             {
-                sa2.ActionUser.HandleAfterAction(sa2);
+                currSimpleAction.ActionUser.HandleAfterAction(currSimpleAction);
             }
             
             if (fillerTime != 0)

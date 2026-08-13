@@ -5,43 +5,57 @@ using UnityEngine.VFX;
 
 public class MoveBit : IActionBit
 {
-    private IBoardEntity actingEntity;
-    public Vector2Int destination { get; set; }
-    public Vector2Int? starting {get; set;}
+    private readonly IBoardEntity actingEntity;
+    public Vector2Int destination { get; }
+    public Vector2Int? Starting { get; }
+    public bool IsFinalStep { get; set; } = true;
+
     public MoveBit(IBoardEntity a, Vector2Int d)
+        : this(a, a.BoardPosition, d)
     {
-        actingEntity = a;
-        destination = d;
-        starting = null;
     }
 
     public MoveBit(IBoardEntity a, Vector2Int start, Vector2Int dest)
     {
         actingEntity = a;
-        starting = start;
+        Starting = start;
         destination = dest;
     }
+
+    public MoveBit(IBoardEntity a, Vector2Int dest, bool validateStarting)
+    {
+        actingEntity = a;
+        Starting = validateStarting ? a.BoardPosition : null;
+        destination = dest;
+    }
+
     public void Resolve(out string info)
     {
-        Space dest =  BattleField.Instance.SpaceAt(destination);
-        IBoardEntity onSpace = dest.onThisSpace;
-
-        if (starting != null && starting != actingEntity.BoardPosition)
+        if (Starting != null && Starting != actingEntity.BoardPosition)
         {
             info = "fail";
             return;
-        } 
+        }
+
+        Space dest = BattleField.Instance.SpaceAt(destination);
+        if (dest == null)
+        {
+            info = "fail";
+            return;
+        }
+
+        IBoardEntity onSpace = dest.onThisSpace;
 
         Vector2Int start = actingEntity.BoardPosition;
 
-        bool success = false; 
-        if (onSpace == null) 
-        { 
+        bool success = false;
+        if (onSpace == null)
+        {
             success = true;
-        } 
+        }
         else
         {
-            if (onSpace is Terrain)
+            if (onSpace is Terrain || (IsFinalStep && onSpace is Actor))
             {
                 success = false;
             }

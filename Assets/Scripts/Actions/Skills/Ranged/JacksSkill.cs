@@ -106,6 +106,11 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                     string info;
                     MoveBit mBit = (MoveBit)bit;
                     bit.Resolve(out info);
+                    if (info == "fail")
+                    {
+                        break;
+                    }
+
                     float ResolveDuration = 0.2f;
                     if (AmimationMoveSpeed != 0)
                     {

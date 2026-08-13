@@ -486,7 +486,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Targetable))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
@@ -499,7 +499,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Targetable))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
@@ -525,7 +525,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Targetable))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();

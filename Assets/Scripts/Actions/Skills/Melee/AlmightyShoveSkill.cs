@@ -32,6 +32,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         private float damage => 10;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        private Vector2Int targetStarting;
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -62,7 +63,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             {
                 for (int i = 0; i < pushDistance; i++)
                 {
-                    _bits.Add(new MoveBit(Target, Target.BoardPosition + (i + 1) * pushDirection));
+                    Vector2Int starting = targetStarting + i * pushDirection;
+                    _bits.Add(new MoveBit(Target, starting, starting + pushDirection));
                 }
             }
 
@@ -166,6 +168,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public void TargetTargetable(ITargetable target)
         {
             Target = target;
+            targetStarting = target.BoardPosition;
             pushDirection = Target.BoardPosition - ActionUser.ghost.BoardPosition;
         }
 

@@ -27,6 +27,10 @@ public class MovementHelper
         if (SpacesLeft > 0)
         {
             SpacesLeft--;
+            if (moves.Count > 0)
+            {
+                moves[moves.Count - 1].IsFinalStep = false;
+            }
             moves.Add(m);
             Destination = m.destination;
             return true;
@@ -40,7 +44,7 @@ public class MovementHelper
         List<Vector2Int> path = BattleField.DrawStraightLine(Destination, v);
         for (int i = 1; i < path.Count; i++)
         {
-            Add(new MoveBit(ActionUser, path[i]));
+            Add(new MoveBit(ActionUser, path[i - 1], path[i]));
         }
         return Destination;
     }

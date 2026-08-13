@@ -84,7 +84,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public void CreateBits()
         {
             _bits = new List<IActionBit>();
-            _bits.Add(new MoveBit(ActionUser, Destination));
+            _bits.Add(new MoveBit(ActionUser, Starting, Destination));
             AOEHit aoeDamage = new AOEHit()
             {
                 ActionUser = ActionUser,
@@ -131,7 +131,13 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 skillObj.dashTrail.transform.rotation = ActionUser.CharAnimator.Animator.transform.rotation;
                 skillObj.dashTrail.SetParent(ActionUser.CharAnimator.Animator.transform);
                 skillObj.dashTrail.gameObject.SetActive(true);
-                Bits.ElementAt(0).Resolve(out _);
+                Bits.ElementAt(0).Resolve(out string moveInfo);
+                if (moveInfo == "fail")
+                {
+                    skillObj.dashTrail.gameObject.SetActive(false);
+                    yield break;
+                }
+
                 while (elapsed < time)
                 {
                     float t = elapsed / time;
@@ -215,7 +221,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    public class LeapStrikeInput : IInputHandler
+    public class LeapStrikeInput : IInputHandler, IUndoableInput
     {
         protected LeapStrike leapStrike;
         protected PlayerController pc;
@@ -251,6 +257,19 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         private Space hoveredSpace;
         private Vector2Int lockedTargetSpace;
         private Vector2Int currDir;
+
+        public bool canUndo => currentStage == 1;
+
+        public void Undo()
+        {
+            currentStage--;
+            ghostIndicator.Hide();
+            AOEIndicator?.Hide();
+            pc.DefaultInitializeInput(leapStrike);
+            spaceIndicator.Show();
+            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");
+        }
+
         public virtual void OnMouseDown(Vector2 pos)
         {
             
