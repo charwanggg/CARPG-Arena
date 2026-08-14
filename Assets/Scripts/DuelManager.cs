@@ -45,6 +45,10 @@ public class DuelManager : MonoBehaviour
     public int RoundNumber { get; private set; }
     public bool IsBattleOver => _isBattleOver;
     private bool _isBattleOver;
+    private const float FpsUpdateInterval = 0.5f;
+    private float fpsSampleElapsed;
+    private int fpsSampleFrames;
+    private string fpsText = "FPS: --";
 
     //Events
     public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
@@ -271,6 +275,15 @@ public class DuelManager : MonoBehaviour
 
     void Update()
     {
+        fpsSampleElapsed += Time.unscaledDeltaTime;
+        fpsSampleFrames++;
+        if (fpsSampleElapsed >= FpsUpdateInterval)
+        {
+            fpsText = $"FPS: {Mathf.RoundToInt(fpsSampleFrames / fpsSampleElapsed)}";
+            fpsSampleElapsed = 0f;
+            fpsSampleFrames = 0;
+        }
+
         // Character switching is an offline debug convenience. Never let it
         // bypass network ownership and activate another player's controller.
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
@@ -290,6 +303,11 @@ public class DuelManager : MonoBehaviour
         //         }
         //     }
         // }
+    }
+
+    private void OnGUI()
+    {
+        GUI.Label(new Rect(10f, 10f, 100f, 20f), fpsText);
     }
 
     public void ToggleControllerTo(int i)

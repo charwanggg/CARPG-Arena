@@ -1098,8 +1098,10 @@ public class Hero : Actor
         public IEnumerator ResolveCoroutine
         {
             get {
-                hero.VFXController.StunnedParticles.gameObject.SetActive(true);
+                Debug.Log("Recovered from Stance Break");
+                hero.VFXController.StunnedParticles.gameObject.SetActive(false);
                 hero.RestorePoise(hero.MaxPoise);
+                hero.IsStanceBroken = false;
                 yield return new WaitForSeconds(1f);
             }   
         }
