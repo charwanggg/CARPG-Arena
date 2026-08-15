@@ -712,6 +712,12 @@ public class Hero : Actor
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
             ghost.RestoreToLast();
+
+            if (action is InstantResolution ir)
+            {
+                ir.Undo();
+            }
+
             Debug.Log("REFUND CALLED " + declaredTurn.Count + " actions remain.");
 
         }
@@ -725,6 +731,12 @@ public class Hero : Actor
             Debug.Log("Refunding " + reaction.Name);
             declaredReactions.RemoveAt(declaredReactions.Count - 1);
             ghost.RestoreToLast();
+
+            if (reaction is InstantResolution ir)
+            {
+                ir.Undo();
+            }
+
             return reaction;
         }
         return null;

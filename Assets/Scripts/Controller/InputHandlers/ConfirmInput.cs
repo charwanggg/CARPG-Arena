@@ -12,8 +12,7 @@ public class ConfirmInput : IInputHandler
 
     public virtual void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Confirm");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Confirm");
     }
 
     public void SetController(PlayerController c)
@@ -28,7 +27,7 @@ public class ConfirmInput : IInputHandler
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
-        //pc.PlayerLocksInHovered();
+        
     }
     public virtual void OnMouseMove(Vector2 pos)
     {

@@ -21,18 +21,23 @@ public class DamagePopUp : MonoBehaviour
     void Start()
     {
     }
-    public void InitializeDamagePopUp(string damage, float dur, Vector2 og, int actualDamage = -1, DamageNumberColor color = DamageNumberColor.Red)
+    public void InitializeDamagePopUp(
+        string damage,
+        float dur,
+        Vector2 og,
+        int actualDamage = -1,
+        DamageFeedbackType type = DamageFeedbackType.Damage)
     {
         if (actualDamage != -1)
         {
             scaleMult = 0.75f + Mathf.Clamp01(Mathf.InverseLerp(10, 50, actualDamage));
         }
 
-        switch (color)
+        switch (type)
         {
-            case DamageNumberColor.Red: selectedText = RedText; break;
-            case DamageNumberColor.Blue: selectedText = BlueText; break;
-            case DamageNumberColor.Green: selectedText = GreenText; break;
+            case DamageFeedbackType.Healing: selectedText = GreenText; break;
+            case DamageFeedbackType.Damage:
+            case DamageFeedbackType.Miss: selectedText = RedText; break;
             default: selectedText = RedText; break;
         }
 
@@ -64,11 +69,4 @@ public class DamagePopUp : MonoBehaviour
             }
         }
     }
-}
-
-public enum DamageNumberColor
-{
-    Red,
-    Blue, 
-    Green,
 }

@@ -40,6 +40,7 @@ public class DuelManager : MonoBehaviour
     public LayerMask Ground;
     public Actor CurrentActiveCharacter => activeChar;
     private Actor activeChar;
+    public Round CurrentRound => round;
     private Round round;
     private Dictionary<Actor, List<IHitBit>> heroesToReact;
     public int RoundNumber { get; private set; }
@@ -64,7 +65,7 @@ public class DuelManager : MonoBehaviour
 
     //Pop Up Events
     public event System.Action<Actor, int> OnCharacterTakeDamage; //character, damage taken
-    public event System.Action<ITargetable, string, DamageNumberColor> OnCharacterSpecialDamagePopUp;
+    public event System.Action<ITargetable, string, DamageFeedbackType> OnCharacterSpecialDamageFeedback;
     public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
     public event System.Action<Actor, string> OnCharacterSpecialStatus;
     public event System.Action<Actor, int> OnCharacterActionCountAffected;
@@ -320,11 +321,6 @@ public class DuelManager : MonoBehaviour
                 playerControllers[j].SetEnabledDebug(true);
             }
         }
-    }
-
-    public void InitSetUpActionOrder(ActionOrder ao)
-    {
-        ao.MakeNewRound(round);
     }
 
     public void LockInTurn(List<SimpleAction> actions, List<GhostState> ghostStates, int declaredCharID) //replace with encrypted Token?
@@ -923,9 +919,12 @@ public class DuelManager : MonoBehaviour
         //OnCharacterDamagePopUp?.Invoke(character, damage.ToString(), damage);
     }
 
-    public void DamagePopUp(ITargetable targetable, string text, DamageNumberColor col = DamageNumberColor.Red)
+    public void ReportDamageFeedback(
+        ITargetable targetable,
+        string text,
+        DamageFeedbackType type = DamageFeedbackType.Damage)
     {
-        OnCharacterSpecialDamagePopUp?.Invoke(targetable, text, col);
+        OnCharacterSpecialDamageFeedback?.Invoke(targetable, text, type);
     }
     public void CharacterReceivesStatus(Actor character, Buff status)
     {

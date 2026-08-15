@@ -115,8 +115,7 @@ public class MeleeBasicInput : SingleTargetInput
 
     public override void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Follow Up");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Follow Up");
     }
     public override void OnAltUp(Vector2 pos)
     {
@@ -157,8 +156,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput
 
     public override void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
     }
 
     private void ChangeModeTo(int i)
@@ -167,12 +165,12 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput
         mode = i;
         if (mode == 0) 
         {
-            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
             pc.DefaultInitializeInput(action);
         } 
         else if (mode == 1)
         {
-            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Confirm   <sprite name=\"RightClick\"> Add Concentration");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Confirm   <sprite name=\"RightClick\"> Add Concentration");
             pc.im.HideAll();
             TargetIndicator.Show();
             TargetIndicator.MoveIndicator(action.ActionUser.BoardPosition);

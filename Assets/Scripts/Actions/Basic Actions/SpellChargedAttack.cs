@@ -142,12 +142,12 @@ public class SpellInput : SingleTargetInput
     {
         if (TargetWeapon != null)
         {
-            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Target   <sprite name=\"RightClick\"> Spell Charge");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Target   <sprite name=\"RightClick\"> Spell Charge");
             pc.DefaultInitializeInput(action);
         } 
         else
         {
-            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> Target");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Target");
             pc.DefaultInitializeInput(action);
         }
     }

@@ -80,8 +80,7 @@ public class JumpInput : SpaceTargetInput
 
     public override void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
         
     }
 
@@ -97,13 +96,13 @@ public class JumpInput : SpaceTargetInput
         if (modeIsJumpMove)
         {
             action = new JumpMoveAction(actor);
-            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Jump   <sprite name=\"RightClick\"> Toggle To Leap");
             pc.DefaultInitializeInput(action);
         }
         else
         {
             action = new JumpSprintAction(actor);
-            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap   <sprite name=\"RightClick\"> Toggle To Jump");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Leap   <sprite name=\"RightClick\"> Toggle To Jump");
             pc.DefaultInitializeInput(action);
         }
         

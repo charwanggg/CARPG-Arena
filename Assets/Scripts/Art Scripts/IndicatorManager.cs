@@ -17,6 +17,7 @@ public class IndicatorManager : MonoBehaviour
     [SerializeField] private GameObject ghostIndicatorPrefab;
     [SerializeField] private GameObject dottedLineIndicatorPrefab;
     [SerializeField] private GameObject arrowIndicatorPrefab;
+    [SerializeField] private GameObject worldTextIndicatorPrefab;
     public Dictionary<string, Indicator> indicators = new Dictionary<string, Indicator>();
     private LinkedList<Indicator> indicatorPool = new LinkedList<Indicator>();
     public void AddIndicator(IndicatorType indType, string name)
@@ -42,6 +43,7 @@ public class IndicatorManager : MonoBehaviour
             IndicatorType.Ghost => ghostIndicatorPrefab,
             IndicatorType.DottedLine => dottedLineIndicatorPrefab,
             IndicatorType.Arrow => arrowIndicatorPrefab,
+            IndicatorType.WorldText => worldTextIndicatorPrefab,
             _ => null
         };
 
@@ -146,4 +148,6 @@ public enum IndicatorType
     Ghost,
     DottedLine,
     Arrow,
+    WorldText,
 }
+

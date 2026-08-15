@@ -239,8 +239,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
 
         public void FirstInitialize()
         {
-            pc.PlayerCanvas.inputInfo.Open();
-            SetInputPrompt();
+            SetInputPrompt(true);
         }
 
         public void SetController(PlayerController controller)
@@ -363,10 +362,14 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             return closestSpace;
         }
 
-        private void SetInputPrompt()
+        private void SetInputPrompt(bool show = false)
         {
             string prompt = currentStage == 0 ? "Select Start" : "Fire";
-            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {prompt}");
+            string message = $"<sprite name=\"LeftClick\"> {prompt}";
+            if (show)
+                pc.InputPrompts.Show(message);
+            else
+                pc.InputPrompts.UpdateText(message);
         }
 
         public void OnAltUp(Vector2 pos) { }

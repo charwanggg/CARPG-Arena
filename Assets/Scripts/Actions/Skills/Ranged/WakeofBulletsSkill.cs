@@ -398,8 +398,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
         public void FirstInitialize()
         {
-            pc.PlayerCanvas.inputInfo.Open();
-            SetInputPrompt();
+            SetInputPrompt(true);
         }
 
         public void SetController(PlayerController controller)
@@ -618,10 +617,14 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             SetInputPrompt();
         }
 
-        private void SetInputPrompt()
+        private void SetInputPrompt(bool show = false)
         {
             string prompt = currentStage == 0 ? "Dash" : "Attack";
-            pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {prompt}");
+            string message = $"<sprite name=\"LeftClick\"> {prompt}";
+            if (show)
+                pc.InputPrompts.Show(message);
+            else
+                pc.InputPrompts.UpdateText(message);
         }
 
         public void InitializeInput()

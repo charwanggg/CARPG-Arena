@@ -1,12 +1,13 @@
 using System.Collections;
 using UnityEngine;
-public class SingleTargetInput : IInputHandler
+public class SingleTargetInput : IInputHandler, IWorldTextProvider
 {
     protected SimpleAction action;
     protected PlayerController pc;
     protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
     protected RingIndicator TargetIndicator;
     protected ITargetable currentTarget;
+    public DisplayableText WorldText => action as DisplayableText;
     public SingleTargetInput(SingleTarget action)
     {
         this.action = (SimpleAction) action;
@@ -20,7 +21,6 @@ public class SingleTargetInput : IInputHandler
 
     public virtual void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
         string targetText = TargetType switch
         {
             1 => "Target Enemy",
@@ -28,7 +28,7 @@ public class SingleTargetInput : IInputHandler
             _ => "Target"
         };
 
-        pc.PlayerCanvas.inputInfo.SetText($"<sprite name=\"LeftClick\"> {targetText}");
+        pc.InputPrompts.Show($"<sprite name=\"LeftClick\"> {targetText}");
     }
     public virtual void SetController(PlayerController c)
     {

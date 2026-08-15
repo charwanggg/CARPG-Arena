@@ -58,7 +58,10 @@ public class SingleTargetHit : IHitBit
         if (!BattleField.InRange(Range, ActionUser.BoardPosition, Target.BoardPosition))
         {
             info = "miss";
-            DuelManager.Instance.DamagePopUp(Target, "Miss!");
+            DuelManager.Instance.ReportDamageFeedback(
+                Target,
+                "Miss!",
+                DamageFeedbackType.Miss);
             return;
         }
 

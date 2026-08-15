@@ -14,8 +14,7 @@ public class AxialDirectionInput : IInputHandler
 
     public virtual void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Confirm");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Confirm");
     }
 
     protected AOEBuilderIndicator AOEIndicator;

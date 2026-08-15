@@ -54,7 +54,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         return new WildBarrage(Weapon, this, b);
     }
 
-    private class WildBarrage : WeaponAction, SingleTarget, InstantResolution
+    private class WildBarrage : WeaponAction, SingleTarget, InstantResolution, DisplayableNumber
     {
         private readonly WildBarrageSkill skillObj;
         public bool isEmpowered; 
@@ -68,6 +68,8 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
         private float damage => 0.3f * Weapon.ATK;
+        public int DisplayedInt => skillObj.Stacks;
+        public Color DisplayColor => new Color(0.15f, 2f, 0.35f, 1f);
         public override string Description
         {
             get

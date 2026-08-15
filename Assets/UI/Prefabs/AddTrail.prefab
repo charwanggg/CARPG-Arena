@@ -64,7 +64,7 @@ TrailRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: e5bc9b4d67d6f6f40a4c9a3d2d6ad7ff, type: 2}
+  - {fileID: 2100000, guid: 461c2cf832a5bc54480a49fe390c215b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -118,7 +118,7 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 0, g: 4.583877, b: 4.583877, a: 1}
+      key0: {r: 0, g: 1, b: 1, a: 1}
       key1: {r: 0.5, g: 0.5, b: 0.5, a: 1}
       key2: {r: 0, g: 0, b: 0, a: 0.9727092}
       key3: {r: 0, g: 0, b: 0, a: 0}

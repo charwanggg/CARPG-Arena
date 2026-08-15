@@ -3,7 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-public class InputInfo : BasicCanvas
+public class InputInfo : BasicCanvas, IInputPromptService
 {
     [SerializeField] private TextMeshProUGUI description;
     [SerializeField] private CanvasGroup cg;
@@ -24,6 +24,22 @@ public class InputInfo : BasicCanvas
     public void SetText(String text)
     {
         description.text = text;
+    }
+
+    public void Show(string message)
+    {
+        SetText(message);
+        Open();
+    }
+
+    public void UpdateText(string message)
+    {
+        SetText(message);
+    }
+
+    public void Hide()
+    {
+        Close();
     }
 
     public override void Open()

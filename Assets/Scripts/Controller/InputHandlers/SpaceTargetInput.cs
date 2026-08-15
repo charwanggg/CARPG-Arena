@@ -14,8 +14,7 @@ public class SpaceTargetInput : IInputHandler
 
     public virtual void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Select");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Select");
     }
 
     public virtual void SetController(PlayerController c)

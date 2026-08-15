@@ -1,11 +1,12 @@
 using System.Collections;
 using UnityEngine;
-public class MovementInput : IInputHandler, IUndoableInput
+public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
 {
     protected Movement movementaction;
     protected PlayerController pc;
     protected DotIndicator dotIndicator;
     protected ArrowIndicator pathIndicator;
+    public DisplayableText WorldText => movementaction as DisplayableText;
 
     public MovementInput(Movement action)
     {
@@ -14,8 +15,7 @@ public class MovementInput : IInputHandler, IUndoableInput
 
     public virtual void FirstInitialize()
     {
-        pc.PlayerCanvas.inputInfo.Open();
-        pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Move");
+        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Move");
     }
 
     public virtual void SetController(PlayerController c)
@@ -28,7 +28,7 @@ public class MovementInput : IInputHandler, IUndoableInput
         dotIndicator.Show();  
         pathIndicator.Show();
        
-        pathIndicator.SetMovement(movementaction);
+        pathIndicator.SetMovement(movementaction);            
     }
 
     protected bool leftClick = false;
@@ -119,6 +119,7 @@ public class MovementInput : IInputHandler, IUndoableInput
 
     public virtual void InitializeInput()
     {
+        
         
     }
 

@@ -238,8 +238,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
         public virtual void FirstInitialize()
         {
-            pc.PlayerCanvas.inputInfo.Open();
-            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");
+            pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Leap");
         }
 
         public virtual void SetController(PlayerController c)
@@ -267,7 +266,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             AOEIndicator?.Hide();
             pc.DefaultInitializeInput(leapStrike);
             spaceIndicator.Show();
-            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");
+            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Leap");
         }
 
         public virtual void OnMouseDown(Vector2 pos)
@@ -304,7 +303,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(lockedTargetSpace));
                 AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
                 
-                pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Strike");
+                pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Strike");
                 return;
             } 
             else if (currentStage == 1)
@@ -319,7 +318,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 pc.DefaultInitializeInput(leapStrike);
                 spaceIndicator.Show();
                 currentStage = 0;     
-                pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");          
+                pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Leap");
             }     
         }
         public virtual void OnMouseMove(Vector2 pos)

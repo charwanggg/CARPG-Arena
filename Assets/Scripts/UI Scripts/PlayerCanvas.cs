@@ -57,6 +57,8 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] public RoundBanner roundBanner;
     [SerializeField] private PlayerAlerts playerAlerts;
 
+    public SelectableButtonGroup currentMenusButtonGroup;
+
     //Private
     private Hero AssignedCharacter;
     private Hero[] players;
@@ -64,17 +66,6 @@ public class PlayerCanvas : MonoBehaviour
     public Actor highlighted;
     private Dictionary<Actor, WorldSpaceHealthBar> ActorHealthBar;
 
-    void Update()
-    {
-        // if (Input.GetKeyUp(KeyCode.N))
-        // {
-        //     PlayEndScreen(true);
-        // }
-        // if (Input.GetKeyUp(KeyCode.M))
-        // {
-        //     PlayEndScreen(false);
-        // }
-    }
     public void InitializeCanvas()
     {
         AssignedCharacter = pc.AssignedCharacter;
@@ -97,8 +88,8 @@ public class PlayerCanvas : MonoBehaviour
         // Pop Ups
         //==================================================
         
-        DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d);
-        DuelManager.Instance.OnCharacterSpecialDamagePopUp += (a, d, c) => CreateDamagePopUp(a, d, c);
+        DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d.ToString(), DamageFeedbackType.Damage);
+        DuelManager.Instance.OnCharacterSpecialDamageFeedback += (a, d, t) => CreateDamagePopUp(a, d, t);
         DuelManager.Instance.OnCharacterReceiveStatus += (a, b) => CreateStatusPopUp(a, b);
         DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
         DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
@@ -173,8 +164,78 @@ public class PlayerCanvas : MonoBehaviour
             b.Initialize(pc);
         }
 
-        DuelManager.Instance.InitSetUpActionOrder(actionOrder);
+
+        //Action Order
+        actionOrder.MakeNewRound(
+            DuelManager.Instance.CurrentRound
+        );
+
+        //Keyboard Shortcuts
+
+        
+        pc.Input.Player.Weapon1.canceled += _ =>
+        {
+            menuButtonGroup.Select(1);
+        };
+
+        pc.Input.Player.Weapon2.canceled += _ =>
+        {
+            menuButtonGroup.Select(2);
+        };
+
+        pc.Input.Player.Basic.canceled += _ =>
+        {
+            menuButtonGroup.Select(0);
+        };
+
+        pc.Input.Player.Bag.canceled += _ =>
+        {
+            menuButtonGroup.Select(3);
+        };
+
+
+        pc.Input.Player.Skill1.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(0);
+        };
+
+        pc.Input.Player.Skill2.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(1);
+        };
+        
+        pc.Input.Player.Skill3.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(2);
+        };
+
+        pc.Input.Player.Skill4.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(3);
+        };
+
+        pc.Input.Player.Skill5.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(4);
+        };
+
+        pc.Input.Player.Skill6.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(5);
+        };
     }
+
+    public void SetCurrentButtonGroup(SelectableButtonGroup sbg)
+    {
+        currentMenusButtonGroup = sbg;
+    }
+
+    public void SearchChildForButtonGroup(GameObject g)
+    {
+        WeaponButtonsMenu wbm = g.GetComponentInChildren<WeaponButtonsMenu>();
+        currentMenusButtonGroup = wbm.buttonGroupActions;
+    }
+    
 
     public void Highlight(Actor a)
     {
@@ -238,14 +299,22 @@ public class PlayerCanvas : MonoBehaviour
     {
         DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
         Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
-        dpu.InitializeDamagePopUp(damage.ToString(), 1f, canvasPos, damage, DamageNumberColor.Red);
+        dpu.InitializeDamagePopUp(
+            damage.ToString(),
+            1f,
+            canvasPos,
+            damage,
+            DamageFeedbackType.Damage);
     }
 
-    public void CreateDamagePopUp(ITargetable a, string damageText, DamageNumberColor color)
+    public void CreateDamagePopUp(
+        ITargetable a,
+        string damageText,
+        DamageFeedbackType type)
     {
         DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
         Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
-        dpu.InitializeDamagePopUp(damageText, 1f, canvasPos, -1, color);
+        dpu.InitializeDamagePopUp(damageText, 1f, canvasPos, -1, type);
     }
 
 

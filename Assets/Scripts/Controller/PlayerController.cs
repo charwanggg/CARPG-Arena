@@ -14,6 +14,7 @@ public class PlayerController : MonoBehaviour
     public Hero AssignedCharacter;
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
+    public IInputPromptService InputPrompts => playerCanvas.inputInfo;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     [SerializeField] private PlayerAlerts alertManager;
@@ -21,7 +22,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Camera UIcamera;
     public IndicatorManager im;
     public PCInputMode pcInputMode {get; private set;}
-    private PlayerInput input;
+    public PlayerInput Input => _input;
+    private PlayerInput _input;
     private IInputHandler currActionInput;
     public InputAction mousePosAction;
     private InputAction mouseDragAction;
@@ -29,13 +31,13 @@ public class PlayerController : MonoBehaviour
     private InputAction shiftAction;
     void Awake()
     {
-        input = new PlayerInput();
+        _input = new PlayerInput();
     }
 
     private bool isPointerOverGameObject;
     private bool isControllingCamera;
 
-    public SelectableButtonGroup currentMenusButtonGroup;
+    
     
     public void InitializeController()
     {
@@ -45,10 +47,10 @@ public class PlayerController : MonoBehaviour
         im.HideAll();
 
 
-        mousePosAction = input.Player.Point;
-        mouseDragAction = input.Player.Click;
-        midClickAction = input.Player.MidClick;
-        shiftAction = input.Player.Camera;
+        mousePosAction = _input.Player.Point;
+        mouseDragAction = _input.Player.Click;
+        midClickAction = _input.Player.MidClick;
+        shiftAction = _input.Player.Camera;
 
         DuelManager.Instance.OnDeclareWin += (winningTeam) =>
         {
@@ -56,57 +58,37 @@ public class PlayerController : MonoBehaviour
             playerCanvas.PlayEndScreen(winningTeam == AssignedCharacter.TeamID);
         };
 
-        input.Player.Click.started += _ =>
+        _input.Player.Click.started += _ =>
         {
             if (isPointerOverGameObject) return;
-            Vector2 pos = input.Player.Point.ReadValue<Vector2>(); 
+            Vector2 pos = _input.Player.Point.ReadValue<Vector2>(); 
             currActionInput?.OnMouseDown(pos);
         };
 
         // Mouse Up
-        input.Player.Click.canceled += _ =>
+        _input.Player.Click.canceled += _ =>
         {
             if (isPointerOverGameObject) return;
-            Vector2 pos = input.Player.Point.ReadValue<Vector2>();
+            Vector2 pos = _input.Player.Point.ReadValue<Vector2>();
             currActionInput?.OnMouseUp(pos);
             
         };
 
-        input.Player.AltClick.started += _ =>
+        _input.Player.AltClick.started += _ =>
         {
             if (isPointerOverGameObject) return;
-            Vector2 pos = input.Player.Point.ReadValue<Vector2>();  
+            Vector2 pos = _input.Player.Point.ReadValue<Vector2>();  
             currActionInput?.OnAltDown(pos);
         };
 
-        input.Player.AltClick.canceled += _ =>
+        _input.Player.AltClick.canceled += _ =>
         {
             if (isPointerOverGameObject) return;
-            Vector2 pos = input.Player.Point.ReadValue<Vector2>();
+            Vector2 pos = _input.Player.Point.ReadValue<Vector2>();
             currActionInput?.OnAltUp(pos);
         };
 
-        input.Player.Weapon1.canceled += _ =>
-        {
-            playerCanvas.menuButtonGroup.Select(1);
-        };
-
-        input.Player.Weapon2.canceled += _ =>
-        {
-            playerCanvas.menuButtonGroup.Select(2);
-        };
-
-        input.Player.Basic.canceled += _ =>
-        {
-            playerCanvas.menuButtonGroup.Select(0);
-        };
-
-        input.Player.Bag.canceled += _ =>
-        {
-            playerCanvas.menuButtonGroup.Select(3);
-        };
-
-        input.Player.X.started += _ =>
+        _input.Player.X.started += _ =>
         {
             if (currActionInput != null && currActionInput is IUndoableInput undo && undo.canUndo)
             {
@@ -135,15 +117,15 @@ public class PlayerController : MonoBehaviour
             }
         };
 
-        input.Player.MidClick.performed += ctx =>
+        _input.Player.MidClick.performed += ctx =>
         {
             if (isPointerOverGameObject) return;
-            Vector2 pos = input.Player.Point.ReadValue<Vector2>(); 
+            Vector2 pos = _input.Player.Point.ReadValue<Vector2>(); 
             PlayerCamera.HandleMouseDown(pos);
         };
 
         // Mouse Move
-        input.Player.Point.performed += ctx =>
+        _input.Player.Point.performed += ctx =>
         {
             if (isPointerOverGameObject) return;
             
@@ -174,79 +156,32 @@ public class PlayerController : MonoBehaviour
             }
         };
         
-        input.Player.Camera.started += _ =>
+        _input.Player.Camera.started += _ =>
         {
             isControllingCamera = !isControllingCamera;
         };
 
-        input.Player.Zoom.performed += ctx =>
+        _input.Player.Zoom.performed += ctx =>
         {
             if (isPointerOverGameObject) return;
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
             PlayerCamera.HandleZoom(zoomAmount.y);
         };
 
-        input.Player.Skill1.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(0);
-        };
-
-        input.Player.Skill2.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(1);
-        };
         
-        input.Player.Skill3.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(2);
-        };
-
-        input.Player.Skill4.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(3);
-        };
-
-        input.Player.Skill5.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(4);
-        };
-
-        input.Player.Skill6.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(5);
-        };
     }
     // Update is called once per frame
     void Update()
     {
         isPointerOverGameObject = EventSystem.current.IsPointerOverGameObject();
-        if (Input.GetKeyUp(KeyCode.U))
-        {
-            SetPlayerUIActive(!playerUIopen);
-        }
-
-        if (Input.GetKeyUp(KeyCode.L))
-        {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
     }
 
-    public void SetCurrentButtonGroup(SelectableButtonGroup sbg)
-    {
-        currentMenusButtonGroup = sbg;
-    }
-
-    public void SearchChildForButtonGroup(GameObject g)
-    {
-        WeaponButtonsMenu wbm = g.GetComponentInChildren<WeaponButtonsMenu>();
-        currentMenusButtonGroup = wbm.buttonGroupActions;
-    }
-    
+   
     public void SetPCInputMode(int i)
     {
         pcInputMode = (PCInputMode) i;
     }
-    public void PlayerLocksInReaction()
+    public void CommitReactions()
     {
         DuelManager.Instance.LockInReaction(AssignedCharacter);
         AssignedCharacter.EndReactionDeclaration();
@@ -275,11 +210,11 @@ public class PlayerController : MonoBehaviour
     {
         if (b)
         {
-            input.Enable();
+            _input.Enable();
         } 
         else
         {
-            input.Disable();
+            _input.Disable();
         }
         im.gameObject.SetActive(b);
     }
@@ -297,6 +232,22 @@ public class PlayerController : MonoBehaviour
     {
         currActionInput?.SetController(this);
         currActionInput.InitializeInput();
+        InitializeWorldText();
+    }
+
+    private void InitializeWorldText()
+    {
+        if (currActionInput is not IWorldTextProvider provider || provider.WorldText == null)
+        {
+            im.Hide("ActionValue");
+            return;
+        }
+
+        WorldTextIndicator indicator = (WorldTextIndicator) im.GetIndicatorOfType(
+            "ActionValue",
+            IndicatorType.WorldText);
+        indicator.Initialize(provider, this);
+        indicator.Show();
     }
 
     public void DefaultInitializeInput(SimpleAction action)
@@ -344,8 +295,9 @@ public class PlayerController : MonoBehaviour
     public void HandleFinishAction() //Cancel input, done with reaction input, ends turn, etc.
     {
         currActionInput?.HideIndicators();
+        im.Hide("ActionValue");
         currActionInput = null;
-        playerCanvas.inputInfo.Close();
+        InputPrompts.Hide();
     }
 
     public void DeselectSelectableButtonGroupInChild(GameObject parent)
@@ -354,28 +306,9 @@ public class PlayerController : MonoBehaviour
         group.Select(null);
     }
 
-    public void PlayerLocksInHovered()
-    {
-        if (AssignedCharacter.CurrState == PCState.Acting)
-        {
-        }
-        else if (AssignedCharacter.CurrState == PCState.Reacting)
-        {
-            currActionInput = null;
-            im.HideAll();
-        }
-    }
-
     public void AddAction(SimpleAction action)
     {
         AssignedCharacter.DeclareAction(action);
-    }
-
-    private bool playerUIopen = true;
-    public void SetPlayerUIActive(bool b)
-    {
-        playerCanvas.gameObject.SetActive(b);
-        playerUIopen = b;
     }
 
     public Vector2Int RayCastCardinalDirection(Vector2 pos, Vector3 center)

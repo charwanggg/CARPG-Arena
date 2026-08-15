@@ -94,7 +94,7 @@ public class DottedLineIndicator : Indicator
         lineLength = line.magnitude;
         phase = 0f;
 
-        if (segmentPrefab == null || lineLength <= Mathf.Epsilon)
+        if (segmentPrefab == null || lineLength <= BattleField.Instance.meter)
         {
             buildCoroutine = null;
             yield break;

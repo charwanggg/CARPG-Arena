@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : SimpleAction, Movement, MovementAim
+public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
 {
     //IACTION
     public override string Name => "Move";
@@ -17,6 +17,8 @@ public class MoveAction : SimpleAction, Movement, MovementAim
     public int spacesLeft => mhelper.SpacesLeft;
     public override Actor ActionUser { get; }
     public Vector2Int Destination => mhelper.Destination;
+    public int DisplayedInt => spacesLeft;
+    public Color DisplayColor => new Color(0.15f, 1.2f, 2f, 1f);
 
     public List<Vector2Int> path
     {
