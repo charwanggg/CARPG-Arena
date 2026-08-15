@@ -145,10 +145,13 @@ public class MeleeBasicInput : SingleTargetInput
     }
 }
 
-public class RangedBasicInput : SingleTargetInput, IUndoableInput
+public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextProvider
 {
     protected ConcentratedAttack currConcentratedAttack;
     private int mode; //Mode 0 = Attack/Start Concentrate. Mode 1 = Confirm/Add Concentration
+
+    public override DisplayableText WorldText => currConcentratedAttack;
+    
     public RangedBasicInput(BasicAttack ba, ConcentratedAttack ca) : base(ba)
     {
         currConcentratedAttack = ca;
@@ -163,17 +166,20 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput
     {
         if (i != 0 && i != 1) return;
         mode = i;
+
         if (mode == 0) 
         {
             pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
             pc.DefaultInitializeInput(action);
+            currConcentratedAttack.SetStack(0);
         } 
         else if (mode == 1)
         {
             pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Confirm   <sprite name=\"RightClick\"> Add Concentration");
-            pc.im.HideAll();
+            pc.im.Hide("Default");
             TargetIndicator.Show();
             TargetIndicator.MoveIndicator(action.ActionUser.BoardPosition);
+            currConcentratedAttack.SetStack(1);
         }
 
     }

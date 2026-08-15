@@ -5,6 +5,7 @@ public class ConfirmInput : IInputHandler
     protected SimpleAction action;
     private PlayerController pc;
     private RingIndicator selfIndicator;
+    
     public ConfirmInput(SimpleAction a)
     {
         action = a;

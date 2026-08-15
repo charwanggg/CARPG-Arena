@@ -7,7 +7,7 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
     protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
     protected RingIndicator TargetIndicator;
     protected ITargetable currentTarget;
-    public DisplayableText WorldText => action as DisplayableText;
+    public virtual DisplayableText WorldText => action as DisplayableText;
     public SingleTargetInput(SingleTarget action)
     {
         this.action = (SimpleAction) action;

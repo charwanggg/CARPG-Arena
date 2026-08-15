@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ConcentratedAttack : WeaponAction, EndsTurn
+public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
 {
     public override string Name => "Follow-Up Attack";
     public override GameObject Token { get; }
@@ -14,7 +14,23 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }
     public int Stacks => _stacks;
-    private int _stacks = 1;
+    private int _stacks = 0;
+
+    public string DisplayedText
+    {
+        get
+        {
+            if (Stacks == 0)
+            {
+                return "";
+            }
+            else
+            {
+                return _stacks.ToString();
+            }
+        }
+    }
+    public Color DisplayColor => new Color(1.7f, 1.7f, 1.7f, 1f);
     public override string Description
     {
         get {
@@ -43,7 +59,8 @@ public class ConcentratedAttack : WeaponAction, EndsTurn
 
     public void SetStack(int i)
     {
-        _stacks = Mathf.Clamp(i, 1, 4);
+        
+        _stacks = Mathf.Clamp(i, 0, 4);
     }
 
     private void CreateBits()
