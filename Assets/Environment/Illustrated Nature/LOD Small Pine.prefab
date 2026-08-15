@@ -68,7 +68,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: b9b74e62d3d836246bfdeb7280522710, type: 2}
-  - {fileID: 2100000, guid: a3f1502ad1a2280478e6c12bd50b6a93, type: 2}
+  - {fileID: 2100000, guid: 46a0a0829b731e74da3dfac2a564f7e2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,7 +109,7 @@ LODGroup:
   - screenRelativeHeight: 0.999
     fadeTransitionWidth: 0
     renderers: []
-  - screenRelativeHeight: 0.1
+  - screenRelativeHeight: 0.0045258063
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 4154701527532316399}
