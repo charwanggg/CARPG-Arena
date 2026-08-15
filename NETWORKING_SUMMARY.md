@@ -1,6 +1,6 @@
 # CARPG-Arena Networking
 
-_Last updated: 2026-07-20. Branch: `main`._
+_Last updated: 2026-07-28. Branch: `main` (through `ba98800`)._
 
 ## Architecture
 
@@ -12,14 +12,22 @@ The host runs the combat simulation and broadcasts authoritative state changes. 
 - LAN uses UDP port `6767` by default. Internet play uses Unity Relay and a join code.
 - A successful handshake loads `Arena v0.6` from the `Networking stuff` lobby scene.
 
-Currently synchronized state includes resources, board position, basic buff identity, animation triggers, skill loadouts, supported turn declarations, reaction locks, and an end-of-resolution state hash.
+Currently synchronized state includes resources, board position, basic buff identity, animation triggers, skill loadouts, supported turn declarations, reaction locks, host-authoritative turn advancement, and an end-of-resolution state hash.
+
+Recent networking-test changes also:
+
+- cache an early skill-loadout message until the guest arena is ready, avoiding the scene-load subscription race;
+- assign stable fallback skill IDs when no `SkillRegistry` is wired;
+- enable input only for the active hero when that hero belongs to the local team, and disable offline character-switch shortcuts during a network match;
+- validate each submitted turn and reaction against the connection's assigned team;
+- keep Relay's in-process host on team 0 while assigning the first remote connection to team 1.
 
 ## Remaining work
 
-- **Interactive guest reactions:** reaction prompts reach the guest, but the complete guest selection flow still needs to be wired and verified. Until then, the host automatically passes an outstanding reaction after 30 seconds so the match does not deadlock.
+- **Interactive guest reactions:** the host sends the guest a targeted reaction prompt and accepts an owned reaction lock, but the complete guest selection/countdown UI flow still needs to be wired and verified. The host automatically passes outstanding reactions after 30 seconds so the match does not deadlock.
 - **Skill action serialization:** only Move, Sprint, Jump, JumpMove, JumpSprint, Save, and BasicAttack currently have action payloads. Unsupported weapon skills are logged and dropped from a submitted turn.
 - **Parameterized buffs:** buff identity is synchronized, but buff-specific parameter/state blobs are not.
-- **Round queue replication:** runtime changes to the round/turn queue are not explicitly replicated.
+- **Dynamic round queue replication:** normal end-of-turn advancement is now sent explicitly by the host and mirrored by the guest, with a DuelID desync check. Other runtime queue mutations, exhaustion/reordering effects, and round-transition state are not explicitly replicated.
 - **Disconnect and rematch UX:** disconnect returns players to the lobby, but there is no explanatory modal or rematch flow.
 - **Automated multiplayer tests:** connection and gameplay synchronization are currently verified manually.
 
@@ -45,8 +53,8 @@ The host and guest should always use the same build. A code or scene mismatch ca
 5. Confirm both players load `Arena v0.6`. The host should control team 0; the guest should control team 1. Only the active hero on the local player's team should accept input.
 6. For the first test, submit turns using only the currently supported actions: Move, Sprint, Jump, JumpMove, JumpSprint, Save, and BasicAttack.
 7. Verify on both screens that movement ends on the same hex, attacks target the same hero, HP/STM/Poise/action count agree, and animations play on both machines.
-8. Trigger an attack that offers a reaction. Confirm the guest receives the prompt. Record whether selection works; if it does not, wait up to 30 seconds and confirm the host auto-passes and play resumes.
-9. Play through several alternating turns and watch both players' state after each resolution. Any `state hash mismatch` message is a desynchronization failure worth saving with both logs.
+8. Trigger an attack that offers a reaction. Confirm only the owning guest receives the prompt. Record whether selection and countdown UI work; if they do not, wait up to 30 seconds and confirm the host auto-passes and play resumes.
+9. Play through several alternating turns and confirm the guest advances to the same active DuelID as the host. Save both logs if either a `Turn queue desync` or `state hash mismatch` message appears.
 10. Have one player disconnect. Confirm both return to the networking lobby and can create a fresh session.
 
 ### 3. Collect evidence when something fails
@@ -74,11 +82,12 @@ LAN succeeding while Relay fails points toward Unity Services/project linking, a
 - Each player can control only their assigned two heroes when those heroes are active.
 - Every supported submitted action appears and resolves identically on both screens.
 - Resource values and board positions remain identical after resolution.
-- No state-hash mismatch or unhandled exception appears in either log.
+- Host and guest advance to the same active DuelID after every completed turn.
+- No turn-queue desync, state-hash mismatch, or unhandled exception appears in either log.
 - An unanswered reaction resumes after approximately 30 seconds.
 - Disconnect returns both players to a usable lobby.
 
-Passing this checklist validates the implemented networking slice. It does not yet validate weapon-skill payloads, interactive guest reactions, parameterized buffs, queue-changing effects, or rematches.
+Passing this checklist validates the implemented networking slice. It does not yet validate weapon-skill payloads, the complete interactive guest-reaction UI, parameterized buffs, dynamic queue-changing effects, or rematches.
 
 ## Key files
 
