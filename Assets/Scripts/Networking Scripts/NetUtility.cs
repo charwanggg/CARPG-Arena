@@ -35,6 +35,7 @@ public static class NetUtility
         Register(OpCode.ANIMATION_TRIGGER, r => new NetAnimationTrigger(r));
         Register(OpCode.REACTION_PROMPT_V1, r => new NetReactionPrompt(r));
         Register(OpCode.TURN_ADVANCED, r => new NetTurnAdvanced(r));
+        Register(OpCode.REACTION_INTRO, r => new NetReactionIntro(r));
     }
 
     public static void Register(OpCode op, Func<DataStreamReader, NetMessage> factory)

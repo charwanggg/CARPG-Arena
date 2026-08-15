@@ -164,11 +164,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public override void SetController(PlayerController c)
         {
             pc = c;
-            AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType(
-                "AOE",
-                IndicatorType.AOEBuilder);
-            AOEIndicator.Reset();
-            AOEIndicator.Show();
             skillAction.SetOrigin(pc.AssignedCharacter.ghost.BoardPosition);
             skillAction.TargetDirection(new Vector2Int(1, 0));
 
@@ -181,18 +176,16 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             currDirection = pc.RayCastAxialDirection(pos, playerPos);
             skillAction.TargetDirection(currDirection);
             skillAction.SetOrigin(pc.AssignedCharacter.ghost.BoardPosition);
-            AOEIndicator.Reset();
             BuildIndicator();
         }
 
         public void BuildIndicator()
         {
             AOEHit aoeHit = (AOEHit) skillAction.Bits[0];
-            foreach (Vector2Int boardLoc in aoeHit.TargetSpaces)
-            {
-                AOEIndicator.AddSpace(boardLoc);
-            }
-            AOEIndicator.BuildIndicator();
+            pc.Indicators.ShowArea(
+                AreaIndicatorId,
+                aoeHit.TargetSpaces,
+                BattleField.Origin);
         }
     }
 }

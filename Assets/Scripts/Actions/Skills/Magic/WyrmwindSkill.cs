@@ -210,41 +210,20 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         {
             pc = controller;
 
-            AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
             skillAction.TargetDirection(new Vector2Int(1, 0));
             skillAction.CreateBits();
 
-            AOEIndicator.Reset();
-            AOEIndicator.ResetRotation();
-            AOEIndicator.Show();
-            
-
             AOEHit aoe = (AOEHit) skillAction.Bits[0];
+            List<Vector2Int> offsets = new List<Vector2Int>();
             foreach (Vector2Int boardLoc in aoe.TargetSpaces)
             {
-                AOEIndicator.AddSpace(boardLoc - skillAction.origin);
+                offsets.Add(boardLoc - skillAction.origin);
             }
-            AOEIndicator.BuildIndicator();
-            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
-            AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
+            pc.Indicators.ShowArea(
+                AreaIndicatorId,
+                offsets,
+                BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
             AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
         }
-
-        // protected override void AimBasedOnInput(Vector2 position)
-        // {
-        //     Vector3 playerPosition = pc.AssignedCharacter.ghost.transform.position;
-        //     currDirection = pc.RayCastAxialDirection(position, playerPosition);
-        //     skillAction.TargetDirection(currDirection);
-
-        //     AOEIndicator.Reset();
-        //     AOEIndicator.ResetRotation();
-        //     foreach (Vector2Int boardPosition in ((AOEHit)skillAction.Bits[0]).TargetSpaces)
-        //     {
-        //         AOEIndicator.AddSpace(boardPosition - skillAction.Origin);
-        //     }
-
-        //     AOEIndicator.BuildIndicator();
-        //     AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.Origin));
-        // }
     }
 }

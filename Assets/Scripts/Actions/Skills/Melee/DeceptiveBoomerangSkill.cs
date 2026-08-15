@@ -220,11 +220,11 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
 
         public override void OnAltDown(Vector2 pos)
         {
-            TargetIndicator.Show(); 
             ITargetable t = TargetBasedOnMode(pos);
             if (t != null)
             {
-                TargetIndicator.Down();
+                pc.Indicators.ShowTarget(TargetIndicatorId, t.BoardPosition);
+                pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
             }
             
         }
@@ -234,7 +234,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             DeceptiveBoomerang toAdd = (DeceptiveBoomerang) skillAction.Copy();
             toAdd.Mode = 0;
             toAdd.TargetTargetable(t);
-            TargetIndicator.Up();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
             pc.AddAction(toAdd);
         }
 
@@ -244,7 +244,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             DeceptiveBoomerang toAdd = (DeceptiveBoomerang) skillAction.Copy();
             toAdd.Mode = 1;
             toAdd.TargetTargetable(t);
-            TargetIndicator.Up();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
             pc.AddAction(toAdd);
         }        
     }

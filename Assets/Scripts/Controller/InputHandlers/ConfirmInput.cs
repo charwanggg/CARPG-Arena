@@ -4,7 +4,7 @@ public class ConfirmInput : IInputHandler
 {
     protected SimpleAction action;
     private PlayerController pc;
-    private RingIndicator selfIndicator;
+    private const string SelfIndicatorId = "Self";
     
     public ConfirmInput(SimpleAction a)
     {
@@ -47,13 +47,12 @@ public class ConfirmInput : IInputHandler
 
     public virtual void InitializeInput()
     {
-        selfIndicator = (RingIndicator) pc.im.GetIndicatorOfType("Self", IndicatorType.Ring);
-        selfIndicator.MoveIndicator(action.ActionUser.BoardPosition);
+        pc.Indicators.ShowTarget(SelfIndicatorId, action.ActionUser.BoardPosition);
     }
 
     public virtual void HideIndicators()
     {
-        selfIndicator?.Hide();
+        pc?.Indicators.Hide(SelfIndicatorId);
     }
 
     public void Enter() {}

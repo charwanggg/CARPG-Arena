@@ -17,12 +17,14 @@ public class AxialDirectionInput : IInputHandler
         pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Confirm");
     }
 
-    protected AOEBuilderIndicator AOEIndicator;
+    protected const string AreaIndicatorId = "AOE";
     public virtual void SetController(PlayerController c)
     {
         pc = c;
-        AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
-        AOEIndicator.Show();
+        pc.Indicators.ShowArea(
+            AreaIndicatorId,
+            Array.Empty<Vector2Int>(),
+            pc.AssignedCharacter.ghost.transform.position);
         AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
     }
 
@@ -46,9 +48,8 @@ public class AxialDirectionInput : IInputHandler
     {
         Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
         currDirection = pc.RayCastAxialDirection(pos, playerPos);
-        AOEIndicator.ResetRotation();
         float rot = BattleField.HexRotations.TryGetValue(currDirection, out var r) ? r : 0f;
-        AOEIndicator.RotateAround(playerPos, rot); 
+        pc.Indicators.SetAreaRotation(AreaIndicatorId, playerPos, rot);
     }
 
     public virtual void InitializeInput()
@@ -57,7 +58,7 @@ public class AxialDirectionInput : IInputHandler
 
     public virtual void HideIndicators()
     {
-        AOEIndicator?.Hide();
+        pc?.Indicators.Hide(AreaIndicatorId);
     }
 
     

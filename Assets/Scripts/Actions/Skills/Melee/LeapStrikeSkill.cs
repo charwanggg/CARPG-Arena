@@ -223,11 +223,12 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
     public class LeapStrikeInput : IInputHandler, IUndoableInput
     {
+        private const string PointIndicatorId = "Dot";
+        private const string GhostIndicatorId = "ghost1";
+        private const string AreaIndicatorId = "AOE";
+
         protected LeapStrike leapStrike;
         protected PlayerController pc;
-        protected DotIndicator spaceIndicator;
-        protected GhostIndicator ghostIndicator;
-        protected AOEBuilderIndicator AOEIndicator;
         protected int range;
         protected int currentStage;
         public LeapStrikeInput(LeapStrike ls)
@@ -244,11 +245,8 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public virtual void SetController(PlayerController c)
         {
             pc = c;
-            spaceIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-            spaceIndicator.Show();
-
-            ghostIndicator = (GhostIndicator) pc.im.GetIndicatorOfType("ghost1", IndicatorType.Ghost);
-            ghostIndicator.Hide();
+            pc.Indicators.ShowPoint(PointIndicatorId, leapStrike.ActionUser.ghost.BoardPosition);
+            pc.Indicators.Hide(GhostIndicatorId);
 
             currentStage = 0;
         }
@@ -262,10 +260,10 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public void Undo()
         {
             currentStage--;
-            ghostIndicator.Hide();
-            AOEIndicator?.Hide();
+            pc.Indicators.Hide(GhostIndicatorId);
+            pc.Indicators.Hide(AreaIndicatorId);
             pc.DefaultInitializeInput(leapStrike);
-            spaceIndicator.Show();
+            pc.Indicators.ShowPoint(PointIndicatorId, leapStrike.ActionUser.ghost.BoardPosition);
             pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Leap");
         }
 
@@ -283,24 +281,21 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 lockedTargetSpace = s.boardPosition;
                 currentStage++;
 
-                ghostIndicator.MoveIndicator(s.boardPosition);
-                ghostIndicator.Show();
+                pc.Indicators.ShowGhost(GhostIndicatorId, s.boardPosition);
 
-                AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
                 leapStrike.TargetDirection(new Vector2Int(1, 0));
                 leapStrike.CreateBits();
 
-                AOEIndicator.Reset();
-                AOEIndicator.ResetRotation();
-                AOEIndicator.Show();
-                
                 AOEHit aoe = (AOEHit) leapStrike.Bits[2];
+                List<Vector2Int> offsets = new List<Vector2Int>();
                 foreach (Vector2Int boardLoc in aoe.TargetSpaces)
                 {
-                    AOEIndicator.AddSpace(boardLoc - leapStrike.Destination);
+                    offsets.Add(boardLoc - leapStrike.Destination);
                 }
-                AOEIndicator.BuildIndicator();
-                AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(lockedTargetSpace));
+                pc.Indicators.ShowArea(
+                    AreaIndicatorId,
+                    offsets,
+                    BattleField.Instance.BoardToWorldSpace(lockedTargetSpace));
                 AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
                 
                 pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Strike");
@@ -313,10 +308,10 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                 ((AxialAiming) toAdd).TargetDirection(currDir);
 
                 pc.AddAction(toAdd); 
-                pc.im.HideAll();
+                pc.Indicators.HideAll();
 
                 pc.DefaultInitializeInput(leapStrike);
-                spaceIndicator.Show();
+                pc.Indicators.ShowPoint(PointIndicatorId, leapStrike.ActionUser.ghost.BoardPosition);
                 currentStage = 0;     
                 pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Leap");
             }     
@@ -333,7 +328,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                     if (s == null) return;
                 }
                 hoveredSpace = s;
-                spaceIndicator.MoveIndicator(s.gameObject.transform.position);
+                pc.Indicators.ShowPoint(PointIndicatorId, s.gameObject.transform.position);
             }
             else if (currentStage == 1)
             {
@@ -346,9 +341,8 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         {
             Vector3 playerPos = BattleField.Instance.BoardToWorldSpace(lockedTargetSpace);
             currDir = pc.RayCastAxialDirection(pos, playerPos);
-            AOEIndicator.ResetRotation();
             float rot = BattleField.HexRotations.TryGetValue(currDir, out var r) ? r : 0f;
-            AOEIndicator.RotateAround(playerPos, rot); 
+            pc.Indicators.SetAreaRotation(AreaIndicatorId, playerPos, rot);
         }
 
         protected Space SpaceClosestToCursorInRange(Vector2 pos)
@@ -393,8 +387,11 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
         public virtual void HideIndicators()
         {
-            pc?.im.Hide("Default");
-            spaceIndicator?.Hide();
+            if (pc == null) return;
+            pc.Indicators.Hide("Default");
+            pc.Indicators.Hide(PointIndicatorId);
+            pc.Indicators.Hide(GhostIndicatorId);
+            pc.Indicators.Hide(AreaIndicatorId);
         }
 
         public void Enter() {}

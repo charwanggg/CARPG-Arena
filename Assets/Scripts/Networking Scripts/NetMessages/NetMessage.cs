@@ -21,6 +21,7 @@ public enum OpCode : byte
     OPPONENT_LEFT = 16,
     REACTION_PROMPT_V1 = 17,
     TURN_ADVANCED = 18,
+    REACTION_INTRO = 19,
 }
 
 public class NetMessage

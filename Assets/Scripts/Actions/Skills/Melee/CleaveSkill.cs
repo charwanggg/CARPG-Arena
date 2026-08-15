@@ -159,22 +159,19 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public override void SetController(PlayerController c)
         {
             pc = c;
-            AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
             skillAction.TargetDirection(new Vector2Int(1, 0));
             skillAction.CreateBits();
 
-            AOEIndicator.Reset();
-            AOEIndicator.ResetRotation();
-            AOEIndicator.Show();
-            
-
             AOEHit aoe = (AOEHit) skillAction.Bits[0];
+            List<Vector2Int> offsets = new List<Vector2Int>();
             foreach (Vector2Int boardLoc in aoe.TargetSpaces)
             {
-                AOEIndicator.AddSpace(boardLoc - skillAction.origin);
+                offsets.Add(boardLoc - skillAction.origin);
             }
-            AOEIndicator.BuildIndicator();
-            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
+            pc.Indicators.ShowArea(
+                AreaIndicatorId,
+                offsets,
+                BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
             AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
             Debug.Log("OVERRIDE CALLED");
         }

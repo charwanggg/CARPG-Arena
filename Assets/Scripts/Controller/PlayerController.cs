@@ -21,6 +21,7 @@ public class PlayerController : MonoBehaviour
     public CameraWrapper PlayerCamera;
     [SerializeField] private Camera UIcamera;
     public IndicatorManager im;
+    public IIndicatorService Indicators => im;
     public PCInputMode pcInputMode {get; private set;}
     public PlayerInput Input => _input;
     private PlayerInput _input;
@@ -43,6 +44,7 @@ public class PlayerController : MonoBehaviour
     {
         playerCanvas.InitializeCanvas();
         PlayerCamera.Initialize(this);
+        
 
         im.HideAll();
 
@@ -170,6 +172,8 @@ public class PlayerController : MonoBehaviour
 
         
     }
+
+
     // Update is called once per frame
     void Update()
     {
@@ -239,23 +243,22 @@ public class PlayerController : MonoBehaviour
     {
         if (currActionInput is not IWorldTextProvider provider || provider.WorldText == null)
         {
-            im.Hide("ActionValue");
+            Indicators.Hide("ActionValue");
             return;
         }
 
-        WorldTextIndicator indicator = (WorldTextIndicator) im.GetIndicatorOfType(
+        Indicators.ShowWorldText(
             "ActionValue",
-            IndicatorType.WorldText);
-        indicator.Initialize(provider, this);
-        indicator.Show();
+            provider,
+            this);
     }
 
     public void DefaultInitializeInput(SimpleAction action)
     {
-        HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
-        defaultIndicator.Reset();  
-        defaultIndicator.IndicateRadius(AssignedCharacter.ghost.BoardPosition, action.TargetRange);
-        defaultIndicator.Show();
+        Indicators.ShowRadius(
+            "Default",
+            AssignedCharacter.ghost.BoardPosition,
+            action.TargetRange);
     }
 
     public void OnAbilityPressed(int id)

@@ -117,7 +117,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
 
     public class ObsidianRainInput : SpaceTargetInput
     {
-        private AOEBuilderIndicator aoeIndicator;
+        private const string RainAreaIndicatorId = "AOE";
 
         public ObsidianRainInput(SpaceTarget rain) : base(rain)
         {
@@ -125,15 +125,11 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
 
         public override void SetController(PlayerController controller)
         {
-            aoeIndicator = (AOEBuilderIndicator)controller.im.GetIndicatorOfType(
-                "AOE",
-                IndicatorType.AOEBuilder
-            );
-            aoeIndicator.Reset();
-            aoeIndicator.Show();
-            aoeIndicator.IndicateRadius(Vector2Int.zero, 1);
-
             base.SetController(controller);
+            pc.Indicators.ShowAreaRadius(
+                RainAreaIndicatorId,
+                1,
+                pc.AssignedCharacter.ghost.transform.position);
         }
 
         public override void OnMouseMove(Vector2 position)
@@ -141,14 +137,17 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
             base.OnMouseMove(position);
             if (hoveredSpace != null)
             {
-                aoeIndicator.MoveIndicator(hoveredSpace.gameObject.transform.position);
+                pc.Indicators.ShowAreaRadius(
+                    RainAreaIndicatorId,
+                    1,
+                    hoveredSpace.gameObject.transform.position);
             }
         }
 
         public override void HideIndicators()
         {
             base.HideIndicators();
-            aoeIndicator?.Hide();
+            pc?.Indicators.Hide(RainAreaIndicatorId);
         }
     }
 }

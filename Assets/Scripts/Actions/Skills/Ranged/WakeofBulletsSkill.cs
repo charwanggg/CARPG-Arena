@@ -365,10 +365,10 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
     {
         private readonly WakeofBullets skillAction;
         private PlayerController pc;
-        private AOEBuilderIndicator dashIndicator;
-        private DotIndicator destinationIndicator;
-        private RingIndicator targetIndicator;
-        private HexPlaneIndicator rangeIndicator;
+        private const string DashAreaIndicatorId = "AOE";
+        private const string DestinationIndicatorId = "Dot";
+        private const string TargetIndicatorId = "SingleTarget";
+        private const string RangeIndicatorId = "Default";
 
         private Vector2Int currentDirection = new Vector2Int(1, 0);
         private Vector2Int currentDestination;
@@ -387,11 +387,8 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         {
             currentStage--;
             currentTarget = null;
-            targetIndicator.Hide();
-            rangeIndicator.Reset();
-            rangeIndicator.Hide();
-            dashIndicator.Show();
-            destinationIndicator.Show();
+            pc.Indicators.Hide(TargetIndicatorId);
+            pc.Indicators.Hide(RangeIndicatorId);
             AimDash(pc.mousePosAction.ReadValue<Vector2>());
             SetInputPrompt();
         }
@@ -404,16 +401,10 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         public void SetController(PlayerController controller)
         {
             pc = controller;
-            dashIndicator = (AOEBuilderIndicator)pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
-            destinationIndicator = (DotIndicator)pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-            targetIndicator = (RingIndicator)pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
-            rangeIndicator = (HexPlaneIndicator)pc.im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
-
             currentStage = 0;
-            targetIndicator.Hide();
-            rangeIndicator.Hide();
-            dashIndicator.Show();
-            destinationIndicator.Show();
+            pc.Indicators.ShowTarget(TargetIndicatorId, skillAction.ActionUser.BoardPosition);
+            pc.Indicators.Hide(TargetIndicatorId);
+            pc.Indicators.Hide(RangeIndicatorId);
             AimDash(pc.mousePosAction.ReadValue<Vector2>());
         }
 
@@ -421,7 +412,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         {
             if (currentStage == 1 && currentTarget != null)
             {
-                targetIndicator.Down();
+                pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
             }
         }
 
@@ -436,7 +427,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                 skillAction.TargetSpace(currentDestination);
                 currentStage = 1;
 
-                dashIndicator.Hide();
+                pc.Indicators.Hide(DashAreaIndicatorId);
                 ShowAttackRange();
                 UpdateTarget(pos);
                 SetInputPrompt();
@@ -444,7 +435,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             }
 
             UpdateTarget(pos);
-            targetIndicator.Up();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
             if (currentTarget == null) return;
 
             SimpleAction actionToAdd = skillAction.Copy();
@@ -499,12 +490,11 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
             if (hasDestination)
             {
-                destinationIndicator.Show();
-                destinationIndicator.MoveIndicator(currentDestination);
+                pc.Indicators.ShowPoint(DestinationIndicatorId, currentDestination);
             }
             else
             {
-                destinationIndicator.Hide();
+                pc.Indicators.Hide(DestinationIndicatorId);
             }
         }
 
@@ -560,29 +550,27 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
         private void DrawDashIndicator(Vector2Int origin, int length)
         {
-            dashIndicator.Reset();
-            dashIndicator.ResetRotation();
-
+            List<Vector2Int> offsets = new List<Vector2Int>();
             for (int i = 1; i <= length; i++)
             {
-                dashIndicator.AddSpace(new Vector2Int(i, 0));
+                offsets.Add(new Vector2Int(i, 0));
             }
 
-            dashIndicator.BuildIndicator();
             Vector3 originPosition = BattleField.Instance.BoardToWorldSpace(origin);
-            dashIndicator.MoveIndicator(originPosition);
+            pc.Indicators.ShowArea(DashAreaIndicatorId, offsets, originPosition);
 
             float rotation = BattleField.HexRotations.TryGetValue(currentDirection, out var value)
                 ? value
                 : 0f;
-            dashIndicator.RotateAround(originPosition, rotation);
+            pc.Indicators.SetAreaRotation(DashAreaIndicatorId, originPosition, rotation);
         }
 
         private void ShowAttackRange()
         {
-            rangeIndicator.Reset();
-            rangeIndicator.IndicateRadius(currentDestination, skillAction.TargetRange);
-            rangeIndicator.Show();
+            pc.Indicators.ShowRadius(
+                RangeIndicatorId,
+                currentDestination,
+                skillAction.TargetRange);
         }
 
         private void UpdateTarget(Vector2 pos)
@@ -595,12 +583,11 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
             if (currentTarget != null)
             {
-                targetIndicator.Show();
-                targetIndicator.MoveIndicator(currentTarget.BoardPosition);
+                pc.Indicators.ShowTarget(TargetIndicatorId, currentTarget.BoardPosition);
             }
             else
             {
-                targetIndicator.Hide();
+                pc.Indicators.Hide(TargetIndicatorId);
             }
         }
 
@@ -608,11 +595,8 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         {
             currentStage = 0;
             currentTarget = null;
-            targetIndicator.Hide();
-            rangeIndicator.Reset();
-            rangeIndicator.Hide();
-            dashIndicator.Show();
-            destinationIndicator.Show();
+            pc.Indicators.Hide(TargetIndicatorId);
+            pc.Indicators.Hide(RangeIndicatorId);
             AimDash(pc.mousePosAction.ReadValue<Vector2>());
             SetInputPrompt();
         }
@@ -629,15 +613,15 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
         public void InitializeInput()
         {
-            rangeIndicator?.Hide();
+            pc?.Indicators.Hide(RangeIndicatorId);
         }
 
         public void HideIndicators()
         {
-            dashIndicator?.Hide();
-            destinationIndicator?.Hide();
-            targetIndicator?.Hide();
-            rangeIndicator?.Hide();
+            pc?.Indicators.Hide(DashAreaIndicatorId);
+            pc?.Indicators.Hide(DestinationIndicatorId);
+            pc?.Indicators.Hide(TargetIndicatorId);
+            pc?.Indicators.Hide(RangeIndicatorId);
         }
 
         public void OnAltUp(Vector2 pos) { }

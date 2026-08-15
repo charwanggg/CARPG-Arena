@@ -61,6 +61,20 @@ public class CameraWrapper : MonoBehaviour
             if (!this.gameObject.activeSelf) return;    
             active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(c.BoardPosition)));
         };
+
+        DuelManager.Instance.OnReactionIntro += (heroesToReact, duration) =>
+        {
+            if (!this.gameObject.activeSelf) return;    
+            currentState = CameraState.Resolving;
+            HashSet<Vector3> locations = new HashSet<Vector3>();
+            foreach (Actor reactor in heroesToReact)
+            {
+                locations.Add(BattleField.Instance.BoardToWorldSpace(reactor.BoardPosition));
+            }
+
+            FocusCameraPan(locations, 0.5f);
+        };
+            
         seedX = Random.Range(0f, 1000f);
         seedY = Random.Range(0f, 1000f);
 
@@ -182,16 +196,6 @@ public class CameraWrapper : MonoBehaviour
         zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
 
-    public void PointAndZoom(Vector3 position)
-    {
-        if (active != null)
-        {
-            StopCoroutine(active);
-        }
-
-        currentState = CameraState.Focusing;
-        active = StartCoroutine(PointAndZoomCoroutine(position, 10f));
-    }
 
     private IEnumerator PointAndZoomCoroutine(Vector3 position, float zoom, float transitionTime = 0.35f)
     {
@@ -202,8 +206,6 @@ public class CameraWrapper : MonoBehaviour
         Quaternion cameraRot = Quaternion.LookRotation(targetDir);
 
         yield return StartCoroutine(LerpTransform(this.transform, cameraPos, cameraRot, transitionTime));
-
-        active = null;
         currentState = CameraState.FreeControl;
     }
     
@@ -236,7 +238,46 @@ public class CameraWrapper : MonoBehaviour
         return true;
     }
 
-    public void FocusCamera2(HashSet<Vector3> locations)
+    public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
+    {
+        if (locations == null || locations.Count == 0) return;
+        Vector3 centroid = Vector3.zero;
+        foreach (var p in locations)
+        {
+            centroid += p;
+        }
+        centroid /= locations.Count;
+
+        float maxDistToCenter = 0f;
+        foreach (var p in locations)
+        {
+            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+        }
+        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+
+        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
+        float halfheight = height/2;
+        float shortheight = halfheight - 250f;
+
+        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
+        float h = halfheight / Mathf.Sin(verticalHalfFov);
+        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
+        
+        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
+        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
+
+        float radius = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
+
+        zoomDist = radius;
+        targetPos = centroid;
+
+        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
+        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
+
+        StartCoroutine(FocusCameraCoroutine(cameraPos, cameraRot, timeBeforeRelease));
+    }
+
+    public void FocusCameraCinematic(HashSet<Vector3> locations, float releaseTimeAfterFocus = -1f)
     {
         if (locations == null || locations.Count == 0) return;
         Vector3 centroid = Vector3.zero;
@@ -295,10 +336,30 @@ public class CameraWrapper : MonoBehaviour
         {
             StopCoroutine(active);
         }
-        active = StartCoroutine(LerpTransform(transform, tp, tr, transitionDur));
+        currentState = CameraState.Focusing;
+
+        active = StartCoroutine(FocusCameraCoroutine(tp, tr, releaseTimeAfterFocus));
     }
 
-    public void FocusCamera3(HashSet<Vector3> locations)
+    private IEnumerator FocusCameraCoroutine(
+        Vector3 targetPosition,
+        Quaternion targetRotation,
+        float releaseTimeAfterFocus)
+    {
+        yield return StartCoroutine(LerpTransform(
+            transform,
+            targetPosition,
+            targetRotation,
+            transitionDur));
+
+        if (releaseTimeAfterFocus > 0f)
+        {
+            yield return new WaitForSeconds(releaseTimeAfterFocus);
+            currentState = CameraState.FreeControl;
+        }
+    }
+
+    public void FocusCameraOffsetForReactions(HashSet<Vector3> locations)
     {
         if (locations == null || locations.Count == 0) return;
         Vector3 centroid = Vector3.zero;
@@ -367,7 +428,7 @@ public class CameraWrapper : MonoBehaviour
         {
             lastCameraChange = Time.time;
             lastCriticalLocations = new HashSet<Vector3>(locations);
-            FocusCamera2(locations);
+            FocusCameraCinematic(locations);
         }
         else
         {

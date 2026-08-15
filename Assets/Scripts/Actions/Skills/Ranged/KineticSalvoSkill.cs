@@ -225,8 +225,8 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
     {
         private readonly KineticSalvo kineticSalvo;
         private PlayerController pc;
-        private DotIndicator spaceIndicator;
-        private AOEBuilderIndicator aoeIndicator;
+        private const string StartPointIndicatorId = "Dot";
+        private const string SalvoAreaIndicatorId = "AOE";
         private Space hoveredSpace;
         private Vector2Int lockedStartSpace;
         private Vector2Int currentDirection = new Vector2Int(1, 0);
@@ -245,13 +245,11 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         public void SetController(PlayerController controller)
         {
             pc = controller;
-            spaceIndicator = (DotIndicator)pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-            aoeIndicator = (AOEBuilderIndicator)pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
-
             currentStage = 0;
-            spaceIndicator.Show();
-            aoeIndicator.Reset();
-            aoeIndicator.Hide();
+            pc.Indicators.ShowPoint(
+                StartPointIndicatorId,
+                pc.AssignedCharacter.ghost.BoardPosition);
+            pc.Indicators.Hide(SalvoAreaIndicatorId);
             OnMouseMove(pc.mousePosAction.ReadValue<Vector2>());
         }
 
@@ -267,8 +265,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
                 kineticSalvo.TargetSpace(lockedStartSpace);
                 currentStage = 1;
 
-                spaceIndicator.MoveIndicator(lockedStartSpace);
-                aoeIndicator.Show();
+                pc.Indicators.ShowPoint(StartPointIndicatorId, lockedStartSpace);
                 AimBasedOnInput(pos);
                 SetInputPrompt();
                 return;
@@ -282,10 +279,12 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             if (!actionToAdd.isInputComplete) return;
 
             pc.AddAction(actionToAdd);
-            pc.im.HideAll();
+            pc.Indicators.HideAll();
             pc.DefaultInitializeInput(kineticSalvo);
             currentStage = 0;
-            spaceIndicator.Show();
+            pc.Indicators.ShowPoint(
+                StartPointIndicatorId,
+                pc.AssignedCharacter.ghost.BoardPosition);
             SetInputPrompt();
         }
 
@@ -304,7 +303,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
                 }
 
                 hoveredSpace = space;
-                spaceIndicator.MoveIndicator(space.boardPosition);
+                pc.Indicators.ShowPoint(StartPointIndicatorId, space.boardPosition);
                 return;
             }
 
@@ -320,7 +319,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
                 currentDirection = direction;
             }
 
-            aoeIndicator.Reset();
+            List<Vector2Int> offsets = new List<Vector2Int>();
             for (int i = 0; i < 5; i++)
             {
                 Vector2Int targetSpace = lockedStartSpace + currentDirection * i;
@@ -331,11 +330,10 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
                     break;
                 }
 
-                aoeIndicator.AddSpace(targetSpace - lockedStartSpace);
+                offsets.Add(targetSpace - lockedStartSpace);
             }
 
-            aoeIndicator.BuildIndicator();
-            aoeIndicator.MoveIndicator(center);
+            pc.Indicators.ShowArea(SalvoAreaIndicatorId, offsets, center);
         }
 
         private Space SpaceClosestToCursorInRange(Vector2 pos)
@@ -382,9 +380,9 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
 
         public void HideIndicators()
         {
-            pc?.im.Hide("Default");
-            spaceIndicator?.Hide();
-            aoeIndicator?.Hide();
+            pc?.Indicators.Hide("Default");
+            pc?.Indicators.Hide(StartPointIndicatorId);
+            pc?.Indicators.Hide(SalvoAreaIndicatorId);
         }
 
         public void Enter() { }

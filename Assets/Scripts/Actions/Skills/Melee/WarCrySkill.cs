@@ -91,8 +91,8 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         public void Undo()
         {
-            ActionUser.ghost.RemoveBuff(InstantResolveBuff);
-            InstantResolveBuff = null;
+            // ActionUser.ghost.RemoveBuff(InstantResolveBuff);
+            // InstantResolveBuff = null;
         }
 
         public override SimpleAction Copy()

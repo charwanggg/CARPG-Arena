@@ -127,12 +127,12 @@ public class MeleeBasicInput : SingleTargetInput
             {
                 SimpleAction toAdd = fua.Copy();
                 ((SingleTarget) toAdd).TargetTargetable(currentTarget);
-                TargetIndicator.Up();
+                pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
 
                 if (toAdd.isInputComplete) pc.AddAction(toAdd);
             }
         }
-        TargetIndicator.Up();
+        pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
        
     }
 
@@ -140,7 +140,7 @@ public class MeleeBasicInput : SingleTargetInput
     {
         if (currentTarget != null)
         {
-            TargetIndicator.Down();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
         }
     }
 }
@@ -176,9 +176,8 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
         else if (mode == 1)
         {
             pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Confirm   <sprite name=\"RightClick\"> Add Concentration");
-            pc.im.Hide("Default");
-            TargetIndicator.Show();
-            TargetIndicator.MoveIndicator(action.ActionUser.BoardPosition);
+            pc.Indicators.Hide("Default");
+            pc.Indicators.ShowTarget(TargetIndicatorId, action.ActionUser.BoardPosition);
             currConcentratedAttack.SetStack(1);
         }
 
@@ -186,16 +185,15 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
     public override void SetController(PlayerController c)
     {
         pc = c;
-        TargetIndicator = (RingIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
         ChangeModeTo(0);
+        currentTarget = TargetBasedOnMode(pc.mousePosAction.ReadValue<Vector2>());
         if (currentTarget != null)
         {
-            TargetIndicator.Show(); 
-            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+            pc.Indicators.ShowTarget(TargetIndicatorId, currentTarget.BoardPosition);
         } 
         else
         {
-            TargetIndicator.Hide();
+            pc.Indicators.Hide(TargetIndicatorId);
         }
     }
 
@@ -207,7 +205,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
         }
         else
         {
-            TargetIndicator.Down();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
         }
         
     }
@@ -241,7 +239,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
     public override void OnAltDown(Vector2 pos)
     {
         if (mode == 1) {
-            TargetIndicator.Down();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
         }
     }
     public override void OnAltUp(Vector2 pos)
@@ -253,7 +251,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
         else
         {
             currConcentratedAttack.SetStack(currConcentratedAttack.Stacks + 1);
-            TargetIndicator.Up();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
         }
     }
 

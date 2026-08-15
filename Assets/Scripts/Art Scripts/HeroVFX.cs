@@ -12,6 +12,7 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private GameObject parent;
     [SerializeField] private MeshRenderer baseRenderer;
     [SerializeField] private BlockVFX blockVFX;
+    [SerializeField] private VisualEffect SpideySense;
     [Header("Stance Break")]
     [SerializeField] private ParticleSystem shatter;
     [SerializeField] private VisualEffect breakExplosion;
@@ -64,6 +65,11 @@ public class HeroVFX : MonoBehaviour
     public void PlayStanceBreakVFX()
     {
         StartCoroutine(StanceBreakVFXCo());
+    }
+
+    public void PlaySpideySense()
+    {
+        SpideySense.Play();
     }
 
     private IEnumerator StanceBreakVFXCo()

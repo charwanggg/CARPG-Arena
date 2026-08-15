@@ -241,23 +241,19 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         public override void SetController(PlayerController controller)
         {
             pc = controller;
-            AOEIndicator = (AOEBuilderIndicator)pc.im.GetIndicatorOfType(
-                "AOE", IndicatorType.AOEBuilder);
             skillAction.TargetDirection(new Vector2Int(1, 0));
 
-            AOEIndicator.Reset();
-            AOEIndicator.ResetRotation();
-            AOEIndicator.Show();
-
             AOEHit blazeHit = (AOEHit)skillAction.Bits[0];
+            List<Vector2Int> offsets = new List<Vector2Int>();
             foreach (Vector2Int boardPosition in blazeHit.TargetSpaces)
             {
-                AOEIndicator.AddSpace(boardPosition - skillAction.Origin);
+                offsets.Add(boardPosition - skillAction.Origin);
             }
 
-            AOEIndicator.BuildIndicator();
-            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(
-                skillAction.ActionUser.ghost.BoardPosition));
+            pc.Indicators.ShowArea(
+                AreaIndicatorId,
+                offsets,
+                BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
         }
 
         public override void OnMouseMove(Vector2 position)
@@ -277,9 +273,8 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         {
             Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
             currDirection = pc.RayCastAxialOffDirection(mousePosition, playerPos);
-            AOEIndicator.ResetRotation();
             float rot = BattleField.HexRotations.TryGetValue(currDirection, out var r) ? r : 0f;
-            AOEIndicator.RotateAround(playerPos, rot); 
+            pc.Indicators.SetAreaRotation(AreaIndicatorId, playerPos, rot);
         }
 
     }

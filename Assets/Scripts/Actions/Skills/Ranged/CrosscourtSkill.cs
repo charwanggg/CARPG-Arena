@@ -225,21 +225,19 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
 
         public override void InitializeInput()
         {
-            HexPlaneIndicator defaultIndicator = (HexPlaneIndicator) pc.im.GetIndicatorOfType("Default", IndicatorType.HexPlane);
-            defaultIndicator.Reset();
-
             Vector2Int origin = crosscourt.ActionUser.ghost.BoardPosition;
+            List<Vector2Int> validPositions = new List<Vector2Int>();
             foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(crosscourt.TargetRange))
             {
                 Vector2Int targetPosition = origin + offset;
                 if (BattleField.Instance.WithinBounds(targetPosition)
                     && crosscourt.IsValidTargetPosition(targetPosition))
                 {
-                    defaultIndicator.AddIndicator(targetPosition);
+                    validPositions.Add(targetPosition);
                 }
             }
 
-            defaultIndicator.Show();
+            pc.Indicators.ShowRange("Default", validPositions);
         }
     }
 }

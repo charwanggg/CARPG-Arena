@@ -69,3 +69,46 @@ public class NetReactionPrompt : NetMessage
         timerMs = reader.ReadInt();
     }
 }
+
+// Host -> clients: starts the presentation-only pause before reaction input opens.
+// Cameras remain client-owned; only the subjects and duration are synchronized.
+public class NetReactionIntro : NetMessage
+{
+    public int introMs;
+    public int[] reactorDuelIDs;
+
+    public NetReactionIntro()
+    {
+        Code = OpCode.REACTION_INTRO;
+    }
+
+    public NetReactionIntro(DataStreamReader reader) : this()
+    {
+        Deserialize(reader);
+    }
+
+    public override void Serialize(ref DataStreamWriter writer)
+    {
+        base.Serialize(ref writer);
+        writer.WriteInt(introMs);
+
+        int count = reactorDuelIDs?.Length ?? 0;
+        writer.WriteInt(count);
+        for (int i = 0; i < count; i++)
+        {
+            writer.WriteInt(reactorDuelIDs[i]);
+        }
+    }
+
+    public override void Deserialize(DataStreamReader reader)
+    {
+        introMs = reader.ReadInt();
+
+        int count = reader.ReadInt();
+        reactorDuelIDs = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            reactorDuelIDs[i] = reader.ReadInt();
+        }
+    }
+}

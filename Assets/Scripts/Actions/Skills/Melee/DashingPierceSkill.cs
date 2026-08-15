@@ -205,7 +205,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     private class DashingPierceInput : AxialDirectionInput
     {
         private DashingPierce skillAction;
-        private DotIndicator targetIndicator;
+        private const string DestinationIndicatorId = "Dot";
         private Vector2Int currentDirection = new Vector2Int(1, 0);
         private Vector2Int currentTargetSpace;
         private bool hasCurrentTarget;
@@ -219,12 +219,8 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public override void SetController(PlayerController c)
         {
             pc = c;
-            AOEIndicator = (AOEBuilderIndicator) pc.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
-            targetIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
             skillAction.TargetDirection(new Vector2Int(1, 0));
 
-            AOEIndicator.Show();
-            targetIndicator.Show();
             AimBasedOnInput(pc.mousePosAction.ReadValue<Vector2>());
         }
 
@@ -248,7 +244,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public override void HideIndicators()
         {
             base.HideIndicators();
-            targetIndicator?.Hide();
+            pc?.Indicators.Hide(DestinationIndicatorId);
         }
 
         protected new void AimBasedOnInput(Vector2 pos)
@@ -277,12 +273,11 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
             if (hasCurrentTarget)
             {
-                targetIndicator.Show();
-                targetIndicator.MoveIndicator(currentTargetSpace);
+                pc.Indicators.ShowPoint(DestinationIndicatorId, currentTargetSpace);
             }
             else
             {
-                targetIndicator.Hide();
+                pc.Indicators.Hide(DestinationIndicatorId);
             }
         }
 
@@ -330,19 +325,22 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         private void DrawDashIndicator(int length)
         {
-            AOEIndicator.Reset();
-            AOEIndicator.ResetRotation();
-
+            List<Vector2Int> offsets = new List<Vector2Int>();
             for (int i = 1; i <= length; i++)
             {
-                AOEIndicator.AddSpace(new Vector2Int(i, 0));
+                offsets.Add(new Vector2Int(i, 0));
             }
 
-            AOEIndicator.BuildIndicator();
-            AOEIndicator.MoveIndicator(BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
+            pc.Indicators.ShowArea(
+                AreaIndicatorId,
+                offsets,
+                BattleField.Instance.BoardToWorldSpace(skillAction.ActionUser.ghost.BoardPosition));
 
             float rot = BattleField.HexRotations.TryGetValue(currentDirection, out var r) ? r : 0f;
-            AOEIndicator.RotateAround(skillAction.ActionUser.ghost.transform.position, rot);
+            pc.Indicators.SetAreaRotation(
+                AreaIndicatorId,
+                skillAction.ActionUser.ghost.transform.position,
+                rot);
         }
     }
 

@@ -7,6 +7,7 @@ using UnityEngine;
 public class DuelManager : MonoBehaviour
 {
     private const float NetworkReactionTimeoutSeconds = 30f;
+    private const float ReactionIntroSeconds = 0.75f;
     private static DuelManager instance;
     public static DuelManager Instance
     {
@@ -59,6 +60,7 @@ public class DuelManager : MonoBehaviour
     public event System.Action<TurnEvent> OnActionOrderChanged;
     public event System.Action<Actor> OnTurnStarted;
     public event System.Action<Actor> OnTurnPrompted;
+    public event System.Action<IReadOnlyCollection<Actor>, float> OnReactionIntro;
     public event System.Action OnRoundEnd;
     public event System.Action OnBeginResolve;
     public event System.Action<Round> OnRoundStart;
@@ -74,8 +76,10 @@ public class DuelManager : MonoBehaviour
     public enum State
     {
         Turn,
+        ReactionIntro,
         Reaction,
         Resolve,
+        TurnIntro,
         InBetweenTurns,
         Over,
     }
@@ -290,20 +294,6 @@ public class DuelManager : MonoBehaviour
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
             return;
 
-        // for (int i = 0; i < PlayerArray().Length; i++)
-        // {
-        //     if (Input.GetKeyUp(KeyCode.Alpha1 + i))
-        //     {
-        //         for (int j = 0; j < PlayerArray().Length; j++) 
-        //         {
-        //             if (i != j) {
-        //                 playerControllers[j].SetEnabledDebug(false);
-        //             } else {
-        //                 playerControllers[j].SetEnabledDebug(true);
-        //             }
-        //         }
-        //     }
-        // }
     }
 
     private void OnGUI()
@@ -376,17 +366,7 @@ public class DuelManager : MonoBehaviour
             foreach (KeyValuePair<Actor, List<IHitBit>> kv in heroesToReact)
             {
                 Actor actor = kv.Key;
-                if (actor.canReact && !actor.Exhausted && !actor.IsDead)
-                {
-                    ((Hero)kv.Key).PromptReaction(kv.Value, declaredActions);
-                    currState = State.Reaction;
-                    if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
-                    {
-                        NetworkSession.Instance.BroadcastReactionPrompt((int)((Hero)kv.Key).DuelID, (int)(NetworkReactionTimeoutSeconds * 1000));
-                    }
-                
-                }
-                else
+                if (actor is not Hero || !actor.canReact || actor.Exhausted || actor.IsDead)
                 {
                     toRemove.Add(actor);
                 }
@@ -401,10 +381,69 @@ public class DuelManager : MonoBehaviour
                 currState = State.Resolve;
                 StartCoroutine(ResolveActions());
             }
-            else if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+            else
             {
-                StartCoroutine(NetworkReactionTimeout());
+                currState = State.ReactionIntro;
+
+                int[] reactorDuelIDs = heroesToReact.Keys
+                    .OfType<Hero>()
+                    .Select(hero => (int)hero.DuelID)
+                    .ToArray();
+
+                if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+                {
+                    NetworkSession.Instance.BroadcastReactionIntro(
+                        reactorDuelIDs,
+                        Mathf.RoundToInt(ReactionIntroSeconds * 1000f));
+                }
+
+                StartCoroutine(BeginReactionPhase());
             }
+        }
+    }
+
+    private IEnumerator BeginReactionPhase()
+    {
+        OnReactionIntro?.Invoke(heroesToReact.Keys.ToArray(), ReactionIntroSeconds);
+        yield return new WaitForSecondsRealtime(ReactionIntroSeconds);
+
+        if (currState != State.ReactionIntro || heroesToReact == null) yield break;
+
+        currState = State.Reaction;
+        foreach (KeyValuePair<Actor, List<IHitBit>> kv in heroesToReact)
+        {
+            Hero hero = (Hero)kv.Key;
+            hero.PromptReaction(kv.Value, declaredActions);
+
+            if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+            {
+                NetworkSession.Instance.BroadcastReactionPrompt(
+                    (int)hero.DuelID,
+                    Mathf.RoundToInt(NetworkReactionTimeoutSeconds * 1000f));
+            }
+        }
+
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
+        {
+            StartCoroutine(NetworkReactionTimeout());
+        }
+    }
+
+    public void PlayMirroredReactionIntro(IReadOnlyList<int> reactorDuelIDs, float durationSeconds)
+    {
+        if (reactorDuelIDs == null || players == null) return;
+
+        List<Actor> reactors = new List<Actor>();
+        foreach (int duelID in reactorDuelIDs)
+        {
+            Hero reactor = players.FirstOrDefault(hero =>
+                hero != null && hero.DuelID.HasValue && (int)hero.DuelID == duelID);
+            if (reactor != null) reactors.Add(reactor);
+        }
+
+        if (reactors.Count > 0)
+        {
+            OnReactionIntro?.Invoke(reactors, durationSeconds);
         }
     }
 

@@ -49,7 +49,10 @@ public class GhostObject : MonoBehaviour
     public void SetMaterial(Material newMaterial)
     {
         runtimeMaterial = newMaterial;
-
+        if (skinRenderers == null)
+        {
+            skinRenderers = parent.GetComponentsInChildren<SkinnedMeshRenderer>().ToList();
+        }
         foreach (var renderer in skinRenderers)
         {
             var materials = renderer.sharedMaterials;

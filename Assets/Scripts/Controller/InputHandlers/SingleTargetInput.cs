@@ -5,7 +5,7 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
     protected SimpleAction action;
     protected PlayerController pc;
     protected int TargetType = 0; //0 - Anything, 1 - Enemy, 2 - Ally
-    protected RingIndicator TargetIndicator;
+    protected const string TargetIndicatorId = "SingleTarget";
     protected ITargetable currentTarget;
     public virtual DisplayableText WorldText => action as DisplayableText;
     public SingleTargetInput(SingleTarget action)
@@ -33,16 +33,17 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
     public virtual void SetController(PlayerController c)
     {
         pc = c;
-        TargetIndicator = (RingIndicator) pc.im.GetIndicatorOfType("SingleTarget", IndicatorType.Ring);
         currentTarget = TargetBasedOnMode(pc.mousePosAction.ReadValue<Vector2>());
         if (currentTarget != null)
         {
-            TargetIndicator.Show(); 
-            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+            pc.Indicators.ShowTarget(TargetIndicatorId, currentTarget.BoardPosition);
         } 
         else
         {
-            TargetIndicator.Hide();
+            // Create the indicator before hiding it so a later pointer-up can
+            // release its pressed state without activating a fresh instance.
+            pc.Indicators.ShowTarget(TargetIndicatorId, action.ActionUser.BoardPosition);
+            pc.Indicators.Hide(TargetIndicatorId);
         }
     }
 
@@ -50,7 +51,7 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
     {
         if (currentTarget != null)
         {
-            TargetIndicator.Down();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
         }
     }
 
@@ -58,7 +59,7 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
     {   
         SimpleAction added = action.Copy();
         ((SingleTarget)added).TargetTargetable(currentTarget);
-        TargetIndicator.Up();
+        pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
         if (added.isInputComplete) pc.AddAction(added);
     }
     public virtual void OnMouseMove(Vector2 pos)
@@ -67,11 +68,10 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
         currentTarget = TargetBasedOnMode(pos);
         if (currentTarget != null)
         {
-            TargetIndicator.Show(); 
-            TargetIndicator.MoveIndicator(currentTarget.BoardPosition);
+            pc.Indicators.ShowTarget(TargetIndicatorId, currentTarget.BoardPosition);
         } else
         {
-            TargetIndicator.Hide();
+            pc.Indicators.Hide(TargetIndicatorId);
         }
     }
 
@@ -92,8 +92,8 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
 
     public virtual void HideIndicators()
     {
-        pc?.im.Hide("Default");
-        TargetIndicator?.Hide();
+        pc?.Indicators.Hide("Default");
+        pc?.Indicators.Hide(TargetIndicatorId);
     }
 
     protected ITargetable TargetBasedOnMode(Vector2 pos)

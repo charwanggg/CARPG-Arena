@@ -801,6 +801,7 @@ public class Hero : Actor
     //REACTIONS
     public override void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
     {
+        heroVFX.PlaySpideySense();
         OnReactionPrompt?.Invoke(turn);
         // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
         toReact = toR;

@@ -195,8 +195,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         protected AlmightyShove skillAction;
         protected int currentStage;
 
-        protected ArrowIndicator arrowIndicator;
-        protected DotIndicator dotIndicator;
+        private const string PushArrowIndicatorId = "PushArrow";
+        private const string ShovePointIndicatorId = "ShoveDot";
 
         public AlmightyShoveInput(AlmightyShove shove) : base(shove as SingleTarget)
         {
@@ -207,19 +207,20 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             base.SetController(c);
 
-            arrowIndicator = (ArrowIndicator) pc.im.GetIndicatorOfType("PushArrow", IndicatorType.Arrow);
-            dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("ShoveDot", IndicatorType.Dot);
-            arrowIndicator.Hide();
-            dotIndicator.Hide();
+            pc.Indicators.Hide(PushArrowIndicatorId);
+            pc.Indicators.Hide(ShovePointIndicatorId);
         }
 
         public bool canUndo => currentStage == 1;
         public void Undo()
         {
             currentStage--;
-            arrowIndicator.Hide();
-            dotIndicator.Hide();
-            TargetIndicator.Show();
+            pc.Indicators.Hide(PushArrowIndicatorId);
+            pc.Indicators.Hide(ShovePointIndicatorId);
+            if (currentTarget != null)
+            {
+                pc.Indicators.ShowTarget(TargetIndicatorId, currentTarget.BoardPosition);
+            }
         }
 
         public override void OnMouseDown(Vector2 pos)
@@ -237,10 +238,9 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             {
                 skillAction.TargetTargetable(currentTarget);
                 currentStage++;
-                arrowIndicator.Show();
                 UpdateDotIndicator(pos);
-                TargetIndicator.Up();
-                TargetIndicator.ToggleFast(true);
+                pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
+                pc.Indicators.SetTargetFast(TargetIndicatorId, true);
             }
             else
             {
@@ -255,10 +255,10 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 added.SetPushDistance(dist);
                 pc.AddAction(added);
 
-                TargetIndicator.Show();
-                TargetIndicator.ToggleFast(false);
-                arrowIndicator.Hide();
-                dotIndicator.Hide();
+                pc.Indicators.ShowTarget(TargetIndicatorId, skillAction.Target.BoardPosition);
+                pc.Indicators.SetTargetFast(TargetIndicatorId, false);
+                pc.Indicators.Hide(PushArrowIndicatorId);
+                pc.Indicators.Hide(ShovePointIndicatorId);
                 currentStage = 0;
             }
         }
@@ -279,7 +279,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                     pushPath.Add(skillAction.Target.BoardPosition + skillAction.pushDirection * i);
                 }
 
-                arrowIndicator.Build(pushPath);
+                pc.Indicators.ShowPath(PushArrowIndicatorId, pushPath);
             }
             
         }
@@ -289,7 +289,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             int dist = AimPushDistance(pos);
             if (dist <= 0)
             {
-                dotIndicator.Hide();
+                pc.Indicators.Hide(ShovePointIndicatorId);
                 return;
             }
 
@@ -298,19 +298,18 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
             if (BattleField.Instance.SpaceAt(pushDestination) == null)
             {
-                dotIndicator.Hide();
+                pc.Indicators.Hide(ShovePointIndicatorId);
                 return;
             }
 
-            dotIndicator.MoveIndicator(pushDestination);
-            dotIndicator.Show();
+            pc.Indicators.ShowPoint(ShovePointIndicatorId, pushDestination);
         }
 
         public override void HideIndicators()
         {
             base.HideIndicators();
-            arrowIndicator?.Hide();
-            dotIndicator?.Hide();
+            pc?.Indicators.Hide(PushArrowIndicatorId);
+            pc?.Indicators.Hide(ShovePointIndicatorId);
         }
 
         public int AimPushDistance(Vector2 pos)

@@ -126,16 +126,15 @@ public class SpellInput : SingleTargetInput
             Debug.Log("Target Weapon owner" + TargetWeapon.Owner);
             SpellChargedAttack toAdd = new SpellChargedAttack(TargetWeapon, spell, spell.Token);
             pc.AddAction(toAdd);
-            TargetIndicator.Up();
-            TargetIndicator.Hide();
+            pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
+            pc.Indicators.Hide(TargetIndicatorId);
         }
     }
 
     public override void OnAltDown(Vector2 pos)
     {
-        TargetIndicator.Show();
-        TargetIndicator.MoveIndicator(action.ActionUser.BoardPosition);
-        TargetIndicator.Down();
+        pc.Indicators.ShowTarget(TargetIndicatorId, action.ActionUser.BoardPosition);
+        pc.Indicators.SetTargetPressed(TargetIndicatorId, true);
     }
 
     public override void FirstInitialize()

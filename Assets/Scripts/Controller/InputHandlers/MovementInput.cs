@@ -4,8 +4,8 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
 {
     protected Movement movementaction;
     protected PlayerController pc;
-    protected DotIndicator dotIndicator;
-    protected ArrowIndicator pathIndicator;
+    protected const string DotIndicatorId = "Dot";
+    protected const string PathIndicatorId = "Arrow1";
     public DisplayableText WorldText => movementaction as DisplayableText;
 
     public MovementInput(Movement action)
@@ -23,12 +23,8 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
         pc = c;
         movementaction = (Movement) ((SimpleAction) movementaction).Copy();
         
-        dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-        pathIndicator = (ArrowIndicator) pc.im.GetIndicatorOfType("Arrow1", IndicatorType.Arrow);
-        dotIndicator.Show();  
-        pathIndicator.Show();
-       
-        pathIndicator.SetMovement(movementaction);            
+        pc.Indicators.ShowPoint(DotIndicatorId, movementaction.Destination);
+        pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
     }
 
     protected bool leftClick = false;
@@ -56,7 +52,7 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
             pc.AddAction((SimpleAction) movementaction);
             movementaction = (Movement) ((SimpleAction) movementaction).Copy();
             ((MovementAim) movementaction).Clear();            
-            pathIndicator.SetMovement(movementaction);
+            pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
             return;
         } 
         else
@@ -64,7 +60,7 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
             if ( !(s.onThisSpace is Terrain))
             {
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pathIndicator.SetMovement(movementaction);
+                pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
             }
         }
         currSpace = null;
@@ -80,14 +76,14 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
             {
                 currSpace = s;
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pathIndicator.SetMovement(movementaction);
+                pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
                 //s.PunchScale(1.6f);
             }
         }
 
         if (!(s.onThisSpace is Terrain))
         {
-            dotIndicator.MoveIndicator(s.gameObject.transform.position);
+            pc.Indicators.ShowPoint(DotIndicatorId, s.gameObject.transform.position);
         }
     }
 
@@ -113,7 +109,7 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
     {
         ((MovementAim)movementaction).Clear();
         downedPos = new Vector2Int(-1, -1);
-        pathIndicator.SetMovement(movementaction);
+        pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
         leftClick = false;
     }
 
@@ -125,8 +121,8 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
 
     public virtual void HideIndicators()
     {
-        dotIndicator?.Hide();
-        pathIndicator?.Hide();
+        pc?.Indicators.Hide(DotIndicatorId);
+        pc?.Indicators.Hide(PathIndicatorId);
     }
 
     public void Enter() {}

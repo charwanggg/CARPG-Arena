@@ -77,6 +77,7 @@ public class NetworkSession : MonoBehaviour
         NetUtility.SubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
         NetUtility.SubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
         NetUtility.SubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
+        NetUtility.SubscribeOnClient(OpCode.REACTION_INTRO, OnReactionIntroOnClient);
         NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
         NetUtility.SubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
     }
@@ -98,6 +99,7 @@ public class NetworkSession : MonoBehaviour
         NetUtility.UnsubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.REACTION_INTRO, OnReactionIntroOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
 
@@ -345,6 +347,26 @@ public class NetworkSession : MonoBehaviour
     {
         if (!IsHost || Server.Instance == null) return;
         Server.Instance.Broadcast(new NetReactionPrompt { reactorDuelID = reactorDuelID, timerMs = timerMs });
+    }
+
+    public void BroadcastReactionIntro(int[] reactorDuelIDs, int introMs)
+    {
+        if (!IsHost || Server.Instance == null) return;
+        Server.Instance.Broadcast(new NetReactionIntro
+        {
+            reactorDuelIDs = reactorDuelIDs,
+            introMs = introMs,
+        });
+    }
+
+    private void OnReactionIntroOnClient(NetMessage nm)
+    {
+        if (IsHost) return;
+
+        NetReactionIntro intro = (NetReactionIntro)nm;
+        DuelManager.Instance?.PlayMirroredReactionIntro(
+            intro.reactorDuelIDs,
+            intro.introMs / 1000f);
     }
 
     private void OnReactionPromptOnClient(NetMessage nm)

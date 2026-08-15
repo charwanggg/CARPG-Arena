@@ -201,8 +201,8 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
 
     public class TheMissileInput : SpaceTargetInput
     {
-        AOEBuilderIndicator aoe1;
-        AOEBuilderIndicator aoe2;
+        private const string InnerAreaIndicatorId = "AOE";
+        private const string OuterAreaIndicatorId = "AOE 2";
         public TheMissileInput (SpaceTarget missile) : base(missile)
         {
             
@@ -211,16 +211,10 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override void SetController(PlayerController c)
         {
             
-            aoe1 = (AOEBuilderIndicator) c.im.GetIndicatorOfType("AOE", IndicatorType.AOEBuilder);
-            aoe2 = (AOEBuilderIndicator) c.im.GetIndicatorOfType("AOE 2", IndicatorType.AOEBuilder);
-            aoe1.Reset();
-            aoe2.Reset();
-            aoe1.Show();
-            aoe2.Show();
-            aoe1.IndicateRadius(new Vector2Int(0, 0), 1);
-            aoe2.IndicateRadius(new Vector2Int(0, 0), 2);
-            
             base.SetController(c);
+            Vector3 origin = c.AssignedCharacter.ghost.transform.position;
+            c.Indicators.ShowAreaRadius(InnerAreaIndicatorId, 1, origin);
+            c.Indicators.ShowAreaRadius(OuterAreaIndicatorId, 2, origin);
         }
 
         public override void OnMouseMove(Vector2 pos)
@@ -229,16 +223,16 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             if (s == null) return;
             hoveredSpace = s;
             Vector3 position = s.gameObject.transform.position;
-            spaceIndicator.MoveIndicator(position);
-            aoe1.MoveIndicator(position);
-            aoe2.MoveIndicator(position);
+            pc.Indicators.ShowPoint(SpaceIndicatorId, position);
+            pc.Indicators.ShowAreaRadius(InnerAreaIndicatorId, 1, position);
+            pc.Indicators.ShowAreaRadius(OuterAreaIndicatorId, 2, position);
         }
 
         public override void HideIndicators()
         {
             base.HideIndicators();
-            aoe1?.Hide();
-            aoe2?.Hide();
+            pc?.Indicators.Hide(InnerAreaIndicatorId);
+            pc?.Indicators.Hide(OuterAreaIndicatorId);
         }
 
     }

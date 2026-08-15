@@ -4,7 +4,7 @@ public class SpaceTargetInput : IInputHandler
 {
     protected SimpleAction action;
     protected PlayerController pc;
-    protected Indicator spaceIndicator;
+    protected const string SpaceIndicatorId = "Dot";
     protected int range;
     public SpaceTargetInput(SpaceTarget spaceTarget)
     {
@@ -20,8 +20,9 @@ public class SpaceTargetInput : IInputHandler
     public virtual void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
-        spaceIndicator.Show();
+        pc.Indicators.ShowPoint(
+            SpaceIndicatorId,
+            pc.AssignedCharacter.ghost.BoardPosition);
         OnMouseMove(pc.mousePosAction.ReadValue<Vector2>());
     }
 
@@ -49,7 +50,7 @@ public class SpaceTargetInput : IInputHandler
             if (s == null) return;
         }
         hoveredSpace = s;
-        spaceIndicator.MoveIndicator(s.gameObject.transform.position);
+        pc.Indicators.ShowPoint(SpaceIndicatorId, s.gameObject.transform.position);
     }
 
     protected Space SpaceClosestToCursorInRange(Vector2 pos)
@@ -94,8 +95,8 @@ public class SpaceTargetInput : IInputHandler
 
     public virtual void HideIndicators()
     {
-        pc?.im.Hide("Default");
-        spaceIndicator?.Hide();
+        pc?.Indicators.Hide("Default");
+        pc?.Indicators.Hide(SpaceIndicatorId);
     }
 
     public void Enter() {}

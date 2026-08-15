@@ -150,7 +150,7 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
             }
             i++;
         }
-        pc.PlayerCamera.FocusCamera3(locations);
+        pc.PlayerCamera.FocusCameraOffsetForReactions(locations);
     }
 
     public override void SetSelected(bool selected)

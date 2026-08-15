@@ -204,11 +204,6 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         public override void SetController(PlayerController controller)
         {
             pc = controller;
-            AOEIndicator = (AOEBuilderIndicator)pc.im.GetIndicatorOfType(
-                "AOE", IndicatorType.AOEBuilder);
-            AOEIndicator.Reset();
-            AOEIndicator.Show();
-
             UpdateAim(pc.mousePosAction.ReadValue<Vector2>());
         }
 
@@ -223,12 +218,10 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
             currDirection = pc.RayCastAxialDirection(position, playerPosition);
             skillAction.TargetDirection(currDirection);
 
-            AOEIndicator.Reset();
-            foreach (Vector2Int boardPosition in ((AOEHit)skillAction.Bits[0]).TargetSpaces)
-            {
-                AOEIndicator.AddSpace(boardPosition);
-            }
-            AOEIndicator.BuildIndicator();
+            pc.Indicators.ShowArea(
+                AreaIndicatorId,
+                ((AOEHit)skillAction.Bits[0]).TargetSpaces,
+                BattleField.Origin);
         }
     }
 
@@ -242,7 +235,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
 
         internal MonsoonSlow(float percent, int duration)
         {
-            Name = "Monsoon Slow";
+            Name = "Slow";
             slowPercent = percent;
             roundsRemaining = duration;
         }

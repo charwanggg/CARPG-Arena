@@ -46,7 +46,7 @@ public class ActionOrder : MonoBehaviour
 
         //UPDATE OR CREATE THE CURRENT TURN CARD
         TurnEvent currentTurn = currentRound.CurrentTurn;
-        Vector3 newScale = new Vector3(1.2f, 1.2f, 1f);
+        Vector3 newScale = new Vector3(0.8f, 0.8f, 1f);
         ActionOrderCard firstCard; 
         if (currentTurn != null && cardLookup.TryGetValue(currentTurn, out firstCard))
         {
@@ -68,7 +68,7 @@ public class ActionOrder : MonoBehaviour
         foreach (TurnEvent t in roundEvent)
         {   
             ActionOrderCard card;
-            newScale = new Vector3(1f, 1f, 1f);
+            newScale = new Vector3(0.8f, 0.8f, 1f);
             if (cardLookup.TryGetValue(t, out card))
             {                
                 card.BeginAnimate(new Vector2(0, y), newScale, animationTime);
