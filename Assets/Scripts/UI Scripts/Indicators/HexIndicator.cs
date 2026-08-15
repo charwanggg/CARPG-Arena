@@ -25,16 +25,16 @@ public class HexIndicator : Indicator
         
     }
 
-    public void MoveIndicator(Vector2Int boardPosition)
+    public override void MoveIndicator(Vector2Int boardPosition)
     {
         if (Locked) return;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
     }
-    public void IndicateSquare(Vector3 worldPosition, float scale)
+    public void IndicateSquare(Vector3 worldPosition)
     {
         if (Locked) return;
         this.transform.position = worldPosition;
-        this.transform.localScale = new Vector3(scale * BattleField.Instance.meter, 1f, scale * BattleField.Instance.meter);
+        //this.transform.localScale = new Vector3(scale * BattleField.Instance.meter, 1f, scale * BattleField.Instance.meter);
     }
 
     public void SetColor(IndicatorColor color)

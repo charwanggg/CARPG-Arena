@@ -94,8 +94,13 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
             while (location != targetSpace)
             {
+                Vector2Int starting = location;
                 location += targetDirection;
-                _bits.Add(new MoveBit(ActionUser, location));
+                MoveBit moveBit = new MoveBit(ActionUser, starting, location)
+                {
+                    IsFinalStep = location == targetSpace
+                };
+                _bits.Add(moveBit);
                 hb.AddSpace(location);
             }
         }
@@ -151,10 +156,12 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                     moveBit.Resolve(out info);
                     if (info == "fail")
                     {
+                        ActionUser.RemoveBuff(buff);
+                        skillObj.dashParticles.StopPlaying();
                         yield break;
                     }
 
-                    float duration = 0.05f;
+                    float duration = 0.04f;
                     float elapsed = 0f;
                     while (elapsed < duration)
                     {
@@ -180,11 +187,11 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             DashingPierce ret = new DashingPierce(Weapon, skillObj);
-            ret.TargetDirection(targetDirection);
-            if (hasTargetSpace)
-            {
-                ret.TargetSpace(targetSpace);
-            }
+            // ret.TargetDirection(targetDirection);
+            // if (hasTargetSpace)
+            // {
+            //     ret.TargetSpace(targetSpace);
+            // }
             return ret;
         }
 

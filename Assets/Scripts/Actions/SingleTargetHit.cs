@@ -58,7 +58,7 @@ public class SingleTargetHit : IHitBit
         if (!BattleField.InRange(Range, ActionUser.BoardPosition, Target.BoardPosition))
         {
             info = "miss";
-            DamagePopUpManager.Instance.DisplayPopUp("Miss!", 1f, Target.ObjectTransform.position + Vector3.up * 3f);
+            DuelManager.Instance.DamagePopUp(Target, "Miss!");
             return;
         }
 
@@ -69,7 +69,7 @@ public class SingleTargetHit : IHitBit
             ActionUser.HandleOnHit(Target);
             if (Reaction != null)
             {
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+                DuelManager.Instance.DispatchCoroutine(Reaction.ReactionResolveCoroutine);
             }
         }
         else
@@ -77,7 +77,7 @@ public class SingleTargetHit : IHitBit
             if (Reaction != null)
             {
                 info = Reaction.ResolutionInfo;
-                DuelManager.Instance.QueueTurnEvent(Reaction.ReactionResolveCoroutine);
+                DuelManager.Instance.DispatchCoroutine(Reaction.ReactionResolveCoroutine);
             }
             else
             {
@@ -94,11 +94,13 @@ public class SingleTargetHit : IHitBit
         foreach (Buff b in ActionUser.Buffs)
         {
             HitDamageBonus += b.getModifierOfType(BuffType.DamageBonus);
+            
             if (b.isType(BuffType.DamageMultiplier))
             {
                 UniqueMultiplier *= b.getModifierOfType(BuffType.DamageMultiplier);
             }
         }
+        Debug.Log("Damage bonus " + HitDamageBonus);
         float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {

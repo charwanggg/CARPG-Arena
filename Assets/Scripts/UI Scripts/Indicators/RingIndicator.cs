@@ -9,9 +9,11 @@ public class RingIndicator : Indicator
     [SerializeField] private Transform ring;
     [SerializeField] private float normalSpinSpeed = 90f; // degrees/sec
     [SerializeField] private float downSpinSpeed = 30f;   // degrees/sec
+    [SerializeField] private float fastSpinSpeed = 180f;
     private float currentSpeed;
     private float speedLerpRate = 5f;
     private bool isDown;
+    private bool isFast;
     void Start()
     {
         
@@ -20,7 +22,8 @@ public class RingIndicator : Indicator
     // Update is called once per frame
     void Update()
     {
-        float targetSpeed = isDown ? downSpinSpeed : normalSpinSpeed;
+        float spinSpeed = isFast ? fastSpinSpeed : normalSpinSpeed;
+        float targetSpeed = isDown ? downSpinSpeed : spinSpeed;
 
         currentSpeed = Mathf.Lerp(
             currentSpeed,
@@ -35,13 +38,18 @@ public class RingIndicator : Indicator
         );
     }
 
-    public void MoveIndicator(Vector2Int boardPosition)
+    public void ToggleFast(bool on)
+    {
+        isFast = on;
+    }
+
+    public override void MoveIndicator(Vector2Int boardPosition)
     {
         if (current != null) return;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardPosition);
     }
     
-    public void MoveIndicator(Vector3 worldPosition)
+    public override void MoveIndicator(Vector3 worldPosition)
     {
         if (current != null) return;
         this.transform.position = worldPosition;

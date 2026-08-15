@@ -36,7 +36,7 @@ public class DuelManager : MonoBehaviour
     [SerializeField] private int teamCount;
     [SerializeField] private List<HuskData> HuskDatas;
     [SerializeField] private SkillManager skillManager;
-    public LayerMask Units;
+    public LayerMask Targetable;
     public LayerMask Ground;
     public Actor CurrentActiveCharacter => activeChar;
     private Actor activeChar;
@@ -60,7 +60,9 @@ public class DuelManager : MonoBehaviour
 
     //Pop Up Events
     public event System.Action<Actor, int> OnCharacterTakeDamage; //character, damage taken
+    public event System.Action<ITargetable, string, DamageNumberColor> OnCharacterSpecialDamagePopUp;
     public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
+    public event System.Action<Actor, string> OnCharacterSpecialStatus;
     public event System.Action<Actor, int> OnCharacterActionCountAffected;
     public event System.Action<Actor> OnCharacterStanceBreak;
     public event System.Action<int> OnDeclareWin;
@@ -77,6 +79,7 @@ public class DuelManager : MonoBehaviour
     private List<SimpleAction> declaredActions;
     public IReadOnlyList<GhostState> DeclaredACtionGhostStates => _declaredActionGhostStates;
     private List<GhostState> _declaredActionGhostStates;
+    public IReadOnlyList<IResolvable> CurrentQueue => resolveQueue;
     private List<IResolvable> resolveQueue;
     private List<IResolvable> eventQueue {get; set;}
     private List<IResolvable> turnStartEventQueue = new List<IResolvable>();
@@ -85,6 +88,7 @@ public class DuelManager : MonoBehaviour
     private List<IResolvable> roundEndEventQueue = new List<IResolvable>();
     
     private Actor[] initialOrder;
+    private List<Hero> activeActors;
 
     void Start()
     {
@@ -127,6 +131,7 @@ public class DuelManager : MonoBehaviour
         }
 
         initialOrder = result.ToArray();
+        activeActors = new List<Hero>(players);
         round = new Round(initialOrder);
 
         // Branch on networking. Guest defers RNG-dependent init until it receives NetSkillLoadout.
@@ -271,18 +276,30 @@ public class DuelManager : MonoBehaviour
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
             return;
 
-        for (int i = 0; i < PlayerArray().Length; i++)
+        // for (int i = 0; i < PlayerArray().Length; i++)
+        // {
+        //     if (Input.GetKeyUp(KeyCode.Alpha1 + i))
+        //     {
+        //         for (int j = 0; j < PlayerArray().Length; j++) 
+        //         {
+        //             if (i != j) {
+        //                 playerControllers[j].SetEnabledDebug(false);
+        //             } else {
+        //                 playerControllers[j].SetEnabledDebug(true);
+        //             }
+        //         }
+        //     }
+        // }
+    }
+
+    public void ToggleControllerTo(int i)
+    {
+        for (int j = 0; j < PlayerArray().Length; j++) 
         {
-            if (Input.GetKeyUp(KeyCode.Alpha1 + i))
-            {
-                for (int j = 0; j < PlayerArray().Length; j++) 
-                {
-                    if (i != j) {
-                        playerControllers[j].SetEnabledDebug(false);
-                    } else {
-                        playerControllers[j].SetEnabledDebug(true);
-                    }
-                }
+            if (i != j) {
+                playerControllers[j].SetEnabledDebug(false);
+            } else {
+                playerControllers[j].SetEnabledDebug(true);
             }
         }
     }
@@ -326,7 +343,7 @@ public class DuelManager : MonoBehaviour
                             foreach (Hero h in players)
                             {
                                 if (h.TeamID == activeChar.TeamID) continue;
-                                if (!threatened.Contains(h)) continue;
+                                // if (!threatened.Contains(h)) continue;
                                 if (heroesToReact.TryGetValue(h, out toReact))
                                 {
                                     toReact.Add(hbit);
@@ -403,6 +420,7 @@ public class DuelManager : MonoBehaviour
             Debug.Log(react.Key.Name);
         }
     }
+    public int CurrResolveIndex => currIndex;
     private int currIndex;
     IEnumerator ResolveActions()
     {
@@ -443,9 +461,22 @@ public class DuelManager : MonoBehaviour
             else
             {
             }
+
+            if (curr is SimpleAction currSimpleAction)
+            {
+                currSimpleAction.ActionUser.HandleAfterAction(currSimpleAction);
+            }
+            
+            if (fillerTime != 0)
+            {
+                yield return new WaitForSeconds(fillerTime);
+                fillerTime = 0;
+            }
         }
-        yield return new WaitForSeconds(1f);
+
         OnResolutionEnded?.Invoke(activeChar);
+        yield return new WaitForSeconds(0.5f);
+        
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
         // in its NetStateHash handler. Mismatch is logged loudly but is not fatal.
@@ -501,6 +532,17 @@ public class DuelManager : MonoBehaviour
             Debug.Log("CANNOT INSERT NOW");
         }
     }
+    public void InsertActionAt(IResolvable a, int index)
+    {
+        if (currState == State.Resolve)
+        {
+            resolveQueue.Insert(index, a);
+        }
+        else
+        {
+            Debug.Log("CANNOT INSERT NOW");
+        }
+    }
     public void InsertActionEnd(IResolvable a)
     {
         if (currState == State.Resolve)
@@ -517,6 +559,7 @@ public class DuelManager : MonoBehaviour
     {
         bool b = ExhaustQueue.Remove(c);
         if (b) Debug.Log("Removed from EndRoundQueue" + c);
+        if (c is Hero hero) activeActors.Remove(hero);
         round.RemoveCharacterTurnFromRound(c);
 
         int winningTeam;
@@ -552,6 +595,11 @@ public class DuelManager : MonoBehaviour
         Debug.Log(c.Name + " has exhausted");
         ExhaustQueue.Add(c);
     }
+    private float fillerTime;
+    public void AddFillerTime(float t)
+    {
+        fillerTime = t;
+    }
 
     public void ExhaustPlayerImmediate(Actor c)
     {
@@ -561,6 +609,11 @@ public class DuelManager : MonoBehaviour
     public Hero[] PlayerArray()
     {
         return players;
+    }
+
+    public List<Hero> ActiveActorsList()
+    {
+        return activeActors;
     }
 
     private bool EvaluateWinCondition(out int winningTeam)
@@ -588,6 +641,25 @@ public class DuelManager : MonoBehaviour
         }
         return false;    
     }
+
+    private Coroutine TimePulseCor;
+    public void TimePulse(float effect = 0.05f, float dur = 0.5f, float startUp = 0.0f)
+    {
+        if (TimePulseCor != null)
+        {
+            StopCoroutine(TimePulseCor);
+        }
+        TimePulseCor = StartCoroutine(TimePulseCoroutine(effect, dur, startUp));
+    }
+
+    private IEnumerator TimePulseCoroutine(float effect, float dur, float startUp) {
+
+        yield return new WaitForSeconds(startUp);
+        Time.timeScale = effect;
+        yield return new WaitForSecondsRealtime(dur);
+        Time.timeScale = 1f;
+        TimePulseCor = null;
+    }
     
     
     //==================================================
@@ -608,11 +680,6 @@ public class DuelManager : MonoBehaviour
     public void AddTurnEndResolvable(IResolvable r)
     {
         turnEndEventQueue.Add(r);
-    }
-
-    public void AddEventQueue(IResolvable r)
-    {
-        eventQueue.Add(r);
     }
 
 
@@ -700,11 +767,34 @@ public class DuelManager : MonoBehaviour
 
     private void ConfigureLocalTurnController()
     {
+        CameraWrapper outgoingCamera = null;
+        for (int i = 0; i < playerControllers.Length; i++)
+        {
+            CameraWrapper candidate = playerControllers[i].PlayerCamera;
+            if (candidate != null && candidate.gameObject.activeSelf)
+            {
+                outgoingCamera = candidate;
+                break;
+            }
+        }
+
         for (int i = 0; i < playerControllers.Length; i++)
         {
             bool isActive = players[i] == activeChar;
             if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
                 isActive &= NetworkSession.Instance.IsLocalCharacter((int)players[i].DuelID);
+
+            CameraWrapper incomingCamera = playerControllers[i].PlayerCamera;
+            if (isActive
+                && outgoingCamera != null
+                && incomingCamera != null
+                && incomingCamera != outgoingCamera)
+            {
+                incomingCamera.transform.SetPositionAndRotation(
+                    outgoingCamera.transform.position,
+                    outgoingCamera.transform.rotation);
+            }
+
             playerControllers[i].SetEnabledDebug(isActive);
         }
     }
@@ -746,10 +836,11 @@ public class DuelManager : MonoBehaviour
 
     IEnumerator ResolveQueue(List<IResolvable> r)
     {
-        eventQueue = r;
-        for (int i = 0; i < eventQueue.Count; i++)
+        resolveQueue = r;
+        for (int i = 0; i < resolveQueue.Count; i++)
         {
-            IResolvable resolvable = eventQueue[i];
+            currIndex = i;
+            IResolvable resolvable = resolveQueue[i];
             OnResolvable?.Invoke(resolvable);
             yield return StartCoroutine(resolvable.ResolveCoroutine);
         }
@@ -760,10 +851,11 @@ public class DuelManager : MonoBehaviour
     //==================================================
     // Turn Events (May be Deprecated Soon)
     //==================================================
-    public void QueueTurnEvent(IEnumerator coroutine)
+    public void DispatchCoroutine(IEnumerator coroutine)
     {
-        events.Enqueue(coroutine);
-        StartCoroutine(RunEvents());
+        StartCoroutine(coroutine);
+        // events.Enqueue(coroutine);
+        // StartCoroutine(RunEvents());
     }
     private IEnumerator RunEvents()
     {
@@ -810,11 +902,23 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Duel manager Damage called");
         OnCharacterTakeDamage?.Invoke(character, damage);
+        //OnCharacterDamagePopUp?.Invoke(character, damage.ToString(), damage);
+    }
+
+    public void DamagePopUp(ITargetable targetable, string text, DamageNumberColor col = DamageNumberColor.Red)
+    {
+        OnCharacterSpecialDamagePopUp?.Invoke(targetable, text, col);
     }
     public void CharacterReceivesStatus(Actor character, Buff status)
     {
         Debug.Log("Duel manager Recieve Status called");
         OnCharacterReceiveStatus?.Invoke(character, status);
+    }
+
+    public void CharacterSpecialStatus(Actor character, string status)
+    {
+        Debug.Log("Duel manager Recieve Status called");
+        OnCharacterSpecialStatus?.Invoke(character, status);
     }
 
     // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and

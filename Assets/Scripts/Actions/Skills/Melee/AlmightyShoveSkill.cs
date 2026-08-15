@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,15 +10,16 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject pushVFX;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] public AnimationCurve pushCurve;
     public string SkillName => "Almighty Shove";
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new AlmightyShove(Weapon, this);
     }
 
-    private class AlmightyShove : WeaponAction, SingleTarget, SpaceTarget
+    public class AlmightyShove : WeaponAction, SingleTarget
     {
         private AlmightyShoveSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -27,10 +29,10 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => 1;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => Weapon.ATK * 0.6f;
+        private float damage => 10;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
-        private Vector2Int targetLocation;
+        private Vector2Int targetStarting;
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -54,9 +56,17 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         }
         private void CreateBits()
         {
+            
             _bits = new List<IActionBit>();
-            MoveBit mb = new MoveBit(Target, targetLocation);
-            _bits.Add(mb);
+            
+            if (Target != null)
+            {
+                for (int i = 0; i < pushDistance; i++)
+                {
+                    Vector2Int starting = targetStarting + i * pushDirection;
+                    _bits.Add(new MoveBit(Target, starting, starting + pushDirection));
+                }
+            }
 
         }
         internal AlmightyShove(IWeapon wObj, AlmightyShoveSkill skObj)
@@ -65,7 +75,6 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
-            inputState = 0;
         }
 
         public override IEnumerator ResolveCoroutine
@@ -73,33 +82,79 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                yield return new WaitForSeconds(0.25f);
-                float elapsed = 0f;
-                float arcHeight = 1f;
-                float time = 1f;
-                Vector3 start = BattleField.Instance.BoardToWorldSpace(Target.BoardPosition);
-                Debug.Log(start);
-                Debug.Log(targetLocation);
-                Vector3 end = BattleField.Instance.BoardToWorldSpace(targetLocation);
+                ActionUser.FaceTransform(Target.ObjectTransform);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
-                if (BattleField.InStepRange(1, ActionUser.BoardPosition, Target.BoardPosition) && BattleField.InRange(2, ActionUser.BoardPosition, targetLocation))
+                yield return new WaitForSeconds(0.4f);
+
+                if (BattleField.InRange(1, ActionUser.BoardPosition, Target.BoardPosition))
                 {
+                    Transform tr = Target.ObjectTransform;
+                    Instantiate(skillObj.pushVFX, ActionUser.GetProjectileSpawnPoint(tr.position), 
+                        Quaternion.LookRotation(tr.position - ActionUser.ObjectTransform.position));
+                    yield return new WaitForSeconds(0.1f);
+
                     if (Target is Actor targetChar)
                     {
-                        targetChar.TakeFinalDamage((int)damage);
+                        targetChar.TakeDamageMitigated(damage + 0.06f * targetChar.MaxHP);
                     }
-                    Bits.ElementAt(0).Resolve(out _);
-                    while (elapsed < time)
-                    {
-                        float t = elapsed / time;
-                        Vector3 linearPos = Vector3.Lerp(start, end, t);
-                        float yOffset = arcHeight * 4f * (t - t * t);
-                        Target.ObjectTransform.position = new Vector3(linearPos.x, linearPos.y + yOffset, linearPos.z);
+                
 
+                    //Main Push loop
+                    float tperBit = 1f / Bits.Count;
+
+                    float elapsed = 0f;
+                    float duration = 0.8f;
+                    
+                    float nextT = tperBit;
+                    int currBitInd = 0;
+                    MoveBit currBit = (MoveBit) Bits[currBitInd];;
+                    bool resolveNextIter = true;
+
+                    Vector3 start = Target.ObjectTransform.position;
+                    Vector3 end = Target.ObjectTransform.position;
+
+                    while (elapsed < duration)
+                    {
+                        if (resolveNextIter)
+                        {
+                            resolveNextIter = false;
+                            string info;
+                            currBit.Resolve(out info);
+                            if (info == "fail")
+                            {
+                                if (BattleField.Instance.SpaceAt(currBit.destination).terrainOnThisSpace != null
+                                && currBitInd >= 1
+                                ) {
+                                    if (Target is Actor a)
+                                    {
+                                        a.TakeDamageMitigated(0.04f * a.MaxHP);
+                                    }
+                
+                                }
+                                break;
+                            }
+                            start = Target.ObjectTransform.position;
+                            end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
+                        }
+                        float t = elapsed / duration;
+                        t = skillObj.pushCurve.Evaluate(t);
+
+                        float movementT = (t - nextT + tperBit) / tperBit;
+
+                        Target.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
+
+                        if (t > nextT)
+                        {
+                            currBitInd++;
+                            Debug.Log("currBitInd " + currBitInd);
+                            currBit = (MoveBit) Bits[currBitInd];
+                            nextT += tperBit;
+                            resolveNextIter = true;
+                        }
                         elapsed += Time.deltaTime;
                         yield return null;
                     }
-                    Target.ObjectTransform.position = end;
                 }
                 else
                 {
@@ -108,46 +163,171 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.5f);
             }
         }
-        private int inputState;
+        public Vector2Int pushDirection {get; private set; }
+        public int pushDistance {get; private set; }
         public void TargetTargetable(ITargetable target)
         {
-            if (target != null)
-            {
-                inputState = 1;
-                Target = target;
-                Debug.Log("Targetting" + Target);
-            }
+            Target = target;
+            targetStarting = target.BoardPosition;
+            pushDirection = Target.BoardPosition - ActionUser.ghost.BoardPosition;
         }
 
-        public void TargetSpace(Vector2Int boardSpace)
+        public void SetPushDistance(int dist)
         {
-            if (BattleField.InRange(2, ActionUser.ghost.BoardPosition, boardSpace))
-            {
-                targetLocation = boardSpace;
-                inputState = 2;
-                CreateBits();
-            }
-            else
-            {
-                Debug.Log("out of range");
-            }
-            
+            pushDistance = dist;
         }
         
         public override SimpleAction Copy()
         {
             AlmightyShove ret = new AlmightyShove(Weapon, skillObj);
-            ret.TargetTargetable(Target);
-            ret.TargetSpace(targetLocation);
             return ret;
         }
-        public override bool isInputComplete => (inputState == 2);
+        public override bool isInputComplete =>  true;
 
         public override IInputHandler GetInputHandler()
         {
-            return new SingleTargetInput(this);
+            return new AlmightyShoveInput(this);
         }
-}
-}
+    }
 
+    public class AlmightyShoveInput : SingleTargetInput, IUndoableInput
+    {
+        protected AlmightyShove skillAction;
+        protected int currentStage;
+
+        protected ArrowIndicator arrowIndicator;
+        protected DotIndicator dotIndicator;
+
+        public AlmightyShoveInput(AlmightyShove shove) : base(shove as SingleTarget)
+        {
+            skillAction = shove;
+        }
+
+        public override void SetController(PlayerController c)
+        {
+            base.SetController(c);
+
+            arrowIndicator = (ArrowIndicator) pc.im.GetIndicatorOfType("PushArrow", IndicatorType.Arrow);
+            dotIndicator = (DotIndicator) pc.im.GetIndicatorOfType("ShoveDot", IndicatorType.Dot);
+            arrowIndicator.Hide();
+            dotIndicator.Hide();
+        }
+
+        public bool canUndo => currentStage == 1;
+        public void Undo()
+        {
+            currentStage--;
+            arrowIndicator.Hide();
+            dotIndicator.Hide();
+            TargetIndicator.Show();
+        }
+
+        public override void OnMouseDown(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                base.OnMouseDown(pos);
+            }
+        }
+
+        
+        public override void OnMouseUp(Vector2 pos)
+        {   
+            if (currentStage == 0)
+            {
+                skillAction.TargetTargetable(currentTarget);
+                currentStage++;
+                arrowIndicator.Show();
+                UpdateDotIndicator(pos);
+                TargetIndicator.Up();
+                TargetIndicator.ToggleFast(true);
+            }
+            else
+            {
+                int dist = AimPushDistance(pos);
+                if (dist <= 0)
+                {
+                    return;
+                }
+
+                AlmightyShove added = (AlmightyShove) skillAction.Copy();
+                added.TargetTargetable(skillAction.Target);
+                added.SetPushDistance(dist);
+                pc.AddAction(added);
+
+                TargetIndicator.Show();
+                TargetIndicator.ToggleFast(false);
+                arrowIndicator.Hide();
+                dotIndicator.Hide();
+                currentStage = 0;
+            }
+        }
+        public override void OnMouseMove(Vector2 pos)
+        {
+            if (currentStage == 0)
+            {
+                base.OnMouseMove(pos);
+            }
+            else
+            {
+                UpdateDotIndicator(pos);
+                int dist = AimPushDistance(pos);
+                Debug.Log(skillAction.pushDirection + " " + skillAction.Target.BoardPosition + skillAction.pushDirection * dist);
+                List<Vector2Int> pushPath = new(dist + 1);
+                for (int i = 0; i <= dist; i++)
+                {
+                    pushPath.Add(skillAction.Target.BoardPosition + skillAction.pushDirection * i);
+                }
+
+                arrowIndicator.Build(pushPath);
+            }
+            
+        }
+
+        private void UpdateDotIndicator(Vector2 pos)
+        {
+            int dist = AimPushDistance(pos);
+            if (dist <= 0)
+            {
+                dotIndicator.Hide();
+                return;
+            }
+
+            Vector2Int pushDestination = skillAction.Target.BoardPosition
+                + skillAction.pushDirection * dist;
+
+            if (BattleField.Instance.SpaceAt(pushDestination) == null)
+            {
+                dotIndicator.Hide();
+                return;
+            }
+
+            dotIndicator.MoveIndicator(pushDestination);
+            dotIndicator.Show();
+        }
+
+        public override void HideIndicators()
+        {
+            base.HideIndicators();
+            arrowIndicator?.Hide();
+            dotIndicator?.Hide();
+        }
+
+        public int AimPushDistance(Vector2 pos)
+        {
+            Space hoveredSpace = pc.RaycastSpace(pos);
+            if (hoveredSpace != null)
+            {
+                Vector2Int origin = skillAction.Target.BoardPosition;
+                int projectedDistance = Vector2.Dot(hoveredSpace.boardPosition - origin, skillAction.pushDirection) > 0
+                    ? Mathf.Clamp(BattleField.Distance(origin, hoveredSpace.boardPosition), 0, 3)
+                    : 0;
+                return projectedDistance;
+            }
+            return 3;
+            
+        }
+        
+    }
+}
 

@@ -14,15 +14,16 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BuffVFX;
+    [SerializeField] public BuffVFX persistentBuff;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "WarCry";
+    public string SkillName => "War Cry";
     void Awake()
     {
 
     }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new WarCry(Weapon, SkillToken, this);
+        return new WarCry(Weapon, this);
     }
 
     private class WarCry : WeaponAction, InstantResolution
@@ -35,7 +36,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public override Actor ActionUser { get; }
-        private List<IActionBit> _bits;
         public override string Description
         {
             get
@@ -54,7 +54,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             }
         }
         public WeaponData WeaponData => Weapon.WeaponInfo;        
-        internal WarCry(IWeapon wObj, GameObject t, WarCrySkill skObj)
+        internal WarCry(IWeapon wObj, WarCrySkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -73,7 +73,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
                 skillObj.BuffVFX.Play();
                 skillObj.BuffVFX.transform.position = ActionUser.ObjectTransform.position;
 
-                WarCryBuff buff = new WarCryBuff();
+                WarCryBuff buff = new WarCryBuff(skillObj.persistentBuff);
                 ActionUser.ReceiveBuff(buff);
                 yield return new WaitForSeconds(1f);
             }
@@ -83,7 +83,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public void InstantResolve()
         {
             Debug.Log("Instant Resolve");
-            WarCryBuff buff = new WarCryBuff();
+            WarCryBuff buff = new WarCryBuff(skillObj.persistentBuff);
             WarCryInstanceBuff wcib = new WarCryInstanceBuff();
             InstantResolveBuff = buff;
             ActionUser.ghost.ReceiveBuff(buff);
@@ -97,7 +97,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            return new WarCry(Weapon, Token, skillObj);
+            return new WarCry(Weapon, skillObj);
         }
         public override bool isInputComplete => true;
         public override IInputHandler GetInputHandler()
@@ -116,18 +116,22 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         public override float getModifierOfType(BuffType t)
         {
-            if (isActive)
-            {
-                return 1f;
-            }
+            // if (isActive)
+            // {
+            //     return 1f;
+            // }
             return 0f;
         }
         private int roundsRemaining;
         private Actor buffedCharacter;
         private bool isActive = false;
-        public WarCryBuff()
+
+        private BuffVFX vfxPrefab;
+        private BuffVFX buffVFX;
+        public WarCryBuff(BuffVFX prefab)
         {
             Name = "War Cry";
+            vfxPrefab = prefab;
             roundsRemaining = 2;
         }
         public override void OnApply(Actor c)
@@ -135,10 +139,19 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
 
+            buffVFX = Instantiate(vfxPrefab);
+            Quaternion rot = buffVFX.transform.rotation;
+           
+            buffVFX.transform.position = c.CharAnimator.Animator.transform.position;
+            buffVFX.transform.rotation = c.CharAnimator.Animator.transform.rotation;
+            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
+            buffVFX.Play();
+
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
         public override void OnRemove()
         {
+            buffVFX.PlayReverse(true);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= activateBuff;
         }

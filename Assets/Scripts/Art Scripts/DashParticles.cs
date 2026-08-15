@@ -9,6 +9,7 @@ public class DashParticles : MonoBehaviour
     [SerializeField] private GameObject dashTrail;
     [SerializeField] private float radius;
     [SerializeField] private Vector3 offset;
+    [SerializeField] private float timeInterval = 0.05f;
     [SerializeField] private List<GameObject> constantTrails;
     private bool isPlaying;
     private Transform following;
@@ -26,7 +27,7 @@ public class DashParticles : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (isPlaying)
+        if (isPlaying && dashTrail != null)
         {
             deltaPos = following.position - prevPosition;
             prevPosition = following.position;
@@ -39,7 +40,7 @@ public class DashParticles : MonoBehaviour
                     Vector3 point = Random.onUnitSphere * radius  + following.position + offset;
                     GameObject trail = Instantiate(dashTrail, point, Quaternion.identity);
                     StartCoroutine(FollowAndDestroy(trail));
-                    nextRandomTime += 0.05f;
+                    nextRandomTime += timeInterval;
                 }
             }
         }

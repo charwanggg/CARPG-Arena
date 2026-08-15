@@ -40,6 +40,17 @@ public class StatusPopUp : MonoBehaviour
         BaseInit();        
         text.text = b.Name;        
     }
+    
+    public void InitializeBuff(Actor a, string s, PlayerCanvas pCanvas)
+    {
+        playerCanvas = pCanvas;
+        origin = playerCanvas.WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 0.5f);
+
+        BaseInit();        
+        text.text = s;   
+    }
+
+
 
     void Update()
     {
@@ -47,7 +58,7 @@ public class StatusPopUp : MonoBehaviour
         {
             cg.alpha = opacityCurve.Evaluate(time / Duration);
             rt.anchoredPosition = origin + new Vector2(0, yCurve.Evaluate(time / Duration)) * yScale;
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
             if (time > Duration)
             {
                 Destroy(this.gameObject);

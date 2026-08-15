@@ -3,6 +3,7 @@ using UnityEngine.Playables;
 using UnityEngine.Animations;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 
 public class CharacterAnimator : MonoBehaviour
 {
@@ -29,16 +30,36 @@ public class CharacterAnimator : MonoBehaviour
     [Header("Gets Hit")]
     [SerializeField] private Transform shifter;
     [SerializeField] private float getsHitShakeStrength = 0.05f;
+    [SerializeField] private float getsHitShakeFrequency = 7f;
+    [SerializeField] private float getsHitShakeDamping = 7f;
     [SerializeField] private AnimationClip GetsHitFront;
     [SerializeField] private AnimationClip GetsHitBack;
     [SerializeField] private AnimationClip GetsHitLeft;
     [SerializeField] private AnimationClip GetsHitRight;
+
+    [Header("Dodge")]
+    [SerializeField] private AnimationCurve dodgeCurve;
+    [SerializeField] private AnimationCurve returnCurve;
+
+
+    [Header("Afterimages")]
+    [SerializeField] private Afterimage afterimage;
+    private float afterImageInterval;
+    [SerializeField] private float afterImageDistance = 0.5f;
+    private bool isProducingAfterImages;
+    private Vector3 lastAfterImagePosition;
+    private float lastAfterImageTime;
+
+    [Header("Death")]
+    [SerializeField] private Rigidbody rb;
+    [SerializeField] private float deathForce;
 
     private AnimationClipPlayable _getsHitFrontPlayable;
     private AnimationClipPlayable _getsHitBackPlayable;
     private AnimationClipPlayable _getsHitLeftPlayable;
     private AnimationClipPlayable _getsHitRightPlayable;
     private Coroutine _getsHitRoutine;
+    private bool nextHitStanceBreak;
     private Vector3 _shifterRestLocalPosition;
     private bool _hasShifterRestLocalPosition;
 
@@ -90,11 +111,17 @@ public class CharacterAnimator : MonoBehaviour
         _graph.Play();
     }
 
-    private int currID;
+    private Hero AssignedCharacter;
+    public void Initialize(Hero h)
+    {
+        AssignedCharacter = h;
+    }
 
     void Start()
     {
     }
+
+
 
     void Update()
     {
@@ -103,6 +130,21 @@ public class CharacterAnimator : MonoBehaviour
             if (_currentClipPlayable.GetTime() >= _currentClipPlayable.GetDuration())
             {
                 StopCurrentClip();
+            }
+        }
+
+        if (isProducingAfterImages)
+        {
+            if (Time.time > lastAfterImageTime + afterImageInterval)
+            {
+                if ((shifter.position - lastAfterImagePosition).sqrMagnitude > afterImageDistance)
+                {
+                    Afterimage af = Instantiate(afterimage);
+                    af.SetHero(AssignedCharacter);
+                    af.transform.position = shifter.position;  
+                    af.transform.rotation = Quaternion.LookRotation(AssignedCharacter.ObjectTransform.forward);
+                    lastAfterImageTime = Time.time;
+                }
             }
         }
     }
@@ -130,10 +172,128 @@ public class CharacterAnimator : MonoBehaviour
         }
     }
 
+    public void PlayDeath()
+    {
+        StopAllCoroutines();
+        Animator.enabled = false;
+
+        // PhysX permits mesh colliders on a dynamic rigidbody only when they
+        // are convex. Limit the conversion to shapes owned by this body so
+        // unrelated child colliders are left untouched.
+        foreach (MeshCollider meshCollider in rb.GetComponentsInChildren<MeshCollider>())
+        {
+            if (meshCollider.attachedRigidbody == rb && !meshCollider.convex)
+                meshCollider.convex = true;
+        }
+
+        rb.isKinematic = false;
+
+        float randomAngle = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 forceDirection = new Vector3(Mathf.Cos(randomAngle), 0f, Mathf.Sin(randomAngle));
+        Vector3 forcePosition = rb.transform.position +
+                                transform.up * 2.5f;
+
+        rb.AddForceAtPosition(
+            forceDirection * deathForce,
+            forcePosition,
+            ForceMode.Impulse);
+        //StartCoroutine(ApplyDeathForce());
+    }
+
+    private Transform dodgeParent;
+    private Coroutine _dodgeRoutine;
+
+    public void PlayDodge(Actor attacker)
+    {
+        if (_dodgeRoutine != null)
+        {
+            isProducingAfterImages = false;
+            StopCoroutine(_dodgeRoutine);
+        }
+
+        dodgeParent = AssignedCharacter.ObjectTransform;
+        Vector3[] dodgePositions =
+            BattleField.Instance.GetDodgePositions(AssignedCharacter.BoardPosition, attacker.BoardPosition);
+        int positionIndex = Random.Range(0, dodgePositions.Length);
+        float proximity = Mathf.Max(0.01f, BattleField.Instance.meter * 0.05f);
+        
+        Vector3 newPosition = dodgePositions[positionIndex];
+        while ((shifter.position - newPosition).sqrMagnitude
+            <= proximity * proximity
+            )
+        {
+            newPosition = dodgePositions[Random.Range(0, dodgePositions.Length)];
+        }
+
+        _dodgeRoutine =
+            StartCoroutine(DodgeToPosition(newPosition));
+    }
+
+    private IEnumerator DodgeToPosition(Vector3 dodgePosition)
+    {
+        SetAfterimages(true, 0.03f);
+        lastAfterImagePosition = shifter.position;
+        lastAfterImageTime = Time.time;
+
+        const float dodgeDuration = 0.1f;
+        const float holdDuration = 0.1f;
+        const float returnDuration = 1f;
+
+        Vector3 dodgeStart = shifter.position;
+        float time = 0f;
+
+        while (time < dodgeDuration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / dodgeDuration);
+            float curvedT = dodgeCurve.Evaluate(t);
+            shifter.position =
+                Vector3.LerpUnclamped(dodgeStart, dodgePosition, curvedT);
+            yield return null;
+        }
+
+        SetAfterimages(false);
+        shifter.position = dodgePosition;
+        yield return new WaitForSeconds(holdDuration);
+
+        Vector3 returnStart = shifter.position;
+        time = 0f;
+
+        while (time < returnDuration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.Clamp01(time / returnDuration);
+            float curvedT = returnCurve.Evaluate(t);
+            shifter.position = Vector3.LerpUnclamped(
+                returnStart,
+                dodgeParent.position,
+                curvedT);
+            yield return null;
+        }
+
+        shifter.position = dodgeParent.position;
+        _dodgeRoutine = null;
+
+        
+    }
+
+    public void SetAfterimages(bool on, float timeInterval = 0.05f)
+    {
+        isProducingAfterImages = on;
+        afterImageInterval = timeInterval;
+    }
+
     public void PlayGetsHit(Transform objectTransform, Vector3 attackerPosition, float percentStrength)
     {
+        
         if (!objectTransform || !InitializeGetsHitPlayables())
             return;
+
+        if (nextHitDelay > 0)
+        {
+            StartCoroutine(WaitBeforePlayGetsHit(objectTransform, attackerPosition, percentStrength));
+            return;
+        }
 
         Vector3 damageDirection = attackerPosition - objectTransform.position;
         Vector3 localDir = new Vector3(
@@ -155,7 +315,7 @@ public class CharacterAnimator : MonoBehaviour
         float directionalWeight =
             frontWeight + backWeight + leftWeight + rightWeight;
 
-        Debug.Log("f b l r :" + frontWeight + " " + backWeight + " " + leftWeight + " " + rightWeight);
+        // Debug.Log("f b l r :" + frontWeight + " " + backWeight + " " + leftWeight + " " + rightWeight);
 
         // Keep the directional mix normalized so percentStrength exclusively
         // controls the blend between the base animation and the hit reaction.
@@ -174,7 +334,7 @@ public class CharacterAnimator : MonoBehaviour
         _getsHitLeftPlayable.SetTime(0d);
         _getsHitRightPlayable.SetTime(0d);
 
-        float strength = Mathf.Clamp01(percentStrength);
+        float strength = nextHitStanceBreak ? 1f : Mathf.Clamp01(percentStrength);
         _layerMixer.SetInputWeight(1, strength);
 
         if (_getsHitRoutine != null)
@@ -188,7 +348,22 @@ public class CharacterAnimator : MonoBehaviour
             GetsHitBack.length,
             GetsHitLeft.length,
             GetsHitRight.length);
-        _getsHitRoutine = StartCoroutine(BlendBackFromGetsHit(strength, duration * strength));
+        
+        _getsHitRoutine = StartCoroutine(BlendBackFromGetsHit(strength, duration));
+    }
+
+    private IEnumerator WaitBeforePlayGetsHit(Transform objectTransform, Vector3 attackerPosition, float percentStrength)
+    {
+        yield return new WaitForSecondsRealtime(nextHitDelay);
+        nextHitDelay = 0f;
+        PlayGetsHit(objectTransform, attackerPosition, 1f);
+    }
+
+    float nextHitDelay;
+    public void NextHitNoShakeAndDelay()
+    {
+        nextHitStanceBreak = true;
+        nextHitDelay = 0.7f;
     }
 
     private bool InitializeGetsHitPlayables()
@@ -221,38 +396,54 @@ public class CharacterAnimator : MonoBehaviour
         return true;
     }
 
-    private IEnumerator BlendBackFromGetsHit(float strength, float duration)
+    private IEnumerator BlendBackFromGetsHit(float strength, float shakeDuration)
     {
         float shakeTime = 0f;
-        Debug.Log("Dur" + duration);
-        while (shakeTime < duration)
+        Vector3 shakeDirection = Random.onUnitSphere;
+
+        if (shifter)
         {
-            shakeTime += 0.1f;
+            CacheShifterRestPosition();
+            shifter.localPosition =
+                _shifterRestLocalPosition +
+                shakeDirection * getsHitShakeStrength * strength;
+        }
+
+        while (shakeTime < shakeDuration)
+        {
+            shakeTime += Time.unscaledDeltaTime;
 
             if (shifter)
             {
-                CacheShifterRestPosition();
-                shifter.localPosition =
-                    _shifterRestLocalPosition +
-                    Random.insideUnitSphere *
+                // Start displaced, overshoot the rest pose, and rapidly lose
+                // energy like Smash's elastic hit reaction instead of snapping
+                // to a new random position every few frames.
+                float displacement =
                     getsHitShakeStrength *
-                    strength;
+                    strength *
+                    Mathf.Exp(-getsHitShakeDamping * shakeTime) *
+                    Mathf.Cos(2f * Mathf.PI * getsHitShakeFrequency * shakeTime);
+
+                shifter.localPosition =
+                    _shifterRestLocalPosition + shakeDirection * displacement;
             }
 
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
         }
 
         ResetShifterPosition();
-
+        
+        float blendBackDur = nextHitStanceBreak ? 0.35f : _blendDuration;
         float time = 0f;
-        while (time < _blendDuration)
+        while (time < blendBackDur)
         {
             time += Time.deltaTime;
-            float t = Mathf.Clamp01(time / _blendDuration);
+            float t = Mathf.Clamp01(time / blendBackDur);
             _layerMixer.SetInputWeight(1, Mathf.Lerp(strength, 0f, t));
             yield return null;
         }
 
+        nextHitStanceBreak = false;
         _layerMixer.SetInputWeight(1, 0f);
         _getsHitRoutine = null;
     }
@@ -275,22 +466,12 @@ public class CharacterAnimator : MonoBehaviour
     public void PlayAnimByName(string name, bool isLeft = false)
     {
         HeroAnimation anim = Animations.Find(a => a.name == name);
-        if (isLeft)
-        {
-            PlayAnim(anim.left);
-        }
-        else
-        {
-                PlayAnim(anim.right);
-        }
+        PlayAnim(anim.clip);
     }
 
     public static AnimationClip PickClip(HeroAnimation anim, IWeapon weapon)
     {
-        if (weapon.InHand == 0)
-            return anim.left;
-        else
-            return anim.right;
+        return anim.clip;
     }
 
     public void SetIdle(AnimationClip clip)
@@ -565,6 +746,5 @@ public class CharacterAnimator : MonoBehaviour
 public class HeroAnimation
 {
     public string name;
-    public AnimationClip left;
-    public AnimationClip right;
+    public AnimationClip clip;
 }

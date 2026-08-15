@@ -274,6 +274,78 @@ public class BattleField : MonoBehaviour
     {
         return board[x + radius, y + radius];
     }
+
+    public Vector3[] GetCorners(Vector2Int boardPosition)
+    {
+        Vector3 center = BoardToWorldSpace(boardPosition);
+        Vector3[] corners = new Vector3[6];
+
+        for (int i = 0; i < corners.Length; i++)
+        {
+            float angle = (60f * i + 30f) * Mathf.Deg2Rad;
+            corners[i] = center + new Vector3(
+                meter * Mathf.Cos(angle),
+                0f,
+                meter * Mathf.Sin(angle)
+            );
+        }
+
+        return corners;
+    }
+
+    public Vector3[] GetDodgePositions(Vector2Int boardPosition, Vector2Int attackerPosition)
+    {
+        Vector3 center = BoardToWorldSpace(boardPosition);
+        Vector3[] corners = GetCorners(boardPosition);
+        Vector3[] dodgePositions = new Vector3[12];
+
+        for (int i = 0; i < corners.Length; i++)
+        {
+            int previousCorner = (i + corners.Length - 1) % corners.Length;
+            dodgePositions[i] = corners[i];
+            dodgePositions[corners.Length + i] =
+                (corners[previousCorner] + corners[i]) * 0.5f;
+        }
+
+        for (int direction = 0; direction < AxialDirections.Length; direction++)
+        {
+            Space adjacentSpace = SpaceAt(
+                boardPosition + AxialDirections[direction]);
+
+            if (adjacentSpace == null || adjacentSpace.onThisSpace == null)
+                continue;
+
+            int cornerA = (direction + corners.Length - 1) % corners.Length;
+            int cornerB = direction;
+            int edgeMidpoint = corners.Length + direction;
+
+            dodgePositions[cornerA] =
+                (center + dodgePositions[cornerA]) * 0.5f;
+            dodgePositions[cornerB] =
+                (center + dodgePositions[cornerB]) * 0.5f;
+            dodgePositions[edgeMidpoint] =
+                (center + dodgePositions[edgeMidpoint]) * 0.5f;
+        }
+
+        Vector3 attackerWorldPosition = BoardToWorldSpace(attackerPosition);
+        Vector3 directionToAttacker = attackerWorldPosition - center;
+
+        if (directionToAttacker.sqrMagnitude <= Mathf.Epsilon)
+            return dodgePositions;
+
+        List<Vector3> positionsAwayFromAttacker = new();
+
+        foreach (Vector3 dodgePosition in dodgePositions)
+        {
+            Vector3 directionToDodgePosition = dodgePosition - center;
+
+            if (Vector3.Dot(directionToDodgePosition, directionToAttacker) < 0f)
+                positionsAwayFromAttacker.Add(dodgePosition);
+        }
+
+        return positionsAwayFromAttacker.ToArray();
+    }
+
     public Vector3 BoardToWorldSpace(Vector2Int boardLoc)
     {
         return BoardToWorldSpace(boardLoc.x, boardLoc.y);
@@ -306,10 +378,9 @@ public class BattleField : MonoBehaviour
         return SpaceAt(boardLoc) != null;
     }
 
-    public Vector2Int DistanceBetween(IBoardEntity a, IBoardEntity b)
+    public int DistanceBetween(IBoardEntity a, IBoardEntity b)
     {
-        return new Vector2Int(Mathf.Abs(a.BoardPosition.x - b.BoardPosition.x),
-        Mathf.Abs(a.BoardPosition.y - b.BoardPosition.y));
+        return Distance(a.BoardPosition, b.BoardPosition);
     }
 
     public static bool InStepRange(int step, Vector2Int posA, Vector2Int posB)

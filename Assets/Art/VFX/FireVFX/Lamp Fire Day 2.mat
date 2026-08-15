@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 4a9d6e0fff9dd784aad5cef24c442823, type: 3}
+        m_Texture: {fileID: 2800000, guid: 552002d32f74cc340baf4a648834b053, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -42,18 +42,18 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DistoritionAmount: 0.36
+    - _DistoritionAmount: 0
     - _PerlinPower: 0.5
     - _PerlinScale: 5
     - _QueueControl: 0
     - _QueueOffset: 0
     - _VFXMultiply: 0
-    - _VoronoiPower: 0.45
+    - _VoronoiPower: 1.49
     - _VoronoiScale: 3.89
     m_Colors:
-    - _Color: {r: 3.920665, g: 3.920665, b: 3.920665, a: 1}
-    - _PerlinSpeed: {r: 0, g: 0.56, b: 0, a: 0}
-    - _VoronoiSpeed: {r: 0, g: -0.5, b: 0, a: 0}
+    - _Color: {r: 9.298026, g: 0.35319456, b: 0, a: 1}
+    - _PerlinSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _VoronoiSpeed: {r: 0, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &7114900805143198501

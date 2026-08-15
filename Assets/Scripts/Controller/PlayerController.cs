@@ -34,6 +34,8 @@ public class PlayerController : MonoBehaviour
 
     private bool isPointerOverGameObject;
     private bool isControllingCamera;
+
+    public SelectableButtonGroup currentMenusButtonGroup;
     
     public void InitializeController()
     {
@@ -97,6 +99,11 @@ public class PlayerController : MonoBehaviour
         input.Player.Basic.canceled += _ =>
         {
             playerCanvas.menuButtonGroup.Select(0);
+        };
+
+        input.Player.Bag.canceled += _ =>
+        {
+            playerCanvas.menuButtonGroup.Select(3);
         };
 
         input.Player.X.started += _ =>
@@ -178,6 +185,36 @@ public class PlayerController : MonoBehaviour
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
             PlayerCamera.HandleZoom(zoomAmount.y);
         };
+
+        input.Player.Skill1.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(0);
+        };
+
+        input.Player.Skill2.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(1);
+        };
+        
+        input.Player.Skill3.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(2);
+        };
+
+        input.Player.Skill4.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(3);
+        };
+
+        input.Player.Skill5.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(4);
+        };
+
+        input.Player.Skill6.performed += _ =>
+        {
+            currentMenusButtonGroup.Select(5);
+        };
     }
     // Update is called once per frame
     void Update()
@@ -192,6 +229,17 @@ public class PlayerController : MonoBehaviour
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
+    }
+
+    public void SetCurrentButtonGroup(SelectableButtonGroup sbg)
+    {
+        currentMenusButtonGroup = sbg;
+    }
+
+    public void SearchChildForButtonGroup(GameObject g)
+    {
+        WeaponButtonsMenu wbm = g.GetComponentInChildren<WeaponButtonsMenu>();
+        currentMenusButtonGroup = wbm.buttonGroupActions;
     }
     
     public void SetPCInputMode(int i)
@@ -438,7 +486,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Targetable))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
@@ -451,7 +499,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Targetable))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
@@ -477,7 +525,7 @@ public class PlayerController : MonoBehaviour
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
 
-        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Units))
+        if (Physics.Raycast(ray, out hit, Mathf.Infinity, DuelManager.Instance.Targetable))
         {
             GameObject hitObject = hit.collider.gameObject;
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();

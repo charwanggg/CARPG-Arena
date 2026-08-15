@@ -7,6 +7,8 @@ using UnityEngine;
 public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
+    [SerializeField] public GameObject slashBullet;
+    [SerializeField] public Transform dashTrail;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Leap Strike";
@@ -82,7 +84,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public void CreateBits()
         {
             _bits = new List<IActionBit>();
-            _bits.Add(new MoveBit(ActionUser, Destination));
+            _bits.Add(new MoveBit(ActionUser, Starting, Destination));
             AOEHit aoeDamage = new AOEHit()
             {
                 ActionUser = ActionUser,
@@ -113,16 +115,29 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                
                 
                 yield return new WaitForSeconds(0.25f);
+                ActionUser.FaceDirection(targetDirection);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 float elapsed = 0f;
                 float arcHeight = 4f;
                 float time = 1f;
                 Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition);
                 Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
-                Bits.ElementAt(0).Resolve(out _);
+
+                skillObj.dashTrail.transform.position = ActionUser.GetModelCenter();
+                skillObj.dashTrail.transform.rotation = ActionUser.CharAnimator.Animator.transform.rotation;
+                skillObj.dashTrail.SetParent(ActionUser.CharAnimator.Animator.transform);
+                skillObj.dashTrail.gameObject.SetActive(true);
+                Bits.ElementAt(0).Resolve(out string moveInfo);
+                if (moveInfo == "fail")
+                {
+                    skillObj.dashTrail.gameObject.SetActive(false);
+                    yield break;
+                }
+
                 while (elapsed < time)
                 {
                     float t = elapsed / time;
@@ -134,10 +149,39 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
                     yield return null;
                 }
                 ActionUser.ObjectTransform.position = end;
-
                 string info;
                 Bits[1].Resolve(out info);
-                Bits[2].Resolve(out info);
+
+                AOEHit slashHit = (AOEHit) Bits[2];
+                GameObject bullet = Instantiate(skillObj.slashBullet);
+                bullet.transform.position = end;
+
+                Vector3 slashDirection = BattleField.Instance.BoardToWorldSpace(Destination + targetDirection) - end;
+                slashDirection.y = 0f;
+                bullet.transform.forward = slashDirection.normalized;
+
+                const float bulletSpeed = 20f;
+                foreach (Vector2Int targetSpace in slashHit.TargetSpaces)
+                {
+                    Vector3 targetPosition = BattleField.Instance.BoardToWorldSpace(targetSpace);
+                    while ((bullet.transform.position - targetPosition).sqrMagnitude > 0.0001f)
+                    {
+                        bullet.transform.position = Vector3.MoveTowards(
+                            bullet.transform.position,
+                            targetPosition,
+                            bulletSpeed * Time.deltaTime);
+                        yield return null;
+                    }
+
+                    bullet.transform.position = targetPosition;
+                    slashHit.HitOn(targetSpace, out info);
+                    if (info == "hit")
+                    {
+                        Weapon.TriggerHitVFX(BattleField.Instance.SpaceAt(targetSpace).onThisSpace.GetModelCenter());
+                    }
+                }
+
+                skillObj.dashTrail.gameObject.SetActive(false);
                 yield return new WaitForSeconds(0.5f);
             }
         }
@@ -177,7 +221,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    public class LeapStrikeInput : IInputHandler
+    public class LeapStrikeInput : IInputHandler, IUndoableInput
     {
         protected LeapStrike leapStrike;
         protected PlayerController pc;
@@ -213,6 +257,19 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         private Space hoveredSpace;
         private Vector2Int lockedTargetSpace;
         private Vector2Int currDir;
+
+        public bool canUndo => currentStage == 1;
+
+        public void Undo()
+        {
+            currentStage--;
+            ghostIndicator.Hide();
+            AOEIndicator?.Hide();
+            pc.DefaultInitializeInput(leapStrike);
+            spaceIndicator.Show();
+            pc.PlayerCanvas.inputInfo.SetText("<sprite name=\"LeftClick\"> Leap");
+        }
+
         public virtual void OnMouseDown(Vector2 pos)
         {
             

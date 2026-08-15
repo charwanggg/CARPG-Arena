@@ -99,8 +99,6 @@ public Vector2Int PathTo(Vector2Int v)
     {
         get
         {
-            // ActionUser.CharAnimator.Animator.SetBool("isSprinting", true);
-            // yield return new WaitForSeconds(0.15f);
             ActionUser.CharAnimator.PlayAnimByName("Walk");
             ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
             //total time is 1s

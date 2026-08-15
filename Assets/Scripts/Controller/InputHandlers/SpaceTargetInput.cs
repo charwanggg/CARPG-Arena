@@ -4,7 +4,7 @@ public class SpaceTargetInput : IInputHandler
 {
     protected SimpleAction action;
     protected PlayerController pc;
-    protected HexIndicator spaceIndicator;
+    protected Indicator spaceIndicator;
     protected int range;
     public SpaceTargetInput(SpaceTarget spaceTarget)
     {
@@ -21,8 +21,9 @@ public class SpaceTargetInput : IInputHandler
     public virtual void SetController(PlayerController c)
     {
         pc = c;
-        spaceIndicator = (HexIndicator) pc.im.GetIndicatorOfType("Hex", IndicatorType.Hex);
+        spaceIndicator = pc.im.GetIndicatorOfType("Dot", IndicatorType.Dot);
         spaceIndicator.Show();
+        OnMouseMove(pc.mousePosAction.ReadValue<Vector2>());
     }
 
     protected Space hoveredSpace;
@@ -49,7 +50,7 @@ public class SpaceTargetInput : IInputHandler
             if (s == null) return;
         }
         hoveredSpace = s;
-        spaceIndicator.IndicateSquare(s.gameObject.transform.position, 1f);
+        spaceIndicator.MoveIndicator(s.gameObject.transform.position);
     }
 
     protected Space SpaceClosestToCursorInRange(Vector2 pos)

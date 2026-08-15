@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7890280547280922064
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1937308153676567595}
+  - component: {fileID: 8282996310206632681}
+  m_Layer: 0
+  m_Name: SparklingFirework
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1937308153676567595
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890280547280922064}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 8.20734, y: 0.38, z: 11.85375}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8282996310206632681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890280547280922064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8904ceb6c0a6ea04dbbf60ba2d3dc09f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CARPG.Runtime::SparklingFireworkSkill
+  animClip: {fileID: 7400000, guid: 58b4e260fd7213845b35c305c432408e, type: 2}
+  ExplosionVFX: {fileID: 732410770045219432, guid: 486b5521916ad5348b83a589ffc8a8d5, type: 3}
+  Bullet: {fileID: 272826336503070760, guid: 0d963f33ec7334a4c93896f7cbbb0f46, type: 3}
+  BulletInitialSpeed: 4
+  BulletAcceleration: 20
+  SpiralRadius: 0.75
+  SpiralTurns: 2.5
+  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

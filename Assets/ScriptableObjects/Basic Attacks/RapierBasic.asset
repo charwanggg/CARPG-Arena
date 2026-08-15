@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   AttackAnimation: {fileID: 7400000, guid: d763ed8f01280cb48abf45964eadeb83, type: 2}
   StabVFX: {fileID: 2680302578313190113, guid: a4f8e1b33a43de44dac1a5841d937aaa, type: 3}
-  windup: 0.5
-  VFXDelay: 0.18
-  endlag: 0.5
+  windup: 0.33
+  VFXTime: 0.15
+  endlag: 0.2

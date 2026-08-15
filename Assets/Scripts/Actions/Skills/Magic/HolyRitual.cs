@@ -13,6 +13,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper vfx;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] public BuffVFX buffVFX;
     public string SkillName => "Holy Ritual";
     void Awake()
     {
@@ -67,13 +68,13 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
-                yield return new WaitForSeconds(2.0f);
+                yield return new WaitForSeconds(0.75f);
                 skillObj.vfx.Play();
                 skillObj.vfx.transform.position = Target.ObjectTransform.position;
 
                 if (BattleField.InRange(TargetRange, ActionUser.BoardPosition, Target.BoardPosition))
                 {
-                    ((Actor) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2));
+                    ((Actor) Target).ReceiveBuff(new BattleReadyBuff(0.50f, 0.25f, 0.50f, 2, skillObj.buffVFX));
                 }
             }
         }
@@ -125,7 +126,9 @@ public override IInputHandler GetInputHandler()
         private int roundsRemaining;
         private int duration = 2; //Rounds
         private Actor buffedCharacter;
-        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur)
+        private BuffVFX prefab;
+        private BuffVFX buffVFX;
+        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur, BuffVFX buffVFXprefab)
         {
             Name = "Holy Ritual";
             DamagePercentModifier = damagePercent;
@@ -133,14 +136,22 @@ public override IInputHandler GetInputHandler()
             MoveSpeedPercentModifier = moveSpeedPercent;
             duration = dur;
             roundsRemaining = dur;
+            prefab = buffVFXprefab;
         }
         public override void OnApply(Actor c)
         {
             buffedCharacter = c;
+            buffVFX = Instantiate(prefab);
+
+            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
+            buffVFX.transform.position = c.ObjectTransform.position;
+            buffVFX.Play();
+
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
         public override void OnRemove()
         {
+            buffVFX.PlayReverse(true);
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= OnTrigger;
         }

@@ -66,14 +66,14 @@ public class PlayerCanvas : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyUp(KeyCode.N))
-        {
-            PlayEndScreen(true);
-        }
-        if (Input.GetKeyUp(KeyCode.M))
-        {
-            PlayEndScreen(false);
-        }
+        // if (Input.GetKeyUp(KeyCode.N))
+        // {
+        //     PlayEndScreen(true);
+        // }
+        // if (Input.GetKeyUp(KeyCode.M))
+        // {
+        //     PlayEndScreen(false);
+        // }
     }
     public void InitializeCanvas()
     {
@@ -96,9 +96,12 @@ public class PlayerCanvas : MonoBehaviour
         //==================================================
         // Pop Ups
         //==================================================
+        
         DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d);
+        DuelManager.Instance.OnCharacterSpecialDamagePopUp += (a, d, c) => CreateDamagePopUp(a, d, c);
         DuelManager.Instance.OnCharacterReceiveStatus += (a, b) => CreateStatusPopUp(a, b);
         DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
+        DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
 
 
         //==================================================
@@ -225,12 +228,27 @@ public class PlayerCanvas : MonoBehaviour
         StatusPopUp spu = Instantiate(statusPopUp, WorldPopUpContainer);
         spu.InitializeBuff(a, b, this);
     }
-    public void CreateDamagePopUp(Actor a, int damage)
+
+    public void CreateStatusPopUp(Actor a, string s)
+    {
+        StatusPopUp spu = Instantiate(statusPopUp, WorldPopUpContainer);
+        spu.InitializeBuff(a, s, this);
+    }
+    public void CreateDamagePopUp(ITargetable a, int damage)
     {
         DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
         Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
-        dpu.InitializeDamagePopUp(damage.ToString(), 1f, canvasPos);
+        dpu.InitializeDamagePopUp(damage.ToString(), 1f, canvasPos, damage, DamageNumberColor.Red);
     }
+
+    public void CreateDamagePopUp(ITargetable a, string damageText, DamageNumberColor color)
+    {
+        DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
+        Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
+        dpu.InitializeDamagePopUp(damageText, 1f, canvasPos, -1, color);
+    }
+
+
     Dictionary<GameObject, AddTokenTrail> tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
     public void AddTurnDeclaration(SimpleAction a)
     {

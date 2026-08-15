@@ -19,10 +19,10 @@ public class StunParticles : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Time.time > nextStopTime)
-        {
-            this.gameObject.SetActive(false);
-        }
+        // if (Time.time > nextStopTime)
+        // {
+        //     this.gameObject.SetActive(false);
+        // }
         angle += speed * Time.deltaTime;
 
         Vector3 posA = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
@@ -47,6 +47,7 @@ public class StunParticles : MonoBehaviour
     public void PlayFor(float f)
     {
         this.gameObject.SetActive(true);
-        nextStopTime = Time.time + f;
+        //nextStopTime = Time.time + f;
     }
+
 }

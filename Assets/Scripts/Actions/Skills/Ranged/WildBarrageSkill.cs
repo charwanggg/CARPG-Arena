@@ -1,133 +1,73 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
 public class WildBarrageSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public AnimationClip NotEmpoweredAnim1;
+    [SerializeField] public AnimationClip NotEmpoweredAnim2;
+    [SerializeField] public AnimationCurve NotEmpoweredBlendCurve;
+    [SerializeField] public AnimationClip EmpoweredAnim;
+    [SerializeField] public VisualEffect EmpoweredSlashEffect;
+    [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Wild Barrage";
 
-    private const int BActionCost = 2;
-    private const int BStmCost = 10;
-    private const int RActionCost = 1;
-    private const int RStmCost = 5;
-    private const int CastsBeforeReduction = 3;
+    private int Stacks => ActualStacks + GhostStacks;
+    private int ActualStacks;
+    private int GhostStacks;
 
-    private bool subscribed;
-    private int totalCasts;
-    private int? nextStage = null;
-    private int empowermentTurnsLeft = 0;
-    private int declaredCountThisTurn = 0;
+    public bool IsEmpowered => Stacks >= 3;
 
-    void Awake()
+    public void AddStack()
     {
-        subscribed = false;
+        ActualStacks++;
     }
 
-    private int CurrentActionCost => totalCasts >= CastsBeforeReduction ? RActionCost : BActionCost;
-    private int CurrentStmCost => totalCasts >= CastsBeforeReduction ? RStmCost : BStmCost;
+    public void ClearGhostStacks()
+    {
+        GhostStacks = 0;
+    }
 
+    public void AddGhostStack()
+    {
+        GhostStacks++;
+    }
+
+    public void RemoveGhostStack()
+    {
+        GhostStacks--;
+    }
+    private bool subscribed = false;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         if (!subscribed)
         {
-            if (Weapon.Owner is Hero h)
-            {
-                h.OnTurnEnd += OnOwnerTurnEnd;
-                h.OnTurnStart += OnOwnerTurnStart;
-                h.OnDeclareTurn += OnOwnerDeclareTurn;
-                h.OnAddAction += OnOwnerAddAction;
-                h.OnRemoveAction += OnOwnerRemoveAction;
-            }
+            Weapon.Owner.OnTurnStart += ClearGhostStacks;
             subscribed = true;
         }
-
-        int lockedStage = GetCurrentDeclarationStage();
-        int lockedActionCost = CurrentActionCost;
-        int lockedStmCost = CurrentStmCost;
-        return new WildBarrage(Weapon, SkillToken, this, lockedStage, lockedActionCost, lockedStmCost);
+        bool b = IsEmpowered;
+        return new WildBarrage(Weapon, this, b);
     }
 
-    private int GetCurrentDeclarationStage()
-    {
-        int stage = nextStage ?? 1;
-        int toggles = Mathf.Max(0, declaredCountThisTurn);
-        for (int i = 0; i < toggles; i++)
-        {
-            stage = NextStage(stage);
-        }
-        return stage;
-    }
-
-    private int NextStage(int stage)
-    {
-        return (stage % 2) + 1;
-    }
-
-    private void OnOwnerTurnStart()
-    {
-        declaredCountThisTurn = 0;
-    }
-
-    private void OnOwnerDeclareTurn(List<SimpleAction> _)
-    {
-        declaredCountThisTurn = 0;
-    }
-
-    private void OnOwnerAddAction(SimpleAction action)
-    {
-        if (action is WildBarrage wb && wb.IsFromSkill(this))
-        {
-            declaredCountThisTurn++;
-        }
-    }
-
-    private void OnOwnerRemoveAction(SimpleAction action)
-    {
-        if (action is WildBarrage wb && wb.IsFromSkill(this))
-        {
-            declaredCountThisTurn = Mathf.Max(0, declaredCountThisTurn - 1);
-        }
-    }
-
-    private void OnOwnerTurnEnd()
-    {
-        if (empowermentTurnsLeft > 0)
-        {
-            empowermentTurnsLeft--;
-            if (empowermentTurnsLeft <= 0)
-            {
-                nextStage = null;
-            }
-        }
-    }
-
-    private void RegisterCast()
-    {
-        totalCasts++;
-    }
-
-    private class WildBarrage : WeaponAction, SingleTarget
+    private class WildBarrage : WeaponAction, SingleTarget, InstantResolution
     {
         private readonly WildBarrageSkill skillObj;
-        private readonly int actionCost;
-        private readonly int stmCost;
-        private int stage;
+        public bool isEmpowered; 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => actionCost;
-        public override int STMCost => stmCost;
+        public override int ActionCost => isEmpowered ? 1 : 2;
+        public override int STMCost => isEmpowered ? 5 : 10;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.WeaponInfo.Range;
-        private float AD => Weapon.ATK;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
+        private float damage => 0.3f * Weapon.ATK;
         public override string Description
         {
             get
@@ -151,43 +91,45 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            LoadStageBits(stage);
-        }
 
-        private void LoadStageBits(int stage)
-        {
-            _bits.Clear();
-
-            void AddHit(float mult, bool deft = false)
+            SingleTargetHit hb1 = new SingleTargetHit()
             {
-                SingleTargetHit hb = new SingleTargetHit()
-                {
-                    ActionUser = ActionUser,
-                    Weapon = Weapon,
-                    Damage = AD * mult,
-                    Range = TargetRange,
-                    Target = Target,
-                };
-                if (deft) hb.IsDeft = true;
-                _bits.Add(hb);
-            }
-            AddHit(0.30f);
+                ActionUser = ActionUser,
+                Weapon = Weapon,
+                Damage = damage,
+                Range = TargetRange,
+                Target = Target,
+            };
+
+            SingleTargetHit hb2 = new SingleTargetHit()
+            {
+                ActionUser = ActionUser,
+                Weapon = Weapon,
+                Damage = damage,
+                Range = TargetRange,
+                Target = Target,
+            };
+
+            _bits.Add(hb1);
+            _bits.Add(hb2);
         }
 
-        internal WildBarrage(IWeapon wObj, GameObject t, WildBarrageSkill skObj, int lockedStage, int lockedActionCost, int lockedStmCost)
+        public WildBarrage(IWeapon wObj, WildBarrageSkill skObj, bool empowered)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
-            stage = lockedStage;
-            actionCost = lockedActionCost;
-            stmCost = lockedStmCost;
+            isEmpowered = empowered;
+        }
+        public void InstantResolve()
+        {
+            skillObj.AddGhostStack();
         }
 
-        internal bool IsFromSkill(WildBarrageSkill sk)
+        public void Undo()
         {
-            return ReferenceEquals(skillObj, sk);
+            skillObj.RemoveGhostStack();
         }
 
         public override IEnumerator ResolveCoroutine
@@ -195,31 +137,81 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.FaceTransform(Target.ObjectTransform);               
 
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                skillObj.AddStack();
 
-                for (int i = 0; i < _bits.Count; i++)
+                if (isEmpowered)
                 {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.EmpoweredAnim);
+
+                    skillObj.EmpoweredSlashEffect.Play();
+                    skillObj.EmpoweredSlashEffect.transform.position = ActionUser.GetModelCenter();
+
+                    yield return new WaitForSeconds(0.1f);
+                    SingleTargetHit h1 = (SingleTargetHit) Bits[0];
+                    DuelManager.Instance.DispatchCoroutine(BulletCoroutine(h1));
+
+                    yield return new WaitForSeconds(0.3f);
+                    SingleTargetHit h2 = (SingleTargetHit) Bits[1];
+                    DuelManager.Instance.DispatchCoroutine(BulletCoroutine(h2));
+
+                }
+                else
+                {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.NotEmpoweredAnim1);
+                    SingleTargetHit h1 = (SingleTargetHit) Bits[0];
                     yield return new WaitForSeconds(0.25f);
-                    string info = "";
-                    IActionBit bit = _bits[i];
-                    bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
-                    }
+                    ActionUser.CharAnimator.PlayAnim(skillObj.NotEmpoweredAnim2, 0.375f, skillObj.NotEmpoweredBlendCurve);
+                    yield return new WaitForSeconds(0.1f);
+                    DuelManager.Instance.DispatchCoroutine(BulletCoroutine(h1));
+                    
+                    yield return new WaitForSeconds(0.4f);
+
+                    SingleTargetHit h2 = (SingleTargetHit) Bits[1];
+                    DuelManager.Instance.DispatchCoroutine(BulletCoroutine(h2));
                 }
 
-                yield return new WaitForSeconds(1f);
-                skillObj.SlashVFX.Stop();
+                
+                yield return new WaitForSeconds(0.8f);
 
-                int next = skillObj.NextStage(stage);
-                skillObj.empowermentTurnsLeft = 1;
-                skillObj.nextStage = next;
-                skillObj.RegisterCast();
+            }
+        }
+
+        private IEnumerator BulletCoroutine(SingleTargetHit sth)
+        {
+            GameObject bullet = Instantiate(skillObj.Bullet);
+            Transform t = Target.ObjectTransform;
+
+            float BulletSpeed = 32f;
+            Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+            Vector3 end = t.position;
+            end.y = start.y;
+
+            bullet.transform.position = start;
+
+            Vector3 direction = (end - start).normalized;
+            bullet.transform.forward = direction;
+
+            float distance = Vector3.Distance(start, end);
+            float traveled = 0f;
+
+            while (traveled < distance)
+            {
+                float step = BulletSpeed * Time.deltaTime;
+                bullet.transform.position += direction * step;
+                traveled += step;
+
+                yield return null;
+            }
+            bullet.transform.position = end;
+            Destroy(bullet);
+
+            string info;
+            sth.Resolve(out info);
+            if (info == "hit")
+            {
+                Weapon.TriggerHitVFX(Target.GetModelCenter());
             }
         }
 
@@ -231,16 +223,14 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            int lockedStage = skillObj.GetCurrentDeclarationStage();
-            WildBarrage ret = new WildBarrage(Weapon, Token, skillObj, lockedStage, ActionCost, STMCost);
-            ret.TargetTargetable(Target);
+            WildBarrage ret = new WildBarrage(Weapon, skillObj, skillObj.IsEmpowered);
             return ret;
         }
 
         public override bool isInputComplete => (Target != null);
         public override IInputHandler GetInputHandler()
         {
-            return null;
+            return new SingleTargetInput(this);
         }
 }
 }

@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 8447277738395002554}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.48703, y: 0.3, z: 3.63832}
+  m_LocalPosition: {x: 1.48703, y: 0, z: 3.63832}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -50,4 +50,4 @@ MonoBehaviour:
   distance: 1.5
   flowSpeed: 1.5
   segmentsBuiltPerFrame: 8
-  verticalOffset: 0.36
+  verticalOffset: 0.15

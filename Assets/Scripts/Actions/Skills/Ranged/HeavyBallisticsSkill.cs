@@ -7,7 +7,8 @@ using UnityEngine.VFX;
 public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject Bullet;
+    [SerializeField] public GameObject Explosion;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Heavy Ballistics";
 
@@ -18,7 +19,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
 
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new HeavyBallistics(Weapon, SkillToken, this);
+        return new HeavyBallistics(Weapon, this);
     }
 
     private class HeavyBallistics : WeaponAction, SingleTarget
@@ -40,8 +41,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(ActionUser.Name + " " + Name + " | " + ActionCost + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
-                desc.AppendLine("You charge up to shoot a powerful shot. Gain 50% Negation Penetration for this attack. (No shuriken or cannon).");
+                //desc.AppendLine(ActionUser.Name + " " + Name + " | " + ActionCost + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
                 return desc.ToString();
             }
         }
@@ -56,7 +56,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-        public HeavyBallistics(IWeapon wObj, GameObject t, HeavyBallisticsSkill skObj)
+        public HeavyBallistics(IWeapon wObj, HeavyBallisticsSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -67,7 +67,6 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            //NegationPenHitBit hb = new NegationPenHitBit(0.5f) // 50% penetration
             IHitBit hb = new SingleTargetHit()
             {
                 ActionUser = ActionUser,
@@ -86,32 +85,74 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                Transform t = Target.ObjectTransform;
+                ActionUser.FaceTransform(t);
 
-                skillObj.SlashVFX.enabled = true;
-                skillObj.SlashVFX.Play();
-                skillObj.SlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
+                yield return new WaitForSeconds(0.9f);
 
-                yield return new WaitForSeconds(0.25f);
+                GameObject bullet = Instantiate(skillObj.Bullet);
 
-                foreach (IActionBit bit in Bits)
+                SingleTargetHit hb = (SingleTargetHit) Bits[0];
+                float BulletSpeed = 20f;
+
+                Vector3 dir = (t.position - ActionUser.ObjectTransform.position).normalized;
+                Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+                
+                Vector3 end = t.position - dir * 1f;
+                end.y = start.y;
+
+                bullet.transform.position = start - dir * 5f;
+
+                Vector3 direction = (end - start).normalized;
+                bullet.transform.forward = -direction;
+                
+                float distance = Vector3.Distance(start, end);
+                float traveled = 0f;
+                
+                yield return null;
+
+                 bullet.transform.position = start;
+                
+
+                while (traveled < distance)
                 {
-                    string info;
-                    bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
-                    }
-                    yield return new WaitForSeconds(0.1f);
+                    float step = BulletSpeed * Time.deltaTime;
+                    bullet.transform.position += direction * step;
+                    bullet.transform.Rotate(new Vector3 (0, 0, 360 * Time.deltaTime));
+                    traveled += step;
+
+                    yield return null;
                 }
+                bullet.transform.position = end;
+
+                
+
+                string info;
+                hb.Resolve(out info);
+
+                if (info == "hit")
+                {
+                    Weapon.TriggerHitVFX(hb.Target.GetModelCenter());
+                }
+
+                if (info != "dodge")
+                {
+                    GameObject explosion = Instantiate(skillObj.Explosion);
+                    explosion.transform.position = end;
+                }
+               
+                bullet.GetComponent<HeavyBallisticsBullet>().HideBullet();
+
+                yield return new WaitForSeconds(0.1f);
             }
         }
         public override IInputHandler GetInputHandler()
         {
             return new SingleTargetInput(this);
         }
-public override SimpleAction Copy()
+        public override SimpleAction Copy()
         {
-            return new HeavyBallistics(Weapon, Token, skillObj);
+            return new HeavyBallistics(Weapon, skillObj);
         }
 
         public void TargetTargetable(ITargetable target)
@@ -119,7 +160,7 @@ public override SimpleAction Copy()
             Target = target;
             CreateBits();
         }
-        public override bool isInputComplete => true;
+        public override bool isInputComplete => Target != null;
     }
 }
 

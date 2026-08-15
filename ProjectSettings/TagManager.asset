@@ -15,10 +15,10 @@ TagManager:
   - UI
   - Board
   - Units
-  - Ground
+  - Targetable
   - Environment
-  - Terrain
-  - Invisible
+  - 
+  - 
   - 
   - 
   - 

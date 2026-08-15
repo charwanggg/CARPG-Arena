@@ -11,7 +11,7 @@ using UnityEngine.VFX;
 public class ConcussSpell : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] public AnimationClip animation;
+    [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] public GameObject StunEffect;
     [SerializeField] public GameObject SkillToken;
@@ -83,17 +83,17 @@ public class ConcussSpell : MonoBehaviour, ISkillObj
                 ApplySpellChargeEffect();
 
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animation);
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
                 ActionUser.FaceTransform(t);
                 
                 yield return new WaitForSeconds(0.4f);
-                GameObject bullet = Instantiate(skillObj.ProjectilePrefab, ActionUser.ObjectTransform);
+                GameObject bullet = Instantiate(skillObj.ProjectilePrefab);
 
                 SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
 
-                Vector3 start = Weapon.ObjectTransform.position - new Vector3(0, 0.45f, 0);
+                Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
                 Vector3 end = t.position;
                 end.y = start.y;
 
@@ -120,13 +120,14 @@ public class ConcussSpell : MonoBehaviour, ISkillObj
             
                 Destroy(bullet);
 
+                ActionUser.OnHit -= handler;
+
                 yield return new WaitForSeconds(0.5f);
             }
         }
-
+        private Action<ITargetable> handler;
         public override void ApplySpellChargeEffect()
         {
-            Action<ITargetable> handler = null;
             handler = (target) =>
             {
                 if (target is Actor a)

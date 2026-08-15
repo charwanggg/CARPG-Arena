@@ -14,13 +14,13 @@ public class ProjectileAttack : WeaponAttack
         Actor ActionUser = weapon.Owner;
         Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;
         ActionUser.FaceTransform(t);
-        //ActionUser.CharAnimator.PlayAnim(AttackAnimation, 0.05f, 1f);
         ActionUser.CharAnimator.PlayAnim(AttackAnimation);
+        
         yield return new WaitForSeconds(windup);
 
-        GameObject bullet = Instantiate(Bullet, ActionUser.ObjectTransform);
+        GameObject bullet = Instantiate(Bullet);
 
-        SingleTargetHit hb = (SingleTargetHit) Bits.ElementAt(0);
+        SingleTargetHit hb = (SingleTargetHit) Bits[0];
 
         Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
         Vector3 end = t.position;
@@ -52,6 +52,6 @@ public class ProjectileAttack : WeaponAttack
         }
         Destroy(bullet);
 
-        yield return new WaitForSeconds(0.2f);
+        yield return new WaitForSeconds(0.1f);
     }
 }

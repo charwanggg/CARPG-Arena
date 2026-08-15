@@ -48,7 +48,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
         get
         {
             List<IActionBit> ret = new List<IActionBit>();
-            ret.Add(new MoveBit(ActionUser, Destination));
+            ret.Add(new MoveBit(ActionUser, Starting, Destination));
             return ret;
         }
     }
@@ -76,7 +76,12 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
             Vector3 start = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition);
             Vector3 end = BattleField.Instance.BoardToWorldSpace(Destination);
 
-            Bits.ElementAt(0).Resolve(out _);
+            Bits.ElementAt(0).Resolve(out string info);
+            if (info == "fail")
+            {
+                yield break;
+            }
+
             while (elapsed < time)
             {
                 float t = elapsed / time;

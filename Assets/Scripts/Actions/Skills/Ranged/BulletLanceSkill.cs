@@ -31,8 +31,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 20;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        public Vector2Int Size => new Vector2Int(20, 1);
-        private float damage => Weapon.AD * 1.15f;
+        private float damage => Weapon.AD * 1.2f;
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
@@ -108,22 +107,31 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
                 float rot = (BattleField.HexRotations.TryGetValue(targetDirection, out var r) ? r : 0f) + 90f;
                 skillObj.BeamVFX.transform.rotation = Quaternion.Euler(0f, rot, 0f);
 
-                yield return new WaitForSeconds(0.15f);
+                //yield return new WaitForSeconds(0.0f);
 
                 AOEHit aoeHit = (AOEHit) Bits.ElementAt(0);
                 Vector2Int currSpace = ActionUser.BoardPosition + targetDirection;
+
+                float elapsed = 0f;
                 while (BattleField.Instance.WithinBounds(currSpace))
                 {
                     string info;
                     aoeHit.HitOn(currSpace, out info);
                     if (info != "no target")
                     {
-                        aoeHit.DamageBonus += 0.25f;
+                        aoeHit.DamageBonus += 0.4f;
+                    }
+                    if (info == "hit")
+                    {
+                        Weapon.TriggerHitVFX(BattleField.Instance.SpaceAt(currSpace).onThisSpace.GetModelCenter());
                     }
                     currSpace += targetDirection;
                     Debug.Log(currSpace + " " + info);
+                    elapsed += 0.05f;
                     yield return new WaitForSeconds(0.05f);
                 }
+
+                yield return new WaitForSeconds(0.25f + (1f - elapsed));
             }
         }
 

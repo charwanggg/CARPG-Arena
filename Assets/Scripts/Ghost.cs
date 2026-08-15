@@ -9,9 +9,7 @@ public class Ghost : MonoBehaviour
     private Movement currMove;
     public Animator GhostAnimator;
     [SerializeField] GameObject canvas;
-    [SerializeField] TextMeshProUGUI stepText;
-    [SerializeField] GameObject ghostObj;
-    public bool isJumped { get; set;}
+    [SerializeField] GhostObject ghostObj;
 
     //Current State [i] should represent the Husk's State after this action ends. 
     public GhostState CurrentState;
@@ -50,25 +48,21 @@ public class Ghost : MonoBehaviour
     private Actor character;
     void Start()
     {
-        canvas.SetActive(false);
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (currMove != null)
-        {
-            stepText.text = "" + currMove.spacesLeft;
-        }
-        else
-        {
-            stepText.text = "";
-        }
     }
 
     public void SetGhostActive(bool b)
     {
-        ghostObj.SetActive(b);
+        ghostObj.gameObject.SetActive(b);
+        // if (b)
+        // {
+        //     ghostObj.SetActor(character);
+        // }
+        
     }
 
     public void UpdateGhost(Actor c)
@@ -76,6 +70,7 @@ public class Ghost : MonoBehaviour
         stateStack = new Stack<GhostState>();
         GhostState iniState = new GhostState()
         {
+            Actor = c,
             STM = c.STM,
             ActionCount = c.ActionCount,
             BoardPosition = c.BoardPosition,
@@ -86,10 +81,12 @@ public class Ghost : MonoBehaviour
             FollowUpAttackStacks = 0,
         };
         character = c;
+        ghostObj.SetActor(character);
+        
         // stateStack.Push(iniState);
         CurrentState = iniState;
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
-        transform.rotation = c.ObjectTransform.rotation;
+        //transform.rotation = c.ObjectTransform.rotation;
     }
 
     public void SetMovement(Movement ma)
@@ -317,6 +314,7 @@ public class Ghost : MonoBehaviour
     {
         GhostState copy = new GhostState()
         {
+            Actor = original.Actor,
             STM = original.STM,
             ActionCount = original.ActionCount,
             BoardPosition = original.BoardPosition,
@@ -331,6 +329,7 @@ public class Ghost : MonoBehaviour
 
 public struct GhostState
 {
+    public Actor Actor;
     public int ActionCount;
     public int STM;
     public Vector2Int BoardPosition;

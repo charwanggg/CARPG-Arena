@@ -123,7 +123,7 @@ public class AOEHit : IHitBit
             if (TrueStrike > 0f)
             {
                 info = "hit"; 
-                DuelManager.Instance.QueueTurnEvent(reaction.ReactionResolveCoroutine);
+                DuelManager.Instance.DispatchCoroutine(reaction.ReactionResolveCoroutine);
                 target.HandleGetsHit(MakeHitInfo(reaction));
                 ActionUser.HandleOnHit(target);
                 return;
@@ -134,7 +134,7 @@ public class AOEHit : IHitBit
                 if (reaction != null)
                 {
                     info = reaction.ResolutionInfo;
-                    DuelManager.Instance.QueueTurnEvent(reaction.ReactionResolveCoroutine);
+                    DuelManager.Instance.DispatchCoroutine(reaction.ReactionResolveCoroutine);
                 }
                 else
                 {

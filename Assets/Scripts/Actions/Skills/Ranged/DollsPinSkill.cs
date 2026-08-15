@@ -11,16 +11,13 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject Bullet;
+    [SerializeField] public BuffVFX immobilizeVFX;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Shot Volley";
-    void Awake()
-    {
-
-    }
+    public string SkillName => "Doll's Pin";
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new DollsPin(Weapon, SkillToken, this);
+        return new DollsPin(Weapon, this);
     }
 
     private class DollsPin : WeaponAction, SingleTarget
@@ -71,7 +68,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
             _bits.Add(hb);
             
         }
-        internal DollsPin(IWeapon wObj, GameObject t, DollsPinSkill skObj)
+        internal DollsPin(IWeapon wObj, DollsPinSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -86,26 +83,56 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
-                yield return new WaitForSeconds(0.25f);
+                yield return new WaitForSeconds(0.6f);
 
-                foreach (IActionBit bit in Bits)
+                GameObject bullet = Instantiate(skillObj.Bullet, ActionUser.ObjectTransform);
+                Transform t = Target.ObjectTransform;
+
+                float BulletSpeed = 25f;
+                Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+                Vector3 end = t.position;
+                end.y = start.y;
+
+                bullet.transform.position = start;
+
+                Vector3 direction = (end - start).normalized;
+                bullet.transform.forward = direction;
+                
+                float distance = Vector3.Distance(start, end);
+                float traveled = 0f;
+
+                while (traveled < distance)
                 {
-                    string info;
-                    bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
-                        // Apply the immobilize debuff if the target is a character
-                        if (Target is Actor character)
-                        {
-                            character.ReceiveBuff(new RoundImmobilize(1));
-                        }
-                    }
-                    yield return new WaitForSeconds(0.25f);
-                }
+                    float step = BulletSpeed * Time.deltaTime;
+                    bullet.transform.position += direction * step;
+                    traveled += step;
 
-                yield return new WaitForSeconds(1f);
+                    yield return null;
+                }
+                bullet.transform.position = end;
+                
+                bullet.transform.GetChild(0).gameObject.SetActive(false);
+                DuelManager.Instance.DispatchCoroutine(DestroyBullet(bullet));
+
+                SingleTargetHit bit = (SingleTargetHit) Bits[0];
+                string info;
+                bit.Resolve(out info);
+
+                if (info == "hit")
+                {
+                    Weapon.TriggerHitVFX(Target.GetModelCenter());
+                    if (Target is Actor character)
+                    {
+                        character.ReceiveBuff(new Immobilize(1, skillObj.immobilizeVFX));
+                    }
+                }
+                yield return new WaitForSeconds(0.4f);
             }
+        }
+        private IEnumerator DestroyBullet(GameObject bullet)
+        {
+            yield return new WaitForSeconds(0.5f);
+            Destroy(bullet);
         }
 
         public void TargetTargetable(ITargetable target)
@@ -116,7 +143,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            DollsPin ret = new DollsPin(Weapon, Token, skillObj);
+            DollsPin ret = new DollsPin(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }
@@ -125,51 +152,9 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
         {
             return new SingleTargetInput(this);
         }
-}
-
-    private class RoundImmobilize : Buff
-    {
-        public GameObject Icon { get; }
-        public override bool isType(BuffType t)
-        {
-            return t == BuffType.Immobilize;
-        }
-        public override float getModifierOfType(BuffType t)
-        {
-            return 0f;
-        }
-        public override bool IsBuff => false;
-        private int roundsRemaining;
-        private Actor appliedChar;
-        public RoundImmobilize(int roundDur)
-        {
-            Name = "Immobilize";
-            roundsRemaining = 1;
-        }
-        public override void OnApply(Actor c)
-        {
-            appliedChar = c;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
-        }
-        public override void OnRemove()
-        {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-        }
-
-        public override void OnTrigger()
-        {
-            
-        }
-
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                OnRemove();
-            }
-        }
     }
+
+    
 }
 
 

@@ -11,16 +11,13 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public GameObject Bullet;
+    [SerializeField] public GameObject BulletExplosionVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Shot Volley";
-    void Awake()
-    {
-
-    }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new ShotVolley(Weapon, SkillToken, this);
+        return new ShotVolley(Weapon, this);
     }
 
     private class ShotVolley : WeaponAction, SingleTarget
@@ -61,33 +58,29 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            //Get Actor and Target Positions
-            int actorX = ActionUser.BoardPosition.x;
-            int actorY = ActionUser.BoardPosition.y;
-            int targetX = Target.BoardPosition.x;
-            int targetY = Target.BoardPosition.y;
-            //Get change in x and y of characters
-            int deltaX = Math.Abs(targetX - actorX);
-            int deltaY = Math.Abs(targetY - actorY);
-            int range = Math.Max(deltaX, deltaY);
-            int damageMultiplyer = 4 - range;
-            if(range <= 3)
+
+            IHitBit hb = new SingleTargetHit()
             {
-                for (int i = 0; i < 2; i++) {
-                    IHitBit hb = new SingleTargetHit()
-                    {
-                        ActionUser = ActionUser,
-                        Weapon = Weapon,
-                        Damage = damage * damageMultiplyer,
-                        Range = 3,
-                        Target = Target
-                    };
-                    _bits.Add(hb);
-                }
-            }
+                ActionUser = ActionUser,
+                Weapon = Weapon,
+                Damage = damage,
+                Range = 3,
+                Target = Target
+            };
+            _bits.Add(hb);
+
+            IHitBit hb2 = new SingleTargetHit()
+            {
+                ActionUser = ActionUser,
+                Weapon = Weapon,
+                Damage = damage,
+                Range = 3,
+                Target = Target
+            };
+            _bits.Add(hb2);
             
         }
-        internal ShotVolley(IWeapon wObj, GameObject t, ShotVolleySkill skObj)
+        internal ShotVolley(IWeapon wObj, ShotVolleySkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -100,23 +93,101 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.ConsumeSTM(STMCost);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.FaceTransform(Target.ObjectTransform);
+
+                int range = BattleField.Instance.DistanceBetween(ActionUser, Target);
+
+                float multiplier = 4 - range;
+
+                yield return new WaitForSeconds(0.3f);
+
+                for (int i = 0; i < 2; i++)
+                {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                    yield return new WaitForSeconds(0.25f);
+
+                    
+                    SingleTargetHit bit = (SingleTargetHit) Bits[i];
+                    bit.Damage *= multiplier;
+
+                    // Shoot 6 bullets in a cone
+                    Vector3 start = ActionUser.GetProjectileSpawnPoint(Target.ObjectTransform.position);
+                    Vector3 end = Target.ObjectTransform.position;
+                    end.y = start.y;
+
+                    Vector3 centerDirection = (end - start).normalized;
+                    float hitDistance = Vector3.Distance(ActionUser.ObjectTransform.position, Target.ObjectTransform.position);
+                    int hitCount = 8 - (range * 2);
+
+                    float spreadDegree = 4f;
+
+                    for (int bulletIndex = 0; bulletIndex < 6; bulletIndex++)
+                    {
+                        float centerOffset = bulletIndex - 2.5f;
+                        Vector3 direction = Quaternion.AngleAxis(centerOffset * spreadDegree, Vector3.up) * centerDirection;
+                        bool connects = bulletIndex >= 3 - (hitCount / 2) && bulletIndex < 3 + (hitCount / 2);
+                        float bulletDistance = connects ? hitDistance - 1f : hitDistance + 5f;
+                        SingleTargetHit bulletBit = centerOffset == 0.5f ? bit : null;
+
+                        DuelManager.Instance.DispatchCoroutine(BulletCoroutine(direction, bulletDistance, connects, bulletBit));
+                    }
+
+                    yield return new WaitForSeconds(0.1f);
+                }
                 
                 yield return new WaitForSeconds(0.25f);
 
                 foreach (IActionBit bit in Bits)
                 {
-                    string info;
-                    bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
-                    }
+                    
                     yield return new WaitForSeconds(0.25f);
                 }
 
                 yield return new WaitForSeconds(1f);
             }
+        }
+
+        private IEnumerator BulletCoroutine(Vector3 direction, float distance, bool connect, SingleTargetHit bit = null)
+        {
+            GameObject bullet = Instantiate(skillObj.Bullet, ActionUser.ObjectTransform);
+            Transform t = Target.ObjectTransform;
+
+            float BulletSpeed = 20f;
+            Vector3 start = ActionUser.GetProjectileSpawnPoint(t.position);
+            Vector3 end = start + distance * direction.normalized;
+            end.y = start.y;
+
+            bullet.transform.position = start;
+            bullet.transform.forward = direction;
+
+            float traveled = 0f;
+
+            while (traveled < distance)
+            {
+                float step = BulletSpeed * Time.deltaTime;
+                bullet.transform.position += direction * step;
+                traveled += step;
+
+                yield return null;
+            }
+            bullet.transform.position = end;
+            if (connect)
+            {
+                Instantiate(skillObj.BulletExplosionVFX, bullet.transform.position, Quaternion.identity);
+            }
+
+            if (bit != null)
+            {
+                
+                string info;
+                bit.Resolve(out info);
+                if (info == "hit")
+                {
+                    //Weapon.TriggerHitVFX(Target.GetModelCenter());
+                }
+
+            }
+            Destroy(bullet);
         }
 
         public void TargetTargetable(ITargetable target)
@@ -127,7 +198,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            ShotVolley ret = new ShotVolley(Weapon, Token, skillObj);
+            ShotVolley ret = new ShotVolley(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

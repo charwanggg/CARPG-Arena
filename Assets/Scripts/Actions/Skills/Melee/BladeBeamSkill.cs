@@ -31,7 +31,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         public override int STMCost => 25;
         public override bool IsAttack => true;
         public override int TargetRange => 9;
-        private float damagePerHit => Weapon.AD * 0.7f;
+        private float damagePerHit => Weapon.ATK * 0.7f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -85,14 +85,14 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 ActionUser.ConsumeSTM(STMCost);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                yield return new WaitForSeconds(0.6f);
+                yield return new WaitForSeconds(0.5f);
 
                 skillObj.BeamVFX.Play();
                 Vector3 dir = (BattleField.Instance.BoardToWorldSpace(Target.BoardPosition) -  BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition)).normalized;
 
                 skillObj.BeamVFX.transform.rotation = Quaternion.LookRotation(dir);
 
-                skillObj.BeamVFX.transform.position = BattleField.Instance.BoardToWorldSpace(ActionUser.BoardPosition) + dir.normalized * 1.75f + new Vector3(0, 1.4f, 0);
+                skillObj.BeamVFX.transform.position = ActionUser.GetProjectileSpawnPoint(Target.ObjectTransform.position) + dir * 1.5f;
                
 
                 foreach (IActionBit bit in Bits)
@@ -105,6 +105,8 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                     }
                     yield return new WaitForSeconds(0.25f);
                 }
+
+                yield return new WaitForSeconds(0.25f);
             }
         }
 

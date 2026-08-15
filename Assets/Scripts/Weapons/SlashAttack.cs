@@ -16,7 +16,7 @@ public class SlashAttack : WeaponAttack
         ActionUser.CharAnimator.PlayAnim(AttackAnimation);
         yield return new WaitForSeconds(windup);
 
-        ((BasicWeapon)weapon).weaponTrail?.gameObject.SetActive(true);
+        //((BasicWeapon)weapon).weaponTrail?.gameObject.SetActive(true);
         Instantiate(slashVFX, ActionUser.ObjectTransform);
         string info;
         SingleTargetHit hb = (SingleTargetHit) Bits[0];
@@ -27,6 +27,6 @@ public class SlashAttack : WeaponAttack
         }
 
         yield return new WaitForSeconds(0.25f);
-        ((BasicWeapon)weapon).weaponTrail?.gameObject.SetActive(false);
+        // ((BasicWeapon)weapon).weaponTrail?.gameObject.SetActive(false);
     }
 }
