@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Staff
   m_EditorClassIdentifier: 
   WeaponName: Staff
+  sprite: {fileID: 21300000, guid: 94a6e18735ae7684db3e334f6772c26e, type: 3}
   id: 15
   BD: 10
   weaponType: 2

@@ -12,7 +12,7 @@ public class FocusTracking : MonoBehaviour
     [SerializeField] private float jumpDuration = 0.2f;
 
     private Hero assignedCharacter;
-    private PCState previousState;
+    private DecisionState previousState;
     private int previousPredictionFocus = -1;
     private RectTransform predictionRect;
     private Vector2 predictionBasePosition;
@@ -26,7 +26,7 @@ public class FocusTracking : MonoBehaviour
         }
 
         assignedCharacter = c;
-        previousState = assignedCharacter.CurrState;
+        previousState = assignedCharacter.DecisionState;
         previousPredictionFocus = -1;
         CachePredictionTransform();
 
@@ -53,13 +53,13 @@ public class FocusTracking : MonoBehaviour
             return;
         }
 
-        if (previousState != assignedCharacter.CurrState)
+        if (previousState != assignedCharacter.DecisionState)
         {
-            previousState = assignedCharacter.CurrState;
+            previousState = assignedCharacter.DecisionState;
             UpdateTextVisibility();
         }
 
-        if (assignedCharacter.CurrState == PCState.Reacting)
+        if (assignedCharacter.DecisionState == DecisionState.Reacting)
         {
             int predictedFocus = GetPredictedFocus();
             if (predictedFocus != previousPredictionFocus)
@@ -166,7 +166,7 @@ public class FocusTracking : MonoBehaviour
 
     private void UpdateTextVisibility()
     {
-        bool showPrediction = assignedCharacter.CurrState == PCState.Reacting;
+        bool showPrediction = assignedCharacter.DecisionState == DecisionState.Reacting;
 
         if (defaultText != null)
         {

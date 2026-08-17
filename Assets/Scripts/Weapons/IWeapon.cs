@@ -25,6 +25,7 @@ public interface IWeapon
     Transform ObjectTransform {get; }
     void AssignPlayer(Hero p);
     void EquipTo(Hero p, Transform Hand, int handID);
+    void Unequip();
     IReadOnlyList<ISkillObj> SkillObjs { get; }
     IReadOnlyList<IReactionSkillObj> ReactionSkillObjs {get; }
     public void AddSkill(GameObject g);

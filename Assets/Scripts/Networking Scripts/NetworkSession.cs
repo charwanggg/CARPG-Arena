@@ -349,13 +349,15 @@ public class NetworkSession : MonoBehaviour
         Server.Instance.Broadcast(new NetReactionPrompt { reactorDuelID = reactorDuelID, timerMs = timerMs });
     }
 
-    public void BroadcastReactionIntro(int[] reactorDuelIDs, int introMs)
+    public void BroadcastReactionIntro(
+        int[] reactorDuelIDs,
+        int reactorsFocusMs)
     {
         if (!IsHost || Server.Instance == null) return;
         Server.Instance.Broadcast(new NetReactionIntro
         {
             reactorDuelIDs = reactorDuelIDs,
-            introMs = introMs,
+            reactorsFocusMs = reactorsFocusMs,
         });
     }
 
@@ -366,7 +368,7 @@ public class NetworkSession : MonoBehaviour
         NetReactionIntro intro = (NetReactionIntro)nm;
         DuelManager.Instance?.PlayMirroredReactionIntro(
             intro.reactorDuelIDs,
-            intro.introMs / 1000f);
+            intro.reactorsFocusMs / 1000f);
     }
 
     private void OnReactionPromptOnClient(NetMessage nm)
@@ -544,6 +546,7 @@ public class NetworkSession : MonoBehaviour
         }
         else
         {
+            DuelManager.Instance?.PlayMirroredEndTurnShot(tl.declaredCharID);
             // Guest: turn was committed by host. Phase 6/8 will react to this for UI updates.
             Debug.Log($"NetworkSession (guest): char {tl.declaredCharID} turn committed by host");
         }

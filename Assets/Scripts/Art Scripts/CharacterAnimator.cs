@@ -24,8 +24,12 @@ public class CharacterAnimator : MonoBehaviour
 
     private bool _playingClip = false;
 
-    [SerializeField]
-    private List<HeroAnimation> Animations;
+    [SerializeField] private List<HeroAnimation> Animations;
+
+    [Header("Token Bottom")]
+    [SerializeField, ColorUsage(true, true)] private Color blueTeam;
+    [SerializeField, ColorUsage(true, true)] private Color redTeam;
+    [SerializeField] private MeshRenderer meshRenderer;
 
     [Header("Gets Hit")]
     [SerializeField] private Transform shifter;
@@ -115,6 +119,11 @@ public class CharacterAnimator : MonoBehaviour
     public void Initialize(Hero h)
     {
         AssignedCharacter = h;
+
+        switch(h.TeamID) {
+            case 0: meshRenderer.material.SetColor("_Emission", blueTeam); break;
+            case 1: meshRenderer.material.SetColor("_Emission", redTeam); break;
+        }
     }
 
     void Start()

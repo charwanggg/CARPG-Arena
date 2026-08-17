@@ -8,18 +8,17 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, Controller
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Hero AssignedCharacter;
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
     public IInputPromptService InputPrompts => playerCanvas.inputInfo;
+    public IBagService BagService => playerCanvas.BagMenu;
     private Reaction currReaction;
     private IHitBit currReactingTo;
-    [SerializeField] private PlayerAlerts alertManager;
     public CameraWrapper PlayerCamera;
-    [SerializeField] private Camera UIcamera;
     public IndicatorManager im;
     public IIndicatorService Indicators => im;
     public PCInputMode pcInputMode {get; private set;}
@@ -37,17 +36,13 @@ public class PlayerController : MonoBehaviour
 
     private bool isPointerOverGameObject;
     private bool isControllingCamera;
-
-    
     
     public void InitializeController()
     {
         playerCanvas.InitializeCanvas();
         PlayerCamera.Initialize(this);
         
-
         im.HideAll();
-
 
         mousePosAction = _input.Player.Point;
         mouseDragAction = _input.Player.Click;
@@ -99,15 +94,15 @@ public class PlayerController : MonoBehaviour
             } 
             else
             {
-                if (AssignedCharacter.CurrState == PCState.Acting)
+                if (AssignedCharacter.DecisionState == DecisionState.Acting)
                 {
                     Debug.Log("Action Refunded");
-                    if (AssignedCharacter.DeclaredTurn.Count == 0) return;
-                    AssignedCharacter.RefundAction(AssignedCharacter.DeclaredTurn.Count - 1);
+                    if (AssignedCharacter.DeclaredActions.Count == 0) return;
+                    AssignedCharacter.RefundAction(AssignedCharacter.DeclaredActions.Count - 1);
                     im.HideAll();
                     SetUpInput();    
                 } 
-                else if (AssignedCharacter.CurrState == PCState.Reacting)
+                else if (AssignedCharacter.DecisionState == DecisionState.Reacting)
                 {
                     if (AssignedCharacter.DeclaredReactions.Count == 0) return;
                     Reaction removed = AssignedCharacter.RefundReaction();
@@ -169,8 +164,6 @@ public class PlayerController : MonoBehaviour
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
             PlayerCamera.HandleZoom(zoomAmount.y);
         };
-
-        
     }
 
 
@@ -180,7 +173,6 @@ public class PlayerController : MonoBehaviour
         isPointerOverGameObject = EventSystem.current.IsPointerOverGameObject();
     }
 
-   
     public void SetPCInputMode(int i)
     {
         pcInputMode = (PCInputMode) i;
@@ -225,6 +217,8 @@ public class PlayerController : MonoBehaviour
 
     public void OnAbilityPressed(SimpleAction a)
     {
+        BagService.SetLocked(true);
+        
         currActionInput = a.GetInputHandler();
         im.HideAll();
         SetUpInput();
@@ -273,8 +267,13 @@ public class PlayerController : MonoBehaviour
 
     public void OnReactionPressed(Reaction reaction)
     {
-        AssignedCharacter.DeclareReaction(currReactingTo, reaction, out currReaction);
+        AddReaction(reaction);
         playerCanvas.ReactionCanvas.SelectNextNotReacted();
+    }
+
+    public void AddReaction(Reaction reaction)
+    {
+        AssignedCharacter.DeclareReaction(currReactingTo, reaction, out currReaction);
         if (currReaction is IHandlesInput h)
         {
             currActionInput = h.GetInputHandler();
@@ -283,7 +282,7 @@ public class PlayerController : MonoBehaviour
     }
     public void EndTurn()
     {
-        if (AssignedCharacter.DeclaredTurn.Count > 0)
+        if (AssignedCharacter.DeclaredActions.Count > 0)
         {
             PlayerCamera.transform.SetParent(this.transform, worldPositionStays: false);
             AssignedCharacter.SendTurnToDM();
@@ -430,6 +429,7 @@ public class PlayerController : MonoBehaviour
         }
         return null;
     }
+
     public ITargetable RaycastEnemy(Vector2 mousePos)
     {
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);

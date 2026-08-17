@@ -13,6 +13,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public WeaponData WeaponInfo => weaponData;
     [SerializeField] private GameObject HitVFXPrefab;
     [SerializeField] private WeaponAttack basicAttack;
+    [SerializeField] private MeshRenderer primaryRenderer;
     public WeaponAttack BasicAttack => basicAttack;
     //public TrailRenderer weaponTrail;
     // [SerializeField] private List<GameObject> skillObjects;
@@ -114,12 +115,45 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public Transform ObjectTransform => objectTransform;
     
 
+    private List<Buff> currentWeaponBuffs;
+
     public void EquipTo(Hero p, Transform Hand, int handID)
     {
+        this.gameObject.SetActive(true);
         weaponFollow.Initialize(p.ObjectTransform, Hand, handID);
         Owner = p;
-        if (ContainsAttribute(Attribute.Light)) p.ReceiveBuff(new LightBuff(this));
-        if (ContainsAttribute(Attribute.Heavy)) p.ReceiveBuff(new HeavyBuff(this));
+
+        currentWeaponBuffs = new List<Buff>();
+        if (ContainsAttribute(Attribute.Light)) {
+            Buff buff = new LightBuff(this);
+            currentWeaponBuffs.Add(buff);
+            p.ReceiveBuff(buff);
+        }
+        if (ContainsAttribute(Attribute.Heavy))
+        {
+            Buff buff = new LightBuff(this);
+            currentWeaponBuffs.Add(buff);
+            p.ReceiveBuff(new HeavyBuff(this));
+        }
+    }
+
+    public void Unequip()
+    {
+        this.gameObject.SetActive(false);
+        foreach (Buff b in currentWeaponBuffs)
+        {
+            Owner.RemoveBuff(b);
+        }
+        
+        Owner.VFXController.PlayWeaponDisintegrate(primaryRenderer);
+        
+    }
+    void Update()
+    {
+        if (Input.GetKeyUp(KeyCode.T))
+        {
+            Unequip();
+        }
     }
     public void AssignPlayer(Hero p)
     {

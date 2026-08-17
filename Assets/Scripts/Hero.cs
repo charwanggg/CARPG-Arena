@@ -10,7 +10,6 @@ public class Hero : Actor
     /*
     Stats and Stat Set Up
     */
-
     [Header("Information")]
     [SerializeField] private string _name;
     [SerializeField] private PlayerStats stats;
@@ -28,15 +27,21 @@ public class Hero : Actor
     public ResourceField StmField { get; private set; }
     public ResourceField PoiseField { get; private set; }
     public float DMGnegation {get; private set;} 
-    public int BagSize => END / 5 + 2;
     [Header("Gameplay References")]
     [SerializeField] private GameObject _charSkill;
     public ICharacterSkill CharacterSkill;
     [SerializeField] private GameObject[] GameObjectInventory;
     [Header("UI References")]
-    public IWeapon[] Inventory { get; private set; }
+
+    //Bag Sstuff
+    public override IWeapon[] Inventory { get; protected set; }
+    public override IReadOnlyList<IWeapon> Hands => _hands;
     public List<IWeapon> _hands;
-    public IReadOnlyList<IWeapon> Hands => _hands;
+    public override int HandSize => 2;
+    public override IReadOnlyList<IWeapon> Bag => _bag;
+    public List<IWeapon> _bag;
+    public override int BagSize => END / 10;
+
     public int VIT => stats.Get(Stat.VIT);
     public int STR => stats.Get(Stat.STR);
     public int DEX => stats.Get(Stat.DEX);
@@ -81,7 +86,7 @@ public class Hero : Actor
     public int Position { get; set; }
     [SerializeField] private Transform ModelObject;
     [SerializeField] private HeroVFX heroVFX;
-    public HeroVFX VFXController => heroVFX;
+    public override HeroVFX VFXController => heroVFX;
     public override Transform ObjectTransform { get => ModelObject; }
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
     [Header("Autofilled")]
@@ -180,7 +185,7 @@ public class Hero : Actor
 
         DMGnegation = DFS * 0.01f;
 
-        CurrState = PCState.Waiting;
+        DecisionState = DecisionState.Waiting;
 
         dm = DuelManager.Instance;
 
@@ -226,7 +231,7 @@ public class Hero : Actor
             int flatMS = 0;
             
 
-            if (CurrState == PCState.Acting)
+            if (DecisionState == DecisionState.Acting)
             {
                 foreach (Buff b in ghost.Buffs)
                 {
@@ -308,8 +313,6 @@ public class Hero : Actor
 
         heroVFX.Initialize(this);
         charAnimator.Initialize(this);
-
-        this.GetComponentInChildren<TokenCircle>().Initialize(TeamID);
 
         declaredTurn = new List<SimpleAction>();
     }
@@ -396,31 +399,6 @@ public class Hero : Actor
         Back
     }
 
-    public Vector2Int GetDirection(Direction d)
-    {
-        if ((this.transform.eulerAngles.y + 360) % 360 == 180)
-        {
-            switch (d)
-            {
-                case (Direction.Forward): return new Vector2Int(0, -1);
-                case (Direction.Back): return new Vector2Int(0, 1);
-                case (Direction.Left): return new Vector2Int(-1, 0);
-                case (Direction.Right): return new Vector2Int(1, 0);
-            }
-        }
-        if ((this.transform.eulerAngles.y + 360) % 360 == 0)
-        {
-            switch (d)
-            {
-                case (Direction.Forward): return new Vector2Int(0, 1);
-                case (Direction.Back): return new Vector2Int(0, -1);
-                case (Direction.Left): return new Vector2Int(1, 0);
-                case (Direction.Right): return new Vector2Int(-1, 0);
-            }
-        }
-        return new Vector2Int(0, 0);
-    }
-
     /*EVENTS*/
 
     //Gameplay
@@ -457,14 +435,14 @@ public class Hero : Actor
     public void EndDeclaration(List<SimpleAction> l)
     {
         OnDeclareTurn?.Invoke(l);
-        CurrState = PCState.Waiting;
+        DecisionState = DecisionState.Waiting;
     }
     public void EndReactionDeclaration()
     {
         // Reaction selection spends resources on the ghost so the player can
         // preview and undo choices. Commit that preview when the declaration
         // is locked; otherwise only Action Count is copied by OnBeginResolve
-        // and Focus (as well as stale-reaction stamina) is never consumed.
+        // and reaction Focus or stamina is never consumed.
         ActionCount = ghost.ActionCount;
         STM = ghost.STM;
         BlockFocus = ghost.CurrentState.BlockFocus;
@@ -472,7 +450,7 @@ public class Hero : Actor
         ParryFocus = ghost.CurrentState.ParryFocus;
 
         OnDeclareReaction?.Invoke(null);
-        CurrState = PCState.Waiting;
+        DecisionState = DecisionState.Waiting;
         ghost.SetGhostActive(false);
     }
     public override void StartRound(int roundNum)
@@ -513,8 +491,6 @@ public class Hero : Actor
         {
             HP += finalHeal;
         }
-
-        //DamagePopUpManager.Instance.DisplayPopUp("+" + finalHeal, 1f, ObjectTransform.position + Vector3.up * 3f);
     }
 
     public override void RestorePoise(int p)
@@ -545,7 +521,6 @@ public class Hero : Actor
         {
             charAnimator.PlayGetsHit(ObjectTransform, hit.DamageOrigin, getsHitStrength);
         }
-        
         return finalDamage;
     }
     private bool deathEventQueued = false;
@@ -571,8 +546,6 @@ public class Hero : Actor
         float postMit = damage * (1 - DMGnegation);
         return TakeFinalDamage(postMit);;
     }
-
-
     public override int TakePoiseDamage(float postMit)
     {
         Poise -= (int)postMit;
@@ -625,29 +598,29 @@ public class Hero : Actor
     {
         BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         IsDead = true;
+        DecisionState = DecisionState.Dead;
     }
 
     /*ACTIONS*/
-    public PCState CurrState { get; private set; }
+    public override DecisionState DecisionState { get; protected set; }
     private List<IHitBit> toReact;
     private List<SimpleAction> toReactTurn;
-    private List<SimpleAction> declaredTurn;
-    public IReadOnlyList<SimpleAction> DeclaredTurn => declaredTurn;
-    private List<Reaction> declaredReactions;
-    public IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
+    private List<SimpleAction> declaredTurn = new List<SimpleAction>();
+    public override IReadOnlyList<SimpleAction> DeclaredActions => declaredTurn;
+    private List<Reaction> declaredReactions = new List<Reaction>();
+    public override IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     public override void PromptTurn()
     {
         OnTurnPrompt?.Invoke();
-        CurrState = PCState.Acting;
+        DecisionState = DecisionState.Acting;
         declaredTurn = new List<SimpleAction>();
-        
     }
     public void DeclareAction(SimpleAction action)
     {
-        if (CurrState == PCState.Acting)
+        if (DecisionState == DecisionState.Acting)
         {
-            int i = DeclaredTurn.Count - 1;
-            if (i >= 0 && DeclaredTurn.ElementAt(DeclaredTurn.Count - 1) is EndsTurn)
+            int i = DeclaredActions.Count - 1;
+            if (i >= 0 && DeclaredActions.ElementAt(DeclaredActions.Count - 1) is EndsTurn)
             {
                 Debug.Log("Previous Action forces Turn End");
                 return;
@@ -666,7 +639,6 @@ public class Hero : Actor
             }
         }
     }
-
     protected override void OnBuffApplied(Buff b) => BroadcastBuffIfHost(b, isApply: true);
     protected override void OnBuffRemoved(Buff b) => BroadcastBuffIfHost(b, isApply: false);
 
@@ -741,8 +713,6 @@ public class Hero : Actor
         }
         return null;
     }
-
-
     public SimpleAction GetCharacterSkillAction(int ID)
     {
         return CharacterSkill.GetSkillAction(ID, this);
@@ -766,15 +736,73 @@ public class Hero : Actor
             case 3: ret = new JumpMoveAction(this); break;
             case 4: ret = new JumpSprintAction(this); break;
             case 5: ret = new SaveAction(this); break;
+            case 6: ret = new BagAction(this); break;
             default: ret = new SaveAction(this); break;
         }
         return ret;
     }
 
-    public override IEnumerable<SimpleAction> GetAvailableActions()
+    public override IEnumerable<SimpleAction> GetAvailableActions(ActionPlanningContext context)
     {
         List<SimpleAction> actions = new List<SimpleAction>();
+
+        if (!canAct || Exhausted ||
+            (context.Actor != null && !ReferenceEquals(context.Actor, this)))
+        {
+            return actions;
+        }
+
+        if (canMove)
+        {
+            for (int actionID = 0; actionID <= 4; actionID++)
+            {
+                actions.Add(GetBasicAction(actionID));
+            }
+        }
+        actions.Add(GetBasicAction(5));
+
+        foreach (IWeapon weapon in Hands.Where(weapon => weapon != null).Distinct())
+        {
+            actions.Add(weapon.GetAction(0));
+            for (int skillIndex = 1; skillIndex <= weapon.SkillObjs.Count; skillIndex++)
+            {
+                actions.Add(weapon.GetAction(skillIndex));
+            }
+        }
+
+        if (CharacterSkill != null)
+        {
+            for (int skillIndex = 0; skillIndex < CharacterSkill.NumberOfActions; skillIndex++)
+            {
+                actions.Add(CharacterSkill.GetSkillAction(skillIndex, this));
+            }
+        }
+
         return actions;
+    }
+
+    public override IEnumerable<Reaction> GetAvailableReactions(ReactionPlanningContext context)
+    {
+        List<Reaction> reactions = new List<Reaction>();
+
+        if (!canReact || IsDead || Exhausted ||
+            (context.Actor != null && !ReferenceEquals(context.Actor, this)))
+        {
+            return reactions;
+        }
+
+        reactions.Add(new DodgeReaction(this));
+        foreach (IWeapon weapon in Hands.Where(weapon => weapon != null).Distinct())
+        {
+            reactions.Add(weapon.GetReaction(0));
+            reactions.Add(weapon.GetReaction(2));
+            for (int skillIndex = 0; skillIndex < weapon.ReactionSkillObjs.Count; skillIndex++)
+            {
+                reactions.Add(weapon.GetReaction(skillIndex + 3));
+            }
+        }
+
+        return reactions;
     }
     public void SendTurnToDM()
     {
@@ -809,7 +837,7 @@ public class Hero : Actor
         declaredReactions = new List<Reaction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
-        CurrState = PCState.Reacting;
+        DecisionState = DecisionState.Reacting;
     }
 
     public void DeclareReaction(IHitBit currHB, Reaction reaction, out Reaction declared)
@@ -826,7 +854,125 @@ public class Hero : Actor
             declaredReactions.Add(declared);
         }
     }
-    
+
+    //==================================================
+    // Bag/Inventory
+    //==================================================
+    public void InitializeInventory(List<IWeapon> weapons)
+    {
+        Inventory = new IWeapon[BagSize + HandSize];
+        for (int i = 0; i < Mathf.Min(HandSize + BagSize, weapons.Count); i++)
+        {
+            Inventory[i] = weapons[i];
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            IWeapon w = Inventory[i];
+            w.EquipTo(this, i == 0 ? LeftHandTransform : RightHandTransform, i);
+        }
+
+        _hands = new List<IWeapon>
+        {
+            Inventory[0],
+            Inventory[1]
+        };
+
+        _bag = new List<IWeapon>();
+        for (int i = HandSize; i < HandSize + BagSize; i++)
+        {
+            _bag.Add(Inventory[i]);
+        }
+    }
+
+
+    public void UnequipWeapon(IWeapon weapon)
+    {
+        if (Bag.Count >= BagSize) return;
+        if (!Hands.Contains(weapon)) return;
+
+        _hands.Remove(weapon);
+        _bag.Add(weapon);
+        weapon.Unequip();
+    }
+
+    public bool IsLegalBagRearrangement(List<IWeapon> newInHand, List<IWeapon> newInBag)
+    {
+        if (newInHand == null || newInBag == null || _hands == null || _bag == null ||
+            newInHand.Count > HandSize || newInBag.Count > BagSize)
+        {
+            return false;
+        }
+
+        List<IWeapon> currentWeapons = new List<IWeapon>(_hands);
+        currentWeapons.AddRange(_bag);
+
+        List<IWeapon> rearrangedWeapons = new List<IWeapon>(newInHand);
+        rearrangedWeapons.AddRange(newInBag);
+
+        if (currentWeapons.Count != rearrangedWeapons.Count)
+        {
+            return false;
+        }
+
+        bool[] matchedCurrentWeapons = new bool[currentWeapons.Count];
+        foreach (IWeapon weapon in rearrangedWeapons)
+        {
+            int matchIndex = -1;
+
+            for (int i = 0; i < currentWeapons.Count; i++)
+            {
+                if (!matchedCurrentWeapons[i] && ReferenceEquals(currentWeapons[i], weapon))
+                {
+                    matchIndex = i;
+                    break;
+                }
+            }
+
+            if (matchIndex < 0)
+            {
+                return false;
+            }
+
+            matchedCurrentWeapons[matchIndex] = true;
+        }
+
+        return true;
+    }
+
+    public void RearrangeBag(List<IWeapon> newInHand, List<IWeapon> newInBag)
+    {
+        if (!IsLegalBagRearrangement(newInHand, newInBag))
+        {
+            return;
+        }
+
+        List<IWeapon> unequippedWeapons = new List<IWeapon>();
+        foreach (IWeapon weapon in _hands)
+        {
+            if (weapon == null ||
+                newInHand.Exists(newWeapon => ReferenceEquals(newWeapon, weapon)) ||
+                unequippedWeapons.Exists(oldWeapon => ReferenceEquals(oldWeapon, weapon)))
+            {
+                continue;
+            }
+
+            weapon.Unequip();
+            unequippedWeapons.Add(weapon);
+        }
+
+        _hands = new List<IWeapon>(newInHand);
+        _bag = new List<IWeapon>(newInBag);
+
+        for (int i = 0; i < _hands.Count; i++)
+        {
+            IWeapon weapon = _hands[i];
+            if (weapon != null)
+            {
+                weapon.EquipTo(this, i == 0 ? LeftHandTransform : RightHandTransform, i);
+            }
+        }
+    }
+
     private Coroutine airborneCo;
     public override void Airborne()
     {
@@ -904,27 +1050,6 @@ public class Hero : Actor
         yield return new WaitForSeconds(0.5f);
         airborneCo = null;
     }
-
-    public void InitializeInventory(List<IWeapon> weapons)
-    {
-        Inventory = new IWeapon[BagSize];
-        for (int i = 0; i < Mathf.Min(BagSize, weapons.Count); i++)
-        {
-            Inventory[i] = weapons[i];
-        }
-        for (int i = 0; i < 2; i++)
-        {
-            IWeapon w = Inventory[i];
-            w.EquipTo(this, i == 0 ? LeftHandTransform : RightHandTransform, i);
-        }
-
-        _hands = new List<IWeapon>
-        {
-            Inventory[0],
-            Inventory[1]
-        };
-    }
-
 
     public override void ChangeActionCount(int a)
     {
@@ -1141,16 +1266,6 @@ public class Hero : Actor
                 DuelManager.Instance.RemoveCharacterFromPlay(hero);
                 hero.OnDeath.Invoke();
                 hero.ObjectTransform.gameObject.SetActive(false);
-                // hero.RemoveAllBuffs();
-                // yield return new WaitForSeconds(0.5f);
-                // hero.VFXController.Dissolve(2f);
-                // yield return new WaitForSeconds(1f);
-                // hero.CharAnimator.PlayDeath();                
-                // yield return new WaitForSeconds(2f);
-                // hero.Die();
-                // DuelManager.Instance.RemoveCharacterFromPlay(hero);
-                // hero.OnDeath.Invoke();
-                // hero.ObjectTransform.gameObject.SetActive(false);
             }
         }
     }
@@ -1170,17 +1285,9 @@ public class Hero : Actor
 
         return null;
     }
-
 }
 
 
-
-public enum PCState
-{
-    Waiting,
-    Acting,
-    Reacting
-}
 
 public enum FocusType
 {

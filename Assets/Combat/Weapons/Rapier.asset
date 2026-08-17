@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Rapier
   m_EditorClassIdentifier: 
   WeaponName: Rapier
+  sprite: {fileID: 21300000, guid: 014a90a02dc345d44b31886a3ad0ef35, type: 3}
   id: 4
   BD: 4
   weaponType: 0

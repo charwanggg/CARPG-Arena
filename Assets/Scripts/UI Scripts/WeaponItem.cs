@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class WeaponItem : MonoBehaviour,
@@ -7,14 +8,24 @@ public class WeaponItem : MonoBehaviour,
     IDragHandler,
     IEndDragHandler
 {
+    [SerializeField] private Image icon;
     private RectTransform rectTransform;
     private Canvas rootCanvas;
     private CanvasGroup canvasGroup;
     private ItemSlot startingSlot;
     private bool wasDropped;
+    private bool isDragging;
+
+    public IWeapon Weapon;
 
     public ItemSlot CurrentSlot { get; private set; }
     public ItemSlot StartingSlot => startingSlot;
+
+    public void Initialize(IWeapon representing)
+    {
+        Weapon = representing;
+        icon.sprite = Weapon.WeaponInfo.sprite;
+    }
 
     private void Awake()
     {
@@ -31,6 +42,13 @@ public class WeaponItem : MonoBehaviour,
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (CurrentSlot == null || CurrentSlot.IsLocked)
+        {
+            isDragging = false;
+            return;
+        }
+
+        isDragging = true;
         startingSlot = CurrentSlot;
         wasDropped = false;
         canvasGroup.blocksRaycasts = false;
@@ -49,12 +67,17 @@ public class WeaponItem : MonoBehaviour,
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (!isDragging) return;
+
         float scaleFactor = rootCanvas != null ? rootCanvas.scaleFactor : 1f;
         rectTransform.anchoredPosition += eventData.delta / scaleFactor;
     }
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        if (!isDragging) return;
+
+        isDragging = false;
         canvasGroup.blocksRaycasts = true;
 
         if (!wasDropped && startingSlot != null)

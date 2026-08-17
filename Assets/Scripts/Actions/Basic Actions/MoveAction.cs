@@ -62,10 +62,6 @@ public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
     public override SimpleAction Copy()
     {
         MoveAction copy = new MoveAction((Hero) ActionUser);
-        // foreach (IActionBit b in Bits)
-        // {
-        //     copy.PathTo(((MoveBit)b).destination);
-        // }
         return copy;
     }
 

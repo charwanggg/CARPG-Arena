@@ -33,18 +33,11 @@ public class Ghost : MonoBehaviour
         }
     }
 
-    public int FollowUpAttackStacks
-    {
-        get => CurrentState.FollowUpAttackStacks;
-        private set
-        {
-            CurrentState.FollowUpAttackStacks = value;
-        }
-    }
     public List<Buff> Buffs => CurrentState.Buffs; 
     private Stack<GhostState> stateStack;
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int, int> OnActionCountChanged;
+    public event System.Action OnWeaponsInHandChanged;
     private Actor character;
     void Start()
     {
@@ -75,10 +68,10 @@ public class Ghost : MonoBehaviour
             ActionCount = c.ActionCount,
             BoardPosition = c.BoardPosition,
             Buffs = c.Buffs.ToList<Buff>(),
+            Hands = c.Hands.ToList<IWeapon>(),
             BlockFocus = c.BlockFocus,
             ParryFocus = c.ParryFocus,
             DodgeFocus = c.DodgeFocus,
-            FollowUpAttackStacks = 0,
         };
         character = c;
         ghostObj.SetActor(character);
@@ -101,11 +94,6 @@ public class Ghost : MonoBehaviour
             currMove = null;
             canvas.SetActive(false);
         }
-    }
-
-    public void AddFollowUpAttackStack()
-    {
-        FollowUpAttackStacks += 1;
     }
     public List<GhostState> GetGhostStates()
     {
@@ -214,26 +202,6 @@ public class Ghost : MonoBehaviour
 
         if (actualFocusCost > currFocusOfType)
         {
-            Reaction newReaction = null;
-            Hero h = (Hero) r.Reactor;
-            if (r is BlockReaction br)
-            {
-                newReaction = new StaleBlockReaction(h, br.Weapon);
-            }
-            else if (r is ParryReaction pr)
-            {
-                newReaction = new StaleParryReaction(h, pr.Weapon);
-            }
-            else if (r is DodgeReaction dr)
-            {
-                newReaction = new StaleDodgeReaction(h);
-            }
-
-            if (newReaction != null)
-            {
-                Debug.Log("STALE");
-                return TryPerformReaction(newReaction, currReacting, bits, actions);
-            }
             return null;
         }
 
@@ -267,6 +235,11 @@ public class Ghost : MonoBehaviour
         b.OnApplyGhost(this);
     }
 
+    public void RearrangeBag(List<IWeapon> newInHand)
+    {
+        CurrentState.Hands = newInHand.ToList();
+        OnWeaponsInHandChanged.Invoke();
+    }
     public void RemoveBuff(Buff b)
     {
         Buffs.Remove(b);
@@ -294,6 +267,7 @@ public class Ghost : MonoBehaviour
         //Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
         STM = CurrentState.STM;
         ActionCount = CurrentState.ActionCount;
+        OnWeaponsInHandChanged.Invoke();
         // Debug.Log(CurrentState.BoardPosition + " " + character.BoardPosition);
         // Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
         MoveTo(CurrentState.BoardPosition);
@@ -319,6 +293,7 @@ public class Ghost : MonoBehaviour
             ActionCount = original.ActionCount,
             BoardPosition = original.BoardPosition,
             Buffs = original.Buffs.ToList<Buff>(),
+            Hands = original.Hands.ToList<IWeapon>(),
             BlockFocus = original.BlockFocus,
             DodgeFocus = original.DodgeFocus,
             ParryFocus = original.ParryFocus,
@@ -334,9 +309,10 @@ public struct GhostState
     public int STM;
     public Vector2Int BoardPosition;
     public List<Buff> Buffs; 
+    public List<IWeapon> Hands;
     public int BlockFocus;
     public int ParryFocus;
     public int DodgeFocus;
-    public int FollowUpAttackStacks;
+    
 }
 

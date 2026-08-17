@@ -12,13 +12,16 @@ public class WeaponCanvas : MonoBehaviour
     [Header("Prefabs")]
     [SerializeField] WeaponButtonsMenu weaponButtonMenuPrefab;
     private Dictionary<IWeapon, WeaponButtonsMenu> weaponsInBag;
-
-    public void InitializeWeaponSelector(Hero character, PlayerController pc)
+    private PlayerController pc;
+    public void InitializeWeaponSelector(Hero character, PlayerController p)
     {
         AssignedCharacter = character;
         weaponsInBag = new Dictionary<IWeapon, WeaponButtonsMenu>();
+        pc = p;
         InstantiateWeaponCards(pc);
         UpdateWeaponSelector(pc);
+
+        character.ghost.OnWeaponsInHandChanged +=() => UpdateWeaponSelectorGhost();
     }
 
     public void InstantiateWeaponCards(PlayerController pc)
@@ -39,6 +42,25 @@ public class WeaponCanvas : MonoBehaviour
     {
         int i = 0;
         foreach (IWeapon weapon in AssignedCharacter.Hands)
+        {
+            weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
+            i++;
+        }
+    }
+
+    public void UpdateWeaponSelectorGhost()
+    {
+        int i = 0;
+        Debug.Log("Update");
+        foreach (IWeapon weapon in weaponsInBag.Keys)
+        {
+            if (!AssignedCharacter.ghost.CurrentState.Hands.Contains(weapon))
+            {
+                weaponsInBag[weapon].transform.SetParent(weaponsInBagLayout);
+            }   
+        }
+
+        foreach (IWeapon weapon in AssignedCharacter.ghost.CurrentState.Hands)
         {
             weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
             i++;

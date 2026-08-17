@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Pike
   m_EditorClassIdentifier: 
   WeaponName: Pike
+  sprite: {fileID: 21300000, guid: def9e35734ad72f44adea442536f274f, type: 3}
   id: 1
   BD: 6
   weaponType: 0
@@ -20,7 +21,7 @@ MonoBehaviour:
   baActionCount: 2
   scalingFactor: 1
   blockNeg: 0.7
-  parryNeg: 0.35
+  parryRed: 0
   Range: 1
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
   WeaponAttributes: 03000000

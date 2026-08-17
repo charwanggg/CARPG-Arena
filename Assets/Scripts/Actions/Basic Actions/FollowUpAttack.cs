@@ -75,9 +75,9 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
     {
         return null;
     }    
-public void InstantResolve()
+    public void InstantResolve()
     {
-        ActionUser.ghost.AddFollowUpAttackStack();
+        // ActionUser.ghost.AddFollowUpAttackStack();
     }
     public void Undo()
     {

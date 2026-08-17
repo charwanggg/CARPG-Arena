@@ -41,7 +41,22 @@ public class CameraWrapper : MonoBehaviour
     private Vector3 targetPos;
     private Vector3 targetDir;
     private Vector3 panVelocity;
-    private CameraState currentState;
+    private CameraState currentState
+    {
+        get => _currentState;
+        set
+        {
+            if (_currentState == CameraState.FreeControl && value != CameraState.FreeControl)
+            {
+                lastStateZoom = zoomDist;
+            }
+            _currentState = value;
+            
+        }
+    }
+    private float lastStateZoom;
+    
+    private CameraState _currentState;
     private PlayerController pc;
     public void Initialize(PlayerController p)
     {
@@ -62,17 +77,10 @@ public class CameraWrapper : MonoBehaviour
             active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(c.BoardPosition)));
         };
 
-        DuelManager.Instance.OnReactionIntro += (heroesToReact, duration) =>
+        DuelManager.Instance.OnSpecialCameraEvent += (sce) =>
         {
-            if (!this.gameObject.activeSelf) return;    
-            currentState = CameraState.Resolving;
-            HashSet<Vector3> locations = new HashSet<Vector3>();
-            foreach (Actor reactor in heroesToReact)
-            {
-                locations.Add(BattleField.Instance.BoardToWorldSpace(reactor.BoardPosition));
-            }
-
-            FocusCameraPan(locations, 0.5f);
+            if (!this.gameObject.activeSelf) return;
+            HandleSpecialCameraEvent(sce);
         };
             
         seedX = Random.Range(0f, 1000f);
@@ -85,35 +93,9 @@ public class CameraWrapper : MonoBehaviour
         currentState = CameraState.FreeControl;
     }
 
-    public void SetRange(float r)
-    {
-        range = Mathf.Clamp(r, 0, 5);
-    }
-
     // Update is called once per frame
     void Update()
     {
-        if (isDrifting)
-        {
-            float t = Time.time * driftSpeed;
-
-            float offsetX = (Mathf.PerlinNoise(seedX, t) - 0.5f) * 2f;
-            float offsetY = (Mathf.PerlinNoise(seedY, t) - 0.5f) * 2f;
-
-            Vector3 driftOffset = new Vector3(
-                offsetX * driftAmplitude,
-                offsetY * driftAmplitude,
-                0f
-            );
-
-            CameraTransform.localPosition = driftOffset;
-        }
-
-        if (Input.GetKeyDown(KeyCode.M) && mainCamera.gameObject.activeSelf)
-        {
-            List<Vector3> vs = new List<Vector3>() { BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition)};
-            Debug.Log(AreAllPointsInView(vs));
-        }
         if (currentState == CameraState.FreeControl)
         {
             UpdateCameraPosition();
@@ -123,7 +105,6 @@ public class CameraWrapper : MonoBehaviour
 
     public void UpdateCameraPosition()
     {
-        ApplyRubberBand();
         this.transform.position = targetPos + targetDir * -zoomDist;
     }
     private IEnumerator CameraPointCoroutine(Vector3 position)
@@ -132,40 +113,6 @@ public class CameraWrapper : MonoBehaviour
         Vector3 to = new Vector3(position.x, 0, position.z) + targetDir * -zoomDist;
         yield return StartCoroutine(LerpTransform(this.transform, to, Quaternion.LookRotation(targetDir), 0.5f));
         currentState = CameraState.FreeControl;
-    }
-
-    private void ApplyRubberBand()
-    {
-        float minX = BattleField.Instance.xBounds.x;
-        float maxX = BattleField.Instance.xBounds.y;
-        float minZ = BattleField.Instance.zBounds.x;
-        float maxZ = BattleField.Instance.zBounds.y;
-        Vector3 correction = Vector3.zero;
-        targetPos = new Vector3(
-            Mathf.Clamp(targetPos.x, minX, maxX),
-            targetPos.y,
-            Mathf.Clamp(targetPos.z, minZ, maxZ)
-        );
-
-        // if (targetPos.x < minX)
-        //     correction.x = minX - targetPos.x;
-
-        // else if (targetPos.x > maxX)
-        //     correction.x = maxX - targetPos.x;
-
-        // if (targetPos.z < minZ)
-        //     correction.z = minZ - targetPos.z;
-
-        // else if (targetPos.z > maxZ)
-        //     correction.z = maxZ - targetPos.z;
-
-        // // Spring force
-        // panVelocity += correction * rubberStrength * Time.deltaTime;
-
-        // // Damping
-        // panVelocity *= Mathf.Exp(-rubberDamping * Time.deltaTime);
-
-        // targetPos += panVelocity * Time.deltaTime;
     }
     public void HandleMouseDown(Vector2 pos)
     {
@@ -197,46 +144,12 @@ public class CameraWrapper : MonoBehaviour
     }
 
 
-    private IEnumerator PointAndZoomCoroutine(Vector3 position, float zoom, float transitionTime = 0.35f)
+    private void HandleSpecialCameraEvent(SpecialCameraEvent sce)
     {
-        zoomDist = Mathf.Clamp(zoom, minZoomDistance, maxZoomDistance);
-        targetPos = position;
-
-        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
-        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
-
-        yield return StartCoroutine(LerpTransform(this.transform, cameraPos, cameraRot, transitionTime));
-        currentState = CameraState.FreeControl;
-    }
-    
-    
-    private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
-    {
-        Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
-
-        foreach (Vector3 point in points)
-        {
-            if (!IsSphereInFrustum(planes, point, radius))
-                return false;
-        }
-
-        return true;
+        currentState = CameraState.Resolving;
+        FocusCameraPanAndZoomOut(sce.LocationsToFocus, sce.timeBeforeZoomOut);
     }
 
-    private static bool IsSphereInFrustum(Plane[] planes, Vector3 center, float radius)
-    {
-        foreach (Plane plane in planes)
-        {
-            // Distance from sphere center to plane
-            float distance = plane.GetDistanceToPoint(center);
-
-            // If sphere is completely outside this plane
-            if (distance < radius)
-                return false;
-        }
-
-        return true;
-    }
 
     public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
     {
@@ -276,6 +189,90 @@ public class CameraWrapper : MonoBehaviour
 
         StartCoroutine(FocusCameraCoroutine(cameraPos, cameraRot, timeBeforeRelease));
     }
+
+    public void FocusCameraPanAndZoomOut(List<Vector3> locations, float timeBeforeRelease = 1f)
+    {
+        if (locations == null || locations.Count == 0) return;
+
+        float previousZoomDist = zoomDist;
+        Vector3 centroid = Vector3.zero;
+        foreach (var p in locations)
+        {
+            centroid += p;
+        }
+        centroid /= locations.Count;
+
+        float maxDistToCenter = 0f;
+        foreach (var p in locations)
+        {
+            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+        }
+
+        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+
+        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
+        float halfheight = height / 2f;
+        float shortheight = halfheight - 250f;
+
+        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
+        float h = halfheight / Mathf.Sin(verticalHalfFov);
+        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
+
+        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
+        float halfFov = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
+
+        zoomDist = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
+        targetPos = centroid;
+
+        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
+        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
+
+        //currentState = CameraState.Focusing;
+        StartCoroutine(FocusCameraPanAndZoomOutCoroutine(
+            cameraPos,
+            cameraRot,
+            timeBeforeRelease));
+    }
+
+    private IEnumerator FocusCameraPanAndZoomOutCoroutine(
+        Vector3 focusPosition,
+        Quaternion focusRotation,
+        float timeBeforeRelease)
+    {
+        yield return StartCoroutine(LerpTransform(
+            transform,
+            focusPosition,
+            focusRotation,
+            transitionDur));
+
+        if (timeBeforeRelease > 0f)
+        {
+            yield return new WaitForSeconds(timeBeforeRelease);
+            RestoreLastFreeControl();
+        }
+    }
+
+    public void RestoreLastFreeControl()
+    {
+        StartCoroutine(RestoreFreeControlCor());
+    }
+
+    private IEnumerator RestoreFreeControlCor()
+    {
+        zoomDist = Mathf.Clamp(lastStateZoom, minZoomDistance, maxZoomDistance);
+        Vector3 zoomedOutPosition = targetPos + targetDir * -zoomDist;
+
+        yield return StartCoroutine(LerpTransform(
+            transform,
+            zoomedOutPosition,
+            Quaternion.LookRotation(targetDir),
+            transitionDur));
+
+        currentState = CameraState.FreeControl;
+    }
+
+
+
 
     public void FocusCameraCinematic(HashSet<Vector3> locations, float releaseTimeAfterFocus = -1f)
     {
@@ -401,6 +398,20 @@ public class CameraWrapper : MonoBehaviour
         currentState = CameraState.Focusing;
         active = StartCoroutine(PointAndZoomCoroutine(focus, radius * ratio));
     }
+    private IEnumerator PointAndZoomCoroutine(Vector3 position, float zoom, float transitionTime = 0.35f)
+    {
+        zoomDist = Mathf.Clamp(zoom, minZoomDistance, maxZoomDistance);
+        targetPos = position;
+
+        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
+        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
+
+        yield return StartCoroutine(LerpTransform(this.transform, cameraPos, cameraRot, transitionTime));
+        currentState = CameraState.FreeControl;
+    }
+    
+
+
     float lastCameraChangeTime;
     private HashSet<Vector3> lastCriticalLocations = new HashSet<Vector3>();
     void HandleCameraWork(IResolvable r)
@@ -442,7 +453,6 @@ public class CameraWrapper : MonoBehaviour
         // }
         
     }
-
     public static HashSet<Vector3> GetCriticalLocations(SimpleAction action, bool includeActorCurrent = true)
     {
         HashSet<Vector3> locations = new HashSet<Vector3>();
@@ -512,6 +522,33 @@ public class CameraWrapper : MonoBehaviour
         moved.rotation = targetRot;
         active = null;
     }
+
+    // private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)
+    // {
+    //     Plane[] planes = GeometryUtility.CalculateFrustumPlanes(mainCamera);
+
+    //     foreach (Vector3 point in points)
+    //     {
+    //         if (!IsSphereInFrustum(planes, point, radius))
+    //             return false;
+    //     }
+
+    //     return true;
+    // }    
+    // private static bool IsSphereInFrustum(Plane[] planes, Vector3 center, float radius)
+    // {
+    //     foreach (Plane plane in planes)
+    //     {
+    //         // Distance from sphere center to plane
+    //         float distance = plane.GetDistanceToPoint(center);
+
+    //         // If sphere is completely outside this plane
+    //         if (distance < radius)
+    //             return false;
+    //     }
+
+    //     return true;
+    // }
 
 }
 

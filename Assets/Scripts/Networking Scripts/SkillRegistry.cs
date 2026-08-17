@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,19 +12,20 @@ public class SkillRegistry : ScriptableObject
     [SerializeField] private List<GameObject> meleeSkills = new List<GameObject>();
     [SerializeField] private List<GameObject> rangedSkills = new List<GameObject>();
     [SerializeField] private List<GameObject> magicSkills = new List<GameObject>();
+    [SerializeField] private List<GameObject> magicSpells = new List<GameObject>();
 
     public IReadOnlyList<GameObject> Melee => meleeSkills;
     public IReadOnlyList<GameObject> Ranged => rangedSkills;
     public IReadOnlyList<GameObject> Magic => magicSkills;
 
-    public List<GameObject> GetForWeaponType(WeaponType type)
+    public IReadOnlyList<GameObject> GetForWeaponType(WeaponType type)
     {
         switch (type)
         {
             case WeaponType.Melee: return meleeSkills;
             case WeaponType.Ranged: return rangedSkills;
             case WeaponType.Magic: return magicSkills;
-            default: return new List<GameObject>();
+            default: return Array.Empty<GameObject>();
         }
     }
 

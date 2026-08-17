@@ -49,7 +49,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: ac6b825e8ac4feb4f9e06c9c826b58fd, type: 2}
   HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: df113a35132571e41adec345b84c9342, type: 2}
-  weaponTrail: {fileID: 0}
+  primaryRenderer: {fileID: 119934082082742938}
   objectTransform: {fileID: 1375475836822500162}
   ForceSkillList: []
 --- !u!1 &4522923483382278216
@@ -221,6 +221,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Handle: {fileID: 5653778724439261586}
   target: {fileID: 0}
+  FlipForDiffHands: 0
+  perSideEulerRot: {x: 0, y: 0, z: 0}
 --- !u!1001 &7874694745670008068
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -322,6 +324,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 68f5df63de593bd4e8dc696d28946b9c, type: 3}
+--- !u!23 &119934082082742938 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7846007565946888094, guid: 68f5df63de593bd4e8dc696d28946b9c, type: 3}
+  m_PrefabInstance: {fileID: 7874694745670008068}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7692764282126523119 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 68f5df63de593bd4e8dc696d28946b9c, type: 3}

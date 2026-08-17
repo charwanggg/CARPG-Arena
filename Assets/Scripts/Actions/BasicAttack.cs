@@ -119,9 +119,9 @@ public class MeleeBasicInput : SingleTargetInput
     }
     public override void OnAltUp(Vector2 pos)
     {
-        if (hero.DeclaredTurn.Count > 0)
+        if (hero.DeclaredActions.Count > 0)
         {
-            SimpleAction lastDeclared = hero.DeclaredTurn[hero.DeclaredTurn.Count - 1];
+            SimpleAction lastDeclared = hero.DeclaredActions[hero.DeclaredActions.Count - 1];
             Debug.Log("Last declared: " + lastDeclared);
             if (lastDeclared is WeaponAction wa && wa.Weapon == ba.Weapon)
             {

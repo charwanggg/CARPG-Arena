@@ -17,7 +17,7 @@ Currently synchronized state includes resources, board position, basic buff iden
 Recent networking-test changes also:
 
 - cache an early skill-loadout message until the guest arena is ready, avoiding the scene-load subscription race;
-- assign stable fallback skill IDs when no `SkillRegistry` is wired;
+- centralize skill pools and stable network IDs in the shared `SkillRegistry` asset;
 - enable input only for the active hero when that hero belongs to the local team, and disable offline character-switch shortcuts during a network match;
 - validate each submitted turn and reaction against the connection's assigned team;
 - keep Relay's in-process host on team 0 while assigning the first remote connection to team 1.

@@ -9909,15 +9909,15 @@ MonoBehaviour:
   heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
   playerControllers:
   - {fileID: 0}
-  TempWeaponList:
-  - {fileID: 3418786494627435996}
-  - {fileID: 12749837}
-  - {fileID: 1131792397}
-  - {fileID: 1046191470}
-  - {fileID: 7327410503868882470}
-  - {fileID: 2037097813}
-  - {fileID: 1727050383}
-  - {fileID: 1989809914}
+  WeaponPrefabs:
+  - {fileID: 7248608559182451358, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
+  - {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
+  - {fileID: 7583522955118516391, guid: 3ad0409a777908c42a23f68f8c49b6d4, type: 3}
+  - {fileID: 8164784465872983336, guid: 996aee4ad66f88e4fafb74e223c7bbc0, type: 3}
+  - {fileID: 3003155616301657233, guid: 72d660cc4063acf4596f36530d7b7cde, type: 3}
+  - {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
+  - {fileID: 190597761974277174, guid: 908db1dd8e4ea3c48a92625ad58422a4, type: 3}
+  ForceWeaponList: []
   teamCount: 2
   HuskDatas:
   - {fileID: 11400000, guid: 3688bfc459d13d344b3a3e751a795354, type: 2}
@@ -36226,7 +36226,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 342c2896a9f468545834095ecb93fdc6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  registry: {fileID: 0}
+  registry: {fileID: 11400000, guid: c3811768b95da5e4b9430daf369b0dea, type: 2}
   Melee_SkillGameObjects:
   - {fileID: 6203686778493575882, guid: 81b2ff6a8317e344abc4a731b4032683, type: 3}
   - {fileID: 3299708058111119624, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
@@ -73649,7 +73649,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1886743962
 Transform:
   m_ObjectHideFlags: 0

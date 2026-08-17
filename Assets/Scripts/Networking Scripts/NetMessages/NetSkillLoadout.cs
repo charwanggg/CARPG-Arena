@@ -2,9 +2,8 @@ using Unity.Collections;
 using Unity.Networking.Transport;
 
 // Host-authoritative match-init bundle. Carries:
-//   - weaponOrder: permutation of TempWeaponList after host's Fisher-Yates shuffle.
-//                  weaponOrder[i] = original index of the weapon now at slot i.
-//   - skillIDsPerWeapon: for each post-shuffle weapon slot, the skill registry IDs to apply.
+//   - weaponOrder: combined weapon-catalog index for each inventory slot, in hero order.
+//   - skillIDsPerWeapon: skill registry IDs for the weapon in the matching slot.
 //
 // Sent by host once at match start; guest applies before completing DuelManager match init.
 public class NetSkillLoadout : NetMessage

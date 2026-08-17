@@ -49,7 +49,7 @@ Abstract `Buff` base class. Types: DamageBonus, DamageMultiplier, DamageNegation
 Hexagonal grid of `radius` rings, addressed by axial coordinates `(q, r)` stored as `Vector2Int`. `Space.cs` tracks the occupant (`IBoardEntity`). Six neighbor directions live in `AxialDirections`; `HexRotations` maps each to a facing angle. `Distance()`/`InRange()` use hex distance `max(|dq|, |dr|, |dq+dr|)`; `InStepRange()` uses axial step distance `|dq| + |dr|`. Spatial helpers: `BoardToWorldSpace()`, `WorldToBoardSpace()`, `SpaceAt()`, `WithinBounds()`, `InStepRange()`, `InRange()`.
 
 ### Reaction & Focus Economy
-Three Focus pools: Block Focus (DFS-derived), Dodge Focus (SPD-derived), Parry Focus (RES-derived). Every 5 points in the relevant stat = 1 Focus. Fresh Focus costs 1 per use; stale reactions spend STM instead. Reaction logic lives in `IReaction.cs` and `Assets/Scripts/Actions/Reactions/`.
+Three Focus pools: Block Focus (DFS-derived), Dodge Focus (SPD-derived), Parry Focus (RES-derived). Every 5 points in the relevant stat = 1 Focus. Reactions cost Focus and cannot be used when the relevant pool cannot cover the effective cost. Reaction logic lives in `Reaction.cs` and `Assets/Scripts/Actions/Reactions/`.
 
 ### Networking (`Assets/Scripts/Networking Scripts/`)
 Early-stage. Uses Unity Transport (`Unity.Networking.Transport`). `Server.cs` manages `NativeList<NetworkConnection>` at 20 Hz; `Client.cs` maintains a single connection. Message serialization uses the `NetMessage` interface. Not yet integrated into gameplay — the game runs single-machine.

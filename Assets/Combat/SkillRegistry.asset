@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0386a3dc5eac08d458c10f7c9db86c50, type: 3}
+  m_Name: SkillRegistry
+  m_EditorClassIdentifier: CARPG.Runtime::SkillRegistry
+  meleeSkills:
+  - {fileID: 8684876416697520087, guid: fb239b0915f7e3747ac5430399cb4940, type: 3}
+  - {fileID: 379942187308292020, guid: 45fbe123f88727642bf8e3ba8856b6be, type: 3}
+  - {fileID: 2014313460838546407, guid: 34745774bb8f23e4b987d46f990825cc, type: 3}
+  - {fileID: 5040520962847104876, guid: b8bb748215fc3f44f8ae9ceb0398f2f1, type: 3}
+  - {fileID: 8391543568078105852, guid: 0ecf867e2298b544d8ee90704100192b, type: 3}
+  - {fileID: 6203686778493575882, guid: 81b2ff6a8317e344abc4a731b4032683, type: 3}
+  - {fileID: 8409786942303738771, guid: a49d9e4701baba44488490c0eddc777c, type: 3}
+  - {fileID: 4384775034150413896, guid: 52d083aef8feab248927fbbf3dec1f3e, type: 3}
+  - {fileID: 2468566888776606011, guid: d26f55bcd02a6ba479582d5154c6afc5, type: 3}
+  - {fileID: 7663796880072476553, guid: 4086fc1f59bc869479e9bbfa398fe459, type: 3}
+  - {fileID: 3576846031269988187, guid: 73e17832b05dc4b49a8e3f5c60ffed33, type: 3}
+  - {fileID: 3345904421780821338, guid: 43be706f57fc010428c846b878235a4a, type: 3}
+  - {fileID: 6793339570490647974, guid: 19090ce6d34567d4abca096d046540e8, type: 3}
+  - {fileID: 5588036201233121461, guid: cd233cce4314e6d4fae4f500760e552d, type: 3}
+  - {fileID: 4436771189949220017, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+  - {fileID: 1175718108280130269, guid: 75f5eae121359cb42a300f8421219043, type: 3}
+  - {fileID: 3299708058111119624, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
+  - {fileID: 8318385554344733044, guid: df7422b07d86cd040a8a95b8fedefa06, type: 3}
+  - {fileID: 379942187308292020, guid: 611a57b5b614a7b4d8dc8e42d283b6d0, type: 3}
+  rangedSkills:
+  - {fileID: 6921571376768323569, guid: 8e8df6df7d39cee4b88f497abdf47b2d, type: 3}
+  - {fileID: 3846628281046129988, guid: f159099c6f055ac4cbedd1176b4bc69a, type: 3}
+  - {fileID: 6855939393389514704, guid: 3773be6b593e21b409370e2b1114a013, type: 3}
+  - {fileID: 2355568207117875474, guid: a23eeef9a93e4cb48975bf69948ddfd6, type: 3}
+  - {fileID: 7904858239587993909, guid: 476eed008e73fad49946d7e4eb9e6b1e, type: 3}
+  - {fileID: 3578609945434131660, guid: 22c5f518ffaf8084eb23187d2bb88a41, type: 3}
+  - {fileID: 3913016648267612040, guid: 93f6cb30c73f8924389fb247c18ee1eb, type: 3}
+  - {fileID: 2769111456227482034, guid: 84215434dcd77c94f847f587bd91451c, type: 3}
+  - {fileID: 5804539151835456420, guid: 2ea7526b9008aae458cc09132bfe86d8, type: 3}
+  - {fileID: 7890280547280922064, guid: 739cd47451355654a9321dd8fc5ac2d4, type: 3}
+  - {fileID: 6881108931438318839, guid: 1da06ca15b3269a4d9a98905fa5d7a4d, type: 3}
+  - {fileID: 1411726606923784233, guid: a3845c1f02e10e74b93db2bed507dbfe, type: 3}
+  - {fileID: 57493112004761708, guid: 30d1516a4d9b4b74094917d886d5d118, type: 3}
+  magicSkills:
+  - {fileID: 8719745868657036537, guid: 950dcd34cd0ab0d4c96c60ff55399015, type: 3}
+  - {fileID: 7961202071375252600, guid: d4479e7d1daa1bb44a962d070b024579, type: 3}
+  - {fileID: 4270660168248637687, guid: cbae33b214924e2449fdc331b700c284, type: 3}
+  - {fileID: 6316848646144273901, guid: b79278f7338d4a358909689208dbd94b, type: 3}
+  - {fileID: 7438659443094856101, guid: e7d7a97788bd44f980a9c2327cfcc2ae, type: 3}
+  - {fileID: 4270660168248637687, guid: c8987e38d26fb83459ea8df295db7bdf, type: 3}
+  - {fileID: 423643139526717746, guid: 6aa8b42ec2499074aa3fc80b9ee1d19e, type: 3}
+  - {fileID: 2288297340289147439, guid: 86119a6dfc9244b2974fc5ccb99729b8, type: 3}
+  magicSpells:
+  - {fileID: 4547487462399661692, guid: 7619e99c967ec984484767e7a5df6e9a, type: 3}
+  - {fileID: 2477747687706901874, guid: 0596ea081790a934c866c9dd1a91e5bb, type: 3}

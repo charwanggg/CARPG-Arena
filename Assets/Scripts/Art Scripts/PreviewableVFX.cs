@@ -74,10 +74,6 @@ public abstract class PreviewableVFX : MonoBehaviour
     protected virtual void Update()
     {
 
-        if (Input.GetKeyUp(KeyCode.T))
-        {
-            Play();
-        }
         if (!Application.isPlaying || !isPlaying)
         {
             return;

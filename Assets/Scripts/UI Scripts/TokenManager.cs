@@ -25,13 +25,9 @@ public class TokenManager : MonoBehaviour
     [SerializeField] private GameObject genericToken;
     public GameObject GenericToken => genericToken;
 
-    [SerializeField] private GameObject actionCounterObject;
-    public GameObject ActionCounter => actionCounterObject;
-
     [SerializeField] private GameObject ghost;
     public GameObject Ghost => ghost;
     [SerializeField] private StunParticles stunVFX;
-    public StunParticles StunVFX => stunVFX;
 
     void Awake()
     {

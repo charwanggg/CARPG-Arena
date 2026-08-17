@@ -30,6 +30,7 @@ public class PlayerCanvas : MonoBehaviour
     public SelectableButtonGroup menuButtonGroup;
     [SerializeField] private EndTurnButton endTurnButton;
     [SerializeField] public InputInfo inputInfo;
+    [SerializeField] public BagMenu BagMenu;
 
     [Header("World Space Stuff")]
     [SerializeField] private WorldSpaceHealthBar HealthBar;
@@ -118,6 +119,9 @@ public class PlayerCanvas : MonoBehaviour
         menuButtonGroup.Select(0);
 
         endTurnButton.Initialize(pc);
+
+        //Bag
+        BagMenu.Initialize(AssignedCharacter);
 
         //==================================================
         // Class/Character Skill Stuff
@@ -353,7 +357,7 @@ public class PlayerCanvas : MonoBehaviour
     public void UpdateTurnDeclaration()
     {
         ClearTurnDeclaration();
-        foreach (SimpleAction a in AssignedCharacter.DeclaredTurn)
+        foreach (SimpleAction a in AssignedCharacter.DeclaredActions)
         {
             AddTurnDeclaration(a);
         }

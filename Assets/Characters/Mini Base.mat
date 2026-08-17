@@ -28,6 +28,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _EmissionTex:
+        m_Texture: {fileID: 2800000, guid: 5ae7f1b02698dbd4582e50168e870d1a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Metallic:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -53,14 +57,15 @@ Material:
     - _DissolveAmount: 0
     - _DissolveGlowWidth: 0.03
     - _DissolveScale: 40
-    - _Metal: 1.15
+    - _Metal: 0.3
     - _Metallic: 0
     - _QueueControl: 0
     - _QueueOffset: 0
     - _Smoothness: 0.59
     m_Colors:
-    - _Color: {r: 0.23450124, g: 0.23450124, b: 0.23450124, a: 1}
+    - _Color: {r: 0, g: 0, b: 0, a: 1}
     - _DissolveColor: {r: 3.0452201, g: 0.2835734, b: 0, a: 0}
+    - _Emission: {r: 0.6002468, g: 1.9766747, b: 0.6932149, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &7639834349694182431

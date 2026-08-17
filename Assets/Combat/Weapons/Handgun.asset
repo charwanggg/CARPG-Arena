@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Handgun
   m_EditorClassIdentifier: 
   WeaponName: Handgun
+  sprite: {fileID: 21300000, guid: e80923421354370448467ce19bac917f, type: 3}
   id: 14
   BD: 8
   weaponType: 1
@@ -20,7 +21,7 @@ MonoBehaviour:
   baActionCount: 1
   scalingFactor: 0.5
   blockNeg: 0.2
-  parryNeg: 0.1
+  parryRed: 0
   Range: 6
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
   WeaponAttributes: 0d000000

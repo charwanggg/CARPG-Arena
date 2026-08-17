@@ -438,10 +438,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Handle: {fileID: 1927066662710411083}
   target: {fileID: 0}
-  initialPosRight: {x: 0.382, y: 1.232, z: -0.324}
-  initialRotEulerRight: {x: 0, y: 0, z: -43}
-  initialPosLeft: {x: 0.2637, y: 1.2079, z: 0.339}
-  initialRotEulerLeft: {x: 0, y: 0, z: -46}
+  FlipForDiffHands: 0
+  perSideEulerRot: {x: 0, y: 0, z: 0}
 --- !u!1 &6671498383675598283
 GameObject:
   m_ObjectHideFlags: 0
@@ -491,7 +489,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 9920331d538685e4694eabedecbdd602, type: 2}
   HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
   basicAttack: {fileID: 11400000, guid: 109336116bcfea14d9ee88b9f0850f77, type: 2}
-  weaponTrail: {fileID: 0}
+  primaryRenderer: {fileID: 3983548146152768146}
   objectTransform: {fileID: 1183768732714176809}
   ForceSkillList: []
 --- !u!1 &7247073744166645082

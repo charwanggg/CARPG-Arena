@@ -4,6 +4,12 @@ using UnityEngine.EventSystems;
 public class ItemSlot : MonoBehaviour, IDropHandler
 {
     public WeaponItem CurrentItem { get; private set; }
+    public bool IsLocked { get; private set; }
+
+    public void SetLocked(bool locked)
+    {
+        IsLocked = locked;
+    }
 
     private void Awake()
     {
@@ -16,6 +22,8 @@ public class ItemSlot : MonoBehaviour, IDropHandler
 
     public void OnDrop(PointerEventData eventData)
     {
+        if (IsLocked) return;
+
         WeaponItem draggedItem = eventData.pointerDrag?.GetComponent<WeaponItem>();
         if (draggedItem == null)
         {
@@ -23,6 +31,7 @@ public class ItemSlot : MonoBehaviour, IDropHandler
         }
 
         ItemSlot sourceSlot = draggedItem.StartingSlot;
+        if (sourceSlot != null && sourceSlot.IsLocked) return;
 
         if (sourceSlot == this)
         {
@@ -47,7 +56,6 @@ public class ItemSlot : MonoBehaviour, IDropHandler
 
         draggedItem.MarkDropped();
     }
-
     public void SetItem(WeaponItem item)
     {
         CurrentItem = item;

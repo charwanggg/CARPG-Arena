@@ -39,11 +39,7 @@ public class JumpAction : SimpleAction
         return new JumpInput(ActionUser);
     }
 
-    public void HandleInput(PlayerController pc)
-    {
-
-    }
-public override IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
