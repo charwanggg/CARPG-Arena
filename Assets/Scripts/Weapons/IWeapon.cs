@@ -17,6 +17,8 @@ public interface IWeapon
     int ATK { get; }
     int Range {get; }
     int InHand {get; } //0 Left, 1 Right, 2 Both, -1 Neither
+    int MaxHands {get; }
+    int RequiredHands {get;}
     int xA { get; }
     float BlockNegation { get; }
     int ParryReduction { get; }

@@ -93,30 +93,53 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         get
         {
-            if (ReferenceEquals(Owner.Hands[0], this) && ReferenceEquals(Owner.Hands[1], this))
-            {
-                return 2;
-            }
-            else if (ReferenceEquals(Owner.Hands[0], this))
-            {
-                return 0;
-            }
-            else if (ReferenceEquals(Owner.Hands[1], this))
-            {
-                return 1;
-            }
-            else
+            if (Owner == null || !Owner.Hands.TryGetValue(this, out int hands) || hands < 1)
             {
                 return -1;
             }
+
+            if (hands >= 2)
+            {
+                return 0;
+            }
+
+            int handIndex = 0;
+            foreach (KeyValuePair<IWeapon, int> weaponHands in Owner.Hands)
+            {
+                if (weaponHands.Value < 1) continue;
+                if (ReferenceEquals(weaponHands.Key, this)) return handIndex;
+                handIndex++;
+            }
+
+            return -1;
         }
     }
 
+    public int MaxHands
+    {
+        get
+        {
+            if (ContainsAttribute(Attribute.Versatile) || ContainsAttribute(Attribute.Complex))
+            {
+                return 2;
+            }
+            return 1; 
+        }
+    }
+
+    public int RequiredHands
+    {
+        get
+        {
+            if (ContainsAttribute(Attribute.Complex))
+            {
+                return 2;
+            }
+            return 1;
+        }
+    }
     public Transform ObjectTransform => objectTransform;
-    
-
     private List<Buff> currentWeaponBuffs;
-
     public void EquipTo(Hero p, Transform Hand, int handID)
     {
         this.gameObject.SetActive(true);
@@ -255,7 +278,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         {
             if (affectedCharacter is Hero h)
             {
-                h.Hands.Contains(sourceWeapon);
+                h.Hands.TryGetValue(sourceWeapon, out int hands);
                 affectedCharacter.ReceiveBuff(this);
             }
         }   
@@ -291,7 +314,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         {
             if (affectedCharacter is Hero h)
             {
-                h.Hands.Contains(sourceWeapon);
+                h.Hands.TryGetValue(sourceWeapon, out int hands);
                 affectedCharacter.ReceiveBuff(this);
             }
         }   

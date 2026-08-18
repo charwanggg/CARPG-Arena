@@ -68,7 +68,7 @@ public class Ghost : MonoBehaviour
             ActionCount = c.ActionCount,
             BoardPosition = c.BoardPosition,
             Buffs = c.Buffs.ToList<Buff>(),
-            Hands = c.Hands.ToList<IWeapon>(),
+            Hands = new Dictionary<IWeapon, int>(c.Hands),
             BlockFocus = c.BlockFocus,
             ParryFocus = c.ParryFocus,
             DodgeFocus = c.DodgeFocus,
@@ -105,6 +105,12 @@ public class Ghost : MonoBehaviour
 
     public bool TryPerformAction(SimpleAction hovered)
     {
+        if (hovered is WeaponAction weaponAction &&
+            (!CurrentState.Hands.TryGetValue(weaponAction.Weapon, out int hands) || hands < weaponAction.Weapon.RequiredHands))
+        {
+            return false;
+        }
+
         int actualActionCost = hovered.ActionCost;
         
         GhostState statePostAction = Copy(CurrentState);
@@ -235,10 +241,16 @@ public class Ghost : MonoBehaviour
         b.OnApplyGhost(this);
     }
 
-    public void RearrangeBag(List<IWeapon> newInHand)
+    public void RearrangeBag(Dictionary<IWeapon, int> weaponHandDictionary)
     {
-        CurrentState.Hands = newInHand.ToList();
-        OnWeaponsInHandChanged.Invoke();
+        if (weaponHandDictionary == null ||
+            (character is Hero hero && !hero.IsLegalBagRearrangement(weaponHandDictionary)))
+        {
+            return;
+        }
+
+        CurrentState.Hands = new Dictionary<IWeapon, int>(weaponHandDictionary);
+        OnWeaponsInHandChanged?.Invoke();
     }
     public void RemoveBuff(Buff b)
     {
@@ -267,7 +279,7 @@ public class Ghost : MonoBehaviour
         //Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
         STM = CurrentState.STM;
         ActionCount = CurrentState.ActionCount;
-        OnWeaponsInHandChanged.Invoke();
+        OnWeaponsInHandChanged?.Invoke();
         // Debug.Log(CurrentState.BoardPosition + " " + character.BoardPosition);
         // Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
         MoveTo(CurrentState.BoardPosition);
@@ -293,7 +305,7 @@ public class Ghost : MonoBehaviour
             ActionCount = original.ActionCount,
             BoardPosition = original.BoardPosition,
             Buffs = original.Buffs.ToList<Buff>(),
-            Hands = original.Hands.ToList<IWeapon>(),
+            Hands = new Dictionary<IWeapon, int>(original.Hands),
             BlockFocus = original.BlockFocus,
             DodgeFocus = original.DodgeFocus,
             ParryFocus = original.ParryFocus,
@@ -309,7 +321,7 @@ public struct GhostState
     public int STM;
     public Vector2Int BoardPosition;
     public List<Buff> Buffs; 
-    public List<IWeapon> Hands;
+    public Dictionary<IWeapon, int> Hands;
     public int BlockFocus;
     public int ParryFocus;
     public int DodgeFocus;

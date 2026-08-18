@@ -36,7 +36,7 @@ public class WeaponItem : MonoBehaviour,
         ItemSlot parentSlot = GetComponentInParent<ItemSlot>();
         if (parentSlot != null)
         {
-            parentSlot.SetItem(this);
+            parentSlot.SetItemOLD(this);
         }
     }
 
@@ -82,7 +82,7 @@ public class WeaponItem : MonoBehaviour,
 
         if (!wasDropped && startingSlot != null)
         {
-            startingSlot.SetItem(this);
+            startingSlot.SetItemOLD(this);
         }
 
         startingSlot = null;

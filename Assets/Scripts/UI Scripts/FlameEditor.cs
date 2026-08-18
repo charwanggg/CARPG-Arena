@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,7 +38,13 @@ public class FlameEditor : MonoBehaviour
         {
             if (ind == 0 || ind == 1)
             {
-                WeaponType weaponType = pc.AssignedCharacter.Hands[ind].WeaponInfo.weaponType;
+                IWeapon weapon = pc.AssignedCharacter.Hands
+                    .Where(weaponHands => weaponHands.Value >= 1)
+                    .Select(weaponHands => weaponHands.Key)
+                    .ElementAtOrDefault(ind);
+                if (weapon == null) return;
+
+                WeaponType weaponType = weapon.WeaponInfo.weaponType;
                 if (weaponType == WeaponType.Melee)
                 {
                     //mat.SetColor("_Color", MeleeWeaponColor);

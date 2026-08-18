@@ -12,7 +12,7 @@ public class WeaponButtonsMenu : MonoBehaviour
     [SerializeField] private GameObject skillCardPrefab;
     [SerializeField] private GameObject reactionCardPrefab;
 
-    public SelectableButtonGroup buttonGroupActions;
+    public SelectableButtonGroup actionsButtonGroup;
     private PlayerController pc;
     private IWeapon weapon;
     private bool initialized = false;
@@ -34,14 +34,14 @@ public class WeaponButtonsMenu : MonoBehaviour
         GameObject baInfoGameObject = Instantiate(basicAttackPrefab, actionsContainer);
         baInfoGameObject.GetComponent<BasicAttackButton>().InitializeCard(pc, weapon);
 
-        buttonGroupActions.AddButton(baInfoGameObject.GetComponent<SelectableButton>());
+        actionsButtonGroup.AddButton(baInfoGameObject.GetComponent<SelectableButton>());
 
         int i = 1;
         foreach (ISkillObj skillObj in weapon.SkillObjs)
         {
             GameObject skillInfoGameObject = Instantiate(skillCardPrefab, actionsContainer);
             SelectableButton selectableButton = skillInfoGameObject.GetComponent<SelectableButton>();
-            buttonGroupActions.AddButton(selectableButton);
+            actionsButtonGroup.AddButton(selectableButton);
             skillInfoGameObject.GetComponent<SkillButton>().InitializeCard(pc, weapon, i);
             i++;
         }      
@@ -73,7 +73,7 @@ public class WeaponButtonsMenu : MonoBehaviour
     {
         if (initialized && gameObject.activeSelf)
         {
-            buttonGroupActions.Select(0);
+            actionsButtonGroup.Select(0);
         }
     }
 }

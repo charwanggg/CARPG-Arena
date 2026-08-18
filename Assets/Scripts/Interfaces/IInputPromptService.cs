@@ -10,6 +10,5 @@ public interface IInputPromptService
 public interface IBagService
 {
     void SetLocked(bool b);
-    List<IWeapon> GetHands();
-    List<IWeapon> GetBag();
+    Dictionary<IWeapon, int> GetWeaponHandDictionary();
 }

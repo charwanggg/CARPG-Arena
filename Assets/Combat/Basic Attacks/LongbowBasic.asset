@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 586805f7dbabc4645878f5b1bed41a30, type: 3}
+  m_Name: LongbowBasic
+  m_EditorClassIdentifier: CARPG.Runtime::ArcProjectileAttack
+  AttackAnimation: {fileID: 7400000, guid: 58b4e260fd7213845b35c305c432408e, type: 2}
+  ArrowPrefab: {fileID: 2555107781136641847, guid: 27e624cdae4a65e4fa8ca6f005f0ce16, type: 3}
+  BulletTimePerTile: 0.1
+  ArcHeight: 2

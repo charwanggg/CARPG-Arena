@@ -42,7 +42,7 @@ public class ColoredSelectableButton : SelectableButton,
             targetImage.color = normalColor;
     }
 
-    public void OnPointerClick(PointerEventData eventData)
+    public virtual void OnPointerClick(PointerEventData eventData)
     {
         group.Select(this);
     }

@@ -15,7 +15,7 @@ public class PlayerController : MonoBehaviour, Controller
     [SerializeField] private PlayerCanvas playerCanvas;
     public PlayerCanvas PlayerCanvas => playerCanvas;
     public IInputPromptService InputPrompts => playerCanvas.inputInfo;
-    public IBagService BagService => playerCanvas.BagMenu;
+    public IBagService BagService => playerCanvas.weaponCanvas;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     public CameraWrapper PlayerCamera;
@@ -302,10 +302,19 @@ public class PlayerController : MonoBehaviour, Controller
         InputPrompts.Hide();
     }
 
-    public void DeselectSelectableButtonGroupInChild(GameObject parent)
+    // public void DeselectSelectableButtonGroupInChild(GameObject parent)
+    // {
+    //     SelectableButtonGroup group = parent.GetComponentInChildren<SelectableButtonGroup>();
+    //     group.Select(null);
+    // }
+    
+    public void CancelAction()
     {
-        SelectableButtonGroup group = parent.GetComponentInChildren<SelectableButtonGroup>();
-        group.Select(null);
+        currActionInput?.HideIndicators();
+        im.Hide("ActionValue");
+        currActionInput = null;
+        BagService.SetLocked(true);
+        InputPrompts.Hide();
     }
 
     public void AddAction(SimpleAction action)

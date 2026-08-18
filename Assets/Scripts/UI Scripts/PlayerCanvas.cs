@@ -23,13 +23,14 @@ public class PlayerCanvas : MonoBehaviour
 
     [Header("Action Canvas")]
     public RectTransform ActionCanvas;
-    [SerializeField] private WeaponCanvas weaponCanvas;
+    [SerializeField] public WeaponCanvas weaponCanvas;
     [SerializeField] private BasicActionsCanvas basicActionsCanvas;
     [SerializeField] private UINameCard ownerNameCard;
     //[SerializeField] private WeaponCanvas weaponSelectorForReactions;
-    public SelectableButtonGroup menuButtonGroup;
+    [SerializeField] public SelectableButtonGroup menuButtonGroup;
     [SerializeField] private EndTurnButton endTurnButton;
     [SerializeField] public InputInfo inputInfo;
+    [SerializeField] public CanvasToggler mainToggler;
     [SerializeField] public BagMenu BagMenu;
 
     [Header("World Space Stuff")]
@@ -102,7 +103,7 @@ public class PlayerCanvas : MonoBehaviour
         ownerNameCard.Initialize(AssignedCharacter);        
         actionReactionWaitDisplay.Initialize(pc);
 
-        weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc);
+        weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc, mainToggler);
         basicActionsCanvas.Initialize(pc);
 
         inputInfo.Close();
@@ -121,7 +122,7 @@ public class PlayerCanvas : MonoBehaviour
         endTurnButton.Initialize(pc);
 
         //Bag
-        BagMenu.Initialize(AssignedCharacter);
+        //BagMenu.Initialize(AssignedCharacter);
 
         //==================================================
         // Class/Character Skill Stuff
@@ -187,14 +188,29 @@ public class PlayerCanvas : MonoBehaviour
             menuButtonGroup.Select(2);
         };
 
+        pc.Input.Player.Weapon3.canceled += _ =>
+        {
+            menuButtonGroup.Select(3);
+        };
+
+        pc.Input.Player.Weapon4.canceled += _ =>
+        {
+            menuButtonGroup.Select(4);
+        };
+
+        pc.Input.Player.Weapon5.canceled += _ =>
+        {
+            menuButtonGroup.Select(5);
+        };
+
+        pc.Input.Player.Weapon6.canceled += _ =>
+        {
+            menuButtonGroup.Select(6);
+        };
+
         pc.Input.Player.Basic.canceled += _ =>
         {
             menuButtonGroup.Select(0);
-        };
-
-        pc.Input.Player.Bag.canceled += _ =>
-        {
-            menuButtonGroup.Select(3);
         };
 
 
@@ -237,7 +253,7 @@ public class PlayerCanvas : MonoBehaviour
     public void SearchChildForButtonGroup(GameObject g)
     {
         WeaponButtonsMenu wbm = g.GetComponentInChildren<WeaponButtonsMenu>();
-        currentMenusButtonGroup = wbm.buttonGroupActions;
+        currentMenusButtonGroup = wbm.actionsButtonGroup;
     }
     
 
@@ -281,6 +297,12 @@ public class PlayerCanvas : MonoBehaviour
             
     //     }
     // }
+
+    public void CancelButtonClick()
+    {
+        pc.CancelAction();
+        currentMenusButtonGroup.Select(null);
+    }
 
     public void CreateActionCountChangePopUp(Actor a, int change)
     {

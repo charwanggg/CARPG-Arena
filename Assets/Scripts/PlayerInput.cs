@@ -138,6 +138,15 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""Basic"",
+                    ""type"": ""Button"",
+                    ""id"": ""bd2c3b7f-a0d5-4fc7-adbb-0033ac201cef"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Weapon 1"",
                     ""type"": ""Button"",
                     ""id"": ""d2aaa8db-6ef6-4a6f-abbd-918c547ee20e"",
@@ -156,18 +165,36 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""Basic"",
+                    ""name"": ""Weapon 3"",
                     ""type"": ""Button"",
-                    ""id"": ""bd2c3b7f-a0d5-4fc7-adbb-0033ac201cef"",
+                    ""id"": ""571cb746-f226-4bbb-8d76-b42da171d9d0"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""Bag"",
+                    ""name"": ""Weapon 4"",
                     ""type"": ""Button"",
-                    ""id"": ""5c84d586-f17c-4e13-92f5-7979fd954d25"",
+                    ""id"": ""2239342d-fb06-4f82-b330-6f2cfc1d9728"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Weapon 5"",
+                    ""type"": ""Button"",
+                    ""id"": ""7ce07fba-c047-43aa-a1d0-48e6e32ba3dc"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""Weapon 6"",
+                    ""type"": ""Button"",
+                    ""id"": ""069a6cdb-e136-4d45-80d7-8f9f3e59a930"",
                     ""expectedControlType"": """",
                     ""processors"": """",
                     ""interactions"": """",
@@ -283,7 +310,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""0c853fae-284d-43a7-aa43-3c961034c844"",
-                    ""path"": ""<Keyboard>/w"",
+                    ""path"": ""<Keyboard>/q"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
@@ -294,7 +321,7 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""97dd0f56-b8fb-41cb-aa93-8ea511862501"",
-                    ""path"": ""<Keyboard>/e"",
+                    ""path"": ""<Keyboard>/w"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
@@ -304,8 +331,52 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""1c211c35-1993-4f62-87e3-d4ad9624f069"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Weapon 3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3f09b966-a330-4941-9cfa-673b1935ab9e"",
+                    ""path"": ""<Keyboard>/r"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Weapon 4"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3dde3094-1f36-4d2a-aff6-0042b8489efd"",
+                    ""path"": ""<Keyboard>/t"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Weapon 5"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c185bab2-d7be-448a-b9cf-8828275d67e4"",
+                    ""path"": ""<Keyboard>/y"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Weapon 6"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""352c14ab-8330-4e7e-b452-c5d3ac635708"",
-                    ""path"": ""<Keyboard>/q"",
+                    ""path"": ""<Keyboard>/a"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
@@ -321,17 +392,6 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Alt Click"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""4590b018-c0c9-418f-b8c0-fdb6f132b85a"",
-                    ""path"": ""<Keyboard>/r"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Bag"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -446,10 +506,13 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         m_Player_MidClick = m_Player.FindAction("Mid Click", throwIfNotFound: true);
         m_Player_Point = m_Player.FindAction("Point", throwIfNotFound: true);
         m_Player_X = m_Player.FindAction("X", throwIfNotFound: true);
+        m_Player_Basic = m_Player.FindAction("Basic", throwIfNotFound: true);
         m_Player_Weapon1 = m_Player.FindAction("Weapon 1", throwIfNotFound: true);
         m_Player_Weapon2 = m_Player.FindAction("Weapon 2", throwIfNotFound: true);
-        m_Player_Basic = m_Player.FindAction("Basic", throwIfNotFound: true);
-        m_Player_Bag = m_Player.FindAction("Bag", throwIfNotFound: true);
+        m_Player_Weapon3 = m_Player.FindAction("Weapon 3", throwIfNotFound: true);
+        m_Player_Weapon4 = m_Player.FindAction("Weapon 4", throwIfNotFound: true);
+        m_Player_Weapon5 = m_Player.FindAction("Weapon 5", throwIfNotFound: true);
+        m_Player_Weapon6 = m_Player.FindAction("Weapon 6", throwIfNotFound: true);
         m_Player_Camera = m_Player.FindAction("Camera", throwIfNotFound: true);
         m_Player_Zoom = m_Player.FindAction("Zoom", throwIfNotFound: true);
         m_Player_Skill1 = m_Player.FindAction("Skill1", throwIfNotFound: true);
@@ -543,10 +606,13 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_MidClick;
     private readonly InputAction m_Player_Point;
     private readonly InputAction m_Player_X;
+    private readonly InputAction m_Player_Basic;
     private readonly InputAction m_Player_Weapon1;
     private readonly InputAction m_Player_Weapon2;
-    private readonly InputAction m_Player_Basic;
-    private readonly InputAction m_Player_Bag;
+    private readonly InputAction m_Player_Weapon3;
+    private readonly InputAction m_Player_Weapon4;
+    private readonly InputAction m_Player_Weapon5;
+    private readonly InputAction m_Player_Weapon6;
     private readonly InputAction m_Player_Camera;
     private readonly InputAction m_Player_Zoom;
     private readonly InputAction m_Player_Skill1;
@@ -587,6 +653,10 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @X => m_Wrapper.m_Player_X;
         /// <summary>
+        /// Provides access to the underlying input action "Player/Basic".
+        /// </summary>
+        public InputAction @Basic => m_Wrapper.m_Player_Basic;
+        /// <summary>
         /// Provides access to the underlying input action "Player/Weapon1".
         /// </summary>
         public InputAction @Weapon1 => m_Wrapper.m_Player_Weapon1;
@@ -595,13 +665,21 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Weapon2 => m_Wrapper.m_Player_Weapon2;
         /// <summary>
-        /// Provides access to the underlying input action "Player/Basic".
+        /// Provides access to the underlying input action "Player/Weapon3".
         /// </summary>
-        public InputAction @Basic => m_Wrapper.m_Player_Basic;
+        public InputAction @Weapon3 => m_Wrapper.m_Player_Weapon3;
         /// <summary>
-        /// Provides access to the underlying input action "Player/Bag".
+        /// Provides access to the underlying input action "Player/Weapon4".
         /// </summary>
-        public InputAction @Bag => m_Wrapper.m_Player_Bag;
+        public InputAction @Weapon4 => m_Wrapper.m_Player_Weapon4;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Weapon5".
+        /// </summary>
+        public InputAction @Weapon5 => m_Wrapper.m_Player_Weapon5;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Weapon6".
+        /// </summary>
+        public InputAction @Weapon6 => m_Wrapper.m_Player_Weapon6;
         /// <summary>
         /// Provides access to the underlying input action "Player/Camera".
         /// </summary>
@@ -675,18 +753,27 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             @X.started += instance.OnX;
             @X.performed += instance.OnX;
             @X.canceled += instance.OnX;
+            @Basic.started += instance.OnBasic;
+            @Basic.performed += instance.OnBasic;
+            @Basic.canceled += instance.OnBasic;
             @Weapon1.started += instance.OnWeapon1;
             @Weapon1.performed += instance.OnWeapon1;
             @Weapon1.canceled += instance.OnWeapon1;
             @Weapon2.started += instance.OnWeapon2;
             @Weapon2.performed += instance.OnWeapon2;
             @Weapon2.canceled += instance.OnWeapon2;
-            @Basic.started += instance.OnBasic;
-            @Basic.performed += instance.OnBasic;
-            @Basic.canceled += instance.OnBasic;
-            @Bag.started += instance.OnBag;
-            @Bag.performed += instance.OnBag;
-            @Bag.canceled += instance.OnBag;
+            @Weapon3.started += instance.OnWeapon3;
+            @Weapon3.performed += instance.OnWeapon3;
+            @Weapon3.canceled += instance.OnWeapon3;
+            @Weapon4.started += instance.OnWeapon4;
+            @Weapon4.performed += instance.OnWeapon4;
+            @Weapon4.canceled += instance.OnWeapon4;
+            @Weapon5.started += instance.OnWeapon5;
+            @Weapon5.performed += instance.OnWeapon5;
+            @Weapon5.canceled += instance.OnWeapon5;
+            @Weapon6.started += instance.OnWeapon6;
+            @Weapon6.performed += instance.OnWeapon6;
+            @Weapon6.canceled += instance.OnWeapon6;
             @Camera.started += instance.OnCamera;
             @Camera.performed += instance.OnCamera;
             @Camera.canceled += instance.OnCamera;
@@ -737,18 +824,27 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
             @X.started -= instance.OnX;
             @X.performed -= instance.OnX;
             @X.canceled -= instance.OnX;
+            @Basic.started -= instance.OnBasic;
+            @Basic.performed -= instance.OnBasic;
+            @Basic.canceled -= instance.OnBasic;
             @Weapon1.started -= instance.OnWeapon1;
             @Weapon1.performed -= instance.OnWeapon1;
             @Weapon1.canceled -= instance.OnWeapon1;
             @Weapon2.started -= instance.OnWeapon2;
             @Weapon2.performed -= instance.OnWeapon2;
             @Weapon2.canceled -= instance.OnWeapon2;
-            @Basic.started -= instance.OnBasic;
-            @Basic.performed -= instance.OnBasic;
-            @Basic.canceled -= instance.OnBasic;
-            @Bag.started -= instance.OnBag;
-            @Bag.performed -= instance.OnBag;
-            @Bag.canceled -= instance.OnBag;
+            @Weapon3.started -= instance.OnWeapon3;
+            @Weapon3.performed -= instance.OnWeapon3;
+            @Weapon3.canceled -= instance.OnWeapon3;
+            @Weapon4.started -= instance.OnWeapon4;
+            @Weapon4.performed -= instance.OnWeapon4;
+            @Weapon4.canceled -= instance.OnWeapon4;
+            @Weapon5.started -= instance.OnWeapon5;
+            @Weapon5.performed -= instance.OnWeapon5;
+            @Weapon5.canceled -= instance.OnWeapon5;
+            @Weapon6.started -= instance.OnWeapon6;
+            @Weapon6.performed -= instance.OnWeapon6;
+            @Weapon6.canceled -= instance.OnWeapon6;
             @Camera.started -= instance.OnCamera;
             @Camera.performed -= instance.OnCamera;
             @Camera.canceled -= instance.OnCamera;
@@ -849,6 +945,13 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnX(InputAction.CallbackContext context);
         /// <summary>
+        /// Method invoked when associated input action "Basic" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnBasic(InputAction.CallbackContext context);
+        /// <summary>
         /// Method invoked when associated input action "Weapon 1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -863,19 +966,33 @@ public partial class @PlayerInput: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnWeapon2(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Basic" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Weapon 3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnBasic(InputAction.CallbackContext context);
+        void OnWeapon3(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "Bag" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Weapon 4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnBag(InputAction.CallbackContext context);
+        void OnWeapon4(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Weapon 5" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnWeapon5(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Weapon 6" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnWeapon6(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Camera" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

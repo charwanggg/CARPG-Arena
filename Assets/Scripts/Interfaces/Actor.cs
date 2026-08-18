@@ -84,9 +84,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public abstract IWeapon[] Inventory { get; protected set; }
     public virtual int HandSize {get;}
-    public abstract IReadOnlyList<IWeapon> Hands {get; }
-    public virtual int BagSize {get; } 
-    public abstract IReadOnlyList<IWeapon> Bag {get; }
+    public abstract Dictionary<IWeapon, int> Hands {get; }
+    public virtual int BagSize {get; }
 
 
     public abstract IReadOnlyList<SimpleAction> DeclaredActions { get; }
@@ -269,4 +268,3 @@ public abstract class Actor : MonoBehaviour, ITargetable
             CharAnimator.Animator.SetTrigger(triggerName);
     }
 }
-

@@ -9847,6 +9847,7 @@ MonoBehaviour:
   - {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
   - {fileID: 190597761974277174, guid: 908db1dd8e4ea3c48a92625ad58422a4, type: 3}
   - {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
+  - {fileID: 6671498383675598283, guid: 5f7e22841267f514a8f50c7f3dd203ac, type: 3}
   ForceWeaponList: []
   teamCount: 2
   HuskDatas:
@@ -59686,7 +59687,6 @@ MonoBehaviour:
   dodgeToken: {fileID: 550182617029016892, guid: be133a7b92bdceb439fdaa3e21d665f6, type: 3}
   parryToken: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
   genericToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
-  actionCounterObject: {fileID: 3663847952218894835, guid: 47d0dd1d809d61244b5f24b372efbc6e, type: 3}
   ghost: {fileID: 5337562567531182871, guid: 816868bb9e900ff49a3e1a7b6f3853c8, type: 3}
   stunVFX: {fileID: 950919889228803327, guid: 745a34ec8bad59d48b322336a835a6b0, type: 3}
 --- !u!1 &1652098142

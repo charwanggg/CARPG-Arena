@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 public class ItemSlot : MonoBehaviour, IDropHandler
 {
     public WeaponItem CurrentItem { get; private set; }
+    
     public bool IsLocked { get; private set; }
 
     public void SetLocked(bool locked)
@@ -16,7 +17,7 @@ public class ItemSlot : MonoBehaviour, IDropHandler
         WeaponItem childItem = GetComponentInChildren<WeaponItem>(true);
         if (childItem != null)
         {
-            SetItem(childItem);
+            SetItemOLD(childItem);
         }
     }
 
@@ -35,7 +36,7 @@ public class ItemSlot : MonoBehaviour, IDropHandler
 
         if (sourceSlot == this)
         {
-            SetItem(draggedItem);
+            SetItemOLD(draggedItem);
             draggedItem.MarkDropped();
             return;
         }
@@ -47,16 +48,21 @@ public class ItemSlot : MonoBehaviour, IDropHandler
             sourceSlot.ClearItem(draggedItem);
         }
 
-        SetItem(draggedItem);
+        SetItemOLD(draggedItem);
 
         if (displacedItem != null && sourceSlot != null)
         {
-            sourceSlot.SetItem(displacedItem);
+            sourceSlot.SetItemOLD(displacedItem);
         }
 
         draggedItem.MarkDropped();
     }
-    public void SetItem(WeaponItem item)
+
+    public void SetItem(IWeapon weapon)
+    {
+        
+    }
+    public void SetItemOLD(WeaponItem item)
     {
         CurrentItem = item;
         item.SetSlot(this);

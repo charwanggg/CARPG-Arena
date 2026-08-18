@@ -404,6 +404,151 @@ public class BattleField : MonoBehaviour
         return Mathf.Max(Mathf.Abs(dq), Mathf.Abs(dr), Mathf.Abs(dq + dr)) <= range;
     }
 
+    /// <summary>
+    /// Finds a shortest walkable path between two board positions. When more
+    /// than one shortest path exists, the path closest to the straight line
+    /// between the positions is preferred.
+    /// </summary>
+    /// <returns>
+    /// A path containing both <paramref name="start"/> and
+    /// <paramref name="end"/>, or an empty list when no path exists.
+    /// </returns>
+    public List<Vector2Int> FindPath(Vector2Int start, Vector2Int end)
+    {
+        List<Vector2Int> noPath = new();
+
+        if (board == null)
+        {
+            return noPath;
+        }
+
+        Space startSpace = SpaceAt(start);
+        Space endSpace = SpaceAt(end);
+        if (startSpace == null || endSpace == null)
+        {
+            return noPath;
+        }
+
+        // The requesting unit normally occupies its starting space, so it is
+        // always valid. Every other occupied or terrain space is impassable.
+        if (start == end)
+        {
+            return new List<Vector2Int> { start };
+        }
+
+        if (IsPathBlocked(endSpace))
+        {
+            return noPath;
+        }
+
+        Queue<Vector2Int> frontier = new();
+        Dictionary<Vector2Int, int> stepsFromStart = new();
+        Dictionary<Vector2Int, float> lineDeviation = new();
+        Dictionary<Vector2Int, Vector2Int> previous = new();
+
+        frontier.Enqueue(start);
+        stepsFromStart[start] = 0;
+        lineDeviation[start] = 0f;
+
+        while (frontier.Count > 0)
+        {
+            Vector2Int current = frontier.Dequeue();
+
+            // Once the goal's breadth-first level is reached, every possible
+            // predecessor on a shortest path has already been evaluated.
+            if (stepsFromStart.TryGetValue(end, out int goalStepCount) &&
+                stepsFromStart[current] >= goalStepCount)
+            {
+                break;
+            }
+
+            int nextStepCount = stepsFromStart[current] + 1;
+
+            foreach (Vector2Int direction in AxialDirections)
+            {
+                Vector2Int next = current + direction;
+                Space nextSpace = SpaceAt(next);
+
+                if (nextSpace == null || (next != start && IsPathBlocked(nextSpace)))
+                {
+                    continue;
+                }
+
+                float nextDeviation = lineDeviation[current] +
+                    StraightLineDeviation(next, start, end);
+
+                if (!stepsFromStart.TryGetValue(next, out int knownStepCount))
+                {
+                    stepsFromStart[next] = nextStepCount;
+                    lineDeviation[next] = nextDeviation;
+                    previous[next] = current;
+                    frontier.Enqueue(next);
+                }
+                else if (knownStepCount == nextStepCount &&
+                    nextDeviation < lineDeviation[next] - 0.0001f)
+                {
+                    // All nodes at the preceding breadth-first level are
+                    // evaluated before this node, so this selects the globally
+                    // straightest route among paths of the same length.
+                    lineDeviation[next] = nextDeviation;
+                    previous[next] = current;
+                }
+            }
+        }
+
+        if (!previous.ContainsKey(end))
+        {
+            return noPath;
+        }
+
+        List<Vector2Int> path = new() { end };
+        Vector2Int pathPosition = end;
+        while (pathPosition != start)
+        {
+            pathPosition = previous[pathPosition];
+            path.Add(pathPosition);
+        }
+
+        path.Reverse();
+        return path;
+    }
+
+    private static bool IsPathBlocked(Space space)
+    {
+        return space.onThisSpace != null ||
+            space.hasTerrain ||
+            space.terrainOnThisSpace != null;
+    }
+
+    private static float StraightLineDeviation(
+        Vector2Int position,
+        Vector2Int start,
+        Vector2Int end)
+    {
+        Vector2 startPoint = AxialToCartesian(start);
+        Vector2 endPoint = AxialToCartesian(end);
+        Vector2 positionPoint = AxialToCartesian(position);
+        Vector2 line = endPoint - startPoint;
+        float lineLengthSquared = line.sqrMagnitude;
+
+        if (lineLengthSquared <= Mathf.Epsilon)
+        {
+            return (positionPoint - startPoint).sqrMagnitude;
+        }
+
+        float progress = Mathf.Clamp01(
+            Vector2.Dot(positionPoint - startPoint, line) / lineLengthSquared);
+        Vector2 closestPoint = startPoint + line * progress;
+        return (positionPoint - closestPoint).sqrMagnitude;
+    }
+
+    private static Vector2 AxialToCartesian(Vector2Int axial)
+    {
+        return new Vector2(
+            Mathf.Sqrt(3f) * (axial.x + axial.y * 0.5f),
+            1.5f * axial.y);
+    }
+
 
     public static List<Vector2Int> DrawStraightLine(Vector2Int start, Vector2Int end)
     {

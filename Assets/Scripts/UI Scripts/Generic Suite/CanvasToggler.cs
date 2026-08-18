@@ -1,10 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CanvasToggler : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public BasicCanvas mainMenu;
-    public BasicCanvas[] canvases;
+    [SerializeField] private List<BasicCanvas> canvases;
     [SerializeField] private int opened;
     public System.Action<int> onToggle;
     
@@ -16,7 +17,7 @@ public class CanvasToggler : MonoBehaviour
         } 
         else
         {
-            ToggleTo(2);
+            ToggleTo(0);
         }
     }
 
@@ -26,12 +27,18 @@ public class CanvasToggler : MonoBehaviour
         
     }
 
+    public void Add(BasicCanvas canvas)
+    {
+        canvas.Close();
+        canvases.Add(canvas);
+    }
+
     public void ToggleTo(int ind)
     {
         opened = ind;
         if (ind == -1)
         {
-            for (int i = 0; i < canvases.Length; i++)
+            for (int i = 0; i < canvases.Count; i++)
             {
                 canvases[i].Close();
             }
@@ -40,7 +47,7 @@ public class CanvasToggler : MonoBehaviour
         else
         {
             mainMenu?.Close();
-            for (int i = 0; i < canvases.Length; i++)
+            for (int i = 0; i < canvases.Count; i++)
             {
                 if (i == ind)
                 {

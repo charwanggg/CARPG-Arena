@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class SpellChargedAttack: WeaponAction
@@ -115,8 +116,8 @@ public class SpellInput : SingleTargetInput
     {
         spell = sp;
         hero = spell.Owner; 
-        int otherHand = spell.Weapon.InHand == 0 ? 1 : 0;
-        TargetWeapon = hero.Hands[otherHand];
+        TargetWeapon = hero.Hands.FirstOrDefault(
+            weaponHands => weaponHands.Value >= 1 && !ReferenceEquals(weaponHands.Key, spell.Weapon)).Key;
     }
 
     public override void OnAltUp(Vector2 pos)

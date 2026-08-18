@@ -52,6 +52,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Basic",
+                    "type": "Button",
+                    "id": "bd2c3b7f-a0d5-4fc7-adbb-0033ac201cef",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Weapon 1",
                     "type": "Button",
                     "id": "d2aaa8db-6ef6-4a6f-abbd-918c547ee20e",
@@ -70,18 +79,36 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Basic",
+                    "name": "Weapon 3",
                     "type": "Button",
-                    "id": "bd2c3b7f-a0d5-4fc7-adbb-0033ac201cef",
+                    "id": "571cb746-f226-4bbb-8d76-b42da171d9d0",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Bag",
+                    "name": "Weapon 4",
                     "type": "Button",
-                    "id": "5c84d586-f17c-4e13-92f5-7979fd954d25",
+                    "id": "2239342d-fb06-4f82-b330-6f2cfc1d9728",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Weapon 5",
+                    "type": "Button",
+                    "id": "7ce07fba-c047-43aa-a1d0-48e6e32ba3dc",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Weapon 6",
+                    "type": "Button",
+                    "id": "069a6cdb-e136-4d45-80d7-8f9f3e59a930",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -197,7 +224,7 @@
                 {
                     "name": "",
                     "id": "0c853fae-284d-43a7-aa43-3c961034c844",
-                    "path": "<Keyboard>/w",
+                    "path": "<Keyboard>/q",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -208,7 +235,7 @@
                 {
                     "name": "",
                     "id": "97dd0f56-b8fb-41cb-aa93-8ea511862501",
-                    "path": "<Keyboard>/e",
+                    "path": "<Keyboard>/w",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -218,8 +245,52 @@
                 },
                 {
                     "name": "",
+                    "id": "1c211c35-1993-4f62-87e3-d4ad9624f069",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon 3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3f09b966-a330-4941-9cfa-673b1935ab9e",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon 4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3dde3094-1f36-4d2a-aff6-0042b8489efd",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon 5",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c185bab2-d7be-448a-b9cf-8828275d67e4",
+                    "path": "<Keyboard>/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Weapon 6",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "352c14ab-8330-4e7e-b452-c5d3ac635708",
-                    "path": "<Keyboard>/q",
+                    "path": "<Keyboard>/a",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -235,17 +306,6 @@
                     "processors": "",
                     "groups": "",
                     "action": "Alt Click",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "4590b018-c0c9-418f-b8c0-fdb6f132b85a",
-                    "path": "<Keyboard>/r",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Bag",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

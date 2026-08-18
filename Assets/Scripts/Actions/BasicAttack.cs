@@ -79,12 +79,12 @@ public class BasicAttack : WeaponAction, SingleTarget
     {
         //FollowUpAttack fua = new FollowUpAttack((Hero) ActionUser, )
         Hero hero = (Hero) ActionUser;
-        int otherHand = Weapon.InHand == 0 ? 1 : 0;
+        IWeapon otherWeapon = hero.Hands.FirstOrDefault(
+            weaponHands => weaponHands.Value >= 1 && !ReferenceEquals(weaponHands.Key, Weapon)).Key;
         
         if (Weapon.WeaponInfo.weaponType == WeaponType.Melee) {
-            if (otherHand != -1 && hero.Hands[otherHand] != null)
+            if (otherWeapon != null)
             {
-                IWeapon otherWeapon = hero.Hands[otherHand];
                 if (otherWeapon.WeaponInfo.weaponType == WeaponType.Melee)
                 {
                     FollowUpAttack fua = new FollowUpAttack(hero, otherWeapon, otherWeapon.BasicAttack, Token);

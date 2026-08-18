@@ -35,11 +35,9 @@ public class Hero : Actor
 
     //Bag Sstuff
     public override IWeapon[] Inventory { get; protected set; }
-    public override IReadOnlyList<IWeapon> Hands => _hands;
-    public List<IWeapon> _hands;
+    public override Dictionary<IWeapon, int> Hands => _hands;
+    public Dictionary<IWeapon, int> _hands;
     public override int HandSize => 2;
-    public override IReadOnlyList<IWeapon> Bag => _bag;
-    public List<IWeapon> _bag;
     public override int BagSize => END / 10;
 
     public int VIT => stats.Get(Stat.VIT);
@@ -761,7 +759,7 @@ public class Hero : Actor
         }
         actions.Add(GetBasicAction(5));
 
-        foreach (IWeapon weapon in Hands.Where(weapon => weapon != null).Distinct())
+        foreach (IWeapon weapon in Hands.Where(weaponHands => weaponHands.Value >= 1).Select(weaponHands => weaponHands.Key))
         {
             actions.Add(weapon.GetAction(0));
             for (int skillIndex = 1; skillIndex <= weapon.SkillObjs.Count; skillIndex++)
@@ -792,7 +790,7 @@ public class Hero : Actor
         }
 
         reactions.Add(new DodgeReaction(this));
-        foreach (IWeapon weapon in Hands.Where(weapon => weapon != null).Distinct())
+        foreach (IWeapon weapon in Hands.Where(weaponHands => weaponHands.Value >= 1).Select(weaponHands => weaponHands.Key))
         {
             reactions.Add(weapon.GetReaction(0));
             reactions.Add(weapon.GetReaction(2));
@@ -865,92 +863,98 @@ public class Hero : Actor
         {
             Inventory[i] = weapons[i];
         }
-        for (int i = 0; i < 2; i++)
+        _hands = new Dictionary<IWeapon, int>();
+        foreach (IWeapon weapon in Inventory)
         {
-            IWeapon w = Inventory[i];
-            w.EquipTo(this, i == 0 ? LeftHandTransform : RightHandTransform, i);
+            if (weapon != null)
+            {
+                _hands[weapon] = 0;
+            }
         }
 
-        _hands = new List<IWeapon>
+        for (int i = 0; i < HandSize; i++)
         {
-            Inventory[0],
-            Inventory[1]
-        };
+            IWeapon weapon = Inventory[i];
+            if (weapon != null)
+            {
+                _hands[weapon] = _hands.TryGetValue(weapon, out int hands) ? hands + 1 : 1;
+            }
+        }
 
-        _bag = new List<IWeapon>();
-        for (int i = HandSize; i < HandSize + BagSize; i++)
+        int handIndex = 0;
+        foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
-            _bag.Add(Inventory[i]);
+            if (weaponHands.Value < 1) continue;
+
+            weaponHands.Key.EquipTo(
+                this,
+                handIndex == 0 ? LeftHandTransform : RightHandTransform,
+                handIndex);
+            handIndex++;
         }
     }
 
 
     public void UnequipWeapon(IWeapon weapon)
     {
-        if (Bag.Count >= BagSize) return;
-        if (!Hands.Contains(weapon)) return;
+        if (!Hands.TryGetValue(weapon, out int hands) || hands < 1) return;
 
-        _hands.Remove(weapon);
-        _bag.Add(weapon);
+        _hands[weapon] = 0;
         weapon.Unequip();
     }
 
-    public bool IsLegalBagRearrangement(List<IWeapon> newInHand, List<IWeapon> newInBag)
+    public bool IsLegalBagRearrangement(Dictionary<IWeapon, int> weaponHandDictionary)
     {
-        if (newInHand == null || newInBag == null || _hands == null || _bag == null ||
-            newInHand.Count > HandSize || newInBag.Count > BagSize)
+        if (weaponHandDictionary == null || Inventory == null)
         {
             return false;
         }
 
-        List<IWeapon> currentWeapons = new List<IWeapon>(_hands);
-        currentWeapons.AddRange(_bag);
+        int inventoryWeaponCount = 0;
+        int handsUsed = 0;
 
-        List<IWeapon> rearrangedWeapons = new List<IWeapon>(newInHand);
-        rearrangedWeapons.AddRange(newInBag);
-
-        if (currentWeapons.Count != rearrangedWeapons.Count)
+        foreach (IWeapon weapon in Inventory)
         {
-            return false;
-        }
+            if (weapon == null) continue;
 
-        bool[] matchedCurrentWeapons = new bool[currentWeapons.Count];
-        foreach (IWeapon weapon in rearrangedWeapons)
-        {
-            int matchIndex = -1;
-
-            for (int i = 0; i < currentWeapons.Count; i++)
+            inventoryWeaponCount++;
+            if (weaponHandDictionary.TryGetValue(weapon, out int handsOnThisWeapon))
             {
-                if (!matchedCurrentWeapons[i] && ReferenceEquals(currentWeapons[i], weapon))
+                if (handsOnThisWeapon < 0)
                 {
-                    matchIndex = i;
-                    break;
+                    return false;
+                }
+
+                handsUsed += handsOnThisWeapon;
+                if (handsUsed > HandSize)
+                {
+                    return false;
                 }
             }
-
-            if (matchIndex < 0)
+            else
             {
                 return false;
             }
-
-            matchedCurrentWeapons[matchIndex] = true;
         }
 
-        return true;
+        return weaponHandDictionary.Count == inventoryWeaponCount && handsUsed <= HandSize;
     }
 
-    public void RearrangeBag(List<IWeapon> newInHand, List<IWeapon> newInBag)
+    public void RearrangeBag(Dictionary<IWeapon, int> weaponHandDictionary)
     {
-        if (!IsLegalBagRearrangement(newInHand, newInBag))
+        if (!IsLegalBagRearrangement(weaponHandDictionary))
         {
             return;
         }
 
+        Dictionary<IWeapon, int> newInHand = new Dictionary<IWeapon, int>(weaponHandDictionary);
+
         List<IWeapon> unequippedWeapons = new List<IWeapon>();
-        foreach (IWeapon weapon in _hands)
+        foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
-            if (weapon == null ||
-                newInHand.Exists(newWeapon => ReferenceEquals(newWeapon, weapon)) ||
+            IWeapon weapon = weaponHands.Key;
+            if (weaponHands.Value < 1 ||
+                newInHand.TryGetValue(weapon, out int newHands) && newHands >= 1 ||
                 unequippedWeapons.Exists(oldWeapon => ReferenceEquals(oldWeapon, weapon)))
             {
                 continue;
@@ -960,16 +964,16 @@ public class Hero : Actor
             unequippedWeapons.Add(weapon);
         }
 
-        _hands = new List<IWeapon>(newInHand);
-        _bag = new List<IWeapon>(newInBag);
+        _hands = newInHand;
 
-        for (int i = 0; i < _hands.Count; i++)
+        int handIndex = 0;
+        foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
-            IWeapon weapon = _hands[i];
-            if (weapon != null)
-            {
-                weapon.EquipTo(this, i == 0 ? LeftHandTransform : RightHandTransform, i);
-            }
+            if (weaponHands.Value < 1) continue;
+
+            IWeapon weapon = weaponHands.Key;
+            weapon.EquipTo(this, handIndex == 0 ? LeftHandTransform : RightHandTransform, handIndex);
+            handIndex++;
         }
     }
 
@@ -1287,6 +1291,16 @@ public class Hero : Actor
     }
 }
 
+
+public class Hand
+{
+    public IWeapon inThisHand {get; private set; }
+    public Transform handTransform;
+    public Hand()
+    {
+        
+    }
+}
 
 
 public enum FocusType

@@ -201,11 +201,6 @@ public class HeroVFX : MonoBehaviour
                 mat.SetFloat("_DissolveAmount", currAmount);
             }
 
-            if (currAmount < 0.5f)
-            {
-                TeamTokenRing.SetActive(false);
-            } 
-
             foreach (SkinnedMeshRenderer skr in skinRenderers)
             {
                 mats = skr.materials;

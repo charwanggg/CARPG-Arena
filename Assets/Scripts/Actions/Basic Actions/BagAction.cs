@@ -33,12 +33,10 @@ public class BagAction : SimpleAction, InstantResolution
         return new SaveAction(ActionUser);
     }
 
-    private List<IWeapon> newInHand;
-    private List<IWeapon> newInBag;
-    public void SetFinalBagSetUp(List<IWeapon> newHand, List<IWeapon> newBag)
+    private Dictionary<IWeapon, int> WeaponHandDictionary;
+    public void SetFinalBagSetUp(Dictionary<IWeapon, int> weaponHandDict)
     {
-        newInHand = newHand;
-        newInBag = newBag;
+        WeaponHandDictionary = weaponHandDict;
     }
 
     public override bool isInputComplete => true;
@@ -49,7 +47,7 @@ public class BagAction : SimpleAction, InstantResolution
     }
     public void InstantResolve()
     {
-        ActionUser.ghost.RearrangeBag(newInHand);
+        ActionUser.ghost.RearrangeBag(WeaponHandDictionary);
     }
     public void Undo()
     {
@@ -59,9 +57,9 @@ public class BagAction : SimpleAction, InstantResolution
     {
         get
         {
-            yield return new WaitForSeconds(0.5f);
-            (ActionUser as Hero).RearrangeBag(newInHand, newInBag);
-            yield return new WaitForSeconds(0.75f);
+            yield return new WaitForSeconds(0.7f);
+            (ActionUser as Hero).RearrangeBag(WeaponHandDictionary);
+            yield return new WaitForSeconds(0.4f);
         }
     }
 
@@ -82,7 +80,8 @@ public class BagInput : IInputHandler
 
     public virtual void FirstInitialize()
     {
-        pc.InputPrompts.Show("<sprite name=\"RightClick\"> Confirm");
+        
+        //pc.InputPrompts.Hide();
     }
 
     public void SetController(PlayerController c)
@@ -107,7 +106,7 @@ public class BagInput : IInputHandler
 
     public virtual void OnAltUp(Vector2 pos)
     {
-        action.SetFinalBagSetUp(bagService.GetHands(), bagService.GetBag());
+        action.SetFinalBagSetUp(bagService.GetWeaponHandDictionary());
 
         pc.AddAction(action);
         pc.HandleFinishAction();

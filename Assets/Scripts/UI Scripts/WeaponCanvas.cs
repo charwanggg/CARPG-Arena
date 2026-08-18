@@ -1,27 +1,75 @@
+using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
-public class WeaponCanvas : MonoBehaviour
+public class WeaponCanvas : MonoBehaviour, IBagService
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private Hero AssignedCharacter;
-    [SerializeField] Transform weaponsInBagLayout;
-    [SerializeField] Transform weapon1CanvasLayout;
-    [SerializeField] Transform weapon2CanvasLayout;
 
     [Header("Prefabs")]
     [SerializeField] WeaponButtonsMenu weaponButtonMenuPrefab;
     private Dictionary<IWeapon, WeaponButtonsMenu> weaponsInBag;
+    private Dictionary<IWeapon, ItemSlot2> weaponSlots;
     private PlayerController pc;
-    public void InitializeWeaponSelector(Hero character, PlayerController p)
+    private CanvasToggler canvasToggler;
+    private bool locked = true;
+    private RectTransform itemSlotContainerRect;
+    private Vector2 itemSlotContainerStartPosition;
+    private const float UnlockedOffset = 18f;
+    private const float PositionLerpSpeed = 10f;
+
+    private void Awake()
     {
+        itemSlotContainerRect = ItemSlotContainer as RectTransform;
+        if (itemSlotContainerRect != null)
+        {
+            itemSlotContainerStartPosition = itemSlotContainerRect.anchoredPosition;
+        }
+        
+    }
+
+    private void Update()
+    {
+        if (!locked)
+        {
+            pc.InputPrompts.UpdateText($"<sprite name=\"RightClick\"> Confirm  ({HandsAssigned}/{pc.AssignedCharacter.HandSize})");
+            ///assignHandsText.text = $"Assign Hands ({HandsAssigned}/{pc.AssignedCharacter.HandSize})";
+        }
+
+        Vector2 offset = locked ? Vector2.zero : Vector2.up * UnlockedOffset;
+        float lerpAmount = Mathf.Clamp01(Time.unscaledDeltaTime * PositionLerpSpeed);
+        itemSlotContainerRect.anchoredPosition = Vector2.Lerp(
+            itemSlotContainerRect.anchoredPosition,
+            itemSlotContainerStartPosition + offset,
+            lerpAmount);
+    }
+
+    public void InitializeWeaponSelector(Hero character, PlayerController p, CanvasToggler canvasToggle)
+    {
+        if (AssignedCharacter?.ghost != null)
+        {
+            AssignedCharacter.ghost.OnWeaponsInHandChanged -= RecalibrateWeaponHandPips;
+        }
+
         AssignedCharacter = character;
         weaponsInBag = new Dictionary<IWeapon, WeaponButtonsMenu>();
+        weaponSlots = new Dictionary<IWeapon, ItemSlot2>();
         pc = p;
+        canvasToggler = canvasToggle;
         InstantiateWeaponCards(pc);
         UpdateWeaponSelector(pc);
+        AssignedCharacter.ghost.OnWeaponsInHandChanged += RecalibrateWeaponHandPips;
+        RecalibrateWeaponHandPips();
+    }
 
-        character.ghost.OnWeaponsInHandChanged +=() => UpdateWeaponSelectorGhost();
+    private void OnDestroy()
+    {
+        if (AssignedCharacter?.ghost != null)
+        {
+            AssignedCharacter.ghost.OnWeaponsInHandChanged -= RecalibrateWeaponHandPips;
+        }
     }
 
     public void InstantiateWeaponCards(PlayerController pc)
@@ -31,39 +79,163 @@ public class WeaponCanvas : MonoBehaviour
         {
             if (weapon != null)
             {
-                WeaponButtonsMenu g = Instantiate(weaponButtonMenuPrefab, weaponsInBagLayout);
+                ItemSlot2 itemSlot = Instantiate(itemSlotPrefab, ItemSlotContainer);
+                pc.PlayerCanvas.menuButtonGroup.AddButton(itemSlot);
+                itemSlot.SetItem(weapon);
+
+                WeaponButtonsMenu g = Instantiate(weaponButtonMenuPrefab, this.transform);
+                BasicCanvas bc = g.GetComponent<BasicCanvas>();
                 g.Initialize(weapon, pc);
+
+                canvasToggler.Add(bc);
+
+                // itemSlot.SetCanvasToggler(canvasToggler, i + 1);
+                int d = i + 1;
+                itemSlot.OnSelectEvent.AddListener(() => {
+                        canvasToggler.ToggleTo(d);
+                        pc.PlayerCanvas.SetCurrentButtonGroup(g.actionsButtonGroup);
+                    });
+                itemSlot.OnPipClick +=() => ItemSlotClick(itemSlot);
+
                 weaponsInBag[weapon] = g;
+                weaponSlots[weapon] = itemSlot;
                 i++;
             }
         }
+
+        pc.PlayerCanvas.menuButtonGroup.Select(0);
     }
     public void UpdateWeaponSelector(PlayerController pc)
     {
         int i = 0;
-        foreach (IWeapon weapon in AssignedCharacter.Hands)
+        foreach (KeyValuePair<IWeapon, int> weaponHands in AssignedCharacter.Hands)
         {
-            weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
+            if (weaponHands.Value < 1) continue;
+            IWeapon weapon = weaponHands.Key;
+            // weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
             i++;
         }
     }
 
-    public void UpdateWeaponSelectorGhost()
+    // public void UpdateWeaponSelectorGhost()
+    // {
+    //     int i = 0;
+    //     Debug.Log("Update");
+    //     foreach (IWeapon weapon in weaponsInBag.Keys)
+    //     {
+    //         if (!AssignedCharacter.ghost.CurrentState.Hands.Contains(weapon))
+    //         {
+    //             weaponsInBag[weapon].transform.SetParent(weaponsInBagLayout);
+    //         }   
+    //     }
+
+    //     foreach (IWeapon weapon in AssignedCharacter.ghost.CurrentState.Hands)
+    //     {
+    //         weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
+    //         i++;
+    //     }
+    // }
+
+
+
+    [SerializeField] private Transform ItemSlotContainer;
+    [SerializeField] private ItemSlot2 itemSlotPrefab;
+    public void SetLocked(bool b)
     {
-        int i = 0;
-        Debug.Log("Update");
-        foreach (IWeapon weapon in weaponsInBag.Keys)
+        locked = b;
+        if (weaponSlots == null) return;
+
+        if (b)
         {
-            if (!AssignedCharacter.ghost.CurrentState.Hands.Contains(weapon))
-            {
-                weaponsInBag[weapon].transform.SetParent(weaponsInBagLayout);
-            }   
+            RecalibrateWeaponHandPips();
         }
 
-        foreach (IWeapon weapon in AssignedCharacter.ghost.CurrentState.Hands)
+        foreach (ItemSlot2 slot in weaponSlots.Values)
         {
-            weaponsInBag[weapon].transform.SetParent(i == 0 ? weapon1CanvasLayout : weapon2CanvasLayout, false);
-            i++;
+            if (!b) slot.ResetHand();
+            slot.SetLocked(b);
+        }
+
+        if (!b)
+        {
+            pc.InputPrompts.Show("");
+        }
+        else
+        {
+        
         }
     }
+
+    private void RecalibrateWeaponHandPips()
+    {
+        if (weaponSlots == null) return;
+
+        foreach (ItemSlot2 slot in weaponSlots.Values)
+        {
+            slot.ResetHand();
+        }
+
+        if (AssignedCharacter?.ghost.CurrentState.Hands == null) return;
+
+        foreach (KeyValuePair<IWeapon, int> weaponInHand in AssignedCharacter.ghost.CurrentState.Hands)
+        {
+            if (weaponInHand.Key != null && weaponSlots.TryGetValue(weaponInHand.Key, out ItemSlot2 slot))
+            {
+                for (int i = 0; i < weaponInHand.Value; i++)
+                {
+                    slot.AddHand();
+                }
+            }
+        }
+    }
+
+    public int HandsAssigned
+    {
+        get
+        {
+            int ret = 0;
+            foreach (ItemSlot2 slot in weaponSlots.Values)
+            {
+                ret += slot.NumOfHands;
+            }
+            return ret;
+        }
+    }
+
+    public void ItemSlotClick(ItemSlot2 slot)
+    {
+        if (!weaponSlots.TryGetValue(slot.CurrentItem, out _))
+        {
+            return;
+        }
+
+        if (HandsAssigned < pc.AssignedCharacter.HandSize)
+        {
+            slot.AddHand();
+        }
+        else
+        {
+            if (slot.NumOfHands > 0)
+            {
+                slot.ResetHand();
+            }
+        }
+        
+
+ 
+    }
+
+    public Dictionary<IWeapon, int> GetWeaponHandDictionary()
+    {
+        Dictionary<IWeapon, int> weaponHandDictionary = new Dictionary<IWeapon, int>();
+        if (weaponSlots == null) return weaponHandDictionary;
+
+        foreach (KeyValuePair<IWeapon, ItemSlot2> weaponSlot in weaponSlots)
+        {
+            weaponHandDictionary.Add(weaponSlot.Key, weaponSlot.Value.NumOfHands);
+        }
+
+        return weaponHandDictionary;
+    }
+
 }
