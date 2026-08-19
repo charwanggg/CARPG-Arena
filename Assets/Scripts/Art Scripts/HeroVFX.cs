@@ -22,7 +22,6 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private GameObject parrySparks;
 
     [Header("Death")]
-    [SerializeField] private GameObject TeamTokenRing;
     [SerializeField] private ParticleSystem deathParticles;
 
     public DashParticles dashParticles;
@@ -78,10 +77,10 @@ public class HeroVFX : MonoBehaviour
         ps.Play();
     }
 
-    private Hero AssignedCharacter;
+    private Actor AssignedCharacter;
 
     private Vector3 lastDamageOrigin; 
-    public void Initialize(Hero h)
+    public void Initialize(Actor h)
     {
         AssignedCharacter = h;
         lastDamageOrigin = AssignedCharacter.ObjectTransform.position + AssignedCharacter.ObjectTransform.forward;

@@ -441,6 +441,11 @@ public class BattleField : MonoBehaviour
             return noPath;
         }
 
+        if (BattleField.Distance(start, end) == 1)
+        {
+            return new List<Vector2Int>() {start, end};
+        }
+
         Queue<Vector2Int> frontier = new();
         Dictionary<Vector2Int, int> stepsFromStart = new();
         Dictionary<Vector2Int, float> lineDeviation = new();
@@ -515,9 +520,7 @@ public class BattleField : MonoBehaviour
 
     private static bool IsPathBlocked(Space space)
     {
-        return space.onThisSpace != null ||
-            space.hasTerrain ||
-            space.terrainOnThisSpace != null;
+        return space.onThisSpace is Terrain;
     }
 
     private static float StraightLineDeviation(

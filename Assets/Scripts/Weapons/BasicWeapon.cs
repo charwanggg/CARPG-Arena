@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 
 public class BasicWeapon : MonoBehaviour, IWeapon
 {
-    public Hero Owner { get; private set; }
+    public Actor Owner { get; private set; }
     [SerializeField] private WeaponData weaponData;
     public WeaponData WeaponInfo => weaponData;
     [SerializeField] private GameObject HitVFXPrefab;
@@ -51,7 +51,13 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         get
         {
             if (Owner == null) return BD;
-            else return (int) (BD + Owner.GetStat(ScalingStat));
+            else {
+                if (ContainsAttribute(Attribute.Dynamic))
+                {
+                    return (int) (BD + Owner.GetStat(ScalingStat) * 1.5f);
+                }
+                return (int) (BD + Owner.GetStat(ScalingStat));
+            }
         }
     }
     public string WeaponName => weaponData.name;
@@ -140,7 +146,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     public Transform ObjectTransform => objectTransform;
     private List<Buff> currentWeaponBuffs;
-    public void EquipTo(Hero p, Transform Hand, int handID)
+    public void EquipToHero(Hero p, Transform Hand, int handID)
     {
         this.gameObject.SetActive(true);
         weaponFollow.Initialize(p.ObjectTransform, Hand, handID);
@@ -158,6 +164,11 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             currentWeaponBuffs.Add(buff);
             p.ReceiveBuff(new HeavyBuff(this));
         }
+    }
+
+    public void EquipTo(Actor a)
+    {
+        Owner = a;
     }
 
     public void Unequip()
@@ -178,7 +189,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             Unequip();
         }
     }
-    public void AssignPlayer(Hero p)
+    public void AssignPlayer(Actor p)
     {
         Owner = p;
     }

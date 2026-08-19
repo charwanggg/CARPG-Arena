@@ -3,8 +3,6 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-
-
 public class DodgeReaction : Reaction, IHandlesInput, Movement
 {
     public override GameObject Token => TokenManager.Instance.DodgeToken;
@@ -13,7 +11,7 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
     public Vector2Int Destination => dodgeMove.Destination;
     public List<Vector2Int> path => dodgeMove.path;
     private bool moveQueued;
-    public DodgeReaction(Hero p)
+    public DodgeReaction(Actor p)
     {
         Name = "Dodge";
         ResolutionInfo = "dodge";

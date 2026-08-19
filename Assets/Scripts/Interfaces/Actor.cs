@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -45,15 +46,41 @@ public readonly struct ReactionPlanningContext
 //Actor is a targetable entity that takes turns, react, and consumes Action Count. 
 public abstract class Actor : MonoBehaviour, ITargetable
 {
-    public abstract int? DuelID { get; protected set; }
-    public abstract int TeamID { get; }
+    [Header("Stats")]
+    [SerializeField] private ActorStats stats;
+
+    public int VIT => stats.VIT;
+    public int STR => stats.STR;
+    public int DEX => stats.DEX;
+    public int MAG => stats.MAG;
+    public int DFS => stats.DFS;
+    public int SPD => stats.SPD;
+    public int RES => stats.RES;
+    public int END => stats.END;
+
+    public int GetStat(Stat stat)
+    {
+        return stats.Get(stat);
+    }
+
+    public virtual int? DuelID { get; protected set; }
+    public virtual int TeamID { get; protected set; }
+    public void AssignDuelID(int id)
+    {
+        DuelID = id;
+    }
+    public void AssignTeamID(int id)
+    {
+        TeamID = id;
+    }
+
     public abstract string Name { get; set; }
     public abstract Sprite Icon { get; }
     public abstract Transform ObjectTransform { get; }
-    public abstract CharacterAnimator CharAnimator { get; }
+    public abstract MiniAnimator CharAnimator { get; }
     public abstract HeroVFX VFXController { get; }
     public abstract Ghost ghost { get; protected set; }
-    public abstract Vector2Int BoardPosition { get; protected set; }
+    public virtual Vector2Int BoardPosition { get; protected set; }
 
     //==================================================
     // Resources
@@ -64,27 +91,104 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract int MaxSTM { get; }
     public abstract int Poise { get; protected set; }
     public abstract int MaxPoise { get; }
-    public abstract int MoveSpeed { get; }
-    public abstract int ActionCount { get; protected set; }
-    public abstract int BlockFocus { get; protected set; }
-    public abstract int DodgeFocus { get; protected set; }
-    public abstract int ParryFocus { get; protected set; }
+    public ResourceField AcField { get; private set; }
+    public int ActionCount
+    {
+        get => AcField.Value;
+        protected set => AcField.Set(value);
+    }
+    private int savedAC;
+
+    public ResourceField DodgeFocusField { get; private set; }
+    public int DodgeFocus
+    {
+        get => DodgeFocusField.Value;
+        protected set => DodgeFocusField.Set(value);
+    }
+    public ResourceField BlockFocusField { get; private set; }
+    public int BlockFocus
+    {
+        get => BlockFocusField.Value;
+        protected set => BlockFocusField.Set(value);
+    }
+    public ResourceField ParryFocusField { get; private set; }
+    public int ParryFocus
+    {
+        get => ParryFocusField.Value;
+        protected set => ParryFocusField.Set(value);
+    }
+
+    public int MoveSpeed
+    {
+        get
+        {
+            int baseMoveSpeed = SPD / 5;
+            float moveSpeedPercent = 1f;
+            int flatMoveSpeed = 0;
+            IEnumerable<Buff> activeBuffs = DecisionState == DecisionState.Acting ? ghost.Buffs : Buffs;
+
+            foreach (Buff buff in activeBuffs)
+            {
+                if (buff.isType(BuffType.Immobilize)) return 0;
+                
+                flatMoveSpeed += (int)buff.getModifierOfType(BuffType.MoveSpeedInt);
+                moveSpeedPercent += buff.getModifierOfType(BuffType.MoveSpeedPercent);
+            }
+
+            int moveSpeed = (int)(baseMoveSpeed * moveSpeedPercent) + flatMoveSpeed;
+            return Mathf.Max(1, moveSpeed);
+        }
+    }
+    public abstract float DMGnegation { get; } 
 
     //==================================================
     // Decision/Action
     //==================================================
-    public abstract bool canAct { get; }
-    public abstract bool canReact { get; }
-    public abstract bool canMove { get; }
-    public abstract bool IsDead { get; protected set; }
-    public abstract bool IsStanceBroken { get; protected set; }
-    public abstract bool Exhausted { get; protected set; }
-    public abstract bool IsGhosted { get; }
-    public abstract DecisionState DecisionState { get; protected set; }
+    public virtual bool canAct => !deathEventQueued && !IsDead && !IsStanceBroken;
+    public virtual bool canReact
+    {
+        get
+        {
+            return true;
+        }
+    }
+    public virtual bool canMove
+    {
+        get
+        {
+            foreach (Buff b in Buffs)
+            {
+                if (b.isType(BuffType.Immobilize))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+    protected bool deathEventQueued;
+    public virtual bool IsDead { get; protected set; }
+    public virtual bool IsStanceBroken { get; protected set; }
+    public virtual bool Exhausted { get; protected set; }
+    public virtual bool IsGhosted
+    {
+        get
+        {
+            foreach (Buff b in Buffs)
+            {
+                if (b.isType(BuffType.Ghost))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+    public virtual DecisionState DecisionState { get; protected set; }
 
-    public abstract IWeapon[] Inventory { get; protected set; }
+    public virtual IWeapon[] Inventory { get; protected set; }
     public virtual int HandSize {get;}
-    public abstract Dictionary<IWeapon, int> Hands {get; }
+    public virtual Dictionary<IWeapon, int> Hands {get; } = new Dictionary<IWeapon, int>();
     public virtual int BagSize {get; }
 
 
@@ -92,22 +196,27 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract IReadOnlyList<Reaction> DeclaredReactions { get; }
     public IReadOnlyList<Buff> Buffs => _buffs;
     private readonly List<Buff> _buffs = new List<Buff>();
-    protected virtual bool CanModifyBuffs => true;
+
+    // The host owns canonical state for networked actors. Offline actors remain
+    // authoritative by default.
+    public bool IsAuthoritative { get; set; } = true;
+    protected System.Func<bool> ResourceAuthorityGate => () => IsAuthoritative;
+    protected virtual bool CanModifyBuffs => IsAuthoritative;
 
     //==================================================
     // Events
     //==================================================
-    public abstract event System.Action<int, int, int> OnHealthChanged;
-    public abstract event System.Action OnDeath;
-    public abstract event System.Action OnStanceBreak;
-    public abstract event System.Action<int, int> OnActionCountChanged;
-    public abstract event System.Action<int> OnSTMChanged;
-    public abstract event System.Action<int> OnPoiseChanged;
-    public abstract event System.Action<int> OnTakeDamage; //Damage Taken post mitigation
-    public abstract event System.Action<HitInfo> OnGetsHit;
-    public abstract event System.Action<int> OnBlockFocusChanged;
-    public abstract event System.Action<int> OnDodgeFocusChanged;
-    public abstract event System.Action<int> OnParryFocusChanged;
+    public event System.Action<int, int, int> OnHealthChanged;
+    public event System.Action OnDeath;
+    public event System.Action OnStanceBreak;
+    public event System.Action<int, int> OnActionCountChanged;
+    public event System.Action<int> OnSTMChanged;
+    public event System.Action<int> OnPoiseChanged;
+    public event System.Action<int> OnTakeDamage; //Damage Taken post mitigation
+    public event System.Action<HitInfo> OnGetsHit;
+    public event System.Action<int> OnBlockFocusChanged;
+    public event System.Action<int> OnDodgeFocusChanged;
+    public event System.Action<int> OnParryFocusChanged;
     public event System.Action<int> OnRoundStart;
     public event System.Action<int> OnRoundEnd;
     public event System.Action OnTurnStart;
@@ -122,6 +231,54 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public event System.Action OnBlock;
     public event System.Action OnDodge;
     public event System.Action OnParry;
+
+    protected void RaiseHealthChanged(int current, int previous, int maximum) =>
+        OnHealthChanged?.Invoke(current, previous, maximum);
+    protected void RaiseDeath() => OnDeath?.Invoke();
+    public void RaiseStanceBreak() => OnStanceBreak?.Invoke();
+    protected void RaiseSTMChanged(int change) => OnSTMChanged?.Invoke(change);
+    protected void RaisePoiseChanged(int change) => OnPoiseChanged?.Invoke(change);
+    protected void RaiseTakeDamage(int damage) => OnTakeDamage?.Invoke(damage);
+
+    protected virtual void Awake()
+    {
+        AcField = new ResourceField(0, 0, 9) { IsAuthoritative = ResourceAuthorityGate };
+        DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = ResourceAuthorityGate };
+        BlockFocusField = new ResourceField(2 * (DFS / 5)) { IsAuthoritative = ResourceAuthorityGate };
+        ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = ResourceAuthorityGate };
+
+        AcField.OnChanged += (previous, current) =>
+        {
+            OnActionCountChanged?.Invoke(previous, current);
+            if (current == 0 && !Exhausted)
+                DuelManager.Instance.ExhaustPlayer(this);
+        };
+        BlockFocusField.OnChanged += (previous, current) => OnBlockFocusChanged?.Invoke(current);
+        DodgeFocusField.OnChanged += (previous, current) => OnDodgeFocusChanged?.Invoke(current);
+        ParryFocusField.OnChanged += (previous, current) => OnParryFocusChanged?.Invoke(current);
+
+        OnRoundStart += roundNumber => ResetActionCount();
+    }
+
+    // Network state writes carry canonical host values, so they bypass the local
+    // gameplay authority gate.
+    public void ApplyAuthoritativeDelta(StatKind kind, int newValue)
+    {
+        ResourceField field = FieldFor(kind);
+        if (field != null) field.ApplyAuthoritativeDelta(newValue);
+    }
+
+    public virtual ResourceField FieldFor(StatKind kind)
+    {
+        switch (kind)
+        {
+            case StatKind.ActionCount: return AcField;
+            case StatKind.BlockFocus: return BlockFocusField;
+            case StatKind.DodgeFocus: return DodgeFocusField;
+            case StatKind.ParryFocus: return ParryFocusField;
+            default: return null;
+        }
+    }
 
     public IEnumerable<SimpleAction> GetAvailableActions()
     {
@@ -180,17 +337,136 @@ public abstract class Actor : MonoBehaviour, ITargetable
     //==================================================
     // Combat Core
     //==================================================
-    public abstract void ReceiveHealing(float healAmount);
-    public abstract void RestorePoise(int p);
-    public abstract int HandleGetsHit(HitInfo hit);
-    public abstract int TakeFinalDamage(float damage);
-    public abstract int TakeDamageMitigated(float damage);
-    public abstract int TakePoiseDamage(float poiseDamage);
-    public abstract int ConsumeSTM(int amount);
-    public abstract void ResetActionCount();
-    public abstract void SaveActionCount();
-    public abstract void ChangeActionCount(int amount);
-    public abstract void Exhaust();
+    public virtual void ReceiveHealing(float healAmount)
+    {
+        if (IsDead) return;
+
+        float healingMultiplier = 1f;
+        foreach (Buff buff in Buffs)
+        {
+            if (buff.isType(BuffType.HealingModifier))
+                healingMultiplier += buff.getModifierOfType(BuffType.HealingModifier);
+        }
+
+        int finalHeal = Mathf.RoundToInt(
+            healAmount * Mathf.Max(0f, healingMultiplier));
+        if (finalHeal > 0) HP += finalHeal;
+    }
+
+    public virtual void RestorePoise(int amount)
+    {
+        Poise += amount;
+    }
+
+    //public abstract int HandleGetsHit(HitInfo hit);
+    public virtual int TakeFinalDamage(float damage)
+    {
+        int damageAsInt = (int)(damage + 0.001f);
+        HP -= damageAsInt;
+        DuelManager.Instance.CharacterTakesDamage(this, damageAsInt);
+        RaiseTakeDamage(damageAsInt);
+
+        if (HP <= 0) HandleDeath();
+        return damageAsInt;
+    }
+
+    public virtual int TakeDamageMitigated(float damage)
+    {
+        return TakeFinalDamage(damage * (1 - DMGnegation));
+    }
+
+    public virtual int TakePoiseDamage(float poiseDamage)
+    {
+        int damageAsInt = (int)poiseDamage;
+        Poise -= damageAsInt;
+
+        if (Poise <= 0 && !IsStanceBroken)
+        {
+            IsStanceBroken = true;
+            HandleStanceBreak();
+        }
+
+        return damageAsInt;
+    }
+
+    public void Die()
+    {
+        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
+        IsDead = true;
+        RaiseDeath();
+        DecisionState = DecisionState.Dead;
+    }
+
+    public virtual int ConsumeSTM(int amount)
+    {
+        STM -= amount;
+        return STM;
+    }
+
+    protected virtual void HandleDeath()
+    {
+        if (IsDead) return;
+        IsDead = true;
+        DecisionState = DecisionState.Dead;
+        RemoveAllBuffs();
+        RaiseDeath();
+    }
+
+    protected virtual void HandleStanceBreak()
+    {
+        RaiseStanceBreak();
+    }
+
+    public virtual int HandleGetsHit(HitInfo hit)
+    {
+        int prevHP = HP;
+        float TrueDamage = hit.Damage * hit.TrueStrike;
+        float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
+
+        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
+        float finalNegation = Mathf.Clamp01(((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen));
+        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
+
+        OnGetsHit?.Invoke(hit);
+
+        int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
+
+        TakePoiseDamage(finalDamage);
+        TakeFinalDamage(finalDamage);
+
+        float percentMaxHPTaken = (float) finalDamage / MaxHP;
+        float getsHitStrength = Mathf.Clamp01(Mathf.InverseLerp(0.05f, 0.5f, percentMaxHPTaken));
+        if (hit.Reaction == null)
+        {
+            CharAnimator.PlayGetsHit(ObjectTransform, hit.DamageOrigin, getsHitStrength);
+        }
+        return finalDamage;
+    }
+
+
+    public void ResetActionCount()
+    {
+        ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
+        ghost.UpdateGhost(this);
+    }
+
+    public void SaveActionCount()
+    {
+        savedAC = Mathf.Clamp(ActionCount, 0, 3);
+        ActionCount = 0;
+        ghost.UpdateGhost(this);
+    }
+
+    public void ChangeActionCount(int amount)
+    {
+        if (Exhausted) return;
+        ActionCount += amount;
+        DuelManager.Instance.CharacterActionCountChange(this, amount);
+    }
+    public virtual void Exhaust()
+    {
+        Exhausted = true;
+    }
 
     public virtual void StartTurn()
     {
@@ -208,14 +484,159 @@ public abstract class Actor : MonoBehaviour, ITargetable
     {
         OnRoundEnd?.Invoke(roundNum);
     }
-    public abstract void AssignDuelID(int id);
-    public abstract void PromptTurn();
-    public abstract void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn);
-    public abstract void Airborne();
-    public abstract void Stun(int a);
-    public abstract bool IsObstacleTo(IBoardEntity entity);
-    public abstract void Spawn(Vector2Int boardLoc);
-    public abstract void MoveTo(Vector2Int boardLoc, out string info);
+
+    public event System.Action OnTurnPrompt;
+    private List<IHitBit> toReact;
+    public IReadOnlyList<IHitBit> ToReact => toReact;
+    private List<SimpleAction> toReactTurn;
+    public IReadOnlyList<SimpleAction> ToReactTurn => toReactTurn;
+
+    public event System.Action<List<SimpleAction>> OnReactionPrompt;
+
+    public virtual void PromptTurn()
+    {
+        OnTurnPrompt?.Invoke();
+        DecisionState = DecisionState.Acting;
+    }
+    public virtual void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
+    {
+        OnReactionPrompt?.Invoke(turn);
+        toReact = toR;
+        toReactTurn = turn;
+        DecisionState = DecisionState.Reacting;
+    }
+
+    public abstract void EndReactionDeclaration();
+
+    public abstract void SendTurnToDM();
+
+    public abstract void DeclareAction(SimpleAction simpleAction);
+    private Coroutine airborneCoroutine;
+
+    public virtual void Airborne()
+    {
+        if (airborneCoroutine != null)
+            StopCoroutine(airborneCoroutine);
+
+        airborneCoroutine = StartCoroutine(AirborneCoroutine());
+    }
+
+    protected virtual IEnumerator AirborneCoroutine()
+    {
+        yield return null;
+
+        float elapsed = 0f;
+        float arcHeight = 1f;
+        float duration = 1f;
+        Vector3 start = ObjectTransform.position;
+
+        while (elapsed < duration * 0.5f)
+        {
+            float normalizedTime = elapsed / duration;
+            float verticalOffset = arcHeight * 4f *
+                (normalizedTime - normalizedTime * normalizedTime);
+            ObjectTransform.position = start + Vector3.up * verticalOffset;
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        ObjectTransform.position = start + Vector3.up * arcHeight;
+
+        Vector3 end = BattleField.Instance.BoardToWorldSpace(BoardPosition);
+        start = ObjectTransform.position;
+        float gravity = Physics.gravity.y;
+        float fallDistance = start.y - end.y;
+
+        if (gravity >= 0f || fallDistance <= 0f)
+        {
+            ObjectTransform.position = end;
+            airborneCoroutine = null;
+            yield break;
+        }
+
+        float fallTime = Mathf.Sqrt(2f * fallDistance / -gravity);
+        Vector3 horizontalVelocity = new Vector3(
+            end.x - start.x,
+            0f,
+            end.z - start.z) / fallTime;
+
+        elapsed = 0f;
+        while (elapsed < fallTime)
+        {
+            elapsed = Mathf.Min(elapsed + Time.deltaTime, fallTime);
+            Vector3 position = start + horizontalVelocity * elapsed;
+            position.y = start.y + 0.5f * gravity * elapsed * elapsed;
+            ObjectTransform.position = position;
+            yield return null;
+        }
+
+        ObjectTransform.position = end;
+        yield return new WaitForSeconds(0.5f);
+        airborneCoroutine = null;
+    }
+
+    public virtual void Stun(int amount)
+    {
+        ChangeActionCount(-amount);
+    }
+
+    public virtual bool IsObstacleTo(IBoardEntity entity)
+    {
+        return true;
+    }
+    public virtual void Spawn(Vector2Int boardLoc)
+    {
+        if (BoardPosition != null && BattleField.Instance.SpaceAt(boardLoc) != null)
+        {
+            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = null;
+        }
+        BoardPosition = boardLoc;
+        BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
+
+        ObjectTransform.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
+    }
+    public virtual void MoveTo(Vector2Int boardLoc, out string info)
+    {
+        if (!IsAuthoritative)
+        {
+            info = "skip";
+            return;
+        }
+        if (!canMove || !BattleField.Instance.WithinBounds(boardLoc))
+        {
+            info = "fail";
+            return;
+        }
+
+        WritePosition(boardLoc);
+        BroadcastPositionIfHost(boardLoc);
+        info = "success";
+    }
+
+    protected void WritePosition(Vector2Int boardLoc)
+    {
+        if (ReferenceEquals(BattleField.Instance.SpaceAt(BoardPosition).onThisSpace, this))
+            BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
+
+        BoardPosition = boardLoc;
+        if (BattleField.Instance.SpaceAt(boardLoc).onThisSpace == null)
+            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
+    }
+
+    public void ApplyAuthoritativePosition(Vector2Int boardLoc)
+    {
+        if (!BattleField.Instance.WithinBounds(boardLoc)) return;
+        WritePosition(boardLoc);
+        ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
+    }
+
+    private void BroadcastPositionIfHost(Vector2Int boardLoc)
+    {
+        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost) return;
+        if (!DuelID.HasValue) return;
+        NetworkSession.Instance.BroadcastPosition((int)DuelID, boardLoc);
+    }
     public virtual void HandleOnBeforeHit(IHitBit hb)
     {
         OnBeforeHit?.Invoke(hb);
@@ -254,12 +675,124 @@ public abstract class Actor : MonoBehaviour, ITargetable
     //==================================================
     // Presentation
     //==================================================
-    public abstract void FaceTransform(Transform t);
-    public abstract void FacePosition(Vector3 pos);
-    public abstract void FaceDirection(Vector2Int direction);
+    private Coroutine rotationCoroutine;
+    protected virtual float RotationSpeed => 540f;
+    protected virtual Quaternion FacingRotationOffset => Quaternion.Euler(0f, -90f, 0f);
+    protected virtual float ModelCenterHeight => 1.6f;
+    protected virtual float ProjectileSpawnForwardOffset => 1.5f;
 
-    public abstract Vector3 GetProjectileSpawnPoint(Vector3 targetPos);
-    public abstract Vector3 GetModelCenter();
+    public virtual void FaceTransform(Transform target)
+    {
+        if (target == null) return;
+        FacePosition(target.position);
+    }
+
+    public virtual void FacePosition(Vector3 position)
+    {
+        Vector3 direction = position - ObjectTransform.position;
+        direction.y = 0f;
+        BeginFacingDirection(direction);
+    }
+
+    public virtual void FaceDirection(Vector2Int direction)
+    {
+        BeginFacingDirection(BattleField.Instance.BoardToWorldDirection(direction));
+    }
+
+    public void FaceClosestEnemy()
+    {
+        Vector3 dir = ClosestEnemyDir();
+        BeginFacingDirection(dir);
+    }
+
+    public void FaceClosestEnemyInstant()
+    {
+        Vector3 dir = ClosestEnemyDir();
+        ObjectTransform.rotation = Quaternion.LookRotation(dir) * FacingRotationOffset;
+    }
+
+    public Actor ClosestEnemy()
+    {
+        Actor closest = null;
+        float minDistSq = float.MaxValue;
+        float minRotation = float.MaxValue;
+
+        foreach (Actor actor in DuelManager.Instance.ActiveActorsList())
+        {
+            if (actor.TeamID != TeamID)
+            {
+                Vector3 direction = actor.ObjectTransform.position - ObjectTransform.position;
+                float distSq = direction.sqrMagnitude;
+                direction.y = 0f;
+
+                Quaternion targetRotation = Quaternion.LookRotation(direction) * FacingRotationOffset;
+                float rotation = Quaternion.Angle(ObjectTransform.rotation, targetRotation);
+                bool sameDistance = Mathf.Approximately(distSq, minDistSq);
+
+                if (closest == null ||
+                    (!sameDistance && distSq < minDistSq) ||
+                    (sameDistance && rotation < minRotation))
+                {
+                    minDistSq = distSq;
+                    minRotation = rotation;
+                    closest = actor;
+                }
+            }
+        }
+        return closest;
+    }
+
+    protected Vector3 ClosestEnemyDir()
+    {
+        Actor closest = ClosestEnemy();
+        if (closest == null)
+        {
+            return ObjectTransform.forward;
+        }
+
+        Vector3 dir = closest.ObjectTransform.position - ObjectTransform.position;
+        dir.y = 0f;
+        return dir;
+    }
+
+    protected void BeginFacingDirection(Vector3 direction)
+    {
+        if (direction.sqrMagnitude <= Mathf.Epsilon) return;
+        if (rotationCoroutine != null)
+            StopCoroutine(rotationCoroutine);
+
+        rotationCoroutine = StartCoroutine(RotateTowardsDirection(direction));
+    }
+
+    protected virtual IEnumerator RotateTowardsDirection(Vector3 direction)
+    {
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction) * FacingRotationOffset;
+
+        while (Quaternion.Angle(ObjectTransform.rotation, targetRotation) > 0.1f)
+        {
+            ObjectTransform.rotation = Quaternion.RotateTowards(
+                ObjectTransform.rotation,
+                targetRotation,
+                RotationSpeed * Time.deltaTime);
+            yield return null;
+        }
+
+        ObjectTransform.rotation = targetRotation;
+        rotationCoroutine = null;
+    }
+
+    public virtual Vector3 GetProjectileSpawnPoint(Vector3 targetPosition)
+    {
+        Vector3 direction = targetPosition - ObjectTransform.position;
+        return GetModelCenter() +
+            direction.normalized * ProjectileSpawnForwardOffset;
+    }
+
+    public virtual Vector3 GetModelCenter()
+    {
+        return ObjectTransform.position + Vector3.up * ModelCenterHeight;
+    }
 
     public virtual void PlayAnimationTrigger(string triggerName)
     {
@@ -268,3 +801,28 @@ public abstract class Actor : MonoBehaviour, ITargetable
             CharAnimator.Animator.SetTrigger(triggerName);
     }
 }
+
+public class ActorDeath : EventOnActor
+{
+    private Actor actor;
+    public Actor ActionUser => actor;
+    public ActorDeath(Actor a)
+    {
+        actor = a;
+    }
+    public IEnumerator ResolveCoroutine
+    {
+        get {
+            ActionUser.RemoveAllBuffs();
+            yield return new WaitForSeconds(1f);
+            ActionUser.CharAnimator.PlayDeath();
+            yield return new WaitForSeconds(1.8f);
+            ActionUser.VFXController.Dissolve(2f);           
+            yield return new WaitForSeconds(2f);
+            ActionUser.Die();
+            DuelManager.Instance.RemoveCharacterFromPlay(ActionUser);
+            ActionUser.ObjectTransform.gameObject.SetActive(false);
+        }
+    }
+}
+

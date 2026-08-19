@@ -17,8 +17,8 @@ public class CameraWrapper : MonoBehaviour
     // [SerializeField] private float rubberStrength = 8f;
     // [SerializeField] private float rubberDamping = 12f;
     [Header("Camera Movement")]
-    public float maxMoveSpeed = 6f;
-    public float maxRotateSpeed = 90f;
+    public float maxMoveSpeed = 0.5f;
+    public float maxRotateSpeed = 5f;
     public float transitionDur = 0.35f;
     public float minDistance = 3f;
     public float maxDistance = 30f;
@@ -309,7 +309,7 @@ public class CameraWrapper : MonoBehaviour
 
         float t = Mathf.Clamp(maxDistToCenter / (8 * 1.73205f * BattleField.Instance.meter), 0f, 1f);
         // Debug.Log("Lowerbound t: " + t + " radius: " + radius + " max dist to center " + maxDistToCenter);
-        float lowerbound = Mathf.Lerp(10, 60, t);
+        float lowerbound = Mathf.Lerp(30, 60, t);
         // Debug.Log("Radius " + radius + " Lower " + lowerbound);
 
         float pitchDeg =  Random.Range(lowerbound, 75f);
@@ -504,12 +504,15 @@ public class CameraWrapper : MonoBehaviour
 
         duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
 
+
+        DuelManager.Instance.AddFillerTime(duration - transitionDur);
+
         float t = 0f;
         float t1 = t;
         while (t < 1f)
         {
             t += Time.deltaTime / duration;
-            t1 = Mathf.SmoothStep(0f, 1f, t);
+            t1 = 1f - Mathf.Pow(1f - t, 2f);
 
             moved.position = Vector3.Lerp(startPos, targetPos, t1);
             moved.rotation = Quaternion.Slerp(startRot, targetRot, t1);

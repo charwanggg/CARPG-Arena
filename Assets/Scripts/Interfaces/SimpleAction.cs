@@ -24,7 +24,7 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
 public abstract class WeaponAction : SimpleAction
 {
     public IWeapon Weapon { get; protected set; }
-    public Hero Owner {get; protected set; }
+    public Actor Owner {get; protected set; }
 }
 
 public abstract class SpellAction : WeaponAction

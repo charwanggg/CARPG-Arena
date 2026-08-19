@@ -7,51 +7,38 @@ using UnityEngine;
 
 public class Hero : Actor
 {
-    /*
-    Stats and Stat Set Up
-    */
+    //==================================================
+    // Serialized
+    //==================================================
     [Header("Information")]
     [SerializeField] private string _name;
-    [SerializeField] private PlayerStats stats;
-    [SerializeField] private int teamID;
-    public override int TeamID => teamID;
-    public ResourceField AcField { get; private set; }
-    public override int ActionCount
-    {
-        get => AcField.Value;
-        protected set => AcField.Set(value);
-    }
-    private int savedAC;
-    [Header("Details")]
+    private ICharacterSkill CharacterSkill;
+
+    [Header("Model & Animations")]
+    [SerializeField] private RiggedMiniAnimator charAnimator;
+    public override MiniAnimator CharAnimator => charAnimator;
+    [SerializeField] private Transform ModelObject;
+    public override Transform ObjectTransform { get => ModelObject; }
+    [SerializeField] private HeroVFX heroVFX;
+    public override HeroVFX VFXController => heroVFX;
+    [SerializeField] private SkinnedMeshRenderer modelRenderer;
+    public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
+    private Sprite icon;
+    public override Sprite Icon => icon;
+
+    [Header("Autofilled")]    
+    [SerializeField] private Transform LeftHandTransform;
+    [SerializeField] private Transform RightHandTransform;
+    public override Ghost ghost { get; protected set; }
+
+
+    //==================================================
+    // Core Resources
+    //==================================================
     public ResourceField HpField { get; private set; }
     public ResourceField StmField { get; private set; }
     public ResourceField PoiseField { get; private set; }
-    public float DMGnegation {get; private set;} 
-    [Header("Gameplay References")]
-    [SerializeField] private GameObject _charSkill;
-    public ICharacterSkill CharacterSkill;
-    [SerializeField] private GameObject[] GameObjectInventory;
-    [Header("UI References")]
 
-    //Bag Sstuff
-    public override IWeapon[] Inventory { get; protected set; }
-    public override Dictionary<IWeapon, int> Hands => _hands;
-    public Dictionary<IWeapon, int> _hands;
-    public override int HandSize => 2;
-    public override int BagSize => END / 10;
-
-    public int VIT => stats.Get(Stat.VIT);
-    public int STR => stats.Get(Stat.STR);
-    public int DEX => stats.Get(Stat.DEX);
-    public int MAG => stats.Get(Stat.MAG);
-    public int DFS => stats.Get(Stat.DFS);
-    public int SPD => stats.Get(Stat.SPD);
-    public int RES => stats.Get(Stat.RES);
-    public int END => stats.Get(Stat.END);
-    public int GetStat(Stat s)
-    {
-        return stats.Get(s);
-    }
     public override int? DuelID { get; protected set; }
     public override string Name
     {
@@ -75,91 +62,33 @@ public class Hero : Actor
         get => PoiseField.Value;
         protected set => PoiseField.Set(value);
     }
-
-
-    [Header("Model & Animations")]
-    [SerializeField] private CharacterAnimator charAnimator;
-    public override CharacterAnimator CharAnimator => charAnimator;
     public override int MaxPoise => PoiseField.Max;
-    public int Position { get; set; }
-    [SerializeField] private Transform ModelObject;
-    [SerializeField] private HeroVFX heroVFX;
-    public override HeroVFX VFXController => heroVFX;
-    public override Transform ObjectTransform { get => ModelObject; }
-    public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
-    [Header("Autofilled")]
-    [SerializeField] private Sprite icon;
-    public override Sprite Icon => icon;
-    [SerializeField] private SkinnedMeshRenderer modelRenderer;
-    [SerializeField] private Transform LeftHandTransform;
-    [SerializeField] private Transform RightHandTransform;
 
-    public ResourceField DodgeFocusField { get; private set; }
-    public override int DodgeFocus
+    public override float DMGnegation
     {
-        get => DodgeFocusField.Value;
-        protected set => DodgeFocusField.Set(value);
+        get => DFS * 0.01f;
     }
-    public ResourceField BlockFocusField { get; private set; }
-    public override int BlockFocus
-    {
-        get => BlockFocusField.Value;
-        protected set => BlockFocusField.Set(value);
-    }
-    public ResourceField ParryFocusField { get; private set; }
-    public override int ParryFocus
-    {
-        get => ParryFocusField.Value;
-        protected set => ParryFocusField.Set(value);
-    }
-    public override bool canReact
-    {
-        get
-        {
-            // foreach (Buff b in Buffs)
-            // {
-            //     if (b.isType(BuffType.Dazed))
-            //         return false;
-            // }
-            return true;
-        }
-    }
-    public override bool canMove
-    {
-        get
-        {
-            foreach (Buff b in Buffs)
-            {
-                if (b.isType(BuffType.Immobilize))
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-    }
-    private DuelManager dm;
-    public override Ghost ghost { get; protected set; }
-    // Phase 6 authority gate. true on host for all 4 heroes; false on guest for all 4.
-    // NetworkSession sets this at match-ready. Default true so offline / single-player
-    // play is unaffected.
-    public bool IsAuthoritative { get; set; } = true;
-    private System.Func<bool> AuthGate => () => IsAuthoritative;
 
-    public void Awake()
+    //==================================================
+    // Inventory & Bag
+    //==================================================
+    public override Dictionary<IWeapon, int> Hands => _hands;
+    public Dictionary<IWeapon, int> _hands;
+    public override int HandSize => 2;
+    public override int BagSize => END / 10;
+
+
+    protected override void Awake()
     {
+        base.Awake();
+
         int maxHP = 50 + 10 * VIT;
         int maxSTM = 75 + 5 * END;
         int maxPoise = 35 + 3 * RES;
 
-        HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = AuthGate };
-        StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = AuthGate };
-        PoiseField = new ResourceField(maxPoise, 0, maxPoise) { IsAuthoritative = AuthGate };
-        AcField = new ResourceField(0, 0, 9) { IsAuthoritative = AuthGate };
-        DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = AuthGate };
-        BlockFocusField = new ResourceField(2 * (DFS / 5)) { IsAuthoritative = AuthGate };
-        ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = AuthGate };
-
+        HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = ResourceAuthorityGate };
+        StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = ResourceAuthorityGate };
+        PoiseField = new ResourceField(maxPoise, 0, maxPoise) { IsAuthoritative = ResourceAuthorityGate };
         // Adapt the unified ResourceField.OnChanged surface back to the existing
         // per-stat events so subscribers (UI, ghost, network listeners) keep their
         // current contracts. The deepening is internal; the external event API
@@ -167,25 +96,13 @@ public class Hero : Actor
         // fire for both authoritative damage and incoming network deltas on guest.
         HpField.OnChanged += (prev, curr) =>
         {
-            OnHealthChanged?.Invoke(curr, prev, HpField.Max);
+            RaiseHealthChanged(curr, prev, HpField.Max);
             if (curr <= 0) HandleDeath();
         };
-        StmField.OnChanged += (prev, curr) => OnSTMChanged?.Invoke(curr - prev);
-        PoiseField.OnChanged += (prev, curr) => OnPoiseChanged?.Invoke(curr - prev);
-        AcField.OnChanged += (prev, curr) =>
-        {
-            OnActionCountChanged?.Invoke(prev, curr);
-            if (curr == 0 && !Exhausted) dm.ExhaustPlayer(this);
-        };
-        BlockFocusField.OnChanged += (prev, curr) => OnBlockFocusChanged?.Invoke(curr);
-        DodgeFocusField.OnChanged += (prev, curr) => OnDodgeFocusChanged?.Invoke(curr);
-        ParryFocusField.OnChanged += (prev, curr) => OnParryFocusChanged?.Invoke(curr);
-
-        DMGnegation = DFS * 0.01f;
+        StmField.OnChanged += (prev, curr) => RaiseSTMChanged(curr - prev);
+        PoiseField.OnChanged += (prev, curr) => RaisePoiseChanged(curr - prev);
 
         DecisionState = DecisionState.Waiting;
-
-        dm = DuelManager.Instance;
 
         //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
         LeftHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_l");
@@ -197,131 +114,45 @@ public class Hero : Actor
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
 
-    // Phase 6 entrypoint: write authoritative state from a network delta without
-    // routing through the gameplay setters (which are gated on guest).
-    public void ApplyAuthoritativeDelta(StatKind kind, int newValue)
-    {
-        ResourceField field = FieldFor(kind);
-        if (field != null) field.ApplyAuthoritativeDelta(newValue);
-    }
-
-    public ResourceField FieldFor(StatKind kind)
+    public override ResourceField FieldFor(StatKind kind)
     {
         switch (kind)
         {
             case StatKind.HP: return HpField;
             case StatKind.STM: return StmField;
             case StatKind.Poise: return PoiseField;
-            case StatKind.ActionCount: return AcField;
-            case StatKind.BlockFocus: return BlockFocusField;
-            case StatKind.DodgeFocus: return DodgeFocusField;
-            case StatKind.ParryFocus: return ParryFocusField;
-            default: return null;
+            default: return base.FieldFor(kind);
         }
     }
-    protected override bool CanModifyBuffs => IsAuthoritative;
-    public override int MoveSpeed
-    {
-        get
-        {
-            int baseMS = (int)(SPD / 5);
-            float msPercent = 1f;
-            int flatMS = 0;
-            
-
-            if (DecisionState == DecisionState.Acting)
-            {
-                foreach (Buff b in ghost.Buffs)
-                {
-                    if (b.isType(BuffType.Immobilize)) return 0; 
-                    flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
-                    msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
-                }
-                
-            }
-            else
-            {
-                foreach (Buff b in Buffs)
-                {
-                    if (b.isType(BuffType.Immobilize)) return 0; 
-                    flatMS += (int) b.getModifierOfType(BuffType.MoveSpeedInt);
-                    msPercent += b.getModifierOfType(BuffType.MoveSpeedPercent);
-                }
-            }
-            int ms = ((int) (((float)baseMS) * msPercent)) + flatMS;
-            return Mathf.Max(1, ms);
-        }
-    }
-    public override bool canAct => !deathEventQueued && !IsDead && !IsStanceBroken;
-    public override bool IsDead {get; protected set;} = false;
-    public override bool IsStanceBroken { get; protected set; } = false;
-    public override bool Exhausted {get; protected set;} = false;
     /*BOARD*/
-    public override Vector2Int BoardPosition { get; protected set; }
-    public override bool IsObstacleTo(IBoardEntity b)
-    {
-        return true;
-    }
-    public override bool IsGhosted
-    {
-        get
-        {
-            foreach (Buff b in Buffs)
-            {
-                if (b.isType(BuffType.Ghost))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
     public override void Spawn(Vector2Int boardLoc)
     {
-        if (BoardPosition != null && BattleField.Instance.SpaceAt(boardLoc) != null)
-        {
-            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = null;
-        }
-        BoardPosition = boardLoc;
-        BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
+        base.Spawn(boardLoc);
 
-        ObjectTransform.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
-
-        
         ghost.UpdateGhost(this);
         ghost.SetGhostActive(false);
         DuelManager.Instance.OnBeginResolve += () => {
             ActionCount = ghost.ActionCount;
         };
+        ObjectTransform.rotation = Quaternion.LookRotation(ClosestEnemyDir()) * FacingRotationOffset;
 
-        OnRoundStart += (a) => ResetActionCount();
-
-        if (_charSkill != null) CharacterSkill = _charSkill.GetComponent<ICharacterSkill>();
-        ObjectTransform.rotation = Quaternion.LookRotation(ClosestEnemyDir()) * Quaternion.Euler(0, -90f, 0);
-
-        DuelManager.Instance.OnResolvable += (a) =>
+        DuelManager.Instance.OnResolvableEnd += (a) =>
         {
-            FaceClosestEnemy();
+            if (a is Movement)
+            {
+                FaceClosestEnemy();
+            }
         };
 
-        DuelManager.Instance.OnResolutionEnded += (a) =>
-        {
-            FaceClosestEnemy();
-        };
+        // DuelManager.Instance.OnResolutionEnded += (a) =>
+        // {
+        //     FaceClosestEnemy();
+        // };
 
         heroVFX.Initialize(this);
         charAnimator.Initialize(this);
 
         declaredTurn = new List<SimpleAction>();
-    }
-
-    public override void AssignDuelID(int id)
-    {
-        DuelID = id;
-    }
-    public void AssignTeamID(int id)
-    {
-        teamID = id;
     }
     public HuskData HuskData => _huskData;
     private HuskData _huskData;
@@ -331,95 +162,17 @@ public class Hero : Actor
         _name = huskData.name;
         ModelRenderer.material = huskData.material;
         icon = huskData.Icon;
-        CharacterAnimator.SetIdle(ghost.GhostAnimator, huskData.idlePose);
+        MiniAnimator.SetIdle(ghost.GhostAnimator, huskData.idlePose);
         charAnimator.SetIdle(huskData.idlePose);
-    }
-
-    public override void MoveTo(Vector2Int boardLoc, out string info)
-    {
-        if (!IsAuthoritative)
-        {
-            // Guest path — position arrives via NetPositionDelta → ApplyAuthoritativePosition.
-            info = "skip";
-            return;
-        }
-        if (!canMove)
-        {
-            info = "fail";
-            return;
-        }
-
-        if (BattleField.Instance.WithinBounds(boardLoc))
-        {
-            WritePosition(boardLoc);
-            BroadcastPositionIfHost(boardLoc);
-            info = "success";
-            return;
-        }
-        info = "fail";
-    }
-
-    private void BroadcastPositionIfHost(Vector2Int pos)
-    {
-        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost) return;
-        if (!DuelID.HasValue) return;
-        NetworkSession.Instance.BroadcastPosition((int)DuelID, pos);
-    }
-
-    // Network-side entry: write position without the gameplay gate / movement checks.
-    // Called by NetworkSession when a NetPositionDelta arrives on guest.
-    public void ApplyAuthoritativePosition(Vector2Int boardLoc)
-    {
-        if (!BattleField.Instance.WithinBounds(boardLoc)) return;
-        WritePosition(boardLoc);
-        // Guests do not run the authoritative movement coroutine, so network
-        // position deltas must update their visual separately from board state.
-        ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
-    }
-
-    private void WritePosition(Vector2Int boardLoc)
-    {
-        if (ReferenceEquals(BattleField.Instance.SpaceAt(BoardPosition).onThisSpace, this))
-        {
-            BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
-        }
-        BoardPosition = boardLoc;
-        if (BattleField.Instance.SpaceAt(boardLoc).onThisSpace == null)
-        {
-            BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
-        }
-    }
-    public enum Direction
-    {
-        Left,
-        Right,
-        Forward,
-        Back
     }
 
     /*EVENTS*/
 
-    //Gameplay
-    public override event System.Action<int, int, int> OnHealthChanged; // (current, max)
-    public override event System.Action<int, int> OnActionCountChanged; // (before, after)
-    public override event System.Action<int> OnSTMChanged;
-    public override event System.Action<int> OnTakeDamage;
-    public override event System.Action<int> OnPoiseChanged;
-    public override event System.Action<HitInfo> OnGetsHit;
-    public override event System.Action OnDeath;
-    public override event System.Action OnStanceBreak;
-    public override event System.Action<int> OnBlockFocusChanged; //returns focus post
-    public override event System.Action<int> OnDodgeFocusChanged;
-    public override event System.Action<int> OnParryFocusChanged;
-
     //Player Input
     public override event System.Action<List<SimpleAction>> OnDeclareTurn;
     public override event System.Action<List<Reaction>> OnDeclareReaction;
-    public event System.Action OnTurnPrompt;
-    public event System.Action<List<SimpleAction>> OnReactionPrompt;
     public event System.Action<SimpleAction> OnAddAction;
     public event System.Action<SimpleAction> OnRemoveAction;
-
     public override void StartTurn()
     {
         ghost.SetGhostActive(true);
@@ -435,7 +188,7 @@ public class Hero : Actor
         OnDeclareTurn?.Invoke(l);
         DecisionState = DecisionState.Waiting;
     }
-    public void EndReactionDeclaration()
+    public override void EndReactionDeclaration()
     {
         // Reaction selection spends resources on the ghost so the player can
         // preview and undo choices. Commit that preview when the declaration
@@ -466,100 +219,15 @@ public class Hero : Actor
         base.EndRound(roundNum);
     }
 
-    public override void Exhaust()
+    protected override void HandleStanceBreak()
     {
-        Exhausted = true;
-    }
-
-    public override void ReceiveHealing(float healAmount)
-    {
-        if (IsDead) return;
-        float healingMultiplier = 1f;
-        foreach (Buff b in Buffs)
-        {
-            if (b.isType(BuffType.HealingModifier))
-            {
-                healingMultiplier += b.getModifierOfType(BuffType.HealingModifier);
-            }
-        }
-
-        healingMultiplier = Mathf.Max(0f, healingMultiplier);
-        int finalHeal = Mathf.RoundToInt(healAmount * healingMultiplier);
-        if (finalHeal > 0)
-        {
-            HP += finalHeal;
-        }
-    }
-
-    public override void RestorePoise(int p)
-    {
-        Poise += p;
-    }
-
-    public override int HandleGetsHit(HitInfo hit)
-    {
-        int prevHP = HP;
-        float TrueDamage = hit.Damage * hit.TrueStrike;
-        float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-
-        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
-        float finalNegation = Mathf.Clamp01(((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen));
-        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
-
-        OnGetsHit?.Invoke(hit);
-
-        int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
-
-        TakePoiseDamage(finalDamage);
-        TakeFinalDamage(finalDamage);
-
-        float percentMaxHPTaken = (float) finalDamage / MaxHP;
-        float getsHitStrength = Mathf.Clamp01(Mathf.InverseLerp(0.05f, 0.5f, percentMaxHPTaken));
-        if (hit.Reaction == null)
-        {
-            charAnimator.PlayGetsHit(ObjectTransform, hit.DamageOrigin, getsHitStrength);
-        }
-        return finalDamage;
-    }
-    private bool deathEventQueued = false;
-    public override int TakeFinalDamage(float damage)
-    {
-        int damageAsInt = (int) (damage + 0.001f);
-        HP -= damageAsInt;
-        DuelManager.Instance.CharacterTakesDamage(this, damageAsInt);
-        OnTakeDamage?.Invoke(damageAsInt);
-
-        if (HP <= 0)
-        {
-            HandleDeath();
-        }
-        // Death is triggered by HpField.OnChanged -> HandleDeath when curr <= 0, so both
-        // authoritative damage and an incoming NetStateDelta(HP=0) on guest converge to
-        // the same death path.
-        return damageAsInt;
-    }
-
-    public override int TakeDamageMitigated(float damage)
-    {
-        float postMit = damage * (1 - DMGnegation);
-        return TakeFinalDamage(postMit);;
-    }
-    public override int TakePoiseDamage(float postMit)
-    {
-        Poise -= (int)postMit;
-
-        if (Poise <= 0 && !IsStanceBroken)
-        {
-            IsStanceBroken = true;
-            heroVFX.PlayStanceBreakVFX();
-            charAnimator.NextHitNoShakeAndDelay();
-            DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
-            DuelManager.Instance.AddFillerTime(1f);
-            StartCoroutine(WaitStanceBreakText());
-            DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
-            
-        }
-        return (int) postMit;
+        base.HandleStanceBreak();
+        heroVFX.PlayStanceBreakVFX();
+        charAnimator.NextHitNoShakeAndDelay();
+        DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
+        DuelManager.Instance.AddFillerTime(1f);
+        StartCoroutine(WaitStanceBreakText());
+        DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
     }
 
     public IEnumerator WaitStanceBreakText()
@@ -567,12 +235,7 @@ public class Hero : Actor
         yield return new WaitForSecondsRealtime(0.7f);
         DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
-    public override int ConsumeSTM(int amount)
-    {
-        STM -= amount;
-        return STM;
-    }
-    private void HandleDeath()
+    protected override void HandleDeath()
     {
         if (IsDead || deathEventQueued) return;
         deathEventQueued = true;
@@ -589,36 +252,29 @@ public class Hero : Actor
             }
         }
 
-        duelManager.InsertActionAt(new HeroDeath(this), deathIndex);
+        duelManager.InsertActionAt(new ActorDeath(this), deathIndex);
     }
 
-    public void Die()
-    {
-        BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
-        IsDead = true;
-        DecisionState = DecisionState.Dead;
-    }
+    
 
     /*ACTIONS*/
-    public override DecisionState DecisionState { get; protected set; }
-    private List<IHitBit> toReact;
-    private List<SimpleAction> toReactTurn;
     private List<SimpleAction> declaredTurn = new List<SimpleAction>();
     public override IReadOnlyList<SimpleAction> DeclaredActions => declaredTurn;
+    private List<IHitBit> toReact;
+    private List<SimpleAction> toReactTurn;
     private List<Reaction> declaredReactions = new List<Reaction>();
     public override IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     public override void PromptTurn()
     {
-        OnTurnPrompt?.Invoke();
-        DecisionState = DecisionState.Acting;
+        base.PromptTurn();
         declaredTurn = new List<SimpleAction>();
     }
-    public void DeclareAction(SimpleAction action)
+    public override void DeclareAction(SimpleAction action)
     {
         if (DecisionState == DecisionState.Acting)
         {
             int i = DeclaredActions.Count - 1;
-            if (i >= 0 && DeclaredActions.ElementAt(DeclaredActions.Count - 1) is EndsTurn)
+            if (i >= 0 && DeclaredActions[DeclaredActions.Count - 1] is EndsTurn)
             {
                 Debug.Log("Previous Action forces Turn End");
                 return;
@@ -768,13 +424,13 @@ public class Hero : Actor
             }
         }
 
-        if (CharacterSkill != null)
-        {
-            for (int skillIndex = 0; skillIndex < CharacterSkill.NumberOfActions; skillIndex++)
-            {
-                actions.Add(CharacterSkill.GetSkillAction(skillIndex, this));
-            }
-        }
+        // if (CharacterSkill != null)
+        // {
+        //     for (int skillIndex = 0; skillIndex < CharacterSkill.NumberOfActions; skillIndex++)
+        //     {
+        //         actions.Add(CharacterSkill.GetSkillAction(skillIndex, this));
+        //     }
+        // }
 
         return actions;
     }
@@ -802,7 +458,7 @@ public class Hero : Actor
 
         return reactions;
     }
-    public void SendTurnToDM()
+    public override void SendTurnToDM()
     {
         List<SimpleAction> sentTurn = new List<SimpleAction>();
         foreach (SimpleAction a in declaredTurn)
@@ -819,7 +475,7 @@ public class Hero : Actor
         }
         else
         {
-            dm.LockInTurn(sentTurn, ghost.GetGhostStates(), (int)DuelID);
+            DuelManager.Instance.LockInTurn(sentTurn, ghost.GetGhostStates(), (int)DuelID);
         }
         ghost.SetGhostActive(false);
     }
@@ -827,15 +483,11 @@ public class Hero : Actor
     //REACTIONS
     public override void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
     {
+        base.PromptReaction(toR, turn);
         heroVFX.PlaySpideySense();
-        OnReactionPrompt?.Invoke(turn);
-        // Debug.Log(Name + " is Reacting to " + toR.Count + " Bits.");
-        toReact = toR;
-        toReactTurn = turn;
         declaredReactions = new List<Reaction>();
         ghost.SetGhostActive(true);
         ghost.UpdateGhost(this);
-        DecisionState = DecisionState.Reacting;
     }
 
     public void DeclareReaction(IHitBit currHB, Reaction reaction, out Reaction declared)
@@ -886,14 +538,13 @@ public class Hero : Actor
         {
             if (weaponHands.Value < 1) continue;
 
-            weaponHands.Key.EquipTo(
+            weaponHands.Key.EquipToHero(
                 this,
                 handIndex == 0 ? LeftHandTransform : RightHandTransform,
                 handIndex);
             handIndex++;
         }
     }
-
 
     public void UnequipWeapon(IWeapon weapon)
     {
@@ -972,15 +623,13 @@ public class Hero : Actor
             if (weaponHands.Value < 1) continue;
 
             IWeapon weapon = weaponHands.Key;
-            weapon.EquipTo(this, handIndex == 0 ? LeftHandTransform : RightHandTransform, handIndex);
+            weapon.EquipToHero(this, handIndex == 0 ? LeftHandTransform : RightHandTransform, handIndex);
             handIndex++;
         }
     }
 
-    private Coroutine airborneCo;
     public override void Airborne()
     {
-        Debug.Log("Airborne!");
         if (toReact != null)
         {
             foreach (IHitBit hitBit in toReact)
@@ -988,95 +637,7 @@ public class Hero : Actor
                 hitBit.RemoveReaction(this);
             }
         }
-        if (airborneCo != null)
-        {
-            StopCoroutine(airborneCo);
-        }
-        airborneCo = StartCoroutine(AirborneCoroutine());
-    }
-
-    private IEnumerator AirborneCoroutine()
-    {
-        yield return new WaitForSeconds(0.0f);
-
-        //UP
-        float elapsed = 0f;
-        float arcHeight = 1f;
-        float time = 1f;
-        Vector3 start = ObjectTransform.position;
-
-        while (elapsed < time * 0.5f)
-        {
-            float t = elapsed / time;
-            float yOffset = arcHeight * 4f * (t - t * t);
-            ObjectTransform.position = start + Vector3.up * yOffset;
-
-            elapsed += Time.deltaTime;
-            yield return null;
-        }
-
-        ObjectTransform.position = start + Vector3.up * arcHeight;
-
-        //DOWN
-        Vector3 end = BattleField.Instance.BoardToWorldSpace(BoardPosition);
-        start = ObjectTransform.position;
-        
-        float gravity = Physics.gravity.y;
-        float fallDistance = start.y - end.y;
-
-        if (gravity >= 0f || fallDistance <= 0f)
-        {
-            ObjectTransform.position = end;
-            yield break;
-        }
-
-        float fallTime = Mathf.Sqrt(2f * fallDistance / -gravity);
-        Vector3 horizontalVelocity = new Vector3(
-            end.x - start.x,
-            0f,
-            end.z - start.z
-        ) / fallTime;
-        
-        elapsed = 0f;
-
-        while (elapsed < fallTime)
-        {
-            elapsed = Mathf.Min(elapsed + Time.deltaTime, fallTime);
-            Vector3 position = start + horizontalVelocity * elapsed;
-            position.y = start.y + 0.5f * gravity * elapsed * elapsed;
-            ObjectTransform.position = position;
-
-            yield return null;
-        }
-
-        ObjectTransform.position = end;
-
-        yield return new WaitForSeconds(0.5f);
-        airborneCo = null;
-    }
-
-    public override void ChangeActionCount(int a)
-    {
-        if (Exhausted) return;
-        ActionCount += a;
-        DuelManager.Instance.CharacterActionCountChange(this, a);
-    }
-
-    public override void Stun(int a) {
-        ChangeActionCount(-a);
-    }
-
-    public override void ResetActionCount()
-    {
-        ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
-        ghost.UpdateGhost(this);
-    }
-
-    public override void SaveActionCount()
-    {
-        savedAC = Mathf.Clamp(ActionCount, 0, 3);
-        ActionCount = 0;
-        ghost.UpdateGhost(this);
+        base.Airborne();
     }
 
     // Network-side entry: invoked on guest when a NetAnimationTrigger arrives, so the
@@ -1101,111 +662,8 @@ public class Hero : Actor
             NetworkSession.Instance.BroadcastAnimationTrigger((int)DuelID, triggerName);
     }
 
-    private Vector3 ClosestEnemyDir()
-    {
-        Hero closest = null;
-        float minDistSq = float.MaxValue;
-
-        foreach (Hero hero in DuelManager.Instance.ActiveActorsList())
-        {
-            if (hero.TeamID != TeamID)
-            {
-                float distSq = (hero.ObjectTransform.position - this.ObjectTransform.position).sqrMagnitude;
-                if (distSq < minDistSq)
-                {
-                    minDistSq = distSq;
-                    closest = hero;
-                }
-            }
-        }
-        if (closest == null)
-        {
-            return ObjectTransform.forward;
-        }
-
-        Vector3 dir = closest.ObjectTransform.position - ObjectTransform.position;
-        dir.y = 0f;
-        return dir;
-    }
-    private Coroutine currRotation;
-    public void FaceClosestEnemy()
-    {
-        Vector3 dir = ClosestEnemyDir();
-        if (currRotation != null)
-        {
-            StopCoroutine(currRotation);
-        }
-        currRotation = StartCoroutine(RotateTowardsDirection(dir));
-    }
-
-    public override void FaceTransform(Transform t)
-    {
-        Vector3 dir = t.position - ObjectTransform.position;
-        dir.y = 0f;
-        if (currRotation != null)
-        {
-            StopCoroutine(currRotation);
-        }
-        currRotation = StartCoroutine(RotateTowardsDirection(dir));
-    }
-
-    public override void FaceDirection(Vector2Int direction)
-    {
-        Vector3 dir = BattleField.Instance.BoardToWorldDirection(direction);
-        if (currRotation != null)
-        {
-            StopCoroutine(currRotation);
-        }
-        currRotation = StartCoroutine(RotateTowardsDirection(dir));
-    }
-
-    public override Vector3 GetProjectileSpawnPoint(Vector3 targetPos)
-    {
-        Vector3 dir = targetPos - ObjectTransform.position;
-        return GetModelCenter() + dir.normalized * 1.5f;
-    }
-
-    public override Vector3 GetModelCenter()
-    {
-        return ObjectTransform.position + Vector3.up * 1.6f;
-    }
-
-    public override void FacePosition(Vector3 position)
-    {
-        Vector3 dir = position - ObjectTransform.position;
-        dir.y = 0f;
-        if (currRotation != null)
-        {
-            StopCoroutine(currRotation);
-        }
-        currRotation = StartCoroutine(RotateTowardsDirection(dir));
-    }
-
-    public void FaceClosestEnemyInstant()
-    {
-        Vector3 dir = ClosestEnemyDir();
-        ObjectTransform.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(0, -90f, 0);
-    }
-
-    private float rotateSpeed = 360f;
-    private IEnumerator RotateTowardsDirection(Vector3 direction)
-    {
-        Quaternion targetRot = Quaternion.LookRotation(direction) * Quaternion.Euler(0, -90f, 0);
-
-        while (Quaternion.Angle(ObjectTransform.rotation, targetRot) > 0.1f)
-        {
-            ObjectTransform.rotation = Quaternion.RotateTowards(
-                ObjectTransform.rotation,
-                targetRot,
-                rotateSpeed * Time.deltaTime
-            );
-
-            yield return null;
-        }
-
-        ObjectTransform.rotation = targetRot;
-    }
-
+    
+    
     public class HeroStanceBreak : EventOnActor
     {
         private Hero hero;
@@ -1222,7 +680,7 @@ public class Hero : Actor
                 hero.ChangeActionCount(-1 * hero.ActionCount);
                 DuelManager.Instance.ExhaustPlayerImmediate(hero);
                 
-                hero.OnStanceBreak?.Invoke();
+                hero.RaiseStanceBreak();
                 yield return new WaitForSeconds(0.5f);
             }   
         }
@@ -1249,30 +707,6 @@ public class Hero : Actor
         }
     }
 
-    public class HeroDeath : EventOnActor
-    {
-        private Hero hero;
-        public Actor ActionUser => hero;
-        public HeroDeath(Hero h)
-        {
-            hero = h;
-        }
-        public IEnumerator ResolveCoroutine
-        {
-            get {
-                hero.RemoveAllBuffs();
-                yield return new WaitForSeconds(1f);
-                hero.CharAnimator.PlayDeath();
-                yield return new WaitForSeconds(1.8f);
-                hero.VFXController.Dissolve(2f);           
-                yield return new WaitForSeconds(2f);
-                hero.Die();
-                DuelManager.Instance.RemoveCharacterFromPlay(hero);
-                hero.OnDeath.Invoke();
-                hero.ObjectTransform.gameObject.SetActive(false);
-            }
-        }
-    }
 
     public static Transform FindChildRecursive(Transform parent, string targetName)
     {

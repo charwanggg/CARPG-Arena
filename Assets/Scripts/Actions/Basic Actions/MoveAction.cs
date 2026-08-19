@@ -70,7 +70,7 @@ public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
     {
         return new MovementInput(this);
     }
-public Vector2Int PathTo(Vector2Int v)
+    public Vector2Int PathTo(Vector2Int v)
     {
         return mhelper.DefaultPathTo(v);
     }

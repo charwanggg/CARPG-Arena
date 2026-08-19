@@ -103,12 +103,12 @@ public class BasicAttack : WeaponAction, SingleTarget
 
 public class MeleeBasicInput : SingleTargetInput
 {
-    private Hero hero;
+    private Actor actor;
     private BasicAttack ba;
     private FollowUpAttack fua;
-    public MeleeBasicInput(Hero h, BasicAttack basicAttack, FollowUpAttack followUpAttack) : base(basicAttack)
+    public MeleeBasicInput(Actor h, BasicAttack basicAttack, FollowUpAttack followUpAttack) : base(basicAttack)
     {
-        hero = h;
+        actor = h;
         fua = followUpAttack;
         ba = basicAttack;
     }
@@ -119,9 +119,9 @@ public class MeleeBasicInput : SingleTargetInput
     }
     public override void OnAltUp(Vector2 pos)
     {
-        if (hero.DeclaredActions.Count > 0)
+        if (actor.DeclaredActions.Count > 0)
         {
-            SimpleAction lastDeclared = hero.DeclaredActions[hero.DeclaredActions.Count - 1];
+            SimpleAction lastDeclared = actor.DeclaredActions[actor.DeclaredActions.Count - 1];
             Debug.Log("Last declared: " + lastDeclared);
             if (lastDeclared is WeaponAction wa && wa.Weapon == ba.Weapon)
             {

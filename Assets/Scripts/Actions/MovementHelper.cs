@@ -41,7 +41,8 @@ public class MovementHelper
 
     public Vector2Int DefaultPathTo(Vector2Int v)
     {
-        List<Vector2Int> path = BattleField.DrawStraightLine(Destination, v);
+        //List<Vector2Int> path = BattleField.DrawStraightLine(Destination, v);
+        List<Vector2Int> path = BattleField.Instance.FindPath(Destination, v);
         for (int i = 1; i < path.Count; i++)
         {
             Add(new MoveBit(ActionUser, path[i - 1], path[i]));

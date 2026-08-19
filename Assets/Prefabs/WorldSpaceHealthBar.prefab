@@ -624,7 +624,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
-  m_PresetInfoIsWorld: 0
+  m_PresetInfoIsWorld: 1
 --- !u!114 &3936351402347298945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -654,6 +654,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca36be5bfff72744dbca7891c3dad3f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  worldOffset: {x: 0, y: 2.4, z: 0}
   nametext: {fileID: 468666421843648470}
   BigBarContainer: {fileID: 3061800469874877010}
   BigHPRedSlider: {fileID: 6440563655435953631}
@@ -661,6 +662,8 @@ MonoBehaviour:
   BigPoiseSlider: {fileID: 7673753599351196538}
   BigSTMSlider: {fileID: 2133288275030553507}
   actionCountText: {fileID: 7965150059937804300}
+  poiseText: {fileID: 0}
+  healthText: {fileID: 0}
   curve:
     serializedVersion: 2
     m_Curve:
@@ -688,6 +691,7 @@ MonoBehaviour:
   SmallBarContainer: {fileID: 5446520008905493820}
   HPRedSlider: {fileID: 8003021550606730553}
   HPWhiteSlider: {fileID: 1393065101796047223}
+  AssignedCharacter: {fileID: 0}
 --- !u!1 &3061800469874877010
 GameObject:
   m_ObjectHideFlags: 0

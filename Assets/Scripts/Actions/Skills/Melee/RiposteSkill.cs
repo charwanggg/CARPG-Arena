@@ -26,7 +26,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         private float absorbedDamage;
         private Actor attacker;
         public override GameObject Token => TokenManager.Instance.BlockToken;
-        public RiposteReaction(Hero reactor, IWeapon weapon, RiposteSkill skillObj)
+        public RiposteReaction(Actor reactor, IWeapon weapon, RiposteSkill skillObj)
         {
             this.Reactor = reactor;
             this.weapon = weapon;

@@ -3618,7 +3618,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1596334245}
   - component: {fileID: 1596334244}
-  - component: {fileID: 1596334246}
   m_Layer: 7
   m_Name: Hero 2
   m_TagString: Untagged
@@ -3666,19 +3665,6 @@ Transform:
   - {fileID: 1037875376}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &1596334246
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1596334242}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 05000000000000000000000000000000000000000f0000000f0000000f000000
 --- !u!1 &1651895940
 GameObject:
   m_ObjectHideFlags: 0
@@ -4320,7 +4306,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2008037029}
   - component: {fileID: 2008037030}
-  - component: {fileID: 2008037031}
   m_Layer: 7
   m_Name: Hero 1
   m_TagString: Untagged
@@ -4370,19 +4355,6 @@ MonoBehaviour:
   DMGnegation: 0
   animator: {fileID: 2021256821}
   ModelObject: {fileID: 2021256819}
---- !u!114 &2008037031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2008037024}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 0500000005000000140000000500000005000000050000000f00000005000000
 --- !u!1 &2021256818
 GameObject:
   m_ObjectHideFlags: 0

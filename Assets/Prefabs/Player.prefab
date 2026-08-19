@@ -8791,9 +8791,9 @@ MonoBehaviour:
   panSpeed: 0.02
   zoomSpeed: 180
   minZoomDistance: 15
-  maxZoomDistance: 30
-  maxMoveSpeed: 80
-  maxRotateSpeed: 360
+  maxZoomDistance: 32
+  maxMoveSpeed: 40
+  maxRotateSpeed: 90
   transitionDur: 0.35
   minDistance: 5
   maxDistance: 50
@@ -16143,7 +16143,7 @@ Camera:
     height: 1
   near clip plane: 5
   far clip plane: 1000
-  field of view: 40
+  field of view: 30
   orthographic: 0
   orthographic size: 5
   m_Depth: -1

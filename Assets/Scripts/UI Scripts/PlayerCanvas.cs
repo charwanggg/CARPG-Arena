@@ -77,13 +77,14 @@ public class PlayerCanvas : MonoBehaviour
 
         ActorHealthBar = new Dictionary<Actor, WorldSpaceHealthBar>();
 
-        for (int i = 0; i < players.Length; i++)
+        List<Actor> actorList = dm.ActiveActorsList();
+        for (int i = 0; i < actorList.Count; i++)
         {
             WorldSpaceHealthBar wsh = Instantiate(HealthBar, WorldSpaceHealthBarContainer);
-            Hero h = players[i];
-            wsh.Initialize(h, this);
-            ActorHealthBar[h] = wsh;
-            h.OnDeath += () => { ActorHealthBar[h].Close(); };
+            Actor a = actorList[i];
+            wsh.Initialize(a, this);
+            ActorHealthBar[a] = wsh;
+            a.OnDeath += () => { ActorHealthBar[a].Close(); };
         }
 
         //==================================================
@@ -127,16 +128,16 @@ public class PlayerCanvas : MonoBehaviour
         //==================================================
         // Class/Character Skill Stuff
         //==================================================
-        if (AssignedCharacter.CharacterSkill != null)
-        {
-            // for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
-            // {
-            //     int skillID = i + 100;
-            //     SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
-            //     //charSkillCard.InitializeCard(pc, skillID);
-            // }
-            // soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
-        }
+        // if (AssignedCharacter.CharacterSkill != null)
+        // {
+        //     for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
+        //     {
+        //         int skillID = i + 100;
+        //         SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
+        //         //charSkillCard.InitializeCard(pc, skillID);
+        //     }
+        //     soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
+        // }
     
         AssignedCharacter.OnReactionPrompt += (a) =>
         {

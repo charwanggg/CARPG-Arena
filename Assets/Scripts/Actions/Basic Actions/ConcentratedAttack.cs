@@ -93,7 +93,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
     {
         private int remainingTurns;
         private int stacks;
-        private Hero hero;
+        private Actor actor;
         private IWeapon concenWeapon;
         private bool lostConcentrationThisTurn;
 
@@ -101,7 +101,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
         {
             Name = "Concentration";
             remainingTurns = 2;
-            hero = weapon.Owner;
+            actor = weapon.Owner;
             AfflictedCharacter = weapon.Owner;
             concenWeapon = weapon;
             this.stacks = stacks;
@@ -131,12 +131,12 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
                 if (hb.Weapon == concenWeapon) {
                     if (hb is SingleTargetHit st)
                     {
-                        st.Damage += hero.DEX * 0.5f * stacks;
+                        st.Damage += actor.DEX * 0.5f * stacks;
                         st.TrueStrike += 0.25f * stacks;
                     } 
                     else if (hb is AOEHit aoe)
                     {
-                        aoe.Damage += hero.DEX * 0.25f * stacks;
+                        aoe.Damage += actor.DEX * 0.25f * stacks;
                         aoe.TrueStrike += 0.25f * Mathf.Max(stacks - 1, 0);
                     }
                     AfflictedCharacter.RemoveBuff(this);
@@ -166,18 +166,18 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
                 Debug.Log("Already lost concentration this turn");
             };
 
-            hero.OnBeforeHit += buffEffectHandler;
-            hero.OnTurnEnd += turnDurationHandler;
-            hero.OnGetsHit += getsHitHandler;
+            actor.OnBeforeHit += buffEffectHandler;
+            actor.OnTurnEnd += turnDurationHandler;
+            actor.OnGetsHit += getsHitHandler;
             DuelManager.Instance.OnResolutionEnded += concentrationLossCooldownHandler;
         }
 
         public override void OnRemove()
         {
             Debug.Log("Remove called");
-            hero.OnBeforeHit -= buffEffectHandler;
-            hero.OnTurnEnd -= turnDurationHandler;
-            hero.OnGetsHit -= getsHitHandler;
+            actor.OnBeforeHit -= buffEffectHandler;
+            actor.OnTurnEnd -= turnDurationHandler;
+            actor.OnGetsHit -= getsHitHandler;
             DuelManager.Instance.OnResolutionEnded -= concentrationLossCooldownHandler;
         }
     } 

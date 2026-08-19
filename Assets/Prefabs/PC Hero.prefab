@@ -213,7 +213,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7945046683295565005}
   - component: {fileID: 7536615232743313832}
-  - component: {fileID: 7027761021467505595}
   m_Layer: 0
   m_Name: PC Hero
   m_TagString: Untagged
@@ -250,31 +249,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b97f410c36f4314fb9e24b433e62354, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  stats:
+    _VIT: 5
+    _END: 20
+    _STR: 15
+    _DEX: 15
+    _MAG: 15
+    _SPD: 15
+    _DFS: 15
+    _RES: 15
   _name: Alegabababa
-  stats: {fileID: 7027761021467505595}
   teamID: 0
   _charSkill: {fileID: 7183108870966807161}
   GameObjectInventory: []
-  charAnimator: {fileID: 5760415176224310009}
+  charAnimator: {fileID: 7744283633185206478}
   ModelObject: {fileID: 6705087510835591300}
   heroVFX: {fileID: 2580854942097986640}
   icon: {fileID: 21300000, guid: f41d7829b99d42f4e8b3722e7e69c462, type: 3}
   modelRenderer: {fileID: 0}
   LeftHandTransform: {fileID: 0}
   RightHandTransform: {fileID: 0}
---- !u!114 &7027761021467505595
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 304480807096413779}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 05000000140000000f0000000f0000000f0000000f0000000f0000000f000000
 --- !u!1 &1312625687887886285
 GameObject:
   m_ObjectHideFlags: 0
@@ -1151,7 +1145,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6705087510835591300}
-  - component: {fileID: 5760415176224310009}
+  - component: {fileID: 7744283633185206478}
   m_Layer: 7
   m_Name: ModelContainer
   m_TagString: Untagged
@@ -1178,7 +1172,7 @@ Transform:
   - {fileID: 7588338096704967561}
   m_Father: {fileID: 7945046683295565005}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5760415176224310009
+--- !u!114 &7744283633185206478
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1187,11 +1181,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 4337675748947859859}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d327dc01cce59f840aef5a4961a9db6d, type: 3}
+  m_Script: {fileID: 11500000, guid: 2efa2cc5b6cfd5847817edf99aeb2661, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: CARPG.Runtime::RiggedMiniAnimator
   Animator: {fileID: 8671016194324823729}
-  RigAnimator: {fileID: 17337325412576870}
   Animations:
   - name: Walk
     clip: {fileID: 7400000, guid: 43137ec07c578674b8dacae8c19136e5, type: 2}
@@ -1202,7 +1195,7 @@ MonoBehaviour:
   blueTeam: {r: 0.453422, g: 2.7561462, b: 5.3403134, a: 1}
   redTeam: {r: 2.041503, g: 0.49249184, b: 0.5274318, a: 1}
   meshRenderer: {fileID: 6996244528676265321}
-  shifter: {fileID: 4709837878113694844}
+  shifter: {fileID: 3615595036784263852}
   getsHitShakeStrength: 0.3
   getsHitShakeFrequency: 7
   getsHitShakeDamping: 7
@@ -1259,9 +1252,10 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   afterimage: {fileID: 4173870134892151608, guid: 9534368679d44e5439ebb4fac6d217d9, type: 3}
-  afterImageDistance: 0.3
+  afterImageDistance: 0.5
   rb: {fileID: 2725111401846935565}
   deathForce: 2.5
+  RigAnimator: {fileID: 17337325412576870}
 --- !u!1 &4396676322663679104
 GameObject:
   m_ObjectHideFlags: 0

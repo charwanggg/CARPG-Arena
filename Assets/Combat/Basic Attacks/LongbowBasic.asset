@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::ArcProjectileAttack
   AttackAnimation: {fileID: 7400000, guid: 58b4e260fd7213845b35c305c432408e, type: 2}
   ArrowPrefab: {fileID: 2555107781136641847, guid: 27e624cdae4a65e4fa8ca6f005f0ce16, type: 3}
-  BulletTimePerTile: 0.1
+  WindUp: 0.4
+  BulletTimePerTile: 0.12
   ArcHeight: 2

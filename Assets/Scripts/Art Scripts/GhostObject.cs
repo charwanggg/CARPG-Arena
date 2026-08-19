@@ -31,7 +31,7 @@ public class GhostObject : MonoBehaviour
             this.transform.rotation = Quaternion.LookRotation(a.ObjectTransform.forward);
             if (this.gameObject.activeInHierarchy)
             {
-                CharacterAnimator.SetIdle(animator, h.HuskData.idlePose);
+                MiniAnimator.SetIdle(animator, h.HuskData.idlePose);
             }
         }
         

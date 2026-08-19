@@ -5,11 +5,11 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 
-public class CharacterAnimator : MonoBehaviour
+public class MiniAnimator : MonoBehaviour
 {
     public Animator Animator;
 
-    public Animator RigAnimator;
+    
     private AnimationMixerPlayable _mixer;
     private AnimationMixerPlayable _getsHitMixer;
     private AnimationLayerMixerPlayable _layerMixer;
@@ -129,9 +129,7 @@ public class CharacterAnimator : MonoBehaviour
     void Start()
     {
     }
-
-
-
+    
     void Update()
     {
         if (_playingClip && _currentClipPlayable.IsValid())
@@ -158,7 +156,7 @@ public class CharacterAnimator : MonoBehaviour
         }
     }
 
-    public static AnimationClip PickClip(AnimationData anim, IWeapon weapon)
+    public static AnimationClip PickClip(AnimationData anim, BasicWeapon weapon)
     {
         if (weapon.InHand == 0)
             return anim.Left;
@@ -483,33 +481,6 @@ public class CharacterAnimator : MonoBehaviour
         return anim.clip;
     }
 
-    public void SetIdle(AnimationClip clip)
-    {
-        SetIdle(RigAnimator, clip);
-    }
-    public static void SetIdle(Animator RigAnimator, AnimationClip clip)
-    {
-        if (!RigAnimator || !clip)
-            return;
-
-        var controller = RigAnimator.runtimeAnimatorController;
-        if (!controller)
-            return;
-
-
-        var defaultStateClips = RigAnimator.GetCurrentAnimatorClipInfo(0);
-        var _rigIdleSourceClip = defaultStateClips[0].clip;
-
-        AnimatorOverrideController _rigOverrideController =
-                controller as AnimatorOverrideController ??
-                new AnimatorOverrideController(controller);
-
-        _rigOverrideController[_rigIdleSourceClip] = clip;
-        RigAnimator.runtimeAnimatorController = _rigOverrideController;
-        RigAnimator.Rebind();
-        RigAnimator.Update(0f); 
-    }
-
     private int _currentSlot = -1; // 1 or 2
 
     private AnimationClipPlayable _slot1Clip;
@@ -687,7 +658,28 @@ public class CharacterAnimator : MonoBehaviour
 
         _blendRoutine = StartCoroutine(BlendBack());
     }
+    public static void SetIdle(Animator RigAnimator, AnimationClip clip)
+    {
+        if (!RigAnimator || !clip)
+            return;
 
+        var controller = RigAnimator.runtimeAnimatorController;
+        if (!controller)
+            return;
+
+
+        var defaultStateClips = RigAnimator.GetCurrentAnimatorClipInfo(0);
+        var _rigIdleSourceClip = defaultStateClips[0].clip;
+
+        AnimatorOverrideController _rigOverrideController =
+                controller as AnimatorOverrideController ??
+                new AnimatorOverrideController(controller);
+
+        _rigOverrideController[_rigIdleSourceClip] = clip;
+        RigAnimator.runtimeAnimatorController = _rigOverrideController;
+        RigAnimator.Rebind();
+        RigAnimator.Update(0f); 
+    }
     private IEnumerator BlendBack()
     {
         if (_blendRoutine != null)

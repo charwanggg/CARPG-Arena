@@ -25084,7 +25084,6 @@ GameObject:
   m_Component:
   - component: {fileID: 810724885}
   - component: {fileID: 810724884}
-  - component: {fileID: 810724883}
   m_Layer: 7
   m_Name: Hero Yellow
   m_TagString: Untagged
@@ -25092,19 +25091,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &810724883
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 810724882}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 0500000005000000140000000500000014000000050000000f00000005000000
 --- !u!114 &810724884
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26558,7 +26544,6 @@ GameObject:
   m_Component:
   - component: {fileID: 925602698}
   - component: {fileID: 925602697}
-  - component: {fileID: 925602696}
   m_Layer: 7
   m_Name: Hero Green
   m_TagString: Untagged
@@ -26566,19 +26551,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &925602696
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 925602695}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 05000000050000001400000005000000050000000f0000000f0000000f000000
 --- !u!114 &925602697
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41320,7 +41292,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1596334245}
   - component: {fileID: 1596334244}
-  - component: {fileID: 1596334246}
   m_Layer: 7
   m_Name: Hero Blue
   m_TagString: Untagged
@@ -41372,19 +41343,6 @@ Transform:
   - {fileID: 58772691}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1596334246
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1596334242}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 05000000000000000f0000000f0000000f0000000f0000000f0000000f000000
 --- !u!1001 &1601551890
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53969,7 +53927,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2008037029}
   - component: {fileID: 2008037030}
-  - component: {fileID: 2008037031}
   m_Layer: 7
   m_Name: Hero Red
   m_TagString: Untagged
@@ -54021,19 +53978,6 @@ MonoBehaviour:
   GameObjectInventory: []
   charAnimator: {fileID: 2021256821}
   ModelObject: {fileID: 2021256819}
---- !u!114 &2008037031
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2008037024}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 089f7e5effa55474b8543dbdf7e536df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stats: 0500000005000000140000000500000005000000050000001900000005000000
 --- !u!1 &2021256818
 GameObject:
   m_ObjectHideFlags: 0

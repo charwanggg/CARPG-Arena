@@ -7,7 +7,7 @@ public class CounterParryReaction : ParryReaction
 {
     private CounterAttack ca;
     private IWeapon otherWeapon;
-    public CounterParryReaction(Hero p, IWeapon w) : base(p, w) {}
+    public CounterParryReaction(Actor p, IWeapon w) : base(p, w) {}
 
     public CounterParryReaction(Actor p, IWeapon parrier, IWeapon other) : base(p, parrier)
     {
@@ -26,18 +26,19 @@ public class CounterParryReaction : ParryReaction
         get
         {
             Reactor.HandleOnParry();
-            Reactor.ChangeActionCount(1);
-            if (weapon.InHand == 0)
-            {
-                Reactor.PlayAnimationTrigger("Parry L");
-            } else
-            {
-                Reactor.PlayAnimationTrigger("Parry R");
-            }
-            ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
-            DuelManager.Instance.InsertActionFront(ca);
+            
+            Reactor.CharAnimator.PlayAnimByName("Parry");
+            Actor attacker = AffectedHitBits[0].ActionUser;
+            ((Hero)Reactor).VFXController.PlayParryVFX(attacker);
+            
+            //Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
+            DuelManager.Instance.TimePulse(0.05f, 0.15f, 0.15f);
             DuelManager.Instance.Rally(Reactor);
-            yield return null;
+            DuelManager.Instance.CharacterSpecialStatus(Reactor, "Parry");
+            DuelManager.Instance.InsertActionFront(ca);
+            
+            yield return new WaitForSeconds(0.2f); 
+            Reactor.ChangeActionCount(1);
         }
     }
     internal class CounterAttack : ICharacterResolvable

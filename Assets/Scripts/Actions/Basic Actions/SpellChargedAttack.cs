@@ -62,15 +62,15 @@ public class SpellChargedAttack: WeaponAction
     
     public class SpellChargedBuff : Buff
     {
-        private Hero hero;
+        private Actor buffReceiver;
         private IWeapon spellChargedWeapon;
         private SpellAction spell;
         public SpellChargedBuff(IWeapon targetWeapon, SpellAction sp)
         {
             Name = "Spell Charged";
-            hero = targetWeapon.Owner;
+            buffReceiver = targetWeapon.Owner;
             spell = sp;
-            AfflictedCharacter = hero;
+            AfflictedCharacter = buffReceiver;
             spellChargedWeapon = targetWeapon;
         }
 
@@ -96,13 +96,13 @@ public class SpellChargedAttack: WeaponAction
                 }
             };
 
-            hero.OnBeforeAction += buffEffectHandler;
+            buffReceiver.OnBeforeAction += buffEffectHandler;
         }
 
         public override void OnRemove()
         {
             Debug.Log("Remove called");
-            hero.OnBeforeAction -= buffEffectHandler;
+            buffReceiver.OnBeforeAction -= buffEffectHandler;
         }
     } 
 }
@@ -110,13 +110,13 @@ public class SpellChargedAttack: WeaponAction
 public class SpellInput : SingleTargetInput
 {
     private SpellAction spell;
-    private Hero hero;
+    private Actor caster;
     private IWeapon TargetWeapon;
     public SpellInput(SpellAction sp) : base(sp as SingleTarget)
     {
         spell = sp;
-        hero = spell.Owner; 
-        TargetWeapon = hero.Hands.FirstOrDefault(
+        caster = spell.Owner; 
+        TargetWeapon = caster.Hands.FirstOrDefault(
             weaponHands => weaponHands.Value >= 1 && !ReferenceEquals(weaponHands.Key, spell.Weapon)).Key;
     }
 

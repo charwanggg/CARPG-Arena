@@ -42,16 +42,8 @@ public class ParryReaction : Reaction
             Actor attacker = AffectedHitBits[0].ActionUser;
             ((Hero)Reactor).VFXController.PlayParryVFX(attacker);
             
-            // if (weapon.InHand == 0)
-            // {
-            //     Reactor.PlayAnimationTrigger("Parry L");
-            // } else
-            // {
-            //     Reactor.PlayAnimationTrigger("Parry R");
-            // }
             //Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             DuelManager.Instance.TimePulse(0.05f, 0.15f, 0.15f);
-            //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
             DuelManager.Instance.Rally(Reactor);
             DuelManager.Instance.CharacterSpecialStatus(Reactor, "Parry");
             yield return new WaitForSeconds(0.2f); 

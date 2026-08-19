@@ -8,7 +8,6 @@ public class Ghost : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private Movement currMove;
     public Animator GhostAnimator;
-    [SerializeField] GameObject canvas;
     [SerializeField] GhostObject ghostObj;
 
     //Current State [i] should represent the Husk's State after this action ends. 
@@ -50,12 +49,8 @@ public class Ghost : MonoBehaviour
 
     public void SetGhostActive(bool b)
     {
-        ghostObj.gameObject.SetActive(b);
-        // if (b)
-        // {
-        //     ghostObj.SetActor(character);
-        // }
-        
+        if (ghostObj == null) return;
+        ghostObj.gameObject.SetActive(b);        
     }
 
     public void UpdateGhost(Actor c)
@@ -74,27 +69,12 @@ public class Ghost : MonoBehaviour
             DodgeFocus = c.DodgeFocus,
         };
         character = c;
-        ghostObj.SetActor(character);
-        
-        // stateStack.Push(iniState);
+        if (ghostObj != null) ghostObj.SetActor(character);
+
         CurrentState = iniState;
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
-        //transform.rotation = c.ObjectTransform.rotation;
     }
 
-    public void SetMovement(Movement ma)
-    {
-        if (ma != null)
-        {
-            currMove = ma;
-            canvas.SetActive(true);
-        }
-        else
-        {
-            currMove = null;
-            canvas.SetActive(false);
-        }
-    }
     public List<GhostState> GetGhostStates()
     {
         List<GhostState> ret = stateStack.ToList();

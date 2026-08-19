@@ -7,14 +7,22 @@ using UnityEngine;
 public class ArcProjectileAttack : WeaponAttack
 {
     public GameObject ArrowPrefab;
+    public float WindUp;
     public float BulletTimePerTile;
     public float ArcHeight;
+    
     public override IEnumerator BasicAttackCoroutine(IWeapon weapon, List<IActionBit> Bits)
     {
-         GameObject arrowObj = Instantiate(ArrowPrefab);
-        Transform arrow = arrowObj.transform;
+        
         Actor ActionUser = weapon.Owner;
         ITargetable t = ((SingleTargetHit)Bits[0]).Target;
+        ActionUser.FaceTransform(t.ObjectTransform);
+        ActionUser.CharAnimator.PlayAnim(AttackAnimation);
+        
+        yield return new WaitForSeconds(WindUp);
+
+        GameObject arrowObj = Instantiate(ArrowPrefab);
+        Transform arrow = arrowObj.transform;
         int dist = BattleField.Instance.DistanceBetween(ActionUser, t);
         Vector3 start = ActionUser.GetProjectileSpawnPoint(t.GetModelCenter());
         Vector3 end = t.GetModelCenter();

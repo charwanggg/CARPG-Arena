@@ -34,7 +34,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
             return _bits;
         }
     }
-    public FollowUpAttack(Hero a, IWeapon weapon, WeaponAttack wa, GameObject t)
+    public FollowUpAttack(Actor a, IWeapon weapon, WeaponAttack wa, GameObject t)
     {
         ActionUser = a;
         Weapon = weapon;

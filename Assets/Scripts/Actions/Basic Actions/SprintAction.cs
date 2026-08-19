@@ -37,7 +37,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim, DisplayableNumb
     private float AmimationMoveSpeed;
     private Vector3 forward;
     private MovementHelper mhelper;
-    public SprintAction(Hero a)
+    public SprintAction(Actor a)
     {
         AmimationMoveSpeed = ((float)a.MoveSpeed) * 2.5f;
         ActionUser = a;

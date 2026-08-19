@@ -26,7 +26,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         public Vector2Int Destination => dodgeMove?.Destination ?? Vector2Int.zero;
         public List<Vector2Int> path => dodgeMove?.path ?? new List<Vector2Int>();
 
-        public RogueStepReaction(Hero reactor, RogueStepSkill skillObj)
+        public RogueStepReaction(Actor reactor, RogueStepSkill skillObj)
         {
             this.Reactor = reactor;
             this.skillObj = skillObj;
