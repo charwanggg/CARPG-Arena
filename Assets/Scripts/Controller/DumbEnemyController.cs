@@ -26,7 +26,7 @@ public class DumbeEnemyController : MonoBehaviour, Controller
     private IEnumerator ThinkingTurnCoroutine()
     {
         Debug.Log("THINKING TURN");
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(1.5f);
         List<SimpleAction> possible = AssignedCharacter.GetAvailableActions().ToList();
         MoveAction move = possible[0] as MoveAction;
 
@@ -59,10 +59,7 @@ public class DumbeEnemyController : MonoBehaviour, Controller
                 }
             }
 
-        }
-        
-        
-        
+        }        
         AssignedCharacter.SendTurnToDM();
     }
 

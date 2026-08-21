@@ -251,21 +251,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stats:
     _VIT: 5
-    _END: 20
-    _STR: 15
-    _DEX: 15
-    _MAG: 15
-    _SPD: 15
-    _DFS: 15
-    _RES: 15
+    _END: 5
+    _STR: 5
+    _DEX: 5
+    _MAG: 5
+    _SPD: 5
+    _DFS: 5
+    _RES: 5
   _name: Alegabababa
-  teamID: 0
-  _charSkill: {fileID: 7183108870966807161}
-  GameObjectInventory: []
   charAnimator: {fileID: 7744283633185206478}
   ModelObject: {fileID: 6705087510835591300}
   heroVFX: {fileID: 2580854942097986640}
-  icon: {fileID: 21300000, guid: f41d7829b99d42f4e8b3722e7e69c462, type: 3}
   modelRenderer: {fileID: 0}
   LeftHandTransform: {fileID: 0}
   RightHandTransform: {fileID: 0}
@@ -748,7 +744,6 @@ MonoBehaviour:
   breakExplosion: {fileID: 474623801116276028}
   parryVFX: {fileID: 8995742156122850188}
   parrySparks: {fileID: 5129581810974802306, guid: 41159b8441d956741942bbf035b8c530, type: 3}
-  TeamTokenRing: {fileID: 0}
   deathParticles: {fileID: 6038274113922036960}
   dashParticles: {fileID: 0}
   StunnedParticles: {fileID: 7618250436046940354}

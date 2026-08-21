@@ -20,8 +20,6 @@ public class CameraWrapper : MonoBehaviour
     public float maxMoveSpeed = 0.5f;
     public float maxRotateSpeed = 5f;
     public float transitionDur = 0.35f;
-    public float minDistance = 3f;
-    public float maxDistance = 30f;
     public float orbitSpeed = 180f;
     [Header("Drift Settings")]
     public float driftAmplitude = 0.1f;   // How far the camera drifts
@@ -105,13 +103,24 @@ public class CameraWrapper : MonoBehaviour
 
     public void UpdateCameraPosition()
     {
+        float minX = BattleField.Instance.xBounds.x;
+        float maxX = BattleField.Instance.xBounds.y;
+        float minZ = BattleField.Instance.zBounds.x;
+        float maxZ = BattleField.Instance.zBounds.y;
+        Vector3 correction = Vector3.zero;
+        targetPos = new Vector3(
+            Mathf.Clamp(targetPos.x, minX, maxX),
+            targetPos.y,
+            Mathf.Clamp(targetPos.z, minZ, maxZ)
+        );
+
         this.transform.position = targetPos + targetDir * -zoomDist;
     }
     private IEnumerator CameraPointCoroutine(Vector3 position)
     {
         targetPos = new Vector3(position.x, 0, position.z);
         Vector3 to = new Vector3(position.x, 0, position.z) + targetDir * -zoomDist;
-        yield return StartCoroutine(LerpTransform(this.transform, to, Quaternion.LookRotation(targetDir), 0.5f));
+        yield return StartCoroutine(LerpTransform(this.transform, to, Quaternion.LookRotation(targetDir), transitionDur));
         currentState = CameraState.FreeControl;
     }
     public void HandleMouseDown(Vector2 pos)
@@ -505,14 +514,14 @@ public class CameraWrapper : MonoBehaviour
         duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
 
 
-        DuelManager.Instance.AddFillerTime(duration - transitionDur);
+        DuelManager.Instance.AddFillerTime(duration);
 
         float t = 0f;
         float t1 = t;
         while (t < 1f)
         {
             t += Time.deltaTime / duration;
-            t1 = 1f - Mathf.Pow(1f - t, 2f);
+            t1 = animationCurve.Evaluate(t);
 
             moved.position = Vector3.Lerp(startPos, targetPos, t1);
             moved.rotation = Quaternion.Slerp(startRot, targetRot, t1);

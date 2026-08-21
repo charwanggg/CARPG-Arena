@@ -160,9 +160,9 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
         if (ContainsAttribute(Attribute.Heavy))
         {
-            Buff buff = new LightBuff(this);
+            Buff buff = new HeavyBuff(this);
             currentWeaponBuffs.Add(buff);
-            p.ReceiveBuff(new HeavyBuff(this));
+            p.ReceiveBuff(buff);
         }
     }
 
@@ -184,10 +184,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     void Update()
     {
-        if (Input.GetKeyUp(KeyCode.T))
-        {
-            Unequip();
-        }
+
     }
     public void AssignPlayer(Actor p)
     {

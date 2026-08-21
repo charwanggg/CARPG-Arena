@@ -447,8 +447,8 @@ public class DuelManager : MonoBehaviour
 
     private IEnumerator BeginEndTurnPhase()
     {
-        PlayEndTurnShot(CurrentActiveCharacter);
-        yield return new WaitForSecondsRealtime(EndTurnFocusSeconds);
+        // PlayEndTurnShot(CurrentActiveCharacter);
+        // yield return new WaitForSecondsRealtime(EndTurnFocusSeconds);
 
         if (currState != State.TurnIntro || actorsToReact == null) yield break;
 
