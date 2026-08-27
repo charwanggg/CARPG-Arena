@@ -6,11 +6,16 @@ public class CanvasToggler : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public BasicCanvas mainMenu;
     [SerializeField] private List<BasicCanvas> canvases;
+    public int NumCanvases => canvases.Count;
     [SerializeField] private int opened;
+    public int CurrOpenedIndex => opened;
     public System.Action<int> onToggle;
+
+    private bool locked;
     
     void Start()
     {
+        locked = false;
         if (mainMenu != null)
         {
             ToggleTo(-1);
@@ -19,12 +24,18 @@ public class CanvasToggler : MonoBehaviour
         {
             ToggleTo(0);
         }
+        
     }
 
     // Update is called once per frame
     void Update()
     {
         
+    }
+
+    public void SetLocked(bool l)
+    {
+        locked = l;   
     }
 
     public void Add(BasicCanvas canvas)
@@ -35,6 +46,7 @@ public class CanvasToggler : MonoBehaviour
 
     public void ToggleTo(int ind)
     {
+        if (locked) return;
         opened = ind;
         if (ind == -1)
         {

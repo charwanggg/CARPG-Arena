@@ -17,6 +17,7 @@ public class SlimeEnemy : Actor
     public override Transform ObjectTransform { get => ModelObject; }
     [SerializeField] private HeroVFX heroVFX;
     public override HeroVFX VFXController => heroVFX;
+    [SerializeField] private SlimeVFX slimeVFX;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
     [SerializeField] private Sprite icon;
@@ -111,9 +112,6 @@ public class SlimeEnemy : Actor
 
         ghost.UpdateGhost(this);
         ghost.SetGhostActive(false);
-        DuelManager.Instance.OnBeginResolve += () => {
-            ActionCount = ghost.ActionCount;
-        };
         ObjectTransform.rotation = Quaternion.LookRotation(ClosestEnemyDir()) * FacingRotationOffset;
 
         DuelManager.Instance.OnResolvableEnd += (a) =>
@@ -152,7 +150,7 @@ public class SlimeEnemy : Actor
     private List<Reaction> declaredReactions = new List<Reaction>();
     public override IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
 
-    public SimpleAction GetBasicAction(int ID)
+    public override SimpleAction GetBasicAction(int ID)
     {
         SimpleAction ret;
         switch (ID)
@@ -280,7 +278,7 @@ public class SlimeEnemy : Actor
         yield return new WaitForSecondsRealtime(0.7f);
         DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
-
+    
     public class ActorStanceBreak : EventOnActor
     {
         private Actor actor;
@@ -303,6 +301,30 @@ public class SlimeEnemy : Actor
         }
     }
 
+    public override IResolvable DeathResovable => new SlimeDeath(this, slimeVFX);
+    public class SlimeDeath : EventOnActor
+    {
+        private Actor actor;
+        public Actor ActionUser => actor;
+        private SlimeVFX slimeVFX;
+        public SlimeDeath(Actor a, SlimeVFX svfx)
+        {
+            actor = a;
+            slimeVFX = svfx;
+        }
+        public IEnumerator ResolveCoroutine
+        {
+            get {
+                ActionUser.RemoveAllBuffs();
+                slimeVFX.DeathPulse.Play();
+                yield return new WaitForSeconds(1.5f);
+                Instantiate(slimeVFX.DeathExplosion, actor.GetModelCenter(), Quaternion.identity);
+                ActionUser.Die();
+                DuelManager.Instance.RemoveCharacterFromPlay(ActionUser);
+                ActionUser.ObjectTransform.gameObject.SetActive(false);
+            }
+        }
+    }
     protected override float ModelCenterHeight => 0.8f;
     protected override float ProjectileSpawnForwardOffset => 1f;
 }

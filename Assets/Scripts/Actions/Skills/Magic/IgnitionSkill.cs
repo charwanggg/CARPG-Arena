@@ -31,8 +31,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => IgnitionActionCost;
-        public override int STMCost => IgnitionStaminaCost;
+        public override ResourceCost BaseCost => new ResourceCost(ac: IgnitionActionCost, stm: IgnitionStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
@@ -96,7 +95,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 if (skillObj.animClip != null)
                 {

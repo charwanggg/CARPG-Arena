@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public enum DecisionState
@@ -42,6 +43,22 @@ public readonly struct ReactionPlanningContext
     }
 }
 
+public struct ResourceCost
+{
+    public int ActionCount;
+    public int Stamina;
+    public int BlockFocus;
+    public int DodgeFocus;
+    public int ParryFocus;
+    public ResourceCost(int ac = 1, int stm = 0, int bf = 0, int df = 0, int pf = 0)
+    {
+        ActionCount = ac;
+        Stamina = stm;
+        BlockFocus = bf;
+        DodgeFocus = df;
+        ParryFocus = pf;
+    }
+}
 
 //Actor is a targetable entity that takes turns, react, and consumes Action Count. 
 public abstract class Actor : MonoBehaviour, ITargetable
@@ -291,6 +308,24 @@ public abstract class Actor : MonoBehaviour, ITargetable
     }
     public abstract IEnumerable<Reaction> GetAvailableReactions(ReactionPlanningContext context);
 
+    public void Consume(ResourceCost cost)
+    {
+        ActionCount -= cost.ActionCount;
+        Debug.Log(name + " spends " + cost.ActionCount + " Action Count | AC Remaining" + ActionCount);
+        STM -= cost.Stamina;
+        BlockFocus -= cost.BlockFocus;
+        DodgeFocus -= cost.DodgeFocus;
+        ParryFocus -= cost.ParryFocus;
+    }
+
+    public void PrePerformActions(List<SimpleAction> PerformedActions)
+    {
+        foreach (SimpleAction sa in PerformedActions)
+        {
+            Consume(sa.Cost);
+        }
+    }
+
     public void ReceiveBuff(Buff b)
     {
         if (!CanModifyBuffs) return;
@@ -405,16 +440,44 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     protected virtual void HandleDeath()
     {
-        if (IsDead) return;
+        if (IsDead || deathEventQueued) return;
+        deathEventQueued = true;
+
+        DuelManager duelManager = DuelManager.Instance;
+        int deathIndex = duelManager.CurrResolveIndex + 1;
+
+        for (int i = duelManager.CurrResolveIndex; i < duelManager.CurrentQueue.Count; i++)
+        {
+            if (duelManager.CurrentQueue[i] is SimpleAction action &&
+                action.Bits.Any(bit => bit is SingleTargetHit hit && ReferenceEquals(hit.Target, this)))
+            {
+                deathIndex = i + 1;
+            }
+        }
+        
         IsDead = true;
         DecisionState = DecisionState.Dead;
+
+        duelManager.InsertActionAt(DeathResovable, deathIndex);
         RemoveAllBuffs();
         RaiseDeath();
     }
 
+    public abstract IResolvable DeathResovable { get; }
+
     protected virtual void HandleStanceBreak()
     {
         RaiseStanceBreak();
+        VFXController.PlayStanceBreakVFX();
+        CharAnimator.NextHitNoShakeAndDelay();
+        DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
+        DuelManager.Instance.AddFillerTime(1f);
+        StartCoroutine(WaitStanceBreakText());
+    }
+    public IEnumerator WaitStanceBreakText()
+    {
+        yield return new WaitForSecondsRealtime(0.7f);
+        DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
 
     public virtual int HandleGetsHit(HitInfo hit)
@@ -486,9 +549,9 @@ public abstract class Actor : MonoBehaviour, ITargetable
     }
 
     public event System.Action OnTurnPrompt;
-    private List<IHitBit> toReact;
+    protected List<IHitBit> toReact;
     public IReadOnlyList<IHitBit> ToReact => toReact;
-    private List<SimpleAction> toReactTurn;
+    protected List<SimpleAction> toReactTurn;
     public IReadOnlyList<SimpleAction> ToReactTurn => toReactTurn;
 
     public event System.Action<List<SimpleAction>> OnReactionPrompt;
@@ -780,6 +843,20 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         ObjectTransform.rotation = targetRotation;
         rotationCoroutine = null;
+    }
+
+    public virtual SimpleAction GetBasicAction(int ID)
+    {
+        SimpleAction ret;
+        switch (ID)
+        {
+            case 0: ret = new MoveAction(this); break; // MOVE ACTION
+            case 2: ret = new JumpAction(this); break;
+            case 3: ret = new JumpMoveAction(this); break;
+            case 5: ret = new SaveAction(this); break;
+            default: ret = new SaveAction(this); break;
+        }
+        return ret;
     }
 
     public virtual Vector3 GetProjectileSpawnPoint(Vector3 targetPosition)

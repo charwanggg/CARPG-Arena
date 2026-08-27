@@ -251,13 +251,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stats:
     _VIT: 5
-    _END: 5
-    _STR: 5
-    _DEX: 5
-    _MAG: 5
-    _SPD: 5
-    _DFS: 5
-    _RES: 5
+    _END: 20
+    _STR: 10
+    _DEX: 10
+    _MAG: 10
+    _SPD: 10
+    _DFS: 10
+    _RES: 10
   _name: Alegabababa
   charAnimator: {fileID: 7744283633185206478}
   ModelObject: {fileID: 6705087510835591300}

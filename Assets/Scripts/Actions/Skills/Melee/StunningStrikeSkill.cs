@@ -22,8 +22,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         private StunningStrikeSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 20;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 20);
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public WeaponData WeaponData => Weapon.WeaponInfo;
@@ -65,7 +64,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);

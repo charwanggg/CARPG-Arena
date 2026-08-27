@@ -8,8 +8,7 @@ public class SaveAction : SimpleAction, EndsTurn
 {
     public override string Name => "Save";
     public override string Description { get; }
-    public override int ActionCost => 0;
-    public override int STMCost => 0;
+    public override ResourceCost BaseCost => new ResourceCost(ac: 0, stm: 0);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }

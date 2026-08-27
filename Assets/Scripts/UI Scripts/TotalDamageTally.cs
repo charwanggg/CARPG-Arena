@@ -54,7 +54,7 @@ public class TotalDamageTally : MonoBehaviour
             }
         };
 
-        DuelManager.Instance.OnResolutionEnded += (a) =>
+        DuelManager.Instance.OnEndResolution += (a) =>
         {
             if (shakeRoutine != null)
             {

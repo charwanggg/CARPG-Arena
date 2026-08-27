@@ -8,10 +8,9 @@ using UnityEngine.VFX;
 
 public class BasicAttack : WeaponAction, SingleTarget
 {
-    public override string Name => "Basic Attack";
+    public override string Name => $"{weaponData.name} Basic";
     public override GameObject Token { get; }
-    public override int ActionCost => weaponData.baActionCount;
-    public override int STMCost => 0;
+    public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount, stm: 0);
     public override int TargetRange => Weapon.Range;
     public WeaponData weaponData { get; private set; }
     public override bool IsAttack => true;

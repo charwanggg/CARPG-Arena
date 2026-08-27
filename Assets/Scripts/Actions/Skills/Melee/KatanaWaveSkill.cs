@@ -43,8 +43,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
         }
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 15;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => 3;
         private float damage => Weapon.ATK * 0.5f;
@@ -116,7 +115,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
                     skillObj.AddStack();
                 }
                 
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(isEmpowered ? skillObj.empoweredClip : skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 

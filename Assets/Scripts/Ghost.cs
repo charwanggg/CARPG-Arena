@@ -91,8 +91,6 @@ public class Ghost : MonoBehaviour
             return false;
         }
 
-        int actualActionCost = hovered.ActionCost;
-        
         GhostState statePostAction = Copy(CurrentState);
 
         List<ActionAffectingBuff> needsTrigger = new List<ActionAffectingBuff>();
@@ -104,25 +102,24 @@ public class Ghost : MonoBehaviour
             {
                 if (acrb.AffectsAction(hovered))
                 {
-                    actualActionCost = Mathf.Max(0, hovered.ActionCost - (int)b.getModifierOfType(BuffType.ActionCountReduction));
+                    int reduction = (int)b.getModifierOfType(BuffType.ActionCountReduction);
+                    hovered.ModifyActionCount(reduction);
                     needsTrigger.Add(acrb);
                 }
             }
         }   
 
         //Debug.Log
-        if (actualActionCost <= ActionCount && hovered.STMCost <= STM) {
+        if (CanConsume(hovered.Cost)) {
             stateStack.Push(CurrentState);
             CurrentState = statePostAction; 
 
             foreach (ActionAffectingBuff acrb in needsTrigger)
             {
-                Debug.Log("TRY TRIGGER");
                 acrb.OnTrigger();
             }
             
-            STM -= hovered.STMCost;
-            ActionCount -= actualActionCost;
+            Consume(hovered.Cost);
             if (hovered is InstantResolution ir)
             {
                 ir.InstantResolve();
@@ -135,6 +132,24 @@ public class Ghost : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    public void Consume(ResourceCost resourceCost)
+    {
+        ActionCount -= resourceCost.ActionCount;
+        STM -= resourceCost.Stamina;
+        CurrentState.BlockFocus -= resourceCost.BlockFocus;
+        CurrentState.DodgeFocus -= resourceCost.DodgeFocus;
+        CurrentState.ParryFocus -= resourceCost.ParryFocus;
+    }
+
+    public bool CanConsume(ResourceCost resourceCost)
+    {
+        return CurrentState.ActionCount >= resourceCost.ActionCount
+            && CurrentState.STM >= resourceCost.Stamina
+            && CurrentState.BlockFocus >= resourceCost.BlockFocus
+            && CurrentState.DodgeFocus >= resourceCost.DodgeFocus
+            && CurrentState.ParryFocus >= resourceCost.ParryFocus;
     }
 
     public Reaction TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<SimpleAction> actions)

@@ -120,7 +120,13 @@ public class PlayerController : MonoBehaviour, Controller
             Vector2 pos = _input.Player.Point.ReadValue<Vector2>(); 
             PlayerCamera.HandleMouseDown(pos);
         };
-
+        
+        _input.Player.Horizontal.performed += ctx =>
+        {
+            if (isPointerOverGameObject) return;
+            Vector2 pos = _input.Player.Point.ReadValue<Vector2>(); 
+            PlayerCamera.HandleMouseDown(pos);
+        };
         // Mouse Move
         _input.Player.Point.performed += ctx =>
         {
@@ -171,6 +177,11 @@ public class PlayerController : MonoBehaviour, Controller
     void Update()
     {
         isPointerOverGameObject = EventSystem.current.IsPointerOverGameObject();
+
+        float horizontal = _input.Player.Horizontal.ReadValue<float>();
+        float vertical = _input.Player.Vertical.ReadValue<float>();
+
+        PlayerCamera.HandleCameraMove(new Vector2(horizontal, vertical));
     }
 
     public void SetPCInputMode(int i)

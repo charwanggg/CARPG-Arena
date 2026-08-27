@@ -22,8 +22,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         private SlashOfGraceSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => Weapon.xA;
-        public override int STMCost => 25;
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.AD * 1.0f;
@@ -76,7 +75,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);   
                 

@@ -31,8 +31,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         private WarCrySkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 2;
-        public override int STMCost => 25;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public override Actor ActionUser { get; }
@@ -66,7 +65,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(1f);
 

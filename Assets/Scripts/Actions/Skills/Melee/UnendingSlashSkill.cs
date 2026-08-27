@@ -100,8 +100,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         private int stage;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => Weapon.xA;
-        public override int STMCost => 10;
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float AD => Weapon.ATK;
@@ -192,7 +191,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 //ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;

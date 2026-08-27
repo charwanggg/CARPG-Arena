@@ -131,9 +131,9 @@ public class Hero : Actor
 
         ghost.UpdateGhost(this);
         ghost.SetGhostActive(false);
-        DuelManager.Instance.OnBeginResolve += () => {
-            ActionCount = ghost.ActionCount;
-        };
+        // DuelManager.Instance.OnBeginResolve += () => {
+        //     ActionCount = ghost.ActionCount;
+        // };
         ObjectTransform.rotation = Quaternion.LookRotation(ClosestEnemyDir()) * FacingRotationOffset;
 
         DuelManager.Instance.OnResolvableEnd += (a) =>
@@ -188,6 +188,7 @@ public class Hero : Actor
         OnDeclareTurn?.Invoke(l);
         DecisionState = DecisionState.Waiting;
     }
+
     public override void EndReactionDeclaration()
     {
         // Reaction selection spends resources on the ghost so the player can
@@ -222,46 +223,13 @@ public class Hero : Actor
     protected override void HandleStanceBreak()
     {
         base.HandleStanceBreak();
-        heroVFX.PlayStanceBreakVFX();
-        charAnimator.NextHitNoShakeAndDelay();
-        DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
-        DuelManager.Instance.AddFillerTime(1f);
-        StartCoroutine(WaitStanceBreakText());
         DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
     }
 
-    public IEnumerator WaitStanceBreakText()
-    {
-        yield return new WaitForSecondsRealtime(0.7f);
-        DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
-    }
-    protected override void HandleDeath()
-    {
-        if (IsDead || deathEventQueued) return;
-        deathEventQueued = true;
-
-        DuelManager duelManager = DuelManager.Instance;
-        int deathIndex = duelManager.CurrResolveIndex + 1;
-
-        for (int i = duelManager.CurrResolveIndex; i < duelManager.CurrentQueue.Count; i++)
-        {
-            if (duelManager.CurrentQueue[i] is SimpleAction action &&
-                action.Bits.Any(bit => bit is SingleTargetHit hit && ReferenceEquals(hit.Target, this)))
-            {
-                deathIndex = i + 1;
-            }
-        }
-
-        duelManager.InsertActionAt(new ActorDeath(this), deathIndex);
-    }
-
-    
-
+    public override IResolvable DeathResovable => new ActorDeath(this);
     /*ACTIONS*/
     private List<SimpleAction> declaredTurn = new List<SimpleAction>();
     public override IReadOnlyList<SimpleAction> DeclaredActions => declaredTurn;
-    private List<IHitBit> toReact;
-    private List<SimpleAction> toReactTurn;
     private List<Reaction> declaredReactions = new List<Reaction>();
     public override IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     public override void PromptTurn()
@@ -379,7 +347,7 @@ public class Hero : Actor
         IWeapon weapon = Inventory[wID];
         return weapon.GetReaction(skillID);
     }
-    public SimpleAction GetBasicAction(int ID)
+    public override SimpleAction GetBasicAction(int ID)
     {
         SimpleAction ret;
         switch (ID)
@@ -630,9 +598,9 @@ public class Hero : Actor
 
     public override void Airborne()
     {
-        if (toReact != null)
+        if (ToReact != null)
         {
-            foreach (IHitBit hitBit in toReact)
+            foreach (IHitBit hitBit in ToReact)
             {
                 hitBit.RemoveReaction(this);
             }

@@ -37,7 +37,7 @@ public class DumbeEnemyController : MonoBehaviour, Controller
 
             if (BattleField.Distance(closestEnemy.BoardPosition, AssignedCharacter.ghost.BoardPosition) > 1)
             {
-                 List<Vector2Int> path = BattleField.Instance.FindPath(AssignedCharacter.BoardPosition, closestEnemy.BoardPosition);
+                List<Vector2Int> path = BattleField.Instance.FindPath(AssignedCharacter.BoardPosition, closestEnemy.BoardPosition);
 
                 for (int i = 0; i < path.Count; i++)
                 {
@@ -53,13 +53,17 @@ public class DumbeEnemyController : MonoBehaviour, Controller
                 (sa as SingleTarget).TargetTargetable(closestEnemy);
                 AddAction(sa);
 
-                if (AssignedCharacter.ghost.ActionCount < sa.ActionCost)
+                if (AssignedCharacter.ghost.ActionCount < sa.Cost.ActionCount)
                 {
                     break;
                 }
             }
-
         }        
+        if (AssignedCharacter.DeclaredActions.Count < 1)
+        {
+            SaveAction save = AssignedCharacter.GetBasicAction(5) as SaveAction;
+            AddAction(save);
+        }
         AssignedCharacter.SendTurnToDM();
     }
 

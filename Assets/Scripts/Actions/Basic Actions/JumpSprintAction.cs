@@ -9,8 +9,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     //IACTION
     public override string Name => "Jump Move";
     public override string Description { get; }
-    public override int ActionCost => 2;
-    public override int STMCost => 10;
+    public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 10);
     public override int TargetRange => ActionUser.MoveSpeed + 2;
     public override bool IsAttack => false;
     
@@ -68,7 +67,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     {
         get
         {
-            ActionUser.ConsumeSTM(STMCost);
+            ActionUser.ConsumeSTM(Cost.Stamina);
             yield return new WaitForSeconds(0.25f);
             float elapsed = 0f;
             float arcHeight = 4f;

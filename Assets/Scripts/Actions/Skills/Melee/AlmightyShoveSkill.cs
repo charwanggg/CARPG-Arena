@@ -24,8 +24,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         private AlmightyShoveSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 2;
-        public override int STMCost => 20;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 20);
         public override bool IsAttack => false;
         public override int TargetRange => 1;
         public WeaponData WeaponData => Weapon.WeaponInfo;
@@ -81,7 +80,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 

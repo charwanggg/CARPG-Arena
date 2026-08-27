@@ -22,11 +22,12 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     }
     private class Cleave : WeaponAction, AxialAiming, RectangleAOE
     {
+        public override ResourceCost BaseCost => new ResourceCost(
+            ac: Weapon.xA,
+            stm: 20);
         private CleaveSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => Weapon.xA;
-        public override int STMCost => 20;
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);
@@ -93,7 +94,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ((Actor)ActionUser).FaceDirection(targetDirection);
                 yield return new WaitForSeconds(0.75f);

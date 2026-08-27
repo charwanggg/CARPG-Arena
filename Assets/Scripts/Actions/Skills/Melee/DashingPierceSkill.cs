@@ -24,8 +24,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         private readonly DashingPierceSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 3;
-        public override int STMCost => 25;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
@@ -133,7 +132,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             get
             {
                 yield return new WaitForSeconds(0.8f);
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 Owner.FaceDirection(targetDirection);
                 IgnoreUnits buff = new IgnoreUnits();
                 ActionUser.ReceiveBuff(buff);

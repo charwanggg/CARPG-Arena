@@ -9,7 +9,7 @@ public class SkillHoverable : Hoverable
         if (skillCard.IsActionCard)
         {
             string name = skillCard.SkillAction.Name;
-            string actionSTM = $"{skillCard.SkillAction.ActionCost}A {skillCard.SkillAction.STMCost} STM";
+            string actionSTM = $"{skillCard.SkillAction.Cost.ActionCount}A {skillCard.SkillAction.Cost.Stamina} STM";
             string description = skillCard.SkillAction.Description;
             skillCard.playerCanvas.HoverInfoBox.SetUpInfo(name, actionSTM, description);
             skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(-1000, -1000));

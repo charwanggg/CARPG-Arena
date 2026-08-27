@@ -130,11 +130,11 @@ public class Beartrap : Summon
                     OnRemove();
                 }
             };
-            DuelManager.Instance.OnResolvable += OnEnd;
+            DuelManager.Instance.OnResolvablePrepared += OnEnd;
         }
         public override void OnRemove()
         {
-            DuelManager.Instance.OnResolvable -= OnEnd;
+            DuelManager.Instance.OnResolvablePrepared -= OnEnd;
         }
 
         public override void OnTrigger()

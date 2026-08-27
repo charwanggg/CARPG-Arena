@@ -22,8 +22,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         private HeadbuttSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 20;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => 1;
         private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
@@ -75,7 +74,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.8f);
 

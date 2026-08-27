@@ -27,8 +27,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         private BeartrapSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 25;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 3;
         private int health => 1;
@@ -64,7 +63,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 yield return new WaitForSeconds(0.5f);
                 foreach (Vector2Int spawn in spawnLocations)
                 {

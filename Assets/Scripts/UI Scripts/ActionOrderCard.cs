@@ -21,14 +21,7 @@ public class ActionOrderCard : MonoBehaviour
     public void Initialize(TurnEvent t)
     {
         turn = t;
-        if (t is CharacterTurn ct)
-        {
-            image.sprite = ct.character.Icon;
-            if (ct.character is Hero)
-            {
-                actionCountText.text = ((Hero) ct.character).ActionCount.ToString();
-            }
-        }
+        UpdateActionCount();
     }
 
     public void UpdateActionCount()
@@ -36,10 +29,7 @@ public class ActionOrderCard : MonoBehaviour
         if (turn is CharacterTurn ct)
         {
             image.sprite = ct.character.Icon;
-            if (ct.character is Hero)
-            {
-                actionCountText.text = ((Hero) ct.character).ActionCount.ToString();
-            }
+            actionCountText.text = ct.character.ActionCount.ToString();
         }
     }
 

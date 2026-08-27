@@ -246,6 +246,7 @@ public class PlayerCanvas : MonoBehaviour
         };
     }
 
+
     public void SetCurrentButtonGroup(SelectableButtonGroup sbg)
     {
         currentMenusButtonGroup = sbg;

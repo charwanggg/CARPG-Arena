@@ -26,8 +26,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         private HydrabaneSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 2;
-        public override int STMCost => 20;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         private float damage => Weapon.ATK * 0.5f;
@@ -90,7 +89,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip1);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 

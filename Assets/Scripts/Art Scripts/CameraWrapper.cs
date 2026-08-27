@@ -11,6 +11,7 @@ public class CameraWrapper : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Camera UICamera;
     [SerializeField] private float panSpeed = 0.02f;
+    [SerializeField] private float panWASDSpeed = 1f;
     [SerializeField] private float zoomSpeed = 10f;
     [SerializeField] private float minZoomDistance = 2f;
     [SerializeField] private float maxZoomDistance = 50f;
@@ -38,7 +39,6 @@ public class CameraWrapper : MonoBehaviour
     private float zoomDist;
     private Vector3 targetPos;
     private Vector3 targetDir;
-    private Vector3 panVelocity;
     private CameraState currentState
     {
         get => _currentState;
@@ -62,7 +62,7 @@ public class CameraWrapper : MonoBehaviour
         assignedUnit = p.AssignedCharacter;
         stateStack = new Stack<CameraState>();
 
-        DuelManager.Instance.OnResolvable += (r) =>
+        DuelManager.Instance.OnResolvablePrepared += (r) =>
         {
             if (!this.gameObject.activeSelf) return;   
             currentState = CameraState.Resolving;
@@ -98,6 +98,7 @@ public class CameraWrapper : MonoBehaviour
         {
             UpdateCameraPosition();
         }
+        
     }
     private Vector2 lastMousePos = new Vector2(-1, -1);
 
@@ -145,6 +146,19 @@ public class CameraWrapper : MonoBehaviour
         lastMousePos = pos;
     }
 
+    private Vector3 panVelocity;
+    private float acceleration = 150f;
+    private float deceleration = 300f;
+    public void HandleCameraMove(Vector2 dir)
+    {
+        dir.Normalize();
+
+        Vector3 targetVelocity = new Vector3(dir.x, 0, dir.y) * panWASDSpeed * zoomDist;
+        float rate = dir.magnitude > 0 ? acceleration : deceleration;
+        panVelocity = Vector3.MoveTowards(panVelocity, targetVelocity, rate * Time.deltaTime);
+        targetPos += panVelocity * Time.deltaTime;
+    }
+
     public void HandleZoom(float zoomAmount)
     {
         if (currentState != CameraState.FreeControl) return;
@@ -152,13 +166,11 @@ public class CameraWrapper : MonoBehaviour
         zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
 
-
     private void HandleSpecialCameraEvent(SpecialCameraEvent sce)
     {
         currentState = CameraState.Resolving;
         FocusCameraPanAndZoomOut(sce.LocationsToFocus, sce.timeBeforeZoomOut);
     }
-
 
     public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
     {
@@ -279,9 +291,6 @@ public class CameraWrapper : MonoBehaviour
 
         currentState = CameraState.FreeControl;
     }
-
-
-
 
     public void FocusCameraCinematic(HashSet<Vector3> locations, float releaseTimeAfterFocus = -1f)
     {

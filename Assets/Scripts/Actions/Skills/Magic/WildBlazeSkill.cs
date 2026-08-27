@@ -45,8 +45,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
                 return description.ToString();
             }
         }
-        public override int ActionCost => BlazeActionCost;
-        public override int STMCost => BlazeStaminaCost;
+        public override ResourceCost BaseCost => new ResourceCost(ac: BlazeActionCost, stm: BlazeStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public override GameObject Token => skillObj.SkillToken;
@@ -154,7 +153,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ((Hero)ActionUser).FaceDirection(targetDirection + counterClockwiseDir);
                 
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);

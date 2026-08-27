@@ -14,18 +14,16 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private BlockVFX blockVFX;
     [SerializeField] private VisualEffect SpideySense;
     [SerializeField] private ParticleSystem WeaponDisintegrate;
+    [SerializeField] private ParticleSystem deathParticles;
+    public DashParticles dashParticles;
+    public StunParticles StunnedParticles;
+
     [Header("Stance Break")]
     [SerializeField] private ParticleSystem shatter;
     [SerializeField] private VisualEffect breakExplosion;
     [Header("Parry")]
     [SerializeField] private VisualEffect parryVFX;
     [SerializeField] private GameObject parrySparks;
-
-    [Header("Death")]
-    [SerializeField] private ParticleSystem deathParticles;
-
-    public DashParticles dashParticles;
-    public StunParticles StunnedParticles;
 
     [Header("Thinking")]
     [SerializeField] private TrailRenderer thinkingTrail;

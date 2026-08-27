@@ -9,8 +9,7 @@ public class SpellChargedAttack: WeaponAction
     public override string Name => "Spell Charged Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
-    public override int ActionCost => weaponData.baActionCount;
-    public override int STMCost => 10;
+    public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount, stm: 10);
     public override int TargetRange => Weapon.Range;
     public override bool IsAttack => true;
     public override Actor ActionUser { get; }

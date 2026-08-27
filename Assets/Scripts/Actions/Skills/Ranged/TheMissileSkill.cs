@@ -29,8 +29,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         private TheMissileSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 5;
-        public override int STMCost => 20;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
          private float damage => Weapon.ATK * 0.9f;
@@ -118,7 +117,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(TargetedSpace));
                 
                 yield return new WaitForSeconds(0.5f);

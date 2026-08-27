@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class WeaponCanvas : MonoBehaviour, IBagService
@@ -10,11 +12,12 @@ public class WeaponCanvas : MonoBehaviour, IBagService
 
     [Header("Prefabs")]
     [SerializeField] WeaponButtonsMenu weaponButtonMenuPrefab;
+    [SerializeField] private NarrativeCanvas narrativeCanvas;
     private Dictionary<IWeapon, WeaponButtonsMenu> weaponsInBag;
     private Dictionary<IWeapon, ItemSlot2> weaponSlots;
     private PlayerController pc;
     private CanvasToggler canvasToggler;
-    private bool locked = true;
+    private bool locked = false;
     private RectTransform itemSlotContainerRect;
     private Vector2 itemSlotContainerStartPosition;
     private const float UnlockedOffset = 18f;
@@ -46,12 +49,55 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             lerpAmount);
     }
 
+    private int lastCanvas;
+    private bool nextResolvableStartAddRepeatNumber;
     public void InitializeWeaponSelector(Hero character, PlayerController p, CanvasToggler canvasToggle)
     {
         if (AssignedCharacter?.ghost != null)
         {
             AssignedCharacter.ghost.OnWeaponsInHandChanged -= RecalibrateWeaponHandPips;
         }
+
+        DuelManager.Instance.OnBeginResolve += () =>
+        {
+            lastCanvas = canvasToggler.CurrOpenedIndex;
+            canvasToggler.ToggleTo(1);
+            canvasToggler.SetLocked(true);
+        };
+
+        
+        DuelManager.Instance.OnResolvablePrepared += (a) =>
+        {
+            
+            if (a is SimpleAction sa)
+            {
+                string descrip = $"{sa.ActionUser.Name} uses {sa.Name}!";
+                if (descrip == narrativeCanvas.CurrText)
+                {
+                    nextResolvableStartAddRepeatNumber = true;
+                }
+                else
+                {
+                    narrativeCanvas.Play(descrip);
+                }
+            }
+        };
+
+        DuelManager.Instance.OnResolvableStart += (a) =>
+        {
+            if (nextResolvableStartAddRepeatNumber)
+            {
+                narrativeCanvas.AddRepeatNumber();
+                nextResolvableStartAddRepeatNumber = false;
+            }
+        };
+
+        DuelManager.Instance.OnTurnStarted += (a) =>
+        {
+            string descrip = $"{a.Name}'s Turn!";
+            narrativeCanvas.Play(descrip);
+            StartCoroutine(WaitThenCloseNarrative());
+        };
 
         AssignedCharacter = character;
         weaponsInBag = new Dictionary<IWeapon, WeaponButtonsMenu>();
@@ -62,8 +108,17 @@ public class WeaponCanvas : MonoBehaviour, IBagService
         UpdateWeaponSelector(pc);
         AssignedCharacter.ghost.OnWeaponsInHandChanged += RecalibrateWeaponHandPips;
         RecalibrateWeaponHandPips();
+        SetLocked(true);
     }
 
+
+    private IEnumerator WaitThenCloseNarrative()
+    {
+        yield return new WaitForSeconds(1.5f);
+        canvasToggler.SetLocked(false);
+        canvasToggler.ToggleTo(lastCanvas);
+        narrativeCanvas.Clear();
+    }
     private void OnDestroy()
     {
         if (AssignedCharacter?.ghost != null)
@@ -75,6 +130,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
     public void InstantiateWeaponCards(PlayerController pc)
     {
         int i = 0;
+        int offset = canvasToggler.NumCanvases;
         foreach (IWeapon weapon in AssignedCharacter.Inventory)
         {
             if (weapon != null)
@@ -90,7 +146,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
                 canvasToggler.Add(bc);
 
                 // itemSlot.SetCanvasToggler(canvasToggler, i + 1);
-                int d = i + 1;
+                int d = i + offset;
                 itemSlot.OnSelectEvent.AddListener(() => {
                         canvasToggler.ToggleTo(d);
                         pc.PlayerCanvas.SetCurrentButtonGroup(g.actionsButtonGroup);

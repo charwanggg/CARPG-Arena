@@ -9,8 +9,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     //IACTION
     public override string Name => "Jump Move";
     public override string Description { get; }
-    public override int ActionCost => 2;
-    public override int STMCost => 0;
+    public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 0);
     public override int TargetRange {get; }
     public override bool IsAttack => false;
     public int spacesLeft {get; private set; }

@@ -38,8 +38,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
-        public override int ActionCost => 2;
-        public override int STMCost => 25;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
@@ -82,7 +81,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(targetedSpace));
 

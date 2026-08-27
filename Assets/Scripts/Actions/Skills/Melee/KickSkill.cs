@@ -24,8 +24,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         private KickSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 10;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
         public override bool IsAttack => true;
         public override int TargetRange => WeaponData.Range;
         private float damage => Owner.STR;
@@ -78,7 +77,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 

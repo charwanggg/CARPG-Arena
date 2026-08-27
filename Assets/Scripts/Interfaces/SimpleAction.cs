@@ -8,8 +8,8 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
 {
     public abstract string Name { get; }
     public abstract string Description { get; }
-    public abstract int ActionCost { get; }
-    public abstract int STMCost { get; }
+    public abstract ResourceCost BaseCost { get; }
+    public ResourceCost Cost => modifiedCost ?? BaseCost;
     public abstract bool IsAttack { get; }
     public abstract int TargetRange {get; }
     public abstract GameObject Token { get; }
@@ -19,6 +19,17 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
     public abstract bool isInputComplete { get; }
     public abstract Actor ActionUser { get; }
     public abstract IEnumerator ResolveCoroutine { get; }
+    private ResourceCost? modifiedCost;
+
+    public void ModifyActionCount(int amt)
+    {
+        modifiedCost = new ResourceCost(
+            ac: Mathf.Max(0, Cost.ActionCount - amt),
+            stm: Cost.Stamina,
+            bf: Cost.BlockFocus,
+            df: Cost.DodgeFocus,
+            pf: Cost.ParryFocus);
+    }
 }
 
 public abstract class WeaponAction : SimpleAction

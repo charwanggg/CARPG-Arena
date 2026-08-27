@@ -60,9 +60,10 @@ public class DuelManager : MonoBehaviour
     public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
     public event System.Action<List<SimpleAction>> OnPlayerDeclareReaction;
     public event System.Action<SpecialCameraEvent> OnSpecialCameraEvent;
-    public event System.Action<IResolvable> OnResolvable;
+    public event System.Action<IResolvable> OnResolvablePrepared;
+    public event System.Action<IResolvable> OnResolvableStart;
     public event System.Action<IResolvable> OnResolvableEnd;
-    public event System.Action<Actor> OnResolutionEnded;
+    public event System.Action<Actor> OnEndResolution;
     public event System.Action<TurnEvent> OnActionOrderChanged;
     public event System.Action<Actor> OnTurnStarted;
     public event System.Action<Actor> OnTurnPrompted;
@@ -606,6 +607,7 @@ public class DuelManager : MonoBehaviour
     IEnumerator ResolveActions()
     {
         OnBeginResolve?.Invoke();
+        CurrentActiveCharacter.PrePerformActions(declaredActions);
         
         resolveQueue = declaredActions.Cast<IResolvable>().ToList();
         eventQueue = resolveQueue;
@@ -620,7 +622,7 @@ public class DuelManager : MonoBehaviour
             {
                 continue;
             }
-            OnResolvable?.Invoke(curr);
+            OnResolvablePrepared?.Invoke(curr);
             if (fillerTime > 0)
             {
                 yield return new WaitForSeconds(fillerTime);
@@ -631,6 +633,7 @@ public class DuelManager : MonoBehaviour
                 sa.ActionUser.HandleBeforeAction(sa);
             }
 
+            OnResolvableStart?.Invoke(curr);
             yield return StartCoroutine(curr.ResolveCoroutine);
 
             if (i < resolveQueue.Count - 1)
@@ -661,7 +664,7 @@ public class DuelManager : MonoBehaviour
             }
         }
 
-        OnResolutionEnded?.Invoke(activeChar);
+        OnEndResolution?.Invoke(activeChar);
         yield return new WaitForSeconds(0.75f);
         
 
@@ -782,6 +785,7 @@ public class DuelManager : MonoBehaviour
         Debug.Log(c.Name + " has exhausted");
         ExhaustQueue.Add(c);
     }
+    public float FillerTime => fillerTime;
     private float fillerTime;
     public void AddFillerTime(float t)
     {
@@ -1021,7 +1025,7 @@ public class DuelManager : MonoBehaviour
         yield return StartCoroutine(ResolveQueue(roundEndEventQueue));
         StartNextRound();
         yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
-        OnResolutionEnded?.Invoke(null);
+        OnEndResolution?.Invoke(null);
         StartNextTurn();
     }
 
@@ -1032,7 +1036,7 @@ public class DuelManager : MonoBehaviour
         {
             currIndex = i;
             IResolvable resolvable = resolveQueue[i];
-            OnResolvable?.Invoke(resolvable);
+            OnResolvablePrepared?.Invoke(resolvable);
             yield return StartCoroutine(resolvable.ResolveCoroutine);
         }
         r.Clear();
@@ -1103,7 +1107,6 @@ public class DuelManager : MonoBehaviour
         Debug.Log("Duel manager Recieve Status called");
         OnCharacterSpecialStatus?.Invoke(character, status);
     }
-
     // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and
     // NetworkSession.cs. DuelManager only consumes those events via NetworkSession.OnMatchReady.
 }

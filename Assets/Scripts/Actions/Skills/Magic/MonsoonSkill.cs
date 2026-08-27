@@ -32,8 +32,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
-        public override int ActionCost => MonsoonActionCost;
-        public override int STMCost => MonsoonStaminaCost;
+        public override ResourceCost BaseCost => new ResourceCost(ac: MonsoonActionCost, stm: MonsoonStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => 20;
         public override Actor ActionUser { get; }
@@ -138,7 +137,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceDirection(targetDirection);
                 if (skillObj.animClip != null)
                 {

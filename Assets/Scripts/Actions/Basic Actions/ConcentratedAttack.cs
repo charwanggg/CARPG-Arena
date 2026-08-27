@@ -8,8 +8,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
     public override string Name => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
-    public override int ActionCost => 1 * Stacks;
-    public override int STMCost => 5 + 5 * Stacks;
+    public override ResourceCost BaseCost => new ResourceCost(ac: 1 * Stacks, stm: 5 + 5 * Stacks);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }
@@ -169,7 +168,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
             actor.OnBeforeHit += buffEffectHandler;
             actor.OnTurnEnd += turnDurationHandler;
             actor.OnGetsHit += getsHitHandler;
-            DuelManager.Instance.OnResolutionEnded += concentrationLossCooldownHandler;
+            DuelManager.Instance.OnEndResolution += concentrationLossCooldownHandler;
         }
 
         public override void OnRemove()
@@ -178,7 +177,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
             actor.OnBeforeHit -= buffEffectHandler;
             actor.OnTurnEnd -= turnDurationHandler;
             actor.OnGetsHit -= getsHitHandler;
-            DuelManager.Instance.OnResolutionEnded -= concentrationLossCooldownHandler;
+            DuelManager.Instance.OnEndResolution -= concentrationLossCooldownHandler;
         }
     } 
 }

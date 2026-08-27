@@ -9838,7 +9838,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
-  playerControllers: []
   WeaponPrefabs:
   - {fileID: 7248608559182451358, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
   - {fileID: 7583522955118516391, guid: 3ad0409a777908c42a23f68f8c49b6d4, type: 3}
@@ -12442,7 +12441,7 @@ GameObject:
   m_Component:
   - component: {fileID: 311360847}
   - component: {fileID: 311360846}
-  - component: {fileID: 311360845}
+  - component: {fileID: 311360848}
   m_Layer: 10
   m_Name: Terrain
   m_TagString: Untagged
@@ -12450,26 +12449,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
   m_IsActive: 1
---- !u!154 &311360845
-TerrainCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 311360844}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_TerrainData: {fileID: 15600000, guid: b503d0d68342c89489171953d09d908c, type: 2}
-  m_EnableTreeColliders: 1
 --- !u!218 &311360846
 Terrain:
   m_ObjectHideFlags: 0
@@ -12525,6 +12504,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1129134205}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!154 &311360848
+TerrainCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 311360844}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_TerrainData: {fileID: 15600000, guid: b503d0d68342c89489171953d09d908c, type: 2}
+  m_EnableTreeColliders: 1
 --- !u!1001 &316671444
 PrefabInstance:
   m_ObjectHideFlags: 0

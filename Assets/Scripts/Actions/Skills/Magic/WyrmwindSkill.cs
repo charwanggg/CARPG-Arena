@@ -28,8 +28,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
-        public override int ActionCost => Weapon.xA;
-        public override int STMCost => StaminaCost;
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: StaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range * 2;
         public override Actor ActionUser { get; }
@@ -111,7 +110,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceDirection(targetDirection);
                 if (skillObj.animClip != null)
                 {

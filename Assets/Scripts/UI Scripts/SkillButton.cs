@@ -24,15 +24,15 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         ID = id;
         skillAction = w.GetAction(id);
         skillName.text = skillAction.Name.ToUpper();
-        actionCountAndStamina.text = skillAction.ActionCost + "A "
-            + skillAction.STMCost + "STM";
+        actionCountAndStamina.text = skillAction.Cost.ActionCount + "A "
+            + skillAction.Cost.Stamina + "STM";
 
         pc.AssignedCharacter.OnTurnPrompt += () => button.SetInteractable(true);
         pc.AssignedCharacter.OnDeclareTurn += (a) => button.SetInteractable(false);
         button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
-            //playerController.ghost.STM += skillAction.STMCost;
+            //playerController.ghost.STM += skillAction.Cost.Stamina;
             playerController.OnAbilityPressed(skillAction);
         });
         isAction = true;
@@ -69,7 +69,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         if (isAction)
         {
             usedThisHover = false;
-            //playerController.ghost.STM -= skillAction.STMCost;
+            //playerController.ghost.STM -= skillAction.Cost.Stamina;
         }
             
     }
@@ -78,7 +78,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         if (isAction)
         {
-            //playerController.ghost.STM += skillAction.STMCost;
+            //playerController.ghost.STM += skillAction.Cost.Stamina;
         }
     }
 

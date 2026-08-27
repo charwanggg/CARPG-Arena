@@ -8,8 +8,7 @@ public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
     public override string Name => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
-    public override int ActionCost => weaponData.baActionCount - 1;
-    public override int STMCost => 10;
+    public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount - 1, stm: 10);
     public override int TargetRange => Weapon.Range;
     public override bool IsAttack => true;
     private int AD;

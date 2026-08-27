@@ -24,14 +24,11 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
     private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget
     {
         private WakeofBulletsSkill skillObj;
-
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 1;
-        public override int STMCost => 25;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => true;
         private float damage => 0.2f * Weapon.ATK;
-
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
@@ -40,7 +37,6 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         private Vector2Int targetSpace;
         public int DashRange => dashRange;
         public Vector2Int Destination => targetSpace;
-        
         private List<Vector2Int> _path;
         public List<Vector2Int> path => _path ?? new List<Vector2Int> { ActionUser.BoardPosition };
         public int spacesLeft
@@ -136,7 +132,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 

@@ -24,8 +24,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
 
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => Weapon.xA;
-        public override int STMCost => 10;
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10);
         public override bool IsAttack => true;
         private float damage => 1.25f * Weapon.AD;
 
@@ -109,7 +108,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
 
                 AOEHit salvoHit = (AOEHit)Bits[0];
                 if (salvoHit.TargetSpaces.Count == 0) yield break;

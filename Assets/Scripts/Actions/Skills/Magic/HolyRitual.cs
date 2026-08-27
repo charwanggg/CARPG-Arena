@@ -29,8 +29,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         private HolyRitualSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
-        public override int ActionCost => 4;
-        public override int STMCost => 30;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 4, stm: 30);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
@@ -65,7 +64,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(STMCost);
+                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
                 yield return new WaitForSeconds(0.75f);

@@ -6,8 +6,7 @@ public class JumpAction : SimpleAction
 {
     public override string Name => "Jump";
     public override string Description { get; }
-    public override int ActionCost => 1;
-    public override int STMCost => 0;
+    public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }

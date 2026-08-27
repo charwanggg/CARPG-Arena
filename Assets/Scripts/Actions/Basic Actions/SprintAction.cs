@@ -10,8 +10,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim, DisplayableNumb
     //IACTION
     public override string Name => "Move";
     public override string Description { get; }
-    public override int ActionCost => 1;
-    public override int STMCost => 10;
+    public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public int spacesLeft => mhelper.SpacesLeft;
@@ -127,7 +126,6 @@ public Vector2Int PathTo(Vector2Int v)
                 if (smoothT > nextT)
                 {
                     currBitInd++;
-                    Debug.Log("currBitInd " + currBitInd);
                     currBit = (MoveBit) Bits[currBitInd];
                     nextT += tperBit;
                     resolveNextIter = true;
