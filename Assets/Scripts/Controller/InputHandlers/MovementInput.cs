@@ -1,4 +1,4 @@
-using System.Collections;
+    using System.Collections;
 using UnityEngine;
 public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
 {
@@ -77,7 +77,6 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
                 currSpace = s;
                 Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
                 pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
-                //s.PunchScale(1.6f);
             }
         }
 

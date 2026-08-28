@@ -10,6 +10,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject Explosion;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] public GameObject chargeUp;
     public string SkillName => "Heavy Ballistics";
 
     void Awake()
@@ -82,10 +83,12 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 Transform t = Target.ObjectTransform;
                 ActionUser.FaceTransform(t);
+
+                Instantiate(skillObj.chargeUp, ActionUser.GetProjectileSpawnPoint(t.position), Quaternion.LookRotation(t.position - ActionUser.ObjectTransform.position));
+
 
                 yield return new WaitForSeconds(0.9f);
 

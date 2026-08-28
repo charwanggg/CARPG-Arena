@@ -1,9 +1,9 @@
 using UnityEngine;
 
-public class BasicActionButton : MonoBehaviour
+public class ActionButton : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private UnderlineSelectButton button;
+    [SerializeField] private SelectableButton button;
     void Start()
     {
         

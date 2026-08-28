@@ -115,7 +115,6 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
                     skillObj.AddStack();
                 }
                 
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(isEmpowered ? skillObj.empoweredClip : skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 

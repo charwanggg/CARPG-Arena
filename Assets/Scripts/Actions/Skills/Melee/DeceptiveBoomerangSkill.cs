@@ -102,7 +102,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
@@ -234,7 +233,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             toAdd.Mode = 0;
             toAdd.TargetTargetable(t);
             pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
-            pc.AddAction(toAdd);
+            if (toAdd.isInputComplete) pc.AddAction(toAdd);
         }
 
         public override void OnAltUp(Vector2 pos)
@@ -244,7 +243,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             toAdd.Mode = 1;
             toAdd.TargetTargetable(t);
             pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
-            pc.AddAction(toAdd);
+            if (toAdd.isInputComplete) pc.AddAction(toAdd);
         }        
     }
 }

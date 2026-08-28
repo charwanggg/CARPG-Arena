@@ -73,7 +73,6 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
             {  
                 ActionUser.FaceTransform(Target.ObjectTransform); 
                 yield return new WaitForSeconds(0.3f);
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
 

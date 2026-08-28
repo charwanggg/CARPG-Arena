@@ -8,8 +8,7 @@ public class BasicAttackButton : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI BasicAttack;
     [SerializeField] private TextMeshProUGUI ActionCount;
-    [SerializeField] private TextMeshProUGUI damage;
-    [SerializeField] private UnderlineSelectButton button;
+    [SerializeField] private SelectableButton button;
     private IWeapon weapon;
     private PlayerController playerController;
     public void InitializeCard(PlayerController pc, IWeapon w)
@@ -18,7 +17,6 @@ public class BasicAttackButton : MonoBehaviour
         weapon = w;
         BasicAttack.text = "ATTACK";
         ActionCount.text = w.WeaponInfo.baActionCount + "A";
-        damage.text = w.AD + "";
 
         //int abilityID = 10 * weaponID;
         SimpleAction a = w.GetAction(0);

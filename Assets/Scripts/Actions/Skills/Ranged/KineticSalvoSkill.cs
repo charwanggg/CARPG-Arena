@@ -108,7 +108,6 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
 
                 AOEHit salvoHit = (AOEHit)Bits[0];
                 if (salvoHit.TargetSpaces.Count == 0) yield break;

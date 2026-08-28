@@ -94,7 +94,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FaceDirection(targetDirection);
 

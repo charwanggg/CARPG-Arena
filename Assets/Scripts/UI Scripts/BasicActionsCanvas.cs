@@ -6,7 +6,7 @@ public class BasicActionsCanvas : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public SelectableButtonGroup buttonGroup;
-    [SerializeField] private UnderlineButton dodgeButton;
+    [SerializeField] private ClassicButton dodgeButton;
     private bool initialized = false;
     private PlayerController pc;
     void Start()
@@ -20,6 +20,11 @@ public class BasicActionsCanvas : MonoBehaviour
         InitializeDodgeButton();
         StartCoroutine(SelectAfterFrame());
         pc.AssignedCharacter.OnTurnPrompt += OnEnable;
+
+        foreach(SelectableButton b in buttonGroup.buttons)
+        {
+            b.GetComponent<ActionButton>().Initialize(pc);
+        }
     }
 
     private IEnumerator SelectAfterFrame()

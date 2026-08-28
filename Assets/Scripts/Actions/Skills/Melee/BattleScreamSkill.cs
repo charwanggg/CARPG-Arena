@@ -60,7 +60,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);

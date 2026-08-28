@@ -76,7 +76,6 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.6f);
                 ActionUser.ReceiveBuff(new GalestepBuff(2, 2, skillObj.buffVFX));

@@ -132,7 +132,6 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             get
             {
                 yield return new WaitForSeconds(0.8f);
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 Owner.FaceDirection(targetDirection);
                 IgnoreUnits buff = new IgnoreUnits();
                 ActionUser.ReceiveBuff(buff);

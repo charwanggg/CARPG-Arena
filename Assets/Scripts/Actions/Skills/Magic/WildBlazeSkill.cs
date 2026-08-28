@@ -153,7 +153,6 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ((Hero)ActionUser).FaceDirection(targetDirection + counterClockwiseDir);
                 
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);

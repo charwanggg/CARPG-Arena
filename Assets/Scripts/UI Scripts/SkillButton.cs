@@ -7,8 +7,8 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 {
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI actionCountAndStamina;
-    [SerializeField] private UnderlineSelectButton button;
-    [SerializeField] private UnderlineButton reactButton;
+    [SerializeField] private SelectableButton button;
+    [SerializeField] private ClassicButton reactButton;
     public bool IsActionCard => isAction;
     private bool isAction;
     public SimpleAction SkillAction => skillAction;
@@ -24,8 +24,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         ID = id;
         skillAction = w.GetAction(id);
         skillName.text = skillAction.Name.ToUpper();
-        actionCountAndStamina.text = skillAction.Cost.ActionCount + "A "
-            + skillAction.Cost.Stamina + "STM";
+        actionCountAndStamina.text = $"{skillAction.Cost.ActionCount}A \n{skillAction.Cost.Stamina} STM ";
 
         pc.AssignedCharacter.OnTurnPrompt += () => button.SetInteractable(true);
         pc.AssignedCharacter.OnDeclareTurn += (a) => button.SetInteractable(false);

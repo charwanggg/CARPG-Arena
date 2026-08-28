@@ -95,7 +95,6 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 if (skillObj.animClip != null)
                 {

@@ -81,7 +81,6 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.5f);

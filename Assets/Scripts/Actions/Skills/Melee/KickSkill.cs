@@ -77,7 +77,6 @@ public class KickSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 

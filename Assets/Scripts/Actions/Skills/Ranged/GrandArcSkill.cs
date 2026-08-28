@@ -82,7 +82,6 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 int adjacentEmptySpaces = 0;

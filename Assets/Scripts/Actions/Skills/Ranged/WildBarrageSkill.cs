@@ -137,7 +137,6 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);               
 
                 skillObj.AddStack();

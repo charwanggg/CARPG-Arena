@@ -55,7 +55,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private TotalDamageTally totalDamageTally;
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
     [SerializeField] public BasicCanvas cancelButton;
-    [SerializeField] private List<BasicActionButton> basicActionButtons;
+    [SerializeField] private List<ActionButton> basicActionButtons;
     [SerializeField] public RoundBanner roundBanner;
     [SerializeField] private PlayerAlerts playerAlerts;
 
@@ -164,12 +164,6 @@ public class PlayerCanvas : MonoBehaviour
 
         roundBanner.Initialize();
         totalDamageTally.Initialize();
-
-        foreach(BasicActionButton b in basicActionButtons)
-        {
-            b.Initialize(pc);
-        }
-
 
         //Action Order
         actionOrder.MakeNewRound(

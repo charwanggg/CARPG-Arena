@@ -191,7 +191,6 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 //ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 skillObj.SlashVFX.enabled = true;

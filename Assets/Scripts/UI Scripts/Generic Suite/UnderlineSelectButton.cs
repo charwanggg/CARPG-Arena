@@ -46,7 +46,6 @@ public class UnderlineSelectButton : SelectableButton,
     public bool IsSelected;
 
     Coroutine clickRoutine;
-    public bool interactable = true;
 
     void Awake()
     {

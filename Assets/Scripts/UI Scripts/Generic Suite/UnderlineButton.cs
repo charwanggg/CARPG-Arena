@@ -7,7 +7,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class UnderlineButton : MonoBehaviour,
+public class UnderlineButton : ClassicButton,
     IPointerEnterHandler,
     IPointerExitHandler,
     IPointerClickHandler,
@@ -30,8 +30,6 @@ public class UnderlineButton : MonoBehaviour,
     public float clickUnderlineScale = 0.9f;
     public float clickAnimDuration = 0.1f;
     public float clickTextScale = 0.9f;
-    public UnityEvent OnClickEvent;
-    public bool interactable = true;
     Button button;
     RectTransform buttonRect;
     TextMeshProUGUI text;
@@ -244,8 +242,5 @@ public class UnderlineButton : MonoBehaviour,
         clickRoutine = null;
     }
 
-    public void SetInteractable(bool value)
-    {
-        interactable = value;
-    }
+    
 }

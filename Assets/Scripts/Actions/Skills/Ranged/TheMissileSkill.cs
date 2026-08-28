@@ -117,7 +117,6 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(TargetedSpace));
                 
                 yield return new WaitForSeconds(0.5f);

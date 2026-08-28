@@ -91,7 +91,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
                 int range = BattleField.Instance.DistanceBetween(ActionUser, Target);

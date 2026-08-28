@@ -94,7 +94,6 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 yield return new WaitForSeconds(0.25f);
                 ActionUser.CharAnimator.Animator.SetBool("isSprinting", true);
                 yield return new WaitForSeconds(0.15f);

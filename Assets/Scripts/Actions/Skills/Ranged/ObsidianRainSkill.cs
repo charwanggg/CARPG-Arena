@@ -81,7 +81,6 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(targetedSpace));
 

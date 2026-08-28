@@ -79,7 +79,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animationClip);
                 ActionUser.FaceTransform(Target.ObjectTransform);
                 

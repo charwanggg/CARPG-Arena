@@ -10,7 +10,7 @@ public class ReactionButton : MonoBehaviour
     [SerializeField] private TextMeshProUGUI ReactionType;
     [SerializeField] private TextMeshProUGUI negation;
     [SerializeField] private TextMeshProUGUI ActionCount;
-    [SerializeField] private UnderlineButton button;
+    [SerializeField] private ClassicButton button;
     private IWeapon weapon;
     private PlayerController playerController;
     public void InitializeCard(PlayerController pc, IWeapon w, int reactionID)

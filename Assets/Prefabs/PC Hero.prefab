@@ -740,13 +740,13 @@ MonoBehaviour:
   blockVFX: {fileID: 7656126687287482060, guid: 559b729f9de3cbc4e98c43d87ce65cca, type: 3}
   SpideySense: {fileID: 8288874226197471895}
   WeaponDisintegrate: {fileID: 7409673068813805402, guid: dc67dd2fda171534aa747657571fecf5, type: 3}
+  deathParticles: {fileID: 6038274113922036960}
+  dashParticles: {fileID: 0}
+  StunnedParticles: {fileID: 7618250436046940354}
   shatter: {fileID: 856622815364545783}
   breakExplosion: {fileID: 474623801116276028}
   parryVFX: {fileID: 8995742156122850188}
   parrySparks: {fileID: 5129581810974802306, guid: 41159b8441d956741942bbf035b8c530, type: 3}
-  deathParticles: {fileID: 6038274113922036960}
-  dashParticles: {fileID: 0}
-  StunnedParticles: {fileID: 7618250436046940354}
   thinkingTrail: {fileID: 8560380794418273482}
   TurnGradient:
     serializedVersion: 2
@@ -2220,6 +2220,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3163315475113747656, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 3395625531428632949, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2304,6 +2308,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5674251507742017784, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5674251507742017784, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5674251507742017784, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5674251507742017784, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5674251507742017784, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5674251507742017784, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5810859580689762599, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2327,6 +2355,10 @@ PrefabInstance:
     - target: {fileID: 5810859580689762599, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5882005205575207909, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_fontSize
+      value: 24
       objectReference: {fileID: 0}
     - target: {fileID: 6043364308231645957, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2539,6 +2571,10 @@ PrefabInstance:
     - target: {fileID: 8935999425107973290, guid: e1aba5308988a8845863d9e533992451, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9008888677126100366, guid: e1aba5308988a8845863d9e533992451, type: 3}
+      propertyPath: m_fontSize
+      value: 24
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

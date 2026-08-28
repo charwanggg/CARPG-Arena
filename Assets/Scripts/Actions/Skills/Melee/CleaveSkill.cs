@@ -94,7 +94,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 ((Actor)ActionUser).FaceDirection(targetDirection);
                 yield return new WaitForSeconds(0.75f);

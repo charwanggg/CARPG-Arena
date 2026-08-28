@@ -88,7 +88,6 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                
                 yield return new WaitForSeconds(0.75f);

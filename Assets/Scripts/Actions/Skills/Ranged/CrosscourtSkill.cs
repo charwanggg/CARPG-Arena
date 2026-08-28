@@ -80,7 +80,6 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 
                 yield return new WaitForSeconds(0.3f);

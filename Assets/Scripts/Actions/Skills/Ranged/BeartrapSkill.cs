@@ -63,7 +63,6 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 yield return new WaitForSeconds(0.5f);
                 foreach (Vector2Int spawn in spawnLocations)
                 {

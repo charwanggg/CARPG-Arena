@@ -113,7 +113,6 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 
                 
                 yield return new WaitForSeconds(0.25f);

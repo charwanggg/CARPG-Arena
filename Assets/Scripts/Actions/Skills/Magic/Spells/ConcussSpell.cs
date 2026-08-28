@@ -81,7 +81,6 @@ public class ConcussSpell : MonoBehaviour, ISkillObj
             {
                 ApplySpellChargeEffect();
 
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 
                 Transform t = ((SingleTargetHit)Bits[0]).Target.ObjectTransform;

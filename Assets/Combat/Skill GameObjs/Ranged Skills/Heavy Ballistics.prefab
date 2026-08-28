@@ -48,3 +48,4 @@ MonoBehaviour:
   Bullet: {fileID: 3288283746011514489, guid: 7ee60d019d8f89649b5e6580a6ba4006, type: 3}
   Explosion: {fileID: 1052134198812537010, guid: 48709f7467e229f4abc2ee5263277370, type: 3}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  chargeUp: {fileID: 140194871480840039, guid: b299855af72d58045b1320654bd5079b, type: 3}

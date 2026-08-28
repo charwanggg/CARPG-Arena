@@ -89,7 +89,6 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip1);
                 ActionUser.FaceTransform(Target.ObjectTransform);
 

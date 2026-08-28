@@ -110,7 +110,6 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.ConsumeSTM(Cost.Stamina);
                 ActionUser.FaceDirection(targetDirection);
                 if (skillObj.animClip != null)
                 {

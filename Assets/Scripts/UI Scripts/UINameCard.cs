@@ -41,7 +41,7 @@ public class UINameCard : MonoBehaviour
         HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP;
         PoiseText.text = AssignedCharacter.Poise.ToString();
         AssignedCharacter.OnPoiseChanged += (a) => {PoiseText.text = AssignedCharacter.Poise.ToString();};
-        AssignedCharacter.ghost.OnSTMChanged += (a) => {STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
+        AssignedCharacter.OnSTMChanged += (a) => {STMText.text = AssignedCharacter.STM + "/" + AssignedCharacter.MaxSTM; };
         AssignedCharacter.OnHealthChanged += (a, b, c) => {HPText.text = AssignedCharacter.HP + "/" + AssignedCharacter.MaxHP; };
 
         blockFocus.Initialize(AssignedCharacter);
@@ -122,6 +122,7 @@ public class UINameCard : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             STMSlider.value = Mathf.Lerp(a, b, elapsed / duration);
+            PotentialSTMSlider.value = Mathf.Lerp(a, b, elapsed / duration);
             yield return null;
         }
         STMSlider.value = b;

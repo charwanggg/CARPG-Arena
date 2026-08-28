@@ -66,7 +66,7 @@ public abstract class SelectableButton : MonoBehaviour
     protected SelectableButtonGroup group;
 
     public UnityEvent OnSelectEvent;
-
+    public bool interactable = true;
     public virtual void Init(SelectableButtonGroup group)
     {
         this.group = group;
@@ -78,4 +78,9 @@ public abstract class SelectableButton : MonoBehaviour
     }
 
     public abstract void SetSelected(bool selected);
+
+    public void SetInteractable(bool value)
+    {
+        interactable = value;
+    }
 }
