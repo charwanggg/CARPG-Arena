@@ -18,7 +18,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private PlayerController playerController;
     public PlayerCanvas playerCanvas => playerController.PlayerCanvas;
     private int ID;
-    public void InitializeCard(PlayerController pc, IWeapon w, int id)
+    public void InitializeCard(PlayerController pc, Hero hero, IWeapon w, int id)
     {
         playerController = pc;
         ID = id;
@@ -26,8 +26,8 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         skillName.text = skillAction.Name.ToUpper();
         actionCountAndStamina.text = $"{skillAction.Cost.ActionCount}A \n{skillAction.Cost.Stamina} STM ";
 
-        pc.AssignedCharacter.OnTurnPrompt += () => button.SetInteractable(true);
-        pc.AssignedCharacter.OnDeclareTurn += (a) => button.SetInteractable(false);
+        hero.OnTurnPrompt += () => button.SetInteractable(true);
+        hero.OnDeclareTurn += (a) => button.SetInteractable(false);
         button.OnSelectEvent.AddListener(() =>
         {
             usedThisHover = true;
@@ -38,7 +38,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         button.SetInteractable(false);
     }
 
-    public void InitializeCardForReactions(PlayerController pc, IWeapon weapon, int id)
+    public void InitializeCardForReactions(PlayerController pc, Hero hero, IWeapon weapon, int id)
     {
         playerController = pc;
         ID = id;
@@ -49,8 +49,8 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         button.enabled = false;
         reactButton.enabled = true;
 
-        pc.AssignedCharacter.OnReactionPrompt += (a) => reactButton.SetInteractable(true);
-        pc.AssignedCharacter.OnDeclareReaction += (a) => reactButton.SetInteractable(false);
+        hero.OnReactionPrompt += (a) => reactButton.SetInteractable(true);
+        hero.OnCommitsReaction += (a) => reactButton.SetInteractable(false);
         
         reactButton.OnClickEvent.AddListener(() =>
         {

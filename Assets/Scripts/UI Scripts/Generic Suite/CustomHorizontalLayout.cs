@@ -4,9 +4,22 @@ using UnityEngine;
 public class CustomHorizontalLayout : MonoBehaviour
 {
     public float spacing = 20f;
+    [SerializeField] private TextAnchor childAlignment = TextAnchor.MiddleLeft;
 
     private RectTransform rt;
     private List<RectTransform> children = new List<RectTransform>();
+
+    public TextAnchor ChildAlignment
+    {
+        get => childAlignment;
+        set
+        {
+            if (childAlignment == value) return;
+
+            childAlignment = value;
+            Rebuild();
+        }
+    }
 
     void Awake()
     {
@@ -14,6 +27,10 @@ public class CustomHorizontalLayout : MonoBehaviour
     }
     public void Add(GameObject go)
     {
+        if (rt == null)
+        {
+            rt = GetComponent<RectTransform>();
+        }
         RectTransform child = go.GetComponent<RectTransform>();
 
         child.SetParent(rt, false);
@@ -58,9 +75,20 @@ public class CustomHorizontalLayout : MonoBehaviour
         Rebuild();
     }
 
+    public void Remove(GameObject go)
+    {
+        if (go == null) return;
+
+        RectTransform child = go.GetComponent<RectTransform>();
+        if (child == null || !children.Remove(child)) return;
+
+        Destroy(go);
+        Rebuild();
+    }
+
     public void RemoveLast()
     {
-         RectTransform child = children[children.Count - 1];
+        RectTransform child = children[children.Count - 1];
 
         children.RemoveAt(children.Count -1);
 
@@ -74,21 +102,63 @@ public class CustomHorizontalLayout : MonoBehaviour
 
     void Rebuild()
     {
-        // Start from LEFT edge of parent
-        float startX = -rt.rect.width / 2f + 10f;
+        if (rt == null)
+        {
+            rt = GetComponent<RectTransform>();
+        }
+
+        float totalWidth = GetTotalWidth();
+        float startX;
+
+        switch (childAlignment)
+        {
+            case TextAnchor.UpperCenter:
+            case TextAnchor.MiddleCenter:
+            case TextAnchor.LowerCenter:
+                startX = -totalWidth / 2f;
+                break;
+
+            case TextAnchor.UpperRight:
+            case TextAnchor.MiddleRight:
+            case TextAnchor.LowerRight:
+                startX = rt.rect.width / 2f - 10f - totalWidth;
+                break;
+
+            default:
+                startX = -rt.rect.width / 2f + 10f;
+                break;
+        }
 
         for (int i = 0; i < children.Count; i++)
         {
             RectTransform child = children[i];
 
             float width = child.rect.width * child.localScale.x;
-            // Position is center of element
+            float height = child.rect.height * child.localScale.y;
             float x = startX + width / 2f;
-            //float parentCenterY = (0.5f - rt.pivot.y) * rt.rect.height;
+            float y;
 
-            child.anchoredPosition = new Vector2(x, 0f);
+            switch (childAlignment)
+            {
+                case TextAnchor.UpperLeft:
+                case TextAnchor.UpperCenter:
+                case TextAnchor.UpperRight:
+                    y = rt.rect.height / 2f - 5f - height / 2f;
+                    break;
 
-            // Move cursor forward
+                case TextAnchor.LowerLeft:
+                case TextAnchor.LowerCenter:
+                case TextAnchor.LowerRight:
+                    y = -rt.rect.height / 2f + 5f + height / 2f;
+                    break;
+
+                default:
+                    y = 0f;
+                    break;
+            }
+
+            child.anchoredPosition = new Vector2(x, y);
+
             startX += width + spacing;
         }
     }
@@ -115,7 +185,7 @@ public class CustomHorizontalLayout : MonoBehaviour
 
         for (int i = 0; i < children.Count; i++)
         {
-            total += children[i].rect.width;
+            total += children[i].rect.width * children[i].localScale.x;
         }
 
         if (children.Count > 1)

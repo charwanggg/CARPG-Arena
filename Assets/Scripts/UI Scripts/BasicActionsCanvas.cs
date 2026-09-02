@@ -13,17 +13,17 @@ public class BasicActionsCanvas : MonoBehaviour
     {
     }
 
-    public void Initialize(PlayerController p)
+    public void Initialize(PlayerController p, Hero hero)
     {
         initialized = true;
         pc = p;
-        InitializeDodgeButton();
+        InitializeDodgeButton(hero);
         StartCoroutine(SelectAfterFrame());
-        pc.AssignedCharacter.OnTurnPrompt += OnEnable;
+        hero.OnTurnPrompt += OnEnable;
 
         foreach(SelectableButton b in buttonGroup.buttons)
         {
-            b.GetComponent<ActionButton>().Initialize(pc);
+            b.GetComponent<ActionButton>().Initialize(pc, hero);
         }
     }
 
@@ -38,11 +38,11 @@ public class BasicActionsCanvas : MonoBehaviour
         
     }
 
-    public void InitializeDodgeButton()
+    public void InitializeDodgeButton(Hero hero)
     {
-        pc.AssignedCharacter.OnReactionPrompt += (a) => dodgeButton.SetInteractable(true);
-        pc.AssignedCharacter.OnDeclareReaction += (a) => dodgeButton.SetInteractable(false);
-        dodgeButton.OnClickEvent.AddListener(() => pc.OnReactionPressed(new DodgeReaction(pc.AssignedCharacter)));
+        hero.OnReactionPrompt += (a) => dodgeButton.SetInteractable(true);
+        hero.OnCommitsReaction += (a) => dodgeButton.SetInteractable(false);
+        dodgeButton.OnClickEvent.AddListener(() => pc.OnReactionPressed(new DodgeReaction(hero)));
         dodgeButton.SetInteractable(false);
     }
 

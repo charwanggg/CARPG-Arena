@@ -13,7 +13,7 @@ public class ReactionButton : MonoBehaviour
     [SerializeField] private ClassicButton button;
     private IWeapon weapon;
     private PlayerController playerController;
-    public void InitializeCard(PlayerController pc, IWeapon w, int reactionID)
+    public void InitializeCard(PlayerController pc, Hero hero, IWeapon w, int reactionID)
     {
         playerController = pc;
         weapon = w;
@@ -21,8 +21,8 @@ public class ReactionButton : MonoBehaviour
         ReactionType.text = reaction.Name.ToUpper();
         ActionCount.text = reaction.ActionCost + "A";
 
-        pc.AssignedCharacter.OnReactionPrompt += (a) => button.SetInteractable(true);
-        pc.AssignedCharacter.OnDeclareReaction += (a) => button.SetInteractable(false);
+        hero.OnReactionPrompt += (a) => button.SetInteractable(true);
+        hero.OnCommitsReaction += (a) => button.SetInteractable(false);
         button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
         button.SetInteractable(false);
     }

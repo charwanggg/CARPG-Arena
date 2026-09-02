@@ -28,21 +28,30 @@ public class DuelManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    [SerializeField] protected bool OnePlayerController;
     [SerializeField] protected Hero heroPrefab;
-    protected Hero[] Players;
-    protected Actor[] Actors;
-    public Controller[] controllers;
-    public IReadOnlyList<Hero> Heroes => Players;
+    [SerializeField] protected PlayerController PlayerPrefab;
+    protected List<Hero> heroes;
+    protected List<Actor> Actors;
+    public List<Controller> controllers;
+    public IReadOnlyList<Hero> Heroes => heroes;
     public IReadOnlyList<Actor> TurnActors => Actors;
+    [SerializeField] protected List<SpawnPoint> spawnPoints;
+    private List<Space>[] spawnPointsByTeam;
     [Header("Weapon Assignment")]
     [SerializeField] private List<GameObject> WeaponPrefabs = new List<GameObject>();
     [SerializeField] private List<GameObject> ForceWeaponList = new List<GameObject>();
-    
     [SerializeField] protected int teamCount;
-    [SerializeField] protected List<HuskData> HuskDatas;
+    [SerializeField] protected List<PlayerInfo> PlayerInfos;
     [SerializeField] private SkillManager skillManager;
+    private int[] spawningWeaponOrder;
+    private int[][] spawningSkillIDs;
+    private int spawningWeaponIndex;
     public LayerMask Targetable;
     public LayerMask Ground;
+    
+
+    //Turn Order
     public Actor CurrentActiveCharacter => activeChar;
     private Actor activeChar;
     public Round CurrentRound => round;
@@ -51,6 +60,8 @@ public class DuelManager : MonoBehaviour
     public int RoundNumber { get; private set; }
     public bool IsBattleOver => _isBattleOver;
     private bool _isBattleOver;
+
+    //FPS Debug
     private const float FpsUpdateInterval = 0.5f;
     private float fpsSampleElapsed;
     private int fpsSampleFrames;
@@ -103,39 +114,110 @@ public class DuelManager : MonoBehaviour
     private List<IResolvable> roundEndEventQueue = new List<IResolvable>();
     
     protected List<Actor> activeActors;
-
     void Start()
     {
         OnStart();
     }
 
+    protected void MakeSpawnPointsByTeam()
+    {
+        spawnPointsByTeam = new List<Space>[teamCount];
+        for (int i = 0; i < teamCount; i++)
+        {
+            spawnPointsByTeam[i] = new List<Space>();
+        }
+        foreach (SpawnPoint sp in spawnPoints)
+        {
+            if (sp.teamID < 0 || sp.teamID >= spawnPointsByTeam.Length)
+            {
+                Debug.LogWarning($"Ignoring spawn point with invalid team ID {sp.teamID}.", this);
+                continue;
+            }
+            if (sp.space == null)
+            {
+                Debug.LogWarning($"Ignoring null spawn point for team {sp.teamID}.", this);
+                continue;
+            }
+            spawnPointsByTeam[sp.teamID].Add(sp.space);
+        }
+    }
     public virtual void OnStart()
     {
-        Players = new Hero[4];
+        MakeSpawnPointsByTeam();
 
-        for (int i = 0; i < 4; i++) {
-            Players[i] = Instantiate(heroPrefab);
-            Players[i].AssignDuelID(i);
-            // Network ownership uses contiguous DuelID pairs:
-            // host/team 0 = 0,1; guest/team 1 = 2,3.
-            Players[i].AssignTeamID(i / 2);
-            Players[i].AssignHuskData(HuskDatas[i]);
+        heroes = new List<Hero>();
+        controllers = new List<Controller>();
+
+        // Guests must wait for the host-selected loadout. Hosts and offline games
+        // prepare it before hero creation so each hero receives its inventory in SpawnPlayer.
+        bool isNetworkedGuest = NetworkSession.Instance != null
+                                 && NetworkSession.Instance.IsConnected
+                                 && !NetworkSession.Instance.IsHost;
+        if (!isNetworkedGuest)
+        {
+            int heroCount = PlayerInfos.Sum(playerInfo => playerInfo.ControlledHuskDatas.Count);
+            int weaponCount = heroCount * (heroPrefab.HandSize + heroPrefab.BagSize);
+            if (!TryChooseWeaponPrefabs(weaponCount, out spawningWeaponOrder)) return;
+
+            spawningSkillIDs = new int[spawningWeaponOrder.Length][];
+            spawningWeaponIndex = 0;
         }
 
-        Actors = Players.Cast<Actor>().ToArray();
-        controllers = FindControllers(Actors);
+        Actors = CreateActors();
+        Actors = MakeTurnOrder(Actors);
 
+        activeActors = new List<Actor>(Actors);
+        round = new Round(Actors.ToArray());
+
+        // Branch on networking. Guest defers RNG-dependent init until it receives NetSkillLoadout.
+        if (isNetworkedGuest)
+        {
+            if (NetworkSession.Instance.TryConsumePendingSkillLoadout(out NetSkillLoadout cachedLoadout))
+            {
+                ApplyBroadcastLoadout(cachedLoadout);
+                CompleteMatchInit();
+                return;
+            }
+            NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
+            return;
+        }
+
+        // Host broadcasts the resulting loadout so guest can apply it.
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && Server.Instance != null)
+        {
+            Server.Instance.Broadcast(new NetSkillLoadout
+            {
+                weaponOrder = spawningWeaponOrder,
+                skillIDsPerWeapon = spawningSkillIDs
+            });
+        }
+
+        CompleteMatchInit();
+    }
+
+    protected virtual List<Actor> CreateActors()
+    {
+        foreach (PlayerInfo playerInfo in PlayerInfos)
+        {
+            SpawnPlayer(playerInfo);
+        }
+
+        return heroes.Cast<Actor>().ToList();
+    }
+
+    protected List<Actor> MakeTurnOrder(List<Actor> actors)
+    {
         Queue<Actor>[] teams = new Queue<Actor>[teamCount];
         for (int i = 0; i < teamCount; i++)
         {
             teams[i] = new Queue<Actor>();
         }
-        foreach (Actor actor in Actors)
+        foreach (Actor actor in actors)
         {
             teams[actor.TeamID].Enqueue(actor);
         }
 
-        var result = new List<Actor>(Actors.Length);
+        var result = new List<Actor>(Actors.Count);
         bool anyLeft = true;
         while (anyLeft)
         {
@@ -149,49 +231,44 @@ public class DuelManager : MonoBehaviour
                 }
             }
         }
-
-        Actors = result.ToArray();
-        activeActors = new List<Actor>(Actors);
-        round = new Round(Actors);
-
-        // Branch on networking. Guest defers RNG-dependent init until it receives NetSkillLoadout.
-        bool isNetworkedGuest = NetworkSession.Instance != null
-                                 && NetworkSession.Instance.IsConnected
-                                 && !NetworkSession.Instance.IsHost;
-
-        if (isNetworkedGuest)
-        {
-            if (NetworkSession.Instance.TryConsumePendingSkillLoadout(out NetSkillLoadout cachedLoadout))
-            {
-                ApplyBroadcastLoadout(cachedLoadout);
-                CompleteMatchInit();
-                return;
-            }
-            NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
-            return;
-        }
-
-        // Host or single-player: do the random init locally.
-        if (!TryChooseWeaponPrefabs(out int[] weaponOrder)) return;
-        int[][] skillIDs = InstantiateWeaponsAndCaptureSkillIDs(weaponOrder);
-
-        // Host broadcasts the resulting loadout so guest can apply it.
-        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && Server.Instance != null)
-        {
-            Server.Instance.Broadcast(new NetSkillLoadout
-            {
-                weaponOrder = weaponOrder,
-                skillIDsPerWeapon = skillIDs
-            });
-        }
-
-        CompleteMatchInit();
+        return result;
     }
 
-    protected bool TryChooseWeaponPrefabs(out int[] prefabIDs)
+    protected void SpawnPlayer(PlayerInfo pf)
+    {
+        PlayerController pc = Instantiate(PlayerPrefab);
+        List<Hero> thisPCsHeroes = new List<Hero>();
+        foreach (HuskData hd in pf.ControlledHuskDatas) {
+            Hero hero = Instantiate(heroPrefab);
+            hero.AssignDuelID(GetNextDuelID());
+            hero.AssignTeamID(pf.TeamID);
+            hero.AssignHuskData(hd);
+            if (spawningWeaponOrder != null)
+            {
+                GiveWeaponsAndSkills(
+                    hero,
+                    spawningWeaponOrder,
+                    spawningSkillIDs,
+                    ref spawningWeaponIndex);
+            }
+            thisPCsHeroes.Add(hero);
+            heroes.Add(hero);
+        }
+
+        pc.SetHeroes(thisPCsHeroes);
+
+        controllers.Add(pc);
+    }
+
+    private int currDuelID = -1;
+    protected int GetNextDuelID()
+    {
+        currDuelID++;
+        return currDuelID;
+    }
+    protected bool TryChooseWeaponPrefabs(int weaponCount, out int[] prefabIDs)
     {
         prefabIDs = null;
-        int weaponCount = Players.Sum(hero => hero.HandSize + hero.BagSize);
         if (WeaponPrefabs == null || WeaponPrefabs.Count == 0)
         {
             Debug.LogError("DuelManager requires at least one weapon prefab.", this);
@@ -249,25 +326,36 @@ public class DuelManager : MonoBehaviour
     protected int[][] InstantiateWeaponsAndCaptureSkillIDs(int[] prefabIDs)
     {
         int[][] skillIDs = new int[prefabIDs.Length][];
-        List<GameObject> weaponCatalog = BuildWeaponCatalog();
         int weaponIndex = 0;
-        for (int i = 0; i < Players.Length; i++)
+        for (int i = 0; i < heroes.Count; i++)
         {
-            List<IWeapon> weapons = new List<IWeapon>();
-            int inventorySize = Players[i].HandSize + Players[i].BagSize;
-            for (int j = 0; j < inventorySize; j++)
-            {
-                GameObject weaponObject = Instantiate(weaponCatalog[prefabIDs[weaponIndex]]);
-                IWeapon weapon = weaponObject.GetComponent<IWeapon>();
-                weapon.AssignPlayer(Players[i]);
-                weaponObject.SetActive(false);
-                skillIDs[weaponIndex] = skillManager.GiveWeaponSkillsAndCaptureIDs(weaponObject).ToArray();
-                weapons.Add(weapon);
-                weaponIndex++;
-            }
-            Players[i].InitializeInventory(weapons);
+            GiveWeaponsAndSkills(heroes[i], prefabIDs, skillIDs, ref weaponIndex);
         }
         return skillIDs;
+    }
+
+    private void GiveWeaponsAndSkills(
+        Hero hero,
+        IReadOnlyList<int> prefabIDs,
+        int[][] skillIDs,
+        ref int weaponIndex)
+    {
+        List<GameObject> weaponCatalog = BuildWeaponCatalog();
+        List<IWeapon> weapons = new List<IWeapon>();
+        int inventorySize = hero.HandSize + hero.BagSize;
+
+        for (int i = 0; i < inventorySize; i++)
+        {
+            GameObject weaponObject = Instantiate(weaponCatalog[prefabIDs[weaponIndex]]);
+            IWeapon weapon = weaponObject.GetComponent<IWeapon>();
+            weapon.AssignPlayer(hero);
+            weaponObject.SetActive(false);
+            skillIDs[weaponIndex] = skillManager.GiveWeaponSkillsAndCaptureIDs(weaponObject).ToArray();
+            weapons.Add(weapon);
+            weaponIndex++;
+        }
+
+        hero.InitializeInventory(weapons);
     }
 
     protected void OnSkillLoadoutReceived(NetMessage nm)
@@ -284,16 +372,16 @@ public class DuelManager : MonoBehaviour
         // Instantiate the host-selected prefabs, apply skills, and initialize inventories.
         List<GameObject> weaponCatalog = BuildWeaponCatalog();
         int weaponIndex = 0;
-        for (int i = 0; i < Players.Length; i++)
+        for (int i = 0; i < heroes.Count; i++)
         {
             List<IWeapon> weapons = new List<IWeapon>();
-            int inventorySize = Players[i].HandSize + Players[i].BagSize;
+            int inventorySize = heroes[i].HandSize + heroes[i].BagSize;
             for (int j = 0; j < inventorySize; j++)
             {
                 int prefabID = loadout.weaponOrder[weaponIndex];
                 GameObject weaponObject = Instantiate(weaponCatalog[prefabID]);
                 IWeapon weapon = weaponObject.GetComponent<IWeapon>();
-                weapon.AssignPlayer(Players[i]);
+                weapon.AssignPlayer(heroes[i]);
                 weaponObject.SetActive(false);
                 if (weaponIndex < loadout.skillIDsPerWeapon.Length && loadout.skillIDsPerWeapon[weaponIndex] != null)
                 {
@@ -302,27 +390,21 @@ public class DuelManager : MonoBehaviour
                 weapons.Add(weapon);
                 weaponIndex++;
             }
-            Players[i].InitializeInventory(weapons);
+            heroes[i].InitializeInventory(weapons);
         }
-    }
-
-    protected Controller[] FindControllers(IEnumerable<Actor> actors)
-    {
-        return actors
-            .Where(actor => actor != null)
-            .SelectMany(actor => actor.GetComponentsInChildren<MonoBehaviour>(true).OfType<Controller>())
-            .Distinct()
-            .ToArray();
     }
 
     protected virtual void CompleteMatchInit()
     {
         BattleField.Instance.CalibrateBattleField();
-        Actors[0].Spawn(new Vector2Int(-1, -1));
-        Actors[2].Spawn(new Vector2Int(1, -2));
 
-        Actors[1].Spawn(new Vector2Int(-1, 2));
-        Actors[3].Spawn(new Vector2Int(1, 1));
+        SpawnActorsByTeam();
+
+        if (Actors.Count == 0)
+        {
+            Debug.LogError("DuelManager could not start because no actors had valid spawn points.", this);
+            return;
+        }
 
         foreach (Actor actor in Actors)
         {
@@ -342,6 +424,46 @@ public class DuelManager : MonoBehaviour
         StartNextTurn();
         ConfigureLocalTurnController();
         RoundNumber = 1;
+    }
+
+    private void SpawnActorsByTeam()
+    {
+        int[] nextSpawnIndexByTeam = new int[teamCount];
+        List<Actor> spawnedActors = new List<Actor>(Actors.Count);
+
+        foreach (Actor actor in Actors)
+        {
+            int teamID = actor.TeamID;
+            bool hasTeamSpawnList = teamID >= 0 && teamID < spawnPointsByTeam.Length;
+            int spawnIndex = hasTeamSpawnList ? nextSpawnIndexByTeam[teamID] : 0;
+            bool hasSpawnPoint = hasTeamSpawnList
+                                 && spawnIndex < spawnPointsByTeam[teamID].Count;
+
+            if (!hasSpawnPoint)
+            {
+                Debug.LogWarning(
+                    $"No spawn point is available for actor {actor.name} on team {teamID}. Destroying the actor.",
+                    actor);
+                RemoveActorControllers(actor);
+                if (actor is Hero hero) heroes.Remove(hero);
+                Destroy(actor.gameObject);
+                continue;
+            }
+
+            Space spawnSpace = spawnPointsByTeam[teamID][spawnIndex];
+            nextSpawnIndexByTeam[teamID]++;
+            actor.Spawn(spawnSpace.boardPosition);
+            spawnedActors.Add(actor);
+        }
+
+        Actors = spawnedActors;
+        activeActors = new List<Actor>(Actors);
+        round = new Round(Actors.ToArray());
+    }
+
+    private void RemoveActorControllers(Actor actor)
+    {
+        Destroy(actor.gameObject);
     }
 
     void Update()
@@ -367,14 +489,13 @@ public class DuelManager : MonoBehaviour
         GUI.Label(new Rect(10f, 10f, 100f, 20f), fpsText);
     }
 
-    public void ToggleControllerTo(int i)
+    public void ToggleControllerTo(int ind)
     {
-        if (i < 0 || i >= Players.Length) return;
-
-        Hero selectedPlayer = Players[i];
-        foreach (PlayerController playerController in controllers.OfType<PlayerController>())
+        for (int i = 0; i < controllers.Count; i++)
         {
-            playerController.SetEnabledDebug(playerController.AssignedCharacter == selectedPlayer);
+            if (controllers[i] is PlayerController pc) {
+                pc.SetEnabledDebug(i == ind);
+            }
         }
     }
 
@@ -412,7 +533,7 @@ public class DuelManager : MonoBehaviour
                             foreach (Actor actor in Actors)
                             {
                                 if (actor.TeamID == activeChar.TeamID) continue;
-                                // if (!threatened.Contains(actor)) continue;
+                                if (!threatened.Contains(actor)) continue;
                                 if (actorsToReact.TryGetValue(actor, out toReact))
                                 {
                                     toReact.Add(hbit);
@@ -797,9 +918,9 @@ public class DuelManager : MonoBehaviour
         c.Exhaust();
         round.Exhaust(c);
     }
-    public Hero[] PlayerArray()
+    public List<Hero> PlayerList()
     {
-        return Players;
+        return heroes;
     }
 
     public List<Actor> ActiveActorsList()
@@ -959,9 +1080,9 @@ public class DuelManager : MonoBehaviour
 
     private void ConfigureLocalTurnController()
     {
-        PlayerController[] humanControllers = controllers.OfType<PlayerController>().ToArray();
+        List<PlayerController> humanControllers = controllers.OfType<PlayerController>().ToList();
         CameraWrapper outgoingCamera = null;
-        for (int i = 0; i < humanControllers.Length; i++)
+        for (int i = 0; i < humanControllers.Count; i++)
         {
             CameraWrapper candidate = humanControllers[i].PlayerCamera;
             if (candidate != null && candidate.gameObject.activeSelf)
@@ -971,7 +1092,7 @@ public class DuelManager : MonoBehaviour
             }
         }
 
-        for (int i = 0; i < humanControllers.Length; i++)
+        for (int i = 0; i < humanControllers.Count; i++)
         {
             PlayerController playerController = humanControllers[i];
             bool isActive = playerController.AssignedCharacter == activeChar;
@@ -1116,4 +1237,21 @@ public struct SpecialCameraEvent
 {
     public List<Vector3> LocationsToFocus;
     public float timeBeforeZoomOut;
+}
+
+
+[System.Serializable]
+public struct SpawnPoint
+{
+    public Space space;
+    public int teamID;
+}
+
+
+[System.Serializable]
+
+public struct PlayerInfo
+{
+    public List<HuskData> ControlledHuskDatas;
+    public int TeamID;
 }

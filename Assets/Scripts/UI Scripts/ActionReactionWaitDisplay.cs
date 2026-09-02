@@ -1,77 +1,118 @@
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class ActionReactionWaitDisplay : MonoBehaviour
 {
-    
     [SerializeField] private SlidingCanvas wait;
     [SerializeField] private SlidingCanvas action;
     [SerializeField] private SlidingCanvas reaction;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private const int Hidden = -1;
+    private const int Waiting = 0;
+    private const int Acting = 1;
+    private const int Reacting = 2;
+
+    private PlayerController pc;
+    private int displayedState = int.MinValue;
+
     public void Initialize(PlayerController pc)
     {
-        
-        pc.AssignedCharacter.OnTurnPrompt += () => ToggleTo(1);
-        pc.AssignedCharacter.OnDeclareTurn += (_) => {ToggleTo(0);};
-        DuelManager.Instance.OnBeginResolve += () => {CloseAll();};
-        pc.AssignedCharacter.OnReactionPrompt += (_) => ToggleTo(2);
-
+        this.pc = pc;
         CloseAll();
+        RefreshDisplay();
     }
 
-    private IEnumerator WaitUntiBeforeToggle(int i, float delay)
+    private void OnEnable()
+    {
+        displayedState = int.MinValue;
+        if (pc != null)
+        {
+            RefreshDisplay();
+        }
+    }
+
+    private void Update()
+    {
+        if (pc != null)
+        {
+            RefreshDisplay();
+        }
+    }
+
+    private void RefreshDisplay()
+    {
+        int desiredState = GetDesiredState();
+        if (desiredState == displayedState)
+        {
+            return;
+        }
+
+        displayedState = desiredState;
+        ToggleTo(desiredState);
+    }
+
+    private int GetDesiredState()
+    {
+        Hero character = pc?.AssignedCharacter;
+        if (character == null || character.IsDead ||
+            character.DecisionState == DecisionState.Dead ||
+            character.DecisionState == DecisionState.Resolving ||
+            DuelManager.Instance.CurrentState == DuelManager.State.Resolve)
+        {
+            return Hidden;
+        }
+
+        switch (character.DecisionState)
+        {
+            case DecisionState.Acting:
+                return Acting;
+            case DecisionState.Reacting:
+                return Reacting;
+            case DecisionState.Waiting:
+                return Waiting;
+            default:
+                return Hidden;
+        }
+    }
+
+    private int openRequestVersion;
+
+    private void ToggleTo(int state)
+    {
+        CloseAll();
+        int requestVersion = openRequestVersion;
+
+        if (state == Waiting)
+        {
+            StartCoroutine(WaitUntilOpen(wait, state, requestVersion, 0.5f));
+        }
+        else if (state == Acting)
+        {
+            StartCoroutine(WaitUntilOpen(action, state, requestVersion, 0.5f));
+        }
+        else if (state == Reacting)
+        {
+            StartCoroutine(WaitUntilOpen(reaction, state, requestVersion, 0.5f));
+        }
+    }
+
+    private IEnumerator WaitUntilOpen(SlidingCanvas canvas, int state, int requestVersion, float delay)
     {
         yield return new WaitForSeconds(delay);
-        ToggleTo(i);
+
+        if (requestVersion != openRequestVersion || state != displayedState)
+        {
+            yield break;
+        }
+
+        canvas.Open();
     }
 
-    private IEnumerator WaitUntiBeforeOpen(SlidingCanvas sc, float delay)
+    private void CloseAll()
     {
-        yield return new WaitForSeconds(delay);
-        sc.Open();
-    }
-
-    void CloseAll()
-    {
-        StopAllCoroutines();
+        openRequestVersion++;
         wait.Close();
         action.Close();
         reaction.Close();
-    }
-
-    void ToggleTo(int i)
-    {
-        if (i == 0)
-        {
-            StartCoroutine(WaitUntiBeforeOpen(wait, 0.5f));
-            action.Close();
-            reaction.Close();
-        }
-        else if (i == 1)
-        {
-            StartCoroutine(WaitUntiBeforeOpen(action, 0.5f));
-            wait.Close();
-            reaction.Close();
-        }
-        else if (i == 2)
-        {
-            StartCoroutine(WaitUntiBeforeOpen(reaction, 0.5f));
-            wait.Close();
-            action.Close();
-        }
-    }
-    
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

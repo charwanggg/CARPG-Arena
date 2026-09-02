@@ -22,7 +22,8 @@ public class WandAttack : WeaponAttack
 
         GameObject bullet = Instantiate(MagicBullet);
 
-        Vector3 start = ActionUser.GetProjectileSpawnPoint(hb.Target.ObjectTransform.position);
+        //Vector3 start = ActionUser.GetProjectileSpawnPoint(hb.Target.ObjectTransform.position);
+        Vector3 start = ActionUser.GetModelCenter();
         Vector3 end = hb.Target.GetModelCenter();
 
         bullet.transform.position = start;

@@ -58,6 +58,17 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             AssignedCharacter.ghost.OnWeaponsInHandChanged -= RecalibrateWeaponHandPips;
         }
 
+        AssignedCharacter = character;
+        weaponsInBag = new Dictionary<IWeapon, WeaponButtonsMenu>();
+        weaponSlots = new Dictionary<IWeapon, ItemSlot2>();
+        pc = p;
+        canvasToggler = canvasToggle;
+        InstantiateWeaponCards(pc);
+        UpdateWeaponSelector(pc);
+        AssignedCharacter.ghost.OnWeaponsInHandChanged += RecalibrateWeaponHandPips;
+        RecalibrateWeaponHandPips();
+        SetLocked(true);
+
         DuelManager.Instance.OnBeginResolve += () =>
         {
             lastCanvas = canvasToggler.CurrOpenedIndex;
@@ -96,19 +107,11 @@ public class WeaponCanvas : MonoBehaviour, IBagService
         {
             string descrip = $"{a.Name}'s Turn!";
             narrativeCanvas.Play(descrip);
-            StartCoroutine(WaitThenCloseNarrative());
+            // Hero-specific UI objects are disabled when another controlled hero is selected.
+            // Run the restore delay on the persistent controller so it still completes for
+            // inactive heroes and their action canvases are ready when selected again.
+            pc.StartCoroutine(WaitThenCloseNarrative());
         };
-
-        AssignedCharacter = character;
-        weaponsInBag = new Dictionary<IWeapon, WeaponButtonsMenu>();
-        weaponSlots = new Dictionary<IWeapon, ItemSlot2>();
-        pc = p;
-        canvasToggler = canvasToggle;
-        InstantiateWeaponCards(pc);
-        UpdateWeaponSelector(pc);
-        AssignedCharacter.ghost.OnWeaponsInHandChanged += RecalibrateWeaponHandPips;
-        RecalibrateWeaponHandPips();
-        SetLocked(true);
     }
 
 
@@ -136,12 +139,12 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             if (weapon != null)
             {
                 ItemSlot2 itemSlot = Instantiate(itemSlotPrefab, ItemSlotContainer);
-                pc.PlayerCanvas.menuButtonGroup.AddButton(itemSlot);
+                pc.PlayerCanvas.HeroToUI[AssignedCharacter].MenuButtonGroup.AddButton(itemSlot);
                 itemSlot.SetItem(weapon);
 
                 WeaponButtonsMenu g = Instantiate(weaponButtonMenuPrefab, this.transform);
                 BasicCanvas bc = g.GetComponent<BasicCanvas>();
-                g.Initialize(weapon, pc);
+                g.Initialize(weapon, pc, AssignedCharacter);
 
                 canvasToggler.Add(bc);
 
@@ -149,7 +152,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
                 int d = i + offset;
                 itemSlot.OnSelectEvent.AddListener(() => {
                         canvasToggler.ToggleTo(d);
-                        pc.PlayerCanvas.SetCurrentButtonGroup(g.actionsButtonGroup);
+                        pc.PlayerCanvas.HeroSpecificUI.SetCurrentButtonGroup(g.actionsButtonGroup);
                     });
                 itemSlot.OnPipClick +=() => ItemSlotClick(itemSlot);
 
@@ -159,7 +162,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             }
         }
 
-        pc.PlayerCanvas.menuButtonGroup.Select(0);
+        pc.PlayerCanvas.HeroToUI[AssignedCharacter].MenuButtonGroup.Select(0);
     }
     public void UpdateWeaponSelector(PlayerController pc)
     {

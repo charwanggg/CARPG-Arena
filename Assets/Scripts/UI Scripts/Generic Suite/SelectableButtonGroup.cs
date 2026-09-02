@@ -79,7 +79,7 @@ public abstract class SelectableButton : MonoBehaviour
 
     public abstract void SetSelected(bool selected);
 
-    public void SetInteractable(bool value)
+    public virtual void SetInteractable(bool value)
     {
         interactable = value;
     }

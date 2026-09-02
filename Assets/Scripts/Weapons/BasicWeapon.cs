@@ -218,6 +218,19 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         }
     }
 
+    public List<SimpleAction> GetAllActions()
+    {
+        List<SimpleAction> actions = new List<SimpleAction>(_skillObjs.Count + 1);
+        actions.Add(GetAction(0));
+
+        for (int i = 1; i <= _skillObjs.Count; i++)
+        {
+            actions.Add(GetAction(i));
+        }
+
+        return actions;
+    }
+
     public Reaction GetReaction(int i)
     {
         if (i == 0)

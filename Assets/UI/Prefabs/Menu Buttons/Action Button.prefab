@@ -86,7 +86,6 @@ GameObject:
   - component: {fileID: 7927033855989979315}
   - component: {fileID: 6405736378848389314}
   - component: {fileID: 7882010477485131456}
-  - component: {fileID: 735655002278370039}
   m_Layer: 0
   m_Name: Action Button
   m_TagString: Untagged
@@ -149,19 +148,6 @@ MonoBehaviour:
   clickedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   colorAnimationSpeed: 12
---- !u!114 &735655002278370039
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2437617308255940950}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7c7dc1e4b7e50ac478e6ec8bdc5dd76a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CARPG.Runtime::ActionButton
-  button: {fileID: 7882010477485131456}
 --- !u!1 &2587463825066707824
 GameObject:
   m_ObjectHideFlags: 0

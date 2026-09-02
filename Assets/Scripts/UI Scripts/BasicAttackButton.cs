@@ -11,7 +11,7 @@ public class BasicAttackButton : MonoBehaviour
     [SerializeField] private SelectableButton button;
     private IWeapon weapon;
     private PlayerController playerController;
-    public void InitializeCard(PlayerController pc, IWeapon w)
+    public void InitializeCard(PlayerController pc, Hero hero, IWeapon w)
     {
         playerController = pc;
         weapon = w;
@@ -24,8 +24,8 @@ public class BasicAttackButton : MonoBehaviour
             playerController.OnAbilityPressed(a);
         });
 
-        pc.AssignedCharacter.OnTurnPrompt += () => button.SetInteractable(true);
-        pc.AssignedCharacter.OnDeclareTurn += (a) => button.SetInteractable(false);
+        hero.OnTurnPrompt += () => button.SetInteractable(true);
+        hero.OnDeclareTurn += (a) => button.SetInteractable(false);
         button.SetInteractable(false);
     }
 }

@@ -132,7 +132,11 @@ public class NarrativeCanvas : MonoBehaviour
             StopCoroutine(TypeWriter);
         }
         
-        TypeWriter = StartCoroutine(TypeText(text));
+        if (this.gameObject.activeInHierarchy)
+        {
+            TypeWriter = StartCoroutine(TypeText(text));
+        }
+        
     }
     public void Clear()
     {

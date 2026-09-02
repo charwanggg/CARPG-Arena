@@ -89,7 +89,7 @@ public class HeroVFX : MonoBehaviour
         h.OnDeclareTurn += (_) => StopThinking();
 
         h.OnReactionPrompt +=(_) => PlayThinkingReaction();
-        h.OnDeclareReaction += (_) => StopThinking();
+        h.OnCommitsReaction += (_) => StopThinking();
     }
 
     private bool isPlayingThinking;

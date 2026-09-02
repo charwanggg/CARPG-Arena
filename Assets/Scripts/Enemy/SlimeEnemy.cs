@@ -81,9 +81,9 @@ public class SlimeEnemy : Actor
     {
         base.Awake();
 
-        int maxHP = 50 + 10 * VIT;
+        int maxHP = 100 + 10 * VIT;
         int maxSTM = 50;
-        int maxPoise = 40 + 3 * RES;
+        int maxPoise = 60 + 3 * RES;    
 
         HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = ResourceAuthorityGate };
         StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = ResourceAuthorityGate };
@@ -104,6 +104,21 @@ public class SlimeEnemy : Actor
         DecisionState = DecisionState.Waiting;
 
         //ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+    }
+    public override void StartTurn()
+    {
+        ghost.UpdateGhost(this);
+        base.StartTurn();
+    }
+
+    public override void StartRound(int roundNum)
+    {
+        base.StartRound(roundNum);
+        if (IsStanceBroken)
+        {
+            DuelManager.Instance.AddRoundStartResolvable(
+                new ActorStanceBreakRecovery(this));
+        }
     }
 
     public override void Spawn(Vector2Int boardLoc)
@@ -140,7 +155,7 @@ public class SlimeEnemy : Actor
 
 
     public override event System.Action<List<SimpleAction>> OnDeclareTurn;
-    public override event System.Action<List<Reaction>> OnDeclareReaction;
+    public override event System.Action<List<Reaction>> OnCommitsReaction;
     public event System.Action<SimpleAction> OnAddAction;
     public event System.Action<SimpleAction> OnRemoveAction;
 
@@ -232,7 +247,7 @@ public class SlimeEnemy : Actor
         DodgeFocus = ghost.CurrentState.DodgeFocus;
         ParryFocus = ghost.CurrentState.ParryFocus;
 
-        OnDeclareReaction?.Invoke(null);
+        OnCommitsReaction?.Invoke(null);
         DecisionState = DecisionState.Waiting;
         ghost.SetGhostActive(false);
     }
@@ -272,11 +287,6 @@ public class SlimeEnemy : Actor
         DuelManager.Instance.AddFillerTime(1f);
         StartCoroutine(WaitStanceBreakText());
         DuelManager.Instance.DispatchCoroutine(new ActorStanceBreak(this).ResolveCoroutine);
-    }
-    public IEnumerator WaitStanceBreakText()
-    {
-        yield return new WaitForSecondsRealtime(0.7f);
-        DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
     
     public class ActorStanceBreak : EventOnActor

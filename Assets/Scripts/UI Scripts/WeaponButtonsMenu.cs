@@ -16,23 +16,23 @@ public class WeaponButtonsMenu : MonoBehaviour
     private PlayerController pc;
     private IWeapon weapon;
     private bool initialized = false;
-    public void Initialize(IWeapon w, PlayerController p)
+    public void Initialize(IWeapon w, PlayerController p, Hero hero)
     {
         pc = p;
         weapon = w;
-        InitializeActions();
-        InitializeReactions();
+        InitializeActions(hero);
+        InitializeReactions(hero);
         initialized = true;
-        pc.AssignedCharacter.OnTurnPrompt += OnEnable;
+        hero.OnTurnPrompt += OnEnable;
     }
 
-    public void InitializeActions()
+    public void InitializeActions(Hero hero)
     {
         GameObject winfoGameObject = Instantiate(weaponInfoPrefab, actionsContainer);
         winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
 
         GameObject baInfoGameObject = Instantiate(basicAttackPrefab, actionsContainer);
-        baInfoGameObject.GetComponent<BasicAttackButton>().InitializeCard(pc, weapon);
+        baInfoGameObject.GetComponent<BasicAttackButton>().InitializeCard(pc, hero, weapon);
 
         actionsButtonGroup.AddButton(baInfoGameObject.GetComponent<SelectableButton>());
 
@@ -42,22 +42,22 @@ public class WeaponButtonsMenu : MonoBehaviour
             GameObject skillInfoGameObject = Instantiate(skillCardPrefab, actionsContainer);
             SelectableButton selectableButton = skillInfoGameObject.GetComponent<SelectableButton>();
             actionsButtonGroup.AddButton(selectableButton);
-            skillInfoGameObject.GetComponent<SkillButton>().InitializeCard(pc, weapon, i);
+            skillInfoGameObject.GetComponent<SkillButton>().InitializeCard(pc, hero, weapon, i);
             i++;
         }      
     }
 
-    public void InitializeReactions()
+    public void InitializeReactions(Hero hero)
     {
         GameObject blockInfo = Instantiate(reactionCardPrefab, reactionsContainer);
         string bN = ((int)(weapon.BlockNegation * 100)) + "%";
-        blockInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 0);
+        blockInfo.GetComponent<ReactionButton>().InitializeCard(pc, hero, weapon, 0);
 
         // GameObject dodgeInfo = Instantiate(reactionCardPrefab, reactionsContainer);
-        // dodgeInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 1);
+        // dodgeInfo.GetComponent<ReactionButton>().InitializeCard(pc, hero, weapon, 1);
         
         GameObject parryInfo = Instantiate(reactionCardPrefab, reactionsContainer);
-        parryInfo.GetComponent<ReactionButton>().InitializeCard(pc, weapon, 2);
+        parryInfo.GetComponent<ReactionButton>().InitializeCard(pc, hero, weapon, 2);
 
         int counter = 3;
         foreach (IReactionSkillObj skillObj in weapon.ReactionSkillObjs)
@@ -65,7 +65,7 @@ public class WeaponButtonsMenu : MonoBehaviour
             int id = counter;
             counter++;
             GameObject reactionSkillCard = Instantiate(skillCardPrefab, reactionsContainer);
-            reactionSkillCard.GetComponent<SkillButton>().InitializeCardForReactions(pc, weapon, id);
+            reactionSkillCard.GetComponent<SkillButton>().InitializeCardForReactions(pc, hero, weapon, id);
         }
     }
 

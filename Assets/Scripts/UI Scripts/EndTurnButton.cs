@@ -14,13 +14,13 @@ public class EndTurnButton : MonoBehaviour
     [SerializeField, ColorUsage(true, true)] private Color reactionColor;
 
     private PlayerController pc;
-    public void Initialize(PlayerController p)
+    public void Initialize(PlayerController p, Hero hero)
     {
         pc = p;
-        p.AssignedCharacter.OnTurnPrompt += () => SetState(0);
-        p.AssignedCharacter.OnReactionPrompt += (a) => SetState(2);
-        p.AssignedCharacter.OnDeclareReaction += (a) => SetState(1);
-        p.AssignedCharacter.OnDeclareTurn += (a) => SetState(1);
+        hero.OnTurnPrompt += () => SetState(0);
+        hero.OnReactionPrompt += (a) => SetState(2);
+        hero.OnCommitsReaction += (a) => SetState(1);
+        hero.OnDeclareTurn += (a) => SetState(1);
         SetState(1);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -97,7 +97,7 @@ public class EndTurnButton : MonoBehaviour
         }
         if (this.gameObject.activeInHierarchy)
         {
-            ColorLerp = StartCoroutine(colorChange(newCol));
+            ColorLerp = pc.StartCoroutine(colorChange(newCol));
         }
         else
         {

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(CanvasGroup))]
 public class SlidingCanvas : BasicCanvas
 {
     private Vector2 openPosition;
@@ -16,10 +17,21 @@ public class SlidingCanvas : BasicCanvas
     private float t = 1;
     private Vector3 closeScaleV; 
     private float lastOpenTime;
+    private bool initialized;
     public event System.Action OnOpen; 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
+        EnsureInitialized();
+    }
+
+    private void EnsureInitialized()
+    {
+        if (initialized)
+        {
+            return;
+        }
+
         rect = GetComponent<RectTransform>();
         cg = GetComponent<CanvasGroup>();
 
@@ -28,16 +40,19 @@ public class SlidingCanvas : BasicCanvas
 
         closePosition = openPosition + closeDeltaPos;
         closeScaleV = new Vector3(closeScale, closeScale, 1f);
+        initialized = true;
     }
 
     public void SetCloseDeltaPos(Vector2 newDelta)
     {
+        EnsureInitialized();
         closeDeltaPos = newDelta;
         closePosition = openPosition + closeDeltaPos;
     }
 
     public void SetCloseScale(float newCloseScale)
     {
+        EnsureInitialized();
         closeScale = newCloseScale;
         closeScaleV = new Vector3(closeScale, closeScale, 1f);
     }
@@ -64,6 +79,7 @@ public class SlidingCanvas : BasicCanvas
 
     public override void Open()
     {
+        EnsureInitialized();
         gameObject.SetActive(true);
         cg.blocksRaycasts = true;
         isOpen = true;
@@ -72,6 +88,7 @@ public class SlidingCanvas : BasicCanvas
 
     public override void Close()
     {
+        EnsureInitialized();
         lastOpenTime = Time.time;
         cg.blocksRaycasts = false;
         isOpen = false;

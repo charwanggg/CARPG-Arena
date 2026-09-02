@@ -12,10 +12,13 @@ public class PlayerController : MonoBehaviour, Controller
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Hero AssignedCharacter;
+    private List<Hero> controllableCharacters;
+    public IReadOnlyList<Hero> ControllableCharacters => controllableCharacters;
     [SerializeField] private PlayerCanvas playerCanvas;
+    [SerializeField] private ProfilePicture profilePicture;
     public PlayerCanvas PlayerCanvas => playerCanvas;
-    public IInputPromptService InputPrompts => playerCanvas.inputInfo;
-    public IBagService BagService => playerCanvas.weaponCanvas;
+    public IInputPromptService InputPrompts => playerCanvas.HeroSpecificUI.InputInfo;
+    public IBagService BagService => playerCanvas.HeroSpecificUI.WeaponCanvas;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     public CameraWrapper PlayerCamera;
@@ -37,10 +40,18 @@ public class PlayerController : MonoBehaviour, Controller
     private bool isPointerOverGameObject;
     private bool isControllingCamera;
     
+    public void SetHeroes(List<Hero> assignedHeroes)
+    {
+        AssignedCharacter = assignedHeroes[0];
+        controllableCharacters = assignedHeroes;
+    }
     public void InitializeController()
     {
-        playerCanvas.InitializeCanvas();
+        playerCanvas.InitializeCanvas(this, controllableCharacters);
         PlayerCamera.Initialize(this);
+        profilePicture.Initialize(this);
+        
+        ToggleToHero(0);
         
         im.HideAll();
 
@@ -48,6 +59,11 @@ public class PlayerController : MonoBehaviour, Controller
         mouseDragAction = _input.Player.Click;
         midClickAction = _input.Player.MidClick;
         shiftAction = _input.Player.Camera;
+
+        foreach (Hero h in ControllableCharacters)
+        {
+            h.OnTurnPrompt += () => ToggleToHero(h);
+        }
 
         DuelManager.Instance.OnDeclareWin += (winningTeam) =>
         {
@@ -110,7 +126,6 @@ public class PlayerController : MonoBehaviour, Controller
                     currActionInput?.HideIndicators();
                     currActionInput = null;
                 }
-                
             }
         };
 
@@ -172,7 +187,43 @@ public class PlayerController : MonoBehaviour, Controller
         };
     }
 
+    public System.Action<Hero> OnHeroChange;
+    public void ToggleToNextHero()
+    {
+        int i = controllableCharacters.IndexOf(AssignedCharacter);
+        i++;
+        if (i >= controllableCharacters.Count)
+        {
+            i = 0;
+        }
+        ToggleToHero(i);
+    }
+    public void ToggleToPrevioustHero()
+    {
+        int i = controllableCharacters.IndexOf(AssignedCharacter);
+        i--;
+        if (i < 0)
+        {
+            i = controllableCharacters.Count - 1;
+        }
+        ToggleToHero(i);
+    }
+    
+    
+    public void ToggleToHero(int ind)
+    {
+        if (ind > controllableCharacters.Count) return;
+        ToggleToHero(controllableCharacters[ind]);
+    }
 
+    public void ToggleToHero(Hero h)
+    {
+        AssignedCharacter = h;
+        OnHeroChange?.Invoke(h);
+        CancelAction();
+    }
+
+    
     // Update is called once per frame
     void Update()
     {
@@ -234,7 +285,7 @@ public class PlayerController : MonoBehaviour, Controller
         im.HideAll();
         SetUpInput();
         currActionInput.FirstInitialize();
-        playerCanvas.cancelButton.Open();
+        playerCanvas.HeroSpecificUI.OpenCancelButton();
     }
 
     private void SetUpInput()

@@ -24,6 +24,17 @@ public class ActionCounter : MonoBehaviour
 
     private Coroutine ColorLerp;
 
+    private Color ColorForState(int value)
+    {
+        return value switch
+        {
+            0 => emptyColor,
+            1 => defaultColor,
+            2 => hoveredColor,
+            _ => defaultColor
+        };
+    }
+
     private IEnumerator colorChange(Color end)
     {
         Color start = material.GetColor("_Color");
@@ -38,22 +49,34 @@ public class ActionCounter : MonoBehaviour
         }
 
         material.SetColor("_Color", end);
+        ColorLerp = null;
     }
 
     public void SetState(int state)
     {
-        Color newCol = state switch
-        {
-            0 => emptyColor,
-            1 => defaultColor,
-            2 => hoveredColor,
-            _ => defaultColor
-        };
+        this.state = state;
+        Color newCol = ColorForState(state);
 
         if (ColorLerp != null)
         {
             StopCoroutine(ColorLerp);
         }
+
+        if (!isActiveAndEnabled)
+        {
+            material.SetColor("_Color", newCol);
+            ColorLerp = null;
+            return;
+        }
+
         ColorLerp = StartCoroutine(colorChange(newCol));
+    }
+
+    private void OnDisable()
+    {
+        if (material != null)
+            material.SetColor("_Color", ColorForState(state));
+
+        ColorLerp = null;
     }
 }

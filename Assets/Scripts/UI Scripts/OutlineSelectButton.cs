@@ -119,7 +119,7 @@ public class OutlineSelectButton : SelectableButton,
         preselect = true;
     }
 
-    public new void SetInteractable(bool value)
+    public override void SetInteractable(bool value)
     {
         interactable = value;
 

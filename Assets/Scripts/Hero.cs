@@ -19,6 +19,8 @@ public class Hero : Actor
     public override MiniAnimator CharAnimator => charAnimator;
     [SerializeField] private Transform ModelObject;
     public override Transform ObjectTransform { get => ModelObject; }
+    [SerializeField] private Transform WeaponBag;
+    public Transform BagTransform { get => WeaponBag; }
     [SerializeField] private HeroVFX heroVFX;
     public override HeroVFX VFXController => heroVFX;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
@@ -170,7 +172,7 @@ public class Hero : Actor
 
     //Player Input
     public override event System.Action<List<SimpleAction>> OnDeclareTurn;
-    public override event System.Action<List<Reaction>> OnDeclareReaction;
+    public override event System.Action<List<Reaction>> OnCommitsReaction;
     public event System.Action<SimpleAction> OnAddAction;
     public event System.Action<SimpleAction> OnRemoveAction;
     public override void StartTurn()
@@ -201,7 +203,7 @@ public class Hero : Actor
         DodgeFocus = ghost.CurrentState.DodgeFocus;
         ParryFocus = ghost.CurrentState.ParryFocus;
 
-        OnDeclareReaction?.Invoke(null);
+        OnCommitsReaction?.Invoke(null);
         DecisionState = DecisionState.Waiting;
         ghost.SetGhostActive(false);
     }
@@ -504,7 +506,13 @@ public class Hero : Actor
         int handIndex = 0;
         foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
-            if (weaponHands.Value < 1) continue;
+            if (weaponHands.Value < 1)
+            {
+                BasicWeapon baggedWeapon = (BasicWeapon) weaponHands.Key;
+                baggedWeapon.transform.SetParent(WeaponBag);
+                baggedWeapon.gameObject.SetActive(false);
+                continue;
+            }
 
             weaponHands.Key.EquipToHero(
                 this,
@@ -581,6 +589,7 @@ public class Hero : Actor
 
             weapon.Unequip();
             unequippedWeapons.Add(weapon);
+            ((BasicWeapon) weapon).transform.SetParent(WeaponBag);
         }
 
         _hands = newInHand;
@@ -588,7 +597,10 @@ public class Hero : Actor
         int handIndex = 0;
         foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
-            if (weaponHands.Value < 1) continue;
+            if (weaponHands.Value < 1)
+            {
+                continue;
+            }
 
             IWeapon weapon = weaponHands.Key;
             weapon.EquipToHero(this, handIndex == 0 ? LeftHandTransform : RightHandTransform, handIndex);

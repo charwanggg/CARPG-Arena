@@ -239,7 +239,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public event System.Action OnTurnStart;
     public event System.Action OnTurnEnd;
     public abstract event System.Action<List<SimpleAction>> OnDeclareTurn;
-    public abstract event System.Action<List<Reaction>> OnDeclareReaction;
+    public abstract event System.Action<List<Reaction>> OnCommitsReaction;
     public event System.Action<IHitBit> OnBeforeHit;
     public event System.Action<ITargetable> OnHit;
     public event System.Action<IHitBit> OnHitFailed;
@@ -877,6 +877,29 @@ public abstract class Actor : MonoBehaviour, ITargetable
         if (CharAnimator != null && CharAnimator.Animator != null)
             CharAnimator.Animator.SetTrigger(triggerName);
     }
+
+    public class ActorStanceBreakRecovery : EventOnActor
+    {
+        private readonly Actor actor;
+        public Actor ActionUser => actor;
+
+        public ActorStanceBreakRecovery(Actor actor)
+        {
+            this.actor = actor;
+        }
+
+        public IEnumerator ResolveCoroutine
+        {
+            get
+            {
+                Debug.Log("Recovered from Stance Break");
+                actor.VFXController.StunnedParticles.gameObject.SetActive(false);
+                actor.RestorePoise(actor.MaxPoise);
+                actor.IsStanceBroken = false;
+                yield return new WaitForSeconds(1f);
+            }
+        }
+    }
 }
 
 public class ActorDeath : EventOnActor
@@ -902,4 +925,3 @@ public class ActorDeath : EventOnActor
         }
     }
 }
-

@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class SprintAction : SimpleAction, Movement, MovementAim, DisplayableNumber
 {
     //IACTION
-    public override string Name => "Move";
+    public override string Name => "Sprint";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
     public override int TargetRange => 0;

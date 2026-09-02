@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +7,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
-public class DumbeEnemyController : MonoBehaviour, Controller
+public class DumbEnemyController : MonoBehaviour, Controller
 {
     public Actor AssignedCharacter;
     
@@ -28,16 +27,14 @@ public class DumbeEnemyController : MonoBehaviour, Controller
         Debug.Log("THINKING TURN");
         yield return new WaitForSeconds(1.5f);
         List<SimpleAction> possible = AssignedCharacter.GetAvailableActions().ToList();
-        MoveAction move = possible[0] as MoveAction;
-
         Actor closestEnemy = AssignedCharacter.ClosestEnemy();
 
         while (AssignedCharacter.DeclaredActions.Count < 2)
         {
-
             if (BattleField.Distance(closestEnemy.BoardPosition, AssignedCharacter.ghost.BoardPosition) > 1)
             {
-                List<Vector2Int> path = BattleField.Instance.FindPath(AssignedCharacter.BoardPosition, closestEnemy.BoardPosition);
+                MoveAction move = AssignedCharacter.GetBasicAction(0) as MoveAction;
+                List<Vector2Int> path = BattleField.Instance.FindPath(AssignedCharacter.ghost.BoardPosition, closestEnemy.BoardPosition, true);
 
                 for (int i = 0; i < path.Count; i++)
                 {
@@ -45,11 +42,12 @@ public class DumbeEnemyController : MonoBehaviour, Controller
                 }
 
                 AddAction(move);
+                
             }
-
             else
             {
-                SimpleAction sa = AssignedCharacter.Hands.Keys.ToList()[0].GetAction(0);
+                int i = Random.Range(0, 2);
+                SimpleAction sa = AssignedCharacter.Hands.Keys.ToList()[0].GetAction(i);
                 (sa as SingleTarget).TargetTargetable(closestEnemy);
                 AddAction(sa);
 

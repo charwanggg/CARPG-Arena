@@ -39,7 +39,14 @@ public class AOEHit : IHitBit
             IBoardEntity be = BattleField.Instance.SpaceAt(coord).onThisSpace;
             if (be is ITargetable t)
             {
-                ret.Add(t);
+                if (t is Actor a && a.TeamID == ActionUser.TeamID)
+                {
+                    
+                }
+                else
+                {
+                    ret.Add(t);
+                }
             }
         }
         return ret;

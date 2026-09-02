@@ -32,9 +32,11 @@ public class BlockReaction : Reaction
         get
         {
             Reactor.HandleOnBlock();
+            //Reactor.CharAnimator.PlayAnimByName("Block");
+
             Actor attacker = AffectedHitBits[0].ActionUser;
             Reactor.FaceTransform(attacker.ObjectTransform);
-            ((Hero)Reactor).VFXController.PlayBlockVFX(attacker);
+            Reactor.VFXController.PlayBlockVFX(attacker);
             DuelManager.Instance.CharacterSpecialStatus(Reactor, "Block");
             yield return null;
         }

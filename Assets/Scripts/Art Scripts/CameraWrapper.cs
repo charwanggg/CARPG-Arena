@@ -7,12 +7,13 @@ using UnityEngine.InputSystem;
 public class CameraWrapper : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    [SerializeField] private AnimationCurve animationCurve;
+    [SerializeField] private AnimationCurve defaultCurve;
+    [SerializeField] private AnimationCurve easeInCurve;
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Camera UICamera;
     [SerializeField] private float panSpeed = 0.02f;
     [SerializeField] private float panWASDSpeed = 1f;
-    [SerializeField] private float zoomSpeed = 10f;
+    [SerializeField] private float scrollZoomSpeed = 10f;
     [SerializeField] private float minZoomDistance = 2f;
     [SerializeField] private float maxZoomDistance = 50f;
     // [SerializeField] private float rubberStrength = 8f;
@@ -30,9 +31,6 @@ public class CameraWrapper : MonoBehaviour
     private IBoardEntity assignedUnit;
     private Stack<CameraState> stateStack;
     private Coroutine active;
-    private bool isDrifting = false;
-    float seedX;
-    float seedY;
     private float CameraChangeCD = 2f;
     private float lastCameraChange = 0f;
     private float range = 1f;
@@ -80,10 +78,19 @@ public class CameraWrapper : MonoBehaviour
             if (!this.gameObject.activeSelf) return;
             HandleSpecialCameraEvent(sce);
         };
-            
-        seedX = Random.Range(0f, 1000f);
-        seedY = Random.Range(0f, 1000f);
 
+        pc.OnHeroChange += (a) =>
+        {
+            if (!this.gameObject.activeSelf) return;    
+            if (currentState != CameraState.FreeControl) return;
+            if (active != null)
+            {
+                StopCoroutine(active);
+                ResetTargetPosToCurrent();
+            }
+            active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(a.BoardPosition)));
+        };
+            
         targetPos = BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition);
         targetDir = this.transform.forward;
         zoomDist = maxZoomDistance;
@@ -97,8 +104,7 @@ public class CameraWrapper : MonoBehaviour
         if (currentState == CameraState.FreeControl)
         {
             UpdateCameraPosition();
-        }
-        
+        }   
     }
     private Vector2 lastMousePos = new Vector2(-1, -1);
 
@@ -117,13 +123,7 @@ public class CameraWrapper : MonoBehaviour
 
         this.transform.position = targetPos + targetDir * -zoomDist;
     }
-    private IEnumerator CameraPointCoroutine(Vector3 position)
-    {
-        targetPos = new Vector3(position.x, 0, position.z);
-        Vector3 to = new Vector3(position.x, 0, position.z) + targetDir * -zoomDist;
-        yield return StartCoroutine(LerpTransform(this.transform, to, Quaternion.LookRotation(targetDir), transitionDur));
-        currentState = CameraState.FreeControl;
-    }
+
     public void HandleMouseDown(Vector2 pos)
     {
         lastMousePos = pos;
@@ -162,15 +162,51 @@ public class CameraWrapper : MonoBehaviour
     public void HandleZoom(float zoomAmount)
     {
         if (currentState != CameraState.FreeControl) return;
-        zoomDist -= zoomAmount * zoomSpeed * Time.deltaTime;
+        zoomDist -= zoomAmount * scrollZoomSpeed * Time.deltaTime;
         zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
+
+    
 
     private void HandleSpecialCameraEvent(SpecialCameraEvent sce)
     {
         currentState = CameraState.Resolving;
         FocusCameraPanAndZoomOut(sce.LocationsToFocus, sce.timeBeforeZoomOut);
     }
+
+
+
+
+    private IEnumerator CameraPointCoroutine(Vector3 position)
+    {
+        Vector3 endTarget =  new Vector3(position.x, 0, position.z);
+        Vector3 startCameraPosition = transform.position;
+        Vector3 endCameraPosition = endTarget + targetDir * -zoomDist;
+        Quaternion startCameraRotation = transform.rotation;
+        Quaternion endCameraRotation = Quaternion.LookRotation(targetDir);
+        currentState = CameraState.Resolving;
+
+
+        float t = 0f;
+        float t1 = t;
+        float duration = 0.5f;
+        while (t < 1f)
+        {
+            t += Time.deltaTime / duration;
+            t1 = easeInCurve.Evaluate(t);
+            transform.position = Vector3.Lerp(startCameraPosition, endCameraPosition, t1);
+            transform.rotation = Quaternion.Slerp(startCameraRotation, endCameraRotation, t1);
+
+            yield return null;
+        }
+        targetPos = endTarget;
+        transform.SetPositionAndRotation(endCameraPosition, endCameraRotation);
+
+        currentState = CameraState.FreeControl;
+        active = null;
+    }
+
+
 
     public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
     {
@@ -509,6 +545,11 @@ public class CameraWrapper : MonoBehaviour
         return locations;
     }
 
+    private void ResetTargetPosToCurrent()
+    {
+        targetPos = this.transform.position + targetDir * zoomDist;
+    }
+
     private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
     {
         Vector3 startPos = moved.position;
@@ -522,7 +563,6 @@ public class CameraWrapper : MonoBehaviour
 
         duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
 
-
         DuelManager.Instance.AddFillerTime(duration);
 
         float t = 0f;
@@ -530,8 +570,7 @@ public class CameraWrapper : MonoBehaviour
         while (t < 1f)
         {
             t += Time.deltaTime / duration;
-            t1 = animationCurve.Evaluate(t);
-
+            t1 = defaultCurve.Evaluate(t);
             moved.position = Vector3.Lerp(startPos, targetPos, t1);
             moved.rotation = Quaternion.Slerp(startRot, targetRot, t1);
 

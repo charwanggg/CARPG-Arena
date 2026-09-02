@@ -411,9 +411,11 @@ public class BattleField : MonoBehaviour
     /// </summary>
     /// <returns>
     /// A path containing both <paramref name="start"/> and
-    /// <paramref name="end"/>, or an empty list when no path exists.
+    /// <paramref name="end"/>. If the destination is blocked, the path ends
+    /// at the closest reachable space instead. Returns an empty list when an
+    /// unblocked destination cannot be reached.
     /// </returns>
-    public List<Vector2Int> FindPath(Vector2Int start, Vector2Int end)
+    public List<Vector2Int> FindPath(Vector2Int start, Vector2Int end, bool considerUnits = false)
     {
         List<Vector2Int> noPath = new();
 
@@ -436,12 +438,11 @@ public class BattleField : MonoBehaviour
             return new List<Vector2Int> { start };
         }
 
-        if (IsPathBlocked(endSpace))
-        {
-            return noPath;
-        }
+        bool endBlocked = considerUnits
+            ? IsPathBlockedUnit(endSpace)
+            : IsPathBlocked(endSpace);
 
-        if (BattleField.Distance(start, end) == 1)
+        if (!endBlocked && BattleField.Distance(start, end) == 1)
         {
             return new List<Vector2Int>() {start, end};
         }
@@ -474,11 +475,20 @@ public class BattleField : MonoBehaviour
                 Vector2Int next = current + direction;
                 Space nextSpace = SpaceAt(next);
 
-                if (nextSpace == null || (next != start && IsPathBlocked(nextSpace)))
+                if (nextSpace == null)
                 {
                     continue;
                 }
 
+                bool blocked = IsPathBlocked(nextSpace);
+                if (considerUnits)
+                {
+                    blocked = IsPathBlockedUnit(nextSpace);
+                }
+                if (next != start && blocked)
+                {
+                    continue;
+                }
                 float nextDeviation = lineDeviation[current] +
                     StraightLineDeviation(next, start, end);
 
@@ -501,13 +511,41 @@ public class BattleField : MonoBehaviour
             }
         }
 
-        if (!previous.ContainsKey(end))
+        Vector2Int destination = end;
+        if (!previous.ContainsKey(destination))
         {
-            return noPath;
+            if (!endBlocked)
+            {
+                return noPath;
+            }
+
+            // The requested destination is occupied or terrain. Choose the
+            // reachable space nearest to it, preferring the shortest and then
+            // straightest path when several spaces are equally close.
+            destination = start;
+            foreach (Vector2Int reachable in stepsFromStart.Keys)
+            {
+                int reachableDistance = Distance(reachable, end);
+                int destinationDistance = Distance(destination, end);
+
+                if (reachableDistance < destinationDistance ||
+                    reachableDistance == destinationDistance &&
+                    (stepsFromStart[reachable] < stepsFromStart[destination] ||
+                     stepsFromStart[reachable] == stepsFromStart[destination] &&
+                     lineDeviation[reachable] < lineDeviation[destination] - 0.0001f))
+                {
+                    destination = reachable;
+                }
+            }
+
+            if (destination == start)
+            {
+                return new List<Vector2Int> { start };
+            }
         }
 
-        List<Vector2Int> path = new() { end };
-        Vector2Int pathPosition = end;
+        List<Vector2Int> path = new() { destination };
+        Vector2Int pathPosition = destination;
         while (pathPosition != start)
         {
             pathPosition = previous[pathPosition];
@@ -521,6 +559,11 @@ public class BattleField : MonoBehaviour
     private static bool IsPathBlocked(Space space)
     {
         return space.onThisSpace is Terrain;
+    }
+
+    private static bool IsPathBlockedUnit(Space space)
+    {
+        return space.onThisSpace != null || space.onThisSpace is Terrain;
     }
 
     private static float StraightLineDeviation(

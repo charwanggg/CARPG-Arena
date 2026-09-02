@@ -7,6 +7,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private GameObject skillToken;
+    [SerializeField] private ParticleSystem wyrmwindParticles;
 
     public string SkillName => "Wyrmwind";
 
@@ -116,7 +117,10 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
                     ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 }
 
-                yield return new WaitForSeconds(0.5f);
+                yield return new WaitForSeconds(0.4f);
+                skillObj.wyrmwindParticles.transform.rotation = Quaternion.LookRotation(BattleField.Instance.BoardToWorldDirection(targetDirection));
+                skillObj.wyrmwindParticles.transform.position = ActionUser.GetModelCenter();
+                skillObj.wyrmwindParticles.Play();
 
                 AOEHit hit = (AOEHit)Bits[0];
                 List<ITargetable> hitTargets = new List<ITargetable>();
@@ -133,8 +137,6 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
                         hitTargets.Add(target);
                         Weapon.TriggerHitVFX(target.GetModelCenter());
                     }
-
-                    yield return new WaitForSeconds(0.05f);
                 }
 
                 // Push the furthest targets first so nearer targets can follow

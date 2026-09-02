@@ -6,13 +6,11 @@ using System.Collections;
 public class UINameCard : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public Image Icon;
     public Slider HPRedSlider;
     public Slider HPWhiteSlider;
     public Slider STMSlider;
     public Slider PotentialSTMSlider;
     public Slider poiseSlider;
-    public TextMeshProUGUI nameText;
     public ActionCountContainer ActionCountContainer;
     public TextMeshProUGUI HPText;
     public TextMeshProUGUI STMText;
@@ -23,13 +21,12 @@ public class UINameCard : MonoBehaviour
     private Hero AssignedCharacter;
     private Coroutine whiteBarCoroutine;
     private float whiteDelay = Mathf.Infinity;
-
-    public void Initialize(Hero h)
+    private PlayerController pc;
+    public void Initialize(PlayerController p, Hero h)
     {
         AssignedCharacter = h;
+        pc = p;
 
-        nameText.text = AssignedCharacter.Name;
-        Icon.sprite = AssignedCharacter.Icon; 
         AssignedCharacter.OnHealthChanged += (a, b, c) => UpdateHPSlider();
         AssignedCharacter.OnSTMChanged += (a) => UpdateSTMSlider();
         AssignedCharacter.OnPoiseChanged += (a) => UpdatePoiseSlider();
@@ -61,13 +58,13 @@ public class UINameCard : MonoBehaviour
 
     public void UpdateSTMSlider()
     {
-        StartCoroutine(LerpSTMSlider(0.4f));
+        pc.StartCoroutine(LerpSTMSlider(0.4f));
     }
     private Coroutine pSTMco;
     public void UpdatePotentialSTMSlider()
     {
         if (pSTMco != null) StopCoroutine(pSTMco);
-        pSTMco = StartCoroutine(LerpPotentialSTMSlider(0.25f));
+        pSTMco = pc.StartCoroutine(LerpPotentialSTMSlider(0.25f));
     }
     private IEnumerator LerpPotentialSTMSlider(float duration)
     {
@@ -86,9 +83,9 @@ public class UINameCard : MonoBehaviour
     }
     public void UpdatePoiseSlider()
     {
-        StartCoroutine(LerpPoiseSlider(0.1f));
+        pc.StartCoroutine(LerpPoiseSlider(0.1f));
     }
-
+    
     public void UpdateHPSlider()
     {
         whiteDelay = 0.5f;
@@ -96,8 +93,8 @@ public class UINameCard : MonoBehaviour
         {
             StopCoroutine(whiteBarCoroutine);
         }
-        whiteBarCoroutine = StartCoroutine(LerpWhiteSlider());
-        StartCoroutine(LerpPrimarySlider(0.15f));
+        whiteBarCoroutine = pc.StartCoroutine(LerpWhiteSlider());
+        pc.StartCoroutine(LerpPrimarySlider(0.15f));
     }
 
     private IEnumerator LerpPoiseSlider(float duration)

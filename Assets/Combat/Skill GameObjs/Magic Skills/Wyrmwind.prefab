@@ -29,7 +29,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4714276873519994158}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2288297340289147441
@@ -42,7 +43,75 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7fcac17e4bda4a0fbf91e983444a2a9f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::WyrmwindSkill
-  animClip: {fileID: 0}
+  animClip: {fileID: 7400000, guid: d763ed8f01280cb48abf45964eadeb83, type: 2}
   skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  wyrmwindParticles: {fileID: 1306415376008124271}
+--- !u!1001 &4759241174245888022
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2288297340289147440}
+    m_Modifications:
+    - target: {fileID: 143151721704247947, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_Name
+      value: Wyrmwind Particles
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.08151
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7.59686
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9620278
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.2729516
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 31.68
+      objectReference: {fileID: 0}
+    - target: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+--- !u!198 &1306415376008124271 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 5777389882699958137, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+  m_PrefabInstance: {fileID: 4759241174245888022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4714276873519994158 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 243266360135206200, guid: f78ba6becbbe1c5479fb49f4aec19c43, type: 3}
+  m_PrefabInstance: {fileID: 4759241174245888022}
+  m_PrefabAsset: {fileID: 0}

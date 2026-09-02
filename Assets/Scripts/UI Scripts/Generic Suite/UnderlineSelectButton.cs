@@ -210,7 +210,7 @@ public class UnderlineSelectButton : SelectableButton,
         // Debug.Log("OnEnable");
     }
 
-    public void SetInteractable(bool value)
+    public override void SetInteractable(bool value)
     {
         interactable = value;
         if (preselect && interactable)

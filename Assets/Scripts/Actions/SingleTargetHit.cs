@@ -103,7 +103,6 @@ public class SingleTargetHit : IHitBit
                 UniqueMultiplier *= b.getModifierOfType(BuffType.DamageMultiplier);
             }
         }
-        Debug.Log("Damage bonus " + HitDamageBonus);
         float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {

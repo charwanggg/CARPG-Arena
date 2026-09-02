@@ -12,26 +12,18 @@ public class PlayerCanvas : MonoBehaviour
     private DuelManager dm;
     [Header("References")]
     public Canvas MainCanvas;
-    [SerializeField] private PlayerController pc;
+    private PlayerController pc;
     public HoverInfoBox HoverInfoBox;
     [SerializeField] private Camera uiCamera;
     [SerializeField] private Camera mainCamera;
     [SerializeField] public ReactionCanvas ReactionCanvas;
     [SerializeField] private RectTransform maincanvas;
     [SerializeField] private EndScreen endScreen;
-    public RectTransform overlayCanvas;
-
-    [Header("Action Canvas")]
-    public RectTransform ActionCanvas;
-    [SerializeField] public WeaponCanvas weaponCanvas;
-    [SerializeField] private BasicActionsCanvas basicActionsCanvas;
-    [SerializeField] private UINameCard ownerNameCard;
-    //[SerializeField] private WeaponCanvas weaponSelectorForReactions;
-    [SerializeField] public SelectableButtonGroup menuButtonGroup;
-    [SerializeField] private EndTurnButton endTurnButton;
-    [SerializeField] public InputInfo inputInfo;
-    [SerializeField] public CanvasToggler mainToggler;
-    [SerializeField] public BagMenu BagMenu;
+    public Dictionary<Hero, HeroSpecificUI> HeroToUI;
+    [SerializeField] private HeroSpecificUI heroSpecificUIPrefab;
+    public HeroSpecificUI HeroSpecificUI => HeroToUI[pc.AssignedCharacter];
+    public Camera UICamera => uiCamera;
+    [SerializeField] private SwapButton swapButton;
 
     [Header("World Space Stuff")]
     [SerializeField] private WorldSpaceHealthBar HealthBar;
@@ -44,36 +36,32 @@ public class PlayerCanvas : MonoBehaviour
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
 
-    [Header("Turn Declaration")]
-    [SerializeField] private Transform turnDeclarationContent;
-    [SerializeField] private CustomHorizontalLayout chl;
-    [SerializeField] private GameObject turnDeclaration;
-    [SerializeField] private GameObject addTrail;
-    [SerializeField] private GameObject removalBurst;
-
     [Header("Other Stuff")]
     [SerializeField] private TotalDamageTally totalDamageTally;
-    [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
-    [SerializeField] public BasicCanvas cancelButton;
-    [SerializeField] private List<ActionButton> basicActionButtons;
     [SerializeField] public RoundBanner roundBanner;
     [SerializeField] private PlayerAlerts playerAlerts;
-
-    public SelectableButtonGroup currentMenusButtonGroup;
+    [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
 
     //Private
-    private Hero AssignedCharacter;
-    private Hero[] players;
-    private int ownerID;
-    public Actor highlighted;
+    private Actor highlighted;
     private Dictionary<Actor, WorldSpaceHealthBar> ActorHealthBar;
 
-    public void InitializeCanvas()
+    public void InitializeCanvas(PlayerController p, List<Hero> heroes)
     {
-        AssignedCharacter = pc.AssignedCharacter;
+        pc = p;
+        ReactionCanvas.Initialize(pc);
+
         dm = DuelManager.Instance;
-        players = dm.PlayerArray();
-        ownerID = (int)AssignedCharacter.DuelID;
+
+        HeroToUI = new Dictionary<Hero, HeroSpecificUI>();
+
+        foreach (Hero h in heroes)
+        {
+            HeroSpecificUI hspui = Instantiate(heroSpecificUIPrefab, transform);
+            HeroToUI[h] = hspui;
+            hspui.Initialize(pc, h, this);
+        }
+        
 
         ActorHealthBar = new Dictionary<Actor, WorldSpaceHealthBar>();
 
@@ -87,6 +75,11 @@ public class PlayerCanvas : MonoBehaviour
             a.OnDeath += () => { ActorHealthBar[a].Close(); };
         }
 
+        swapButton.OnClickEvent.AddListener(() => pc.ToggleToNextHero());
+        pc.Input.Player.Swap.canceled += (_) => swapButton.Click();
+
+        actionReactionWaitDisplay.Initialize(pc);
+
         //==================================================
         // Pop Ups
         //==================================================
@@ -97,30 +90,6 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
         DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
 
-
-        //==================================================
-        // Action Canvas Set Up
-        //==================================================
-        ownerNameCard.Initialize(AssignedCharacter);        
-        actionReactionWaitDisplay.Initialize(pc);
-
-        weaponCanvas.InitializeWeaponSelector(AssignedCharacter, pc, mainToggler);
-        basicActionsCanvas.Initialize(pc);
-
-        inputInfo.Close();
-
-        //Action Declaration
-        AssignedCharacter.OnAddAction += (a) => AddTurnDeclaration(a);
-        AssignedCharacter.OnRemoveAction += (a) => RemoveTurnDeclaration();
-        AssignedCharacter.OnDeclareTurn += (a) => ClearTurnDeclaration();
-
-        pc.AssignedCharacter.OnDeclareTurn += (a) => cancelButton.Close();
-        pc.AssignedCharacter.OnDeclareReaction += (a) => cancelButton.Close();
-        cancelButton.Close();
-
-        menuButtonGroup.Select(0);
-
-        endTurnButton.Initialize(pc);
 
         //Bag
         //BagMenu.Initialize(AssignedCharacter);
@@ -138,18 +107,26 @@ public class PlayerCanvas : MonoBehaviour
         //     }
         //     soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
         // }
-    
-        AssignedCharacter.OnReactionPrompt += (a) =>
+
+        pc.OnHeroChange += (a) =>
         {
-            ReactionCanvas.gameObject.SetActive(true);
-            ReactionCanvas.InitiailzeReactionCanvas(a);
+            ToggleHeroSpecificUI(a);
         };
 
-        AssignedCharacter.OnDeclareReaction += (a) =>
+        foreach (Hero h in pc.ControllableCharacters)
         {
-            ReactionCanvas.gameObject.SetActive(false);
-        };
+            h.OnReactionPrompt += (turn) =>
+            {
+                ReactionCanvas.SetUpReactionCanvas(turn, h);
+            };
 
+            h.OnCommitsReaction += (reaction) =>
+            {
+                ReactionCanvas.HandleHeroCommitsReaction(h);
+            };
+
+        }
+        
         //==================================================
         // Action Order
         //==================================================
@@ -170,88 +147,21 @@ public class PlayerCanvas : MonoBehaviour
             DuelManager.Instance.CurrentRound
         );
 
-        //Keyboard Shortcuts
-
-        
-        pc.Input.Player.Weapon1.canceled += _ =>
-        {
-            menuButtonGroup.Select(1);
-        };
-
-        pc.Input.Player.Weapon2.canceled += _ =>
-        {
-            menuButtonGroup.Select(2);
-        };
-
-        pc.Input.Player.Weapon3.canceled += _ =>
-        {
-            menuButtonGroup.Select(3);
-        };
-
-        pc.Input.Player.Weapon4.canceled += _ =>
-        {
-            menuButtonGroup.Select(4);
-        };
-
-        pc.Input.Player.Weapon5.canceled += _ =>
-        {
-            menuButtonGroup.Select(5);
-        };
-
-        pc.Input.Player.Weapon6.canceled += _ =>
-        {
-            menuButtonGroup.Select(6);
-        };
-
-        pc.Input.Player.Basic.canceled += _ =>
-        {
-            menuButtonGroup.Select(0);
-        };
-
-
-        pc.Input.Player.Skill1.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(0);
-        };
-
-        pc.Input.Player.Skill2.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(1);
-        };
-        
-        pc.Input.Player.Skill3.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(2);
-        };
-
-        pc.Input.Player.Skill4.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(3);
-        };
-
-        pc.Input.Player.Skill5.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(4);
-        };
-
-        pc.Input.Player.Skill6.performed += _ =>
-        {
-            currentMenusButtonGroup.Select(5);
-        };
     }
 
-
-    public void SetCurrentButtonGroup(SelectableButtonGroup sbg)
+    private void ToggleHeroSpecificUI(Hero h)
     {
-        currentMenusButtonGroup = sbg;
+        foreach (KeyValuePair<Hero, HeroSpecificUI> pair in HeroToUI)
+        {
+            if (ReferenceEquals(pair.Key, h)) {
+                pair.Value.gameObject.SetActive(true);
+            }
+            else
+            {
+                pair.Value.gameObject.SetActive(false);
+            }
+        }
     }
-
-    public void SearchChildForButtonGroup(GameObject g)
-    {
-        WeaponButtonsMenu wbm = g.GetComponentInChildren<WeaponButtonsMenu>();
-        currentMenusButtonGroup = wbm.actionsButtonGroup;
-    }
-    
 
     public void Highlight(Actor a)
     {
@@ -294,12 +204,6 @@ public class PlayerCanvas : MonoBehaviour
     //     }
     // }
 
-    public void CancelButtonClick()
-    {
-        pc.CancelAction();
-        currentMenusButtonGroup.Select(null);
-    }
-
     public void CreateActionCountChangePopUp(Actor a, int change)
     {
         StatusPopUp spu = Instantiate(actionCountChangePopUp, WorldPopUpContainer);
@@ -340,99 +244,13 @@ public class PlayerCanvas : MonoBehaviour
     }
 
 
-    Dictionary<GameObject, AddTokenTrail> tokenToTrail = new Dictionary<GameObject, AddTokenTrail>();
-    public void AddTurnDeclaration(SimpleAction a)
-    {
-        GameObject tokenPrefab = a.Token != null ? a.Token : TokenManager.Instance.GenericToken;
-        GameObject token = Instantiate(tokenPrefab, turnDeclarationContent);
-        chl.Add(token);
-
-        GameObject trail = Instantiate(addTrail, this.transform);
-        AddTokenTrail att = trail.GetComponent<AddTokenTrail>();
-        tokenToTrail[token] = att;
-
-        RectTransform rect = this.GetComponent<RectTransform>();
-        Vector2 start;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            rect,
-            Input.mousePosition,
-            uiCamera,
-            out start
-        );
-
-        Vector2 end;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            rect,
-            RectTransformUtility.WorldToScreenPoint(null, token.transform.position),
-            null,
-            out end
-        );
-        // Vector2 end = token.GetComponent<RectTransform>().position;
-        //Debug.Log(start + " "  + end);
-        att.Init(start, end, token);
-        token.SetActive(false);
-    }
-    public void UpdateTurnDeclaration()
-    {
-        ClearTurnDeclaration();
-        foreach (SimpleAction a in AssignedCharacter.DeclaredActions)
-        {
-            AddTurnDeclaration(a);
-        }
-    }
-
     public void PlayEndScreen(bool win)
     {
-        if (win)
-        {
-            Debug.Log(AssignedCharacter.Name + " WIN");
-        }
-        else
-        {
-            Debug.Log(AssignedCharacter.Name + "LOSE");
-        }
-        ActionCanvas.gameObject.SetActive(false);
+        HeroSpecificUI.HideActionCanvas();
         actionOrder.gameObject.SetActive(false);
         totalDamageTally.gameObject.SetActive(false);
-        actionReactionWaitDisplay.gameObject.SetActive(false);
         
         endScreen.Play(win);
-    }
-
-    public void RemoveTurnDeclaration()
-    {
-        if (turnDeclarationContent.childCount > 0)
-        {
-            GameObject toRemove = turnDeclarationContent.GetChild(turnDeclarationContent.childCount - 1).gameObject;
-            GameObject removalParticles = Instantiate(removalBurst, this.transform);
-            if (tokenToTrail.TryGetValue(toRemove, out AddTokenTrail trail) && trail != null)
-            {
-                removalParticles.transform.position = trail.transform.position;
-                trail.Stop();
-            } 
-            else
-            {
-                removalParticles.transform.position = toRemove.transform.position;
-            }
-
-            tokenToTrail.Remove(toRemove);
-
-            chl.RemoveLast();
-        }
-    }
-
-    public void ClearTurnDeclaration()
-    {
-        foreach (AddTokenTrail trail in tokenToTrail.Values)
-        {
-            if (trail != null)
-            {
-                trail.Stop();
-            }
-        }
-
-        chl.Clear();
-        tokenToTrail.Clear();
     }
 
     public Vector2 WorldToCanvasSpace(Vector3 worldSpace)
