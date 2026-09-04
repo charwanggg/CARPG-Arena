@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: 8c6a2b42b4b1e184fb8025d6d5c54c3e, type: 2}
   BeamVFX: {fileID: 2918946866154296063}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 0212333d20d88494a90b456f7fb0ddb3, type: 2}
 --- !u!1 &4122585347399812455
 GameObject:
   m_ObjectHideFlags: 0

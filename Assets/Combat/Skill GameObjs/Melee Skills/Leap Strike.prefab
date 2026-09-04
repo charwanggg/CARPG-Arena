@@ -48,7 +48,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: f705f0d290590c742928c1fcf0a1469f, type: 2}
   slashBullet: {fileID: 1847248889849732469, guid: af70de4c128cdd149b229b34c1e03697, type: 3}
   dashTrail: {fileID: 4605249254189803733}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 2f42499d73d842c4a92302a94d7531ab, type: 2}
 --- !u!1 &8574020301817658335
 GameObject:
   m_ObjectHideFlags: 0

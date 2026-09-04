@@ -22,7 +22,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         return new Crosscourt(Weapon, SkillToken, this);
     }
 
-    private class Crosscourt : WeaponAction, SingleTarget
+    private class Crosscourt : WeaponAction, SingleTarget, IDamaging
     {
         private CrosscourtSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -30,7 +30,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float damage => Weapon.ATK * 1.3f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 1.3f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -61,7 +61,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target,
                 IsDeft = true

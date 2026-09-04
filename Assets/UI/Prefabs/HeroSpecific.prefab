@@ -6225,10 +6225,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite name="LeftClick"> Target
+  m_text: <sprite name="LeftClick">    3<sprite name="range">     2<sprite name="actionenergy">     
+    45<sprite name="hit"> Target
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c65bee06764c59f47ad3535e16809c57, type: 2}
-  m_sharedMaterial: {fileID: -8196900715605844604, guid: c65bee06764c59f47ad3535e16809c57, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 9908286807878744ab62d6476378d223, type: 2}
+  m_sharedMaterial: {fileID: 5434190842720383806, guid: 9908286807878744ab62d6476378d223, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

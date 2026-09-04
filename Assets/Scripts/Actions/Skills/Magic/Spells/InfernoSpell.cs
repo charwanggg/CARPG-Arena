@@ -30,7 +30,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        public override int Damage => Weapon.AD;
+        public override float Damage(int ind = 0) => ind == 0 ? Weapon.AD : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -61,7 +61,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = Damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };

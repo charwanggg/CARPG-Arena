@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
-public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class SkillButton : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI skillName;
     [SerializeField] private TextMeshProUGUI actionCountAndStamina;
@@ -30,8 +30,6 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         hero.OnDeclareTurn += (a) => button.SetInteractable(false);
         button.OnSelectEvent.AddListener(() =>
         {
-            usedThisHover = true;
-            //playerController.ghost.STM += skillAction.Cost.Stamina;
             playerController.OnAbilityPressed(skillAction);
         });
         isAction = true;
@@ -54,31 +52,11 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         
         reactButton.OnClickEvent.AddListener(() =>
         {
-            usedThisHover = true;
             playerController.OnReactionPressed(weapon.GetReaction(id));
         });
         isAction = false;
         reactButton.SetInteractable(false);
     }
 
-    private bool usedThisHover;
-
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (isAction)
-        {
-            usedThisHover = false;
-            //playerController.ghost.STM -= skillAction.Cost.Stamina;
-        }
-            
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (isAction)
-        {
-            //playerController.ghost.STM += skillAction.Cost.Stamina;
-        }
-    }
 
 }

@@ -271,7 +271,7 @@ MonoBehaviour:
   animClip2: {fileID: 7400000, guid: effb186ea4bb1284182e2995f5c9c25c, type: 2}
   AntiHealSlash: {fileID: 7335451620493631578}
   MaxHPSlashVFX: {fileID: 6370243877069296799}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 102a3e66af421644bb1ff25d6c955248, type: 2}
   blendCurve:
     serializedVersion: 2
     m_Curve:

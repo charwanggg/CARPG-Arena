@@ -46,4 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ImapleSkill
   animClip: {fileID: 7400000, guid: 645199b5f33c21e4a80687c3b8dc7dd8, type: 2}
   impaleVFX: {fileID: 4124623958021375669, guid: 5bf0a76929498f543b7078d2a8a2e37b, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 2930b6dc5bdba7a41bcc6b4de4f39fe2, type: 2}

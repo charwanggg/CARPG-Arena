@@ -183,9 +183,11 @@ public class DodgeMove : MoveAction
                 elapsed += Time.deltaTime;
                 yield return null;
             } 
+            DuelManager.Instance.Rally(ActionUser);
             yield return new WaitForSeconds(0.2f);
             ActionUser.CharAnimator.SetAfterimages(false);
         }
+        
         
     }
 }

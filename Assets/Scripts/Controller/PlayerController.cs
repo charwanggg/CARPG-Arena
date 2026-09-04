@@ -31,15 +31,12 @@ public class PlayerController : MonoBehaviour, Controller
     public InputAction mousePosAction;
     private InputAction mouseDragAction;
     private InputAction midClickAction;
-    private InputAction shiftAction;
     void Awake()
     {
         _input = new PlayerInput();
     }
 
     private bool isPointerOverGameObject;
-    private bool isControllingCamera;
-    
     public void SetHeroes(List<Hero> assignedHeroes)
     {
         AssignedCharacter = assignedHeroes[0];
@@ -47,6 +44,14 @@ public class PlayerController : MonoBehaviour, Controller
     }
     public void InitializeController()
     {
+        // Handle the hero switch before the UI handles the turn prompt. Otherwise
+        // ToggleToHero cancels the input handler that the preselected Move button
+        // installs later in the same event invocation.
+        foreach (Hero h in ControllableCharacters)
+        {
+            h.OnTurnPrompt += () => ToggleToHero(h);
+        }
+
         playerCanvas.InitializeCanvas(this, controllableCharacters);
         PlayerCamera.Initialize(this);
         profilePicture.Initialize(this);
@@ -58,12 +63,6 @@ public class PlayerController : MonoBehaviour, Controller
         mousePosAction = _input.Player.Point;
         mouseDragAction = _input.Player.Click;
         midClickAction = _input.Player.MidClick;
-        shiftAction = _input.Player.Camera;
-
-        foreach (Hero h in ControllableCharacters)
-        {
-            h.OnTurnPrompt += () => ToggleToHero(h);
-        }
 
         DuelManager.Instance.OnDeclareWin += (winningTeam) =>
         {
@@ -174,11 +173,6 @@ public class PlayerController : MonoBehaviour, Controller
             }
         };
         
-        _input.Player.Camera.started += _ =>
-        {
-            isControllingCamera = !isControllingCamera;
-        };
-
         _input.Player.Zoom.performed += ctx =>
         {
             if (isPointerOverGameObject) return;

@@ -91,7 +91,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 }
             }
         }
-    private class StellarBlitz : WeaponAction, SingleTarget
+    private class StellarBlitz : WeaponAction, SingleTarget, IDamaging
     {
         private StellarBlitzSkill skillObj;
         private int stage;
@@ -100,7 +100,13 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.WeaponInfo.Range;
-        private float AD => Weapon.AD;
+        public float Damage(int ind = 0)
+        {
+            if (ind != 0) return 0f;
+
+            float multiplier = stage == 2 ? 0.4f : 1f;
+            return Weapon.AD * multiplier;
+        }
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -138,7 +144,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 {
                     ActionUser = ActionUser,
                     Weapon = Weapon,
-                    Damage = AD * mult,
+                    Damage = Damage(),
                     Range = TargetRange,
                     Target = Target,
                 };

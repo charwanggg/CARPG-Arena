@@ -46276,7 +46276,7 @@ MonoBehaviour:
   animClip: {fileID: 3227938169083472331, guid: 8983c77fef2b89e498c42f088f54b370, type: 3}
   SlashVFX: {fileID: 69372773}
   HitVFX: {fileID: 1127805909}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 035fe6787afa40a4d9860ffc3123eb36, type: 2}
   CustomUICanvas: {fileID: 1278976155}
 --- !u!1001 &1984655829
 PrefabInstance:

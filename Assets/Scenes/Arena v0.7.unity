@@ -29050,7 +29050,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::KickSkill
   animClip: {fileID: 7400000, guid: 665d99b1992e60b468017e4114e8a6f4, type: 2}
   kickVFX: {fileID: 8128483253595764395, guid: 96c678096c6a1e748bf79d0527fb4856, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: dba2246a4c79c764a98d11c75832d260, type: 2}
 --- !u!4 &788968003
 Transform:
   m_ObjectHideFlags: 0
@@ -41160,7 +41160,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ImapleSkill
   animClip: {fileID: 7400000, guid: f1e65afb87fb4824193e6ad429ece09e, type: 2}
   impaleVFX: {fileID: 0}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 2930b6dc5bdba7a41bcc6b4de4f39fe2, type: 2}
 --- !u!1 &1123503770
 GameObject:
   m_ObjectHideFlags: 0

@@ -38,10 +38,10 @@ public abstract class WeaponAction : SimpleAction
     public Actor Owner {get; protected set; }
 }
 
-public abstract class SpellAction : WeaponAction
+public abstract class SpellAction : WeaponAction, IDamaging
 {
     public float SpellEffectiveness {get; protected set; }
-    public virtual int Damage {get;}
+    public abstract float Damage(int ind = 0);
     public abstract void ApplySpellChargeEffect();
 }
 

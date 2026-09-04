@@ -18,7 +18,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         return new KineticSalvo(weapon, this);
     }
 
-    private class KineticSalvo : WeaponAction, SpaceTarget, AxialAiming
+    private class KineticSalvo : WeaponAction, SpaceTarget, AxialAiming, IDamaging
     {
         private readonly KineticSalvoSkill skillObj;
 
@@ -26,7 +26,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10);
         public override bool IsAttack => true;
-        private float damage => 1.25f * Weapon.AD;
+        public float Damage(int ind = 0) => ind == 0 ? 1.25f * Weapon.AD : 0f;
 
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
@@ -75,7 +75,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             AOEHit hit = new AOEHit
             {
                 ActionUser = ActionUser,
-                Damage = damage,
+                Damage = Damage(),
                 Weapon = Weapon,
             };
 

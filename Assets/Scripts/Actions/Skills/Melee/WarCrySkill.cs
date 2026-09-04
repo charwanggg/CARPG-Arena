@@ -122,8 +122,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         private int roundsRemaining;
         private Actor buffedCharacter;
-        private bool isActive = false;
-
         private BuffVFX vfxPrefab;
         private BuffVFX buffVFX;
         public WarCryBuff(BuffVFX prefab)

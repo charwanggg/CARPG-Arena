@@ -87,7 +87,7 @@ public class SpellChargedAttack: WeaponAction
                     {
                         if (ab is IHitBit hb)
                         {
-                            hb.Damage += spell.Damage;
+                            hb.Damage += spell.Damage();
                             break;
                         }
                     }

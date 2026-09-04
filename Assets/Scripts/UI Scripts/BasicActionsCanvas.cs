@@ -48,9 +48,23 @@ public class BasicActionsCanvas : MonoBehaviour
 
     void OnEnable()
     {
+        if (initialized && gameObject.activeSelf)
+        {
+            StartCoroutine(WaitBeforeSelectingFirstButton(0.1f));
+        }
+    }
+
+    void OnDisable()
+    {
         if (initialized)
         {
-            buttonGroup.Select(0);
+            buttonGroup.Select(null);
         }
+    }
+
+    public IEnumerator WaitBeforeSelectingFirstButton(float waitTime)
+    {
+        yield return new WaitForSeconds(waitTime);
+        buttonGroup.Select(0);
     }
 }

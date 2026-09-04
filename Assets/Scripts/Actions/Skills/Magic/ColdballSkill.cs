@@ -18,7 +18,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         return new Coldball(Weapon, SkillToken, this);
     }
 
-    private class Coldball : WeaponAction, SingleTarget
+    private class Coldball : WeaponAction, SingleTarget, IDamaging
     {
         private ColdballSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -26,7 +26,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float damage => Weapon.AD * 1.2f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.2f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -57,7 +57,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };

@@ -12,38 +12,30 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Gashing Steel";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public float stacks { get; private set; }
     void Awake()
     {
     }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new GashingSteel(Weapon, SkillToken, this);
+        return new GashingSteel(Weapon, this);
     }
 
-    private class GashingSteel : WeaponAction, SingleTarget
+    private class GashingSteel : WeaponAction, SingleTarget, IDamaging
     {
         private GashingSteelSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float damage => Weapon.ATK * 1.5f;
+        public float Damage(int ind = 0) => ind == 0 ? 8 + Weapon.ATK * 1.5f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -62,13 +54,13 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
         }
-        internal GashingSteel(IWeapon wObj, GameObject t, GashingSteelSkill skObj)
+        internal GashingSteel(IWeapon wObj, GashingSteelSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -111,7 +103,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            GashingSteel ret = new GashingSteel(Weapon, Token, skillObj);
+            GashingSteel ret = new GashingSteel(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

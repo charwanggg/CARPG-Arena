@@ -11,25 +11,23 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public DashParticles dashParticles;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Dashing Pierce";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public float stacks { get; private set; }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new DashingPierce(Weapon, this);
     }
 
-    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, Movement
+    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, Movement, IDamaging
     {
         private readonly DashingPierceSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => true;
-        public override int TargetRange => Weapon.Range;
-        public WeaponData WeaponData => Weapon.WeaponInfo;
-        public Vector2Int Size => new Vector2Int(1, ((Hero)ActionUser).MoveSpeed * 2);
-        private int damage => Weapon.ATK + ((Hero)ActionUser).SPD;
+        public override int TargetRange => ActionUser.MoveSpeed * 2;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK + ((Hero)ActionUser).SPD : 0f;
         public override Actor ActionUser { get; }
         private int dashRange;
         private Vector2Int targetDirection;
@@ -48,15 +46,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             }
         }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -87,7 +77,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
             };
             _bits.Add(hb);
 

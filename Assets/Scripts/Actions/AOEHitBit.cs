@@ -16,6 +16,7 @@ public class AOEHit : IHitBit
     public float DamageBonus {get; set; } = 0f;
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
+    public float LifeSteal {get; set; } = 0f;
     public IWeapon Weapon { get; set; }
     public IReadOnlyList<Vector2Int> TargetSpaces => _targetSpaces;
     private List<Vector2Int> _targetSpaces;
@@ -121,6 +122,7 @@ public class AOEHit : IHitBit
                 info = "same team";
                 return;
             }
+
             Reaction reaction = null;
             if (be is Hero h && Reactions.ContainsKey(h))
             {
@@ -142,6 +144,7 @@ public class AOEHit : IHitBit
                 {
                     info = reaction.ResolutionInfo;
                     DuelManager.Instance.DispatchCoroutine(reaction.ReactionResolveCoroutine);
+                    ActionUser.HandleOnHitFailed(this);
                 }
                 else
                 {
@@ -184,12 +187,14 @@ public class AOEHit : IHitBit
         float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {
+            Source = ActionUser,
             Reaction = r,
             DamageOrigin = ActionUser.ObjectTransform.position,
             Damage = (int) preMitDamage,
             TrueStrike = this.TrueStrike,
             NegationPen = this.NegationPen,
             DamageBonus = this.DamageBonus,
+            LifeSteal = this.LifeSteal
         };
     }
 }

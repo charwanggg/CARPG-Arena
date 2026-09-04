@@ -7,39 +7,32 @@ using UnityEngine.VFX;
 public class UpwardSwingSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animationClip;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     public VisualEffect SlashVFX;
 
-    public string SkillName => "Upward Swing";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
         return new UpwardSwing(weapon, this);
     }
 
-    public class UpwardSwing : WeaponAction, SingleTarget
+    public class UpwardSwing : WeaponAction, SingleTarget, IDamaging
     {
         private UpwardSwingSkill skillObj;
 
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
+        public float Damage(int ind = 0) => ind == 0 ? 0.7f * Weapon.ATK : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
 
         private List<IActionBit> _bits;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Describe what the skill does.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {
@@ -59,7 +52,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 ActionUser = ActionUser,
-                Damage = 0.7f * Weapon.ATK,
+                Damage = Damage(),
                 Weapon = Weapon,
                 Range = TargetRange,
                 Target = this.Target,

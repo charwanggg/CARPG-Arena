@@ -23,7 +23,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         return new HeavyBallistics(Weapon, this);
     }
 
-    private class HeavyBallistics : WeaponAction, SingleTarget
+    private class HeavyBallistics : WeaponAction, SingleTarget, IDamaging
     {
         private HeavyBallisticsSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -32,7 +32,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => Weapon.AD * 1.5f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.5f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -71,7 +71,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target,
                 NegationPen = 0.5f

@@ -66,11 +66,16 @@ public class CameraWrapper : MonoBehaviour
             currentState = CameraState.Resolving;
             HandleCameraWork(r);
         };
-        DuelManager.Instance.OnTurnPrompted
+        DuelManager.Instance.OnTurnStarted
          += (c) =>
         {
             if (!this.gameObject.activeSelf) return;    
             active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(c.BoardPosition)));
+        };
+
+        DuelManager.Instance.OnTurnPrompted += (c) =>
+        {
+            currentState = CameraState.FreeControl;
         };
 
         DuelManager.Instance.OnSpecialCameraEvent += (sce) =>
@@ -165,8 +170,6 @@ public class CameraWrapper : MonoBehaviour
         zoomDist -= zoomAmount * scrollZoomSpeed * Time.deltaTime;
         zoomDist = Mathf.Clamp(zoomDist, minZoomDistance, maxZoomDistance);
     }
-
-    
 
     private void HandleSpecialCameraEvent(SpecialCameraEvent sce)
     {

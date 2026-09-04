@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animationClip: {fileID: 7400000, guid: 19f109b8c085ab1488eac379f613ea3e, type: 2}
   SlashVFX: {fileID: 2562986198822359155}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: d85c16da7e10a7046b93d2881c75ef24, type: 2}
 --- !u!1 &4552065925454708775
 GameObject:
   m_ObjectHideFlags: 0

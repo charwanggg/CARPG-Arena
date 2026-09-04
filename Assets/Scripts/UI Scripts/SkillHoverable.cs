@@ -1,54 +1,47 @@
-using System.Collections;
 using UnityEngine;
 
 public class SkillHoverable : Hoverable
 {
     public SkillButton skillCard;
+
     public override void ReadyHoverInfo()
     {
+        HoverInfoBox hoverInfoBox = skillCard.playerCanvas.HoverInfoBox;
+        hoverInfoBox.CancelPendingClose();
+
         if (skillCard.IsActionCard)
         {
             string name = skillCard.SkillAction.Name;
             string actionSTM = $"{skillCard.SkillAction.Cost.ActionCount}A {skillCard.SkillAction.Cost.Stamina} STM";
             string description = skillCard.SkillAction.Description;
-            skillCard.playerCanvas.HoverInfoBox.SetUpInfo(name, actionSTM, description);
-            skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(-1000, -1000));
-            skillCard.playerCanvas.HoverInfoBox.Open();
+            hoverInfoBox.SetUpInfo(name, actionSTM, description);
         }
-        
     }
+
     public override void ShowHoverInfo(Vector2 mousePosition)
     {
-        
+        if (!skillCard.IsActionCard) return;
+
+        HoverInfoBox hoverInfoBox = skillCard.playerCanvas.HoverInfoBox;
         RectTransform skillRect = skillCard.GetComponent<RectTransform>();
-        RectTransform canvasRect = skillCard.playerCanvas.GetComponent<RectTransform>();
-        RectTransform infoBoxRect = skillCard.playerCanvas.HoverInfoBox.GetComponent<RectTransform>();
+        RectTransform infoBoxRect = hoverInfoBox.GetComponent<RectTransform>();
+        RectTransform infoBoxParent = infoBoxRect.parent as RectTransform;
 
-        Vector2 relativePos = canvasRect.InverseTransformPoint(skillRect.position);
-        float diffX = skillRect.rect.width / 2f - infoBoxRect.rect.width /2f;
-        float diffY = skillRect.rect.height / 2f + infoBoxRect.rect.height /2f;
+        Vector3 skillWorldLeft = skillRect.TransformPoint(
+            new Vector2(skillRect.rect.xMin, skillRect.rect.center.y));
+        float skillLeftXInParent = infoBoxParent.InverseTransformPoint(skillWorldLeft).x;
+        float anchorXInParent = Mathf.Lerp(
+            infoBoxParent.rect.xMin,
+            infoBoxParent.rect.xMax,
+            infoBoxRect.anchorMin.x);
+        float alignedPivotX = skillLeftXInParent - infoBoxRect.rect.xMin;
 
-        skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2 (0, 50));
-        skillCard.playerCanvas.HoverInfoBox.Open();
-    }
-
-    private IEnumerator WaitForTextBoxToAdjust()
-    {
-        yield return null;
-        RectTransform skillRect = skillCard.GetComponent<RectTransform>();
-        RectTransform canvasRect = skillCard.playerCanvas.GetComponent<RectTransform>();
-        RectTransform infoBoxRect = skillCard.playerCanvas.HoverInfoBox.GetComponent<RectTransform>();
-
-        Vector2 relativePos = canvasRect.InverseTransformPoint(skillRect.position);
-        float diffX = skillRect.rect.width / 2f - infoBoxRect.rect.width /2f;
-        //float diffY = skillRect.rect.height / 2f + infoBoxRect.rect.height /2f;
-        Debug.Log("DIFFY" + skillRect.rect.height + " " + infoBoxRect.rect.height);
-        skillCard.playerCanvas.HoverInfoBox.GoToPosition(new Vector2(diffX + relativePos.x, infoBoxRect.rect.height /2f + 400f));
-        skillCard.playerCanvas.HoverInfoBox.Open();
+        hoverInfoBox.GoToPosition(new Vector2(alignedPivotX - anchorXInParent - 50, 0f));
+        hoverInfoBox.Open();
     }
 
     public override void HideHoverInfo()
     {
-        skillCard.playerCanvas.HoverInfoBox.Close();
+        skillCard.playerCanvas.HoverInfoBox.CloseAfterDelay();
     }
 }

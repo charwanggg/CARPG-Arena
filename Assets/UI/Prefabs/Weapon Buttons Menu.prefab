@@ -34,7 +34,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 670, y: 0}
-  m_SizeDelta: {x: 5230, y: 125}
+  m_SizeDelta: {x: 452.95, y: 125}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &7997125526410431716
 MonoBehaviour:

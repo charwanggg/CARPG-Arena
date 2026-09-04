@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class TokenManager : MonoBehaviour
 {
@@ -49,5 +50,12 @@ public class TokenManager : MonoBehaviour
     void Update()
     {
         
+    }
+
+    public GameObject MakeSkillToken(Sprite sprite)
+    {
+        GameObject token = Instantiate(skillToken, transform);
+        token.GetComponent<Token>().SetIcon(sprite);
+        return token;
     }
 }

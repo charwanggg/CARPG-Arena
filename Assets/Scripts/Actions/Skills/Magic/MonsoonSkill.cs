@@ -16,7 +16,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         return new Monsoon(weapon, this);
     }
 
-    private class Monsoon : WeaponAction, AxialAiming
+    private class Monsoon : WeaponAction, AxialAiming, IDamaging
     {
         private const int MonsoonActionCost = 4;
         private const int MonsoonStaminaCost = 20;
@@ -38,7 +38,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public override bool isInputComplete => targetDirection != Vector2Int.zero;
 
-        private float Damage => Weapon.ATK * AttackMultiplier;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * AttackMultiplier : 0f;
 
         public override string Description
         {
@@ -84,7 +84,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = Damage,
+                Damage = Damage(),
             };
             bits.Add(hit);
 
@@ -146,7 +146,6 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.5f);
 
                 AOEHit hit = (AOEHit)Bits[0];
-                ActionUser.HandleOnBeforeHit(hit);
 
                 foreach (List<Vector2Int> layer in hitLayers)
                 {

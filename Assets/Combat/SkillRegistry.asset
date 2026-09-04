@@ -32,6 +32,7 @@ MonoBehaviour:
   - {fileID: 3299708058111119624, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
   - {fileID: 8318385554344733044, guid: df7422b07d86cd040a8a95b8fedefa06, type: 3}
   - {fileID: 379942187308292020, guid: 611a57b5b614a7b4d8dc8e42d283b6d0, type: 3}
+  - {fileID: 4337094808119370789, guid: 1d8ca258bfd9dab47b9fc0a8b113ca34, type: 3}
   rangedSkills:
   - {fileID: 6921571376768323569, guid: 8e8df6df7d39cee4b88f497abdf47b2d, type: 3}
   - {fileID: 3846628281046129988, guid: f159099c6f055ac4cbedd1176b4bc69a, type: 3}
@@ -46,6 +47,8 @@ MonoBehaviour:
   - {fileID: 6881108931438318839, guid: 1da06ca15b3269a4d9a98905fa5d7a4d, type: 3}
   - {fileID: 1411726606923784233, guid: a3845c1f02e10e74b93db2bed507dbfe, type: 3}
   - {fileID: 57493112004761708, guid: 30d1516a4d9b4b74094917d886d5d118, type: 3}
+  - {fileID: 7186880705845181713, guid: d34738ffe57cf13469f4bf2de9a46b4e, type: 3}
+  - {fileID: 2420868534016356797, guid: a7f468497b5732b44b26fc3fce15e78b, type: 3}
   magicSkills:
   - {fileID: 8719745868657036537, guid: 950dcd34cd0ab0d4c96c60ff55399015, type: 3}
   - {fileID: 7961202071375252600, guid: d4479e7d1daa1bb44a962d070b024579, type: 3}

@@ -539,4 +539,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::LowSweepSkill
   animClip: {fileID: 7400000, guid: e9cf0d883d60e8b42aca3cfd48f96459, type: 2}
   SlashVFX: {fileID: 96818864269733449}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: d6960ad0c38014342a64a0e49fc167ed, type: 2}

@@ -10,34 +10,26 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper SlashVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Low Sweep";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new LowSweep(Weapon, SkillToken, this);
+        return new LowSweep(Weapon, this);
     }
 
-    private class LowSweep : WeaponAction, SingleTarget
+    private class LowSweep : WeaponAction, SingleTarget, IDamaging
     {
         private LowSweepSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float damage => Weapon.ATK * 1.3f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 1.3f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -56,13 +48,13 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };
             _bits.Add(hb);
         }
-        internal LowSweep(IWeapon wObj, GameObject t, LowSweepSkill skObj)
+        internal LowSweep(IWeapon wObj, LowSweepSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -113,7 +105,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            LowSweep ret = new LowSweep(Weapon, Token, skillObj);
+            LowSweep ret = new LowSweep(Weapon, skillObj);
             return ret;
         }
         public override bool isInputComplete => (Target != null);

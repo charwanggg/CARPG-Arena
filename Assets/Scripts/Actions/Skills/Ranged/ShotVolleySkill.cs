@@ -20,7 +20,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         return new ShotVolley(Weapon, this);
     }
 
-    private class ShotVolley : WeaponAction, SingleTarget
+    private class ShotVolley : WeaponAction, SingleTarget, IDamaging
     {
         private ShotVolleySkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -29,7 +29,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 3;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => Weapon.ATK * 0.3f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 0.3f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -38,7 +38,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(ActionUser.Name + " " + Name + " | " + Cost.ActionCount + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
+                desc.AppendLine(ActionUser.Name + " " + Name + " | " + Cost.ActionCount + "A | " + (Damage() * 100f).ToString("0") + "% ATK per hit");
                 desc.AppendLine("Hits: 2. Range: 3. If target is within Range 3/2/1 deal 1/2/3x damage.");
                 return desc.ToString();
             }
@@ -62,7 +62,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = 3,
                 Target = Target
             };
@@ -72,7 +72,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = 3,
                 Target = Target
             };

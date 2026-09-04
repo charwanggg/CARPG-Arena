@@ -13,36 +13,36 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip2;
     [SerializeField] public VisualEffect AntiHealSlash;
     [SerializeField] public VisualEffect MaxHPSlashVFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public AnimationCurve blendCurve;
-    public string SkillName => "Hydrabane";
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new Hydrabane(Weapon, this);
     }
 
-    private class Hydrabane : WeaponAction, SingleTarget
+    private class Hydrabane : WeaponAction, SingleTarget, IDamaging
     {
         private HydrabaneSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float damage => Weapon.ATK * 0.5f;
         private float bonusMaxHpPercent => 0.1f;
+        public float Damage(int ind = 0)
+        {
+            return ind switch
+            {
+                0 => Weapon.ATK * 0.5f,
+                1 => Weapon.ATK * 0.5f + GetBonusMaxHealthDamage(),
+                _ => 0f,
+            };
+        }
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -61,7 +61,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target,
             };
@@ -70,7 +70,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target,
             };
@@ -121,9 +121,8 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 skillObj.MaxHPSlashVFX.Play();
                 skillObj.MaxHPSlashVFX.transform.position = ActionUser.ObjectTransform.position + new Vector3(0, 1.4f, 0);
 
-                float secondHitDamage = damage + GetBonusMaxHealthDamage();
                 SingleTargetHit secondHit = (SingleTargetHit) Bits[1];
-                secondHit.Damage = secondHitDamage;
+                secondHit.Damage = Damage(1);
 
                 secondHit.Resolve(out info);
                 if (info == "hit")

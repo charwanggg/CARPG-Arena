@@ -17,7 +17,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         return new MassiveClonker(Weapon, SkillToken, this);
     }
 
-    private class MassiveClonker : WeaponAction, SingleTarget
+    private class MassiveClonker : WeaponAction, SingleTarget, IDamaging
     {
         private MassiveClonkerSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -25,7 +25,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 1;
-        private float damage => Weapon.ATK;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -56,7 +56,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };
@@ -82,7 +82,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
-                ((SingleTargetHit)bit).Damage = damage;
+                ((SingleTargetHit)bit).Damage = Damage();
                 bit.Resolve(out info);
 
                 if (info == "hit")

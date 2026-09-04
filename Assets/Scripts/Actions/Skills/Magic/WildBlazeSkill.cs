@@ -19,7 +19,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         return new WildBlaze(weapon, this);
     }
 
-    private class WildBlaze : WeaponAction, AxialAiming
+    private class WildBlaze : WeaponAction, AxialAiming, IDamaging
     {
         private const int BlazeActionCost = 3;
         private const int BlazeStaminaCost = 25;
@@ -48,6 +48,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: BlazeActionCost, stm: BlazeStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * AttackMultiplier : 0f;
         public override GameObject Token => skillObj.SkillToken;
         public override Actor ActionUser { get; }
         public override bool isInputComplete => hasTargetDirection;
@@ -137,7 +138,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = Weapon.ATK * AttackMultiplier,
+                Damage = Damage(),
             };
         }
 

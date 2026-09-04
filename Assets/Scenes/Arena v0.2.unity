@@ -167,7 +167,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: ca2565e5dc62c164d88bcec9930cec26, type: 2}
   SlashVFX: {fileID: 2036458002}
   HitVFX: {fileID: 1127805909}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 9ee9b45fefd0f0a4c80b0a1239f66451, type: 2}
 --- !u!1 &54246946
 GameObject:
   m_ObjectHideFlags: 0
@@ -708,7 +708,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: ca2565e5dc62c164d88bcec9930cec26, type: 2}
   SlashVFX: {fileID: 891645037}
   HitVFX: {fileID: 1127805909}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: b00c8e0bec2d60b4c9cff94ef8e91166, type: 2}
 --- !u!1 &372949205 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2b09800b6b847b24d9a25b4d2b22d3d3, type: 3}
@@ -3010,7 +3010,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: 788662e6b555a6543bc278bd5182dd6c, type: 2}
   SlashVFX: {fileID: 1722592043}
   HitVFX: {fileID: 1127805909}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 57910eae4706dd143b21a1886d97a9f5, type: 2}
   isUsedThisRound: 0
 --- !u!4 &1050914071
 Transform:
@@ -3256,7 +3256,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: ca2565e5dc62c164d88bcec9930cec26, type: 2}
   SlashVFX: {fileID: 449764644}
   HitVFX: {fileID: 1515580069}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 9ee9b45fefd0f0a4c80b0a1239f66451, type: 2}
 --- !u!4 &1149809298
 Transform:
   m_ObjectHideFlags: 0

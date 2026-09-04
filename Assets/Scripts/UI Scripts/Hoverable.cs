@@ -53,10 +53,7 @@ public abstract class Hoverable : MonoBehaviour, IPointerEnterHandler, IPointerE
     public void OnPointerExit(PointerEventData eventData)
     {
         entered = false;
-        if (opened)
-        {
-            HideHoverInfo();
-            opened = false;
-        }
+        HideHoverInfo();
+        opened = false;
     }
 }

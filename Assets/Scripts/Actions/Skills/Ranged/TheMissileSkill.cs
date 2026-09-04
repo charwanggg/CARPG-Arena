@@ -24,7 +24,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         return new TheMissileAction(Weapon, this);
     }
 
-    private class TheMissileAction : WeaponAction, SpaceTarget, RectangleAOE
+    private class TheMissileAction : WeaponAction, SpaceTarget, RectangleAOE, IDamaging
     {
         private TheMissileSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -32,7 +32,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-         private float damage => Weapon.ATK * 0.9f;
+         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 0.9f : 0f;
         public Vector2Int Size => new Vector2Int(3, 3);
         public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
@@ -64,7 +64,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
             };
             centerHit.AddSpace(TargetedSpace); // Center 1x1 area
             _bits.Add(centerHit);
@@ -74,7 +74,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
             };
             _bits.Add(surroundingHit);
 
@@ -92,7 +92,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
             };
             _bits.Add(surroundingHit2);
 

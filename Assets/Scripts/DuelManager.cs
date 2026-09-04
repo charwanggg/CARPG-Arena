@@ -1153,6 +1153,10 @@ public class DuelManager : MonoBehaviour
     IEnumerator ResolveQueue(List<IResolvable> r)
     {
         resolveQueue = r;
+        if (resolveQueue.Count == 0)
+        {
+            yield return new WaitForSeconds(0.75f);
+        }
         for (int i = 0; i < resolveQueue.Count; i++)
         {
             currIndex = i;

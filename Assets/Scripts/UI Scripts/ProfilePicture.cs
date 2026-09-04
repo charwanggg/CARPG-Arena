@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +11,7 @@ public class ProfilePicture : MonoBehaviour
     [SerializeField] private Transform container;
     [SerializeField] private float radius;
     [SerializeField] private GameObject ImagePrefab;
+    [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField, Min(0.01f)] private float toggleDuration = 0.25f;
 
     private Hero currentHero;
@@ -81,6 +83,8 @@ public class ProfilePicture : MonoBehaviour
         transitioningIn = nextImage;
         transitioningToHero = h;
         toggleRoutine = StartCoroutine(ToggleRoutine(h));
+
+        nameText.text = h.Name;
     }
 
     private IEnumerator ToggleRoutine(Hero toggledTo)

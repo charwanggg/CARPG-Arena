@@ -19,7 +19,7 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
         return new SlimeSlam(weapon, this);
     }
 
-    private class SlimeSlam : WeaponAction, SingleTarget
+    private class SlimeSlam : WeaponAction, SingleTarget, IDamaging
     {
         private SlimeSlamSkill skillObj;
 
@@ -27,7 +27,7 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
-        private float damage => 1.2f * Weapon.ATK;
+        public float Damage(int ind = 0) => ind == 0 ? 1.2f * Weapon.ATK : 0f;
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
@@ -62,7 +62,7 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
             AOEHit hb = new AOEHit()
             {
                 ActionUser = ActionUser,
-                Damage = damage,
+                Damage = Damage(),
                 Weapon = Weapon,
             };
 

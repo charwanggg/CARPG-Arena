@@ -11,8 +11,8 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect BeamVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Blade Beam";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
 
@@ -22,27 +22,19 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         return new BladeBeam(Weapon, this);
     }
 
-    private class BladeBeam : WeaponAction, SingleTarget
+    private class BladeBeam : WeaponAction, SingleTarget, IDamaging
     {
         private BladeBeamSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 9;
-        private float damagePerHit => Weapon.ATK * 0.7f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 0.7f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("You fire a beam at a target in Range 9 dealing multiple instances of damage.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -62,7 +54,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
                 {
                     ActionUser = ActionUser,
                     Weapon = Weapon,
-                    Damage = damagePerHit,
+                    Damage = Damage(),
                     Range = TargetRange,
                     Target = Target
                 };

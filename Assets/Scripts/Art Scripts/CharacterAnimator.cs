@@ -216,20 +216,26 @@ public class MiniAnimator : MonoBehaviour
         {
             isProducingAfterImages = false;
             StopCoroutine(_dodgeRoutine);
+            ResetShifterPosition();
         }
 
         dodgeParent = AssignedCharacter.ObjectTransform;
+        CacheShifterRestPosition();
         Vector3[] dodgePositions =
             BattleField.Instance.GetDodgePositions(AssignedCharacter.BoardPosition, attacker.BoardPosition);
         int positionIndex = Random.Range(0, dodgePositions.Length);
         float proximity = Mathf.Max(0.01f, BattleField.Instance.meter * 0.05f);
-        
-        Vector3 newPosition = dodgePositions[positionIndex];
+
+        // Battlefield positions describe the actor root. Preserve the visual
+        // hierarchy's authored offset so the model does not drop to root level.
+        Vector3 visualOffset = shifter.position - dodgeParent.position;
+        Vector3 newPosition = dodgePositions[positionIndex] + visualOffset;
         while ((shifter.position - newPosition).sqrMagnitude
             <= proximity * proximity
             )
         {
-            newPosition = dodgePositions[Random.Range(0, dodgePositions.Length)];
+            newPosition =
+                dodgePositions[Random.Range(0, dodgePositions.Length)] + visualOffset;
         }
 
         _dodgeRoutine =
@@ -273,12 +279,12 @@ public class MiniAnimator : MonoBehaviour
             float curvedT = returnCurve.Evaluate(t);
             shifter.position = Vector3.LerpUnclamped(
                 returnStart,
-                dodgeParent.position,
+                GetShifterRestWorldPosition(),
                 curvedT);
             yield return null;
         }
 
-        shifter.position = dodgeParent.position;
+        ResetShifterPosition();
         _dodgeRoutine = null;
 
         
@@ -468,6 +474,16 @@ public class MiniAnimator : MonoBehaviour
     {
         if (shifter && _hasShifterRestLocalPosition)
             shifter.localPosition = _shifterRestLocalPosition;
+    }
+
+    private Vector3 GetShifterRestWorldPosition()
+    {
+        if (!shifter || !_hasShifterRestLocalPosition)
+            return shifter ? shifter.position : Vector3.zero;
+
+        return shifter.parent
+            ? shifter.parent.TransformPoint(_shifterRestLocalPosition)
+            : _shifterRestLocalPosition;
     }
 
     public void PlayAnimByName(string name, bool isLeft = false)

@@ -10,16 +10,10 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip empoweredClip;
     [SerializeField] public GameObject defaultWave;
     [SerializeField] public GameObject empoweredWave;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Katana Wave";
-    private bool subscribed;
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public int Stacks => stacks;
     private int stacks;
-    public void Awake()
-    {
-        subscribed = false;
-    }
-
     public void AddStack()
     {
         stacks++;
@@ -34,7 +28,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
         return new KatanaWave(weapon, this);
     }
 
-    private class KatanaWave : WeaponAction, SingleTarget
+    private class KatanaWave : WeaponAction, SingleTarget, IDamaging
     {
         private KatanaWaveSkill skillObj;
         public bool IsFromSkill(KatanaWaveSkill sk)
@@ -42,27 +36,26 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
             return ReferenceEquals(skillObj, sk);
         }
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => 3;
-        private float damage => Weapon.ATK * 0.5f;
-        private float enhancedDamage => Weapon.ATK * 0.8f;
+        public float Damage(int ind = 0)
+        {
+            return ind switch
+            {
+                0 => Weapon.ATK * 0.5f,
+                1 => Weapon.ATK * 0.8f,
+                _ => 0f,
+            };
+        }
         public bool isEmpowered;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
 
         private List<IActionBit> _bits;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Describe what the skill does.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {
@@ -83,7 +76,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 ActionUser = ActionUser,
-                Damage = damage,
+                Damage = Damage(),
                 Weapon = Weapon,
                 Range = TargetRange,
                 Target = this.Target,
@@ -108,7 +101,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
                 {
                     isEmpowered = true;
                     skillObj.ClearStacks();
-                    ((IHitBit) Bits[0]).Damage = 0.8f * Weapon.ATK;
+                    ((IHitBit) Bits[0]).Damage = Damage(1);
                 } 
                 else
                 {

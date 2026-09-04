@@ -5,7 +5,7 @@ using UnityEngine;
 public class Beartrap : Summon
 {
 
-    private int damage;
+    private float damage;
     public override bool IsObstacleTo(IBoardEntity entity)
     {
         if (entity is Actor c)
@@ -19,7 +19,7 @@ public class Beartrap : Summon
         }
         return true;
     }
-    public void InitializeBeartrap(Actor o, int health, int dmg)
+    public void InitializeBeartrap(Actor o, int health, float dmg)
     {
         base.Initialize(o, health);
         damage = dmg;

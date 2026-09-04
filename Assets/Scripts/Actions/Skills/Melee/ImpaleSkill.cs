@@ -8,38 +8,37 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject impaleVFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Impale";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
         return new Impale(weapon, this);
     }
 
-    private class Impale : WeaponAction, SingleTarget, EndsTurn
+    private class Impale : WeaponAction, SingleTarget, EndsTurn, IDamaging
     {
         private ImpaleSkill skillObj;
 
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 1;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        public float Damage(int ind = 0)
+        {
+            if (ind != 0) return 0f;
+            return Target is Actor actor && actor.IsStanceBroken
+                ? Target.MaxHP * 0.3f
+                : 1f;
+        }
 
         private List<IActionBit> _bits;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Describe what the skill does.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {
@@ -83,7 +82,7 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
                 IHitBit hb = new SingleTargetHit()
                 {
                     ActionUser = ActionUser,
-                    Damage = 1,
+                    Damage = Damage(),
                     Weapon = Weapon,
                     Range = TargetRange,
                     Target = this.Target,
@@ -94,7 +93,7 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
                     DuelManager.Instance.TimePulse(0.4f, 0.6f, 0.1f);
                     Instantiate(skillObj.impaleVFX, Target.GetModelCenter(), 
                         Quaternion.LookRotation(Target.ObjectTransform.position - ActionUser.ObjectTransform.position));
-                    hb.Damage = Target.MaxHP * 0.3f;
+                    hb.Damage = Damage();
                 }                
                 
                 hb.Resolve(out _);

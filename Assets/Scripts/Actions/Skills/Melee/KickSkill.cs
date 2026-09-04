@@ -12,35 +12,27 @@ public class KickSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject kickVFX;
 
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Kick";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new Kick(Weapon, this);
     }
 
-    private class Kick : WeaponAction, SingleTarget
+    private class Kick : WeaponAction, SingleTarget, IDamaging
     {
         private KickSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
         public override bool IsAttack => true;
         public override int TargetRange => WeaponData.Range;
-        private float damage => Owner.STR;
+        public float Damage(int ind = 0) => ind == 0 ? Owner.STR : 0f;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -59,7 +51,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };

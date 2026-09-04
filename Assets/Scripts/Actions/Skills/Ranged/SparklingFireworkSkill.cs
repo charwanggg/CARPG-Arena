@@ -23,7 +23,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         return new SparklingFirework(Weapon, SkillToken, this);
     }
 
-    private class SparklingFirework : WeaponAction, SingleTarget
+    private class SparklingFirework : WeaponAction, SingleTarget, IDamaging
     {
         private SparklingFireworkSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -32,7 +32,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => Weapon.ATK;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         public override string Description
@@ -63,7 +63,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };

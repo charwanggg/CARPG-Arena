@@ -22,7 +22,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         return new BeartrapAction(Weapon, SkillToken, this);
     }
 
-    private class BeartrapAction : WeaponAction, SpaceTarget
+    private class BeartrapAction : WeaponAction, SpaceTarget, IDamaging
     {
         private BeartrapSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -50,7 +50,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-        private int damage => Weapon.ATK; 
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK : 0f;
         internal BeartrapAction(IWeapon wObj, GameObject t, BeartrapSkill skObj)
         {
             ActionUser = wObj.Owner;
@@ -80,7 +80,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
             {
                 GameObject g = SpawnManager.Instance.InstantiatePrefab(skillObj.BeartrapPrefab);
                 Beartrap b = g.GetComponent<Beartrap>();
-                b.InitializeBeartrap(ActionUser, health, damage);
+                b.InitializeBeartrap(ActionUser, health, Damage());
                 b.Spawn(location);
             } 
         }

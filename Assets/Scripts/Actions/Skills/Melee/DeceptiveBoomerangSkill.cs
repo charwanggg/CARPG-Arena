@@ -11,8 +11,8 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Deceptive Boomerang";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
     }
@@ -21,32 +21,29 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         return new DeceptiveBoomerang(Weapon, this);
     }
     
-    private class DeceptiveBoomerang : WeaponAction, SingleTarget
+    private class DeceptiveBoomerang : WeaponAction, SingleTarget, IDamaging
     {
         private DeceptiveBoomerangSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 5;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float highDamage => Weapon.AD * 1.25f;
-        private float trueDamage => Weapon.AD * 0.5f;
+        public float Damage(int ind = 0)
+        {
+            return ind switch
+            {
+                0 => Weapon.AD * 1.25f,
+                1 => Weapon.AD * 0.5f,
+                _ => 0f,
+            };
+        }
         public int Mode;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("You throw your weapon like a Boomerang in Range 5. There are 2 hits to this attack. A Strong Hit that refunds 1 Focus to the target if Blocked or Parry. A Precise Hit with 100% True Strike. You may choose:");
-                desc.AppendLine("- Forward: Perform the Strong Hit then the Precise Hit");
-                desc.AppendLine("- Reverse: Perform the Precise Hit then the Strong Hit");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -65,7 +62,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = trueDamage,
+                Damage = Damage(1),
                 TrueStrike = 1f,
                 Range = TargetRange,
                 Target = Target
@@ -75,7 +72,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = highDamage,
+                Damage = Damage(0),
                 Range = TargetRange,
                 Target = Target
             };

@@ -17,7 +17,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         return new Headbutt(Weapon, this);
     }
 
-    private class Headbutt : WeaponAction, SingleTarget
+    private class Headbutt : WeaponAction, SingleTarget, IDamaging
     {
         private HeadbuttSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -25,7 +25,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => 1;
-        private float damage => Target != null ? Target.MaxHP * 0.1f : 0f;
+        public float Damage(int ind = 0) => ind == 0 && Target != null ? Target.MaxHP * 0.1f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -56,7 +56,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };
@@ -79,7 +79,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
 
                 string info = "";
                 IActionBit bit = Bits.ElementAt(0);
-                ((SingleTargetHit)bit).Damage = damage;
+                ((SingleTargetHit)bit).Damage = Damage();
                 bit.Resolve(out info);
 
                 if (info == "hit")

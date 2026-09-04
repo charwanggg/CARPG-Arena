@@ -267,5 +267,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::UpwardSwingSkill
   animationClip: {fileID: 7400000, guid: bfd460b802d172a49a1d73ac9b78d52e, type: 2}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 8eb281f50bdf9f343bf3bd6ce9b0cf35, type: 2}
   SlashVFX: {fileID: 6282238477658550052}

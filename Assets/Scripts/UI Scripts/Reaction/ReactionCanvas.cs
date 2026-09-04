@@ -63,6 +63,7 @@ public class ReactionCanvas : MonoBehaviour
         this.gameObject.SetActive(true);
         opened = true;
         AddHero(h);
+        StartCoroutine(SelectInitialReactionHero());
 
         ClearChildren();
 
@@ -71,6 +72,27 @@ public class ReactionCanvas : MonoBehaviour
         ReactorHalf.gameObject.SetActive(true);
         AttackerHalf.gameObject.SetActive(true);
         StartCoroutine(ReactionIntializationCoroutine(turn));
+    }
+
+    private IEnumerator SelectInitialReactionHero()
+    {
+        // All heroes threatened by the same action are prompted in one frame.
+        // Wait until they have been added before deciding whether to switch.
+        yield return null;
+
+        if (!opened || HeroToReactionPfp.Count == 0)
+        {
+            yield break;
+        }
+
+        bool assignedHeroIsReacting =
+            pc.AssignedCharacter != null
+            && HeroToReactionPfp.ContainsKey(pc.AssignedCharacter);
+
+        if (HeroToReactionPfp.Count == 1 || !assignedHeroIsReacting)
+        {
+            pc.ToggleToHero(HeroToReactionPfp.Keys.First());
+        }
     }
 
     public void HandleHeroCommitsReaction(Hero h)
@@ -120,7 +142,7 @@ public class ReactionCanvas : MonoBehaviour
         HeroToReactionPfp.Add(h, profilePic);
         profileLayout.Add(profileObject);
 
-        profilePic.SetOpaque(ReferenceEquals(h, pc.AssignedCharacter));
+        RefreshProfileOpacity();
 
         bool canSwitchHeroes = HeroToReactionPfp.Count > 1;
         leftButton.SetActive(canSwitchHeroes);
@@ -139,6 +161,14 @@ public class ReactionCanvas : MonoBehaviour
         foreach (KeyValuePair<Hero, ReactionProfilePic> pair in HeroToReactionPfp)
         {
             pair.Value.SetOpaque(ReferenceEquals(pair.Key, h));
+        }
+    }
+
+    private void RefreshProfileOpacity()
+    {
+        foreach (KeyValuePair<Hero, ReactionProfilePic> pair in HeroToReactionPfp)
+        {
+            pair.Value.SetOpaque(ReferenceEquals(pair.Key, pc.AssignedCharacter));
         }
     }
 

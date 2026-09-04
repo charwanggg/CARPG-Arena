@@ -21,7 +21,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         return new Jacks(Weapon, this);
     }
 
-    private class Jacks : WeaponAction, Movement, MovementAim
+    private class Jacks : WeaponAction, Movement, MovementAim, IDamaging
     {
         private JacksSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -54,7 +54,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                 return ret;
             }
         }
-        private float damage => 5; 
+        public float Damage(int ind = 0) => ind == 0 ? 5f : 0f;
         public int spacesLeft => mhelper.SpacesLeft;
         public List<Vector2Int> path
         {
@@ -127,7 +127,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
                     ActionUser.ObjectTransform.position = end;
 
                     BattleField.Instance.SpaceAt(putJacksHere).ApplyFieldCondition(
-                        new JacksField(skillObj, 5, 2)
+                        new JacksField(skillObj, Damage(), 2)
                     );
                 }
                 ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
@@ -151,13 +151,13 @@ public class JacksSkill : MonoBehaviour, ISkillObj
 
     internal class JacksField : IFieldCondition
     {
-        private int damage;
+        private float damage;
         private GameObject _fieldConditionObject;
         public GameObject FieldConditionObject => _fieldConditionObject;
         private JacksSkill skillObj;
         private Space space;
         private int roundsRemaining;
-        internal JacksField (JacksSkill js, int dmg, int dur)
+        internal JacksField (JacksSkill js, float dmg, int dur)
         {
             damage = dmg;
             skillObj = js;

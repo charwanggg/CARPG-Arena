@@ -12,25 +12,20 @@ public class ReactionProfilePic : MonoBehaviour
     }
 
     Coroutine FadeDarkCo;
-    public void SetOpaque(bool b)
+    public void SetOpaque(bool opaque)
     {
-        if (b)
+        if (FadeDarkCo != null)
         {
-            if (FadeDarkCo != null)
-            {
-                StopCoroutine(FadeDarkCo);
-                FadeDarkCo = null;
-            }
-            Debug.Log("We are brightened");
+            StopCoroutine(FadeDarkCo);
+            FadeDarkCo = null;
+        }
+
+        if (opaque)
+        {
             cg.alpha = 1f;
         }
         else
         {
-            if (FadeDarkCo != null)
-            {
-                return;
-            }
-
             // Coroutines cannot start while this component is inactive. Apply the
             // final state immediately when setup happens before activation.
             if (!isActiveAndEnabled)
@@ -52,21 +47,20 @@ public class ReactionProfilePic : MonoBehaviour
 
     private IEnumerator FadeDark()
     {
-        Debug.Log("WE ARE DARKENED");
         float elapsed = 0f;
         float duration = 0.25f;
+        float startAlpha = cg.alpha;
 
         while (elapsed < duration)
         {
             float t = elapsed / duration;
-            float alpha = Mathf.Lerp(1f, 0.25f, t);
+            float alpha = Mathf.Lerp(startAlpha, 0.25f, t);
             cg.alpha = alpha;
 
             elapsed += Time.deltaTime;
             yield return null;
         }
         cg.alpha = 0.25f;
-        Debug.Log("FADED DARK");
         FadeDarkCo = null;
     }
 }

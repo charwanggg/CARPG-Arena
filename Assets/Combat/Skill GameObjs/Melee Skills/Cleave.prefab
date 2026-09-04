@@ -265,4 +265,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: e7983a2cc3e6a934bb6dc28637dc326f, type: 2}
   SlashVFX: {fileID: 757575415073585559}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: b00c8e0bec2d60b4c9cff94ef8e91166, type: 2}

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b497ff5ff2cb2844864089fdc021fd0, type: 3}
+  m_Name: Deceptive Boomerang
+  m_EditorClassIdentifier: CARPG.Runtime::SkillData
+  skillID: 7
+  weaponType: 0
+  displayName: Deceptive Boomerang
+  description: 'Throw your weapon like a Boomerang in {Range}. There are 2 hits to
+    this attack. A Strong Hit that refunds 1 Focus to the target if Blocked or Parry.
+    A Precise Hit with 100% True Strike. You may choose:
+
+    - Forward: Perform
+    the Strong Hit then the Precise Hit
+
+    - Reverse: Perform the Precise Hit then
+    the Strong Hit'
+  icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
+  actionCost: 2
+  stmCost: 25
+  hitCount: 2
+  importantNumbers:
+  - 1.25
+  - 0.5

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b497ff5ff2cb2844864089fdc021fd0, type: 3}
+  m_Name: Low Sweep
+  m_EditorClassIdentifier: CARPG.Runtime::SkillData
+  skillID: 6
+  weaponType: 0
+  displayName: Low Sweep
+  description: Sweep for the target's legs. On-hit, they are Delayed 1 and slowed
+    by 50% for 1 round.
+  icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
+  actionCost: 2
+  stmCost: 20
+  hitCount: 1
+  importantNumbers:
+  - 1.3

@@ -17,7 +17,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         return new Ignition(weapon, this);
     }
 
-    private class Ignition : WeaponAction, SingleTarget
+    private class Ignition : WeaponAction, SingleTarget, IDamaging
     {
         private const int IgnitionActionCost = 4;
         private const int IgnitionStaminaCost = 25;
@@ -34,6 +34,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: IgnitionActionCost, stm: IgnitionStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * AttackMultiplierPerHit : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         public override bool isInputComplete => Target != null;
@@ -78,7 +79,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
                 {
                     ActionUser = ActionUser,
                     Weapon = Weapon,
-                    Damage = Weapon.ATK * AttackMultiplierPerHit,
+                    Damage = Damage(),
                     Range = TargetRange,
                     Target = Target,
                 });

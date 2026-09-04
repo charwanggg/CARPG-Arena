@@ -15,7 +15,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         return new ObsidianRain(weapon, this);
     }
 
-    private class ObsidianRain : WeaponAction, SpaceTarget, SpecialCameraRule, EndsTurn
+    private class ObsidianRain : WeaponAction, SpaceTarget, SpecialCameraRule, EndsTurn, IDamaging
     {
         private const int RainRadius = 1;
         private const int RainDuration = 3;
@@ -44,7 +44,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public override List<IActionBit> Bits => bits;
         public override bool isInputComplete => hasTarget;
-        private float damage => Weapon.ATK * 0.8f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 0.8f : 0f;
 
         public override string Description
         {
@@ -91,7 +91,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
 
                 active.Initialize(
                     ActionUser,
-                    damage,
+                    Damage(),
                     targetedSpace,
                     RainRadius,
                     RainDuration

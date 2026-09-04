@@ -11,40 +11,29 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Cleave";
-    void Awake()
-    {
-    }
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new Cleave(Weapon, this);
     }
-    private class Cleave : WeaponAction, AxialAiming, RectangleAOE
+    private class Cleave : WeaponAction, AxialAiming, RectangleAOE, IDamaging
     {
         public override ResourceCost BaseCost => new ResourceCost(
             ac: Weapon.xA,
             stm: 20);
         private CleaveSkill skillObj;
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);
-        private float damage => Weapon.AD * 1.15f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.15f : 0f;
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("You cleave and hit all enemies in your Attack Range in front of you.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -64,7 +53,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
             };
             _bits.Add(cleaveHit);
 

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class WeaponButtonsMenu : MonoBehaviour
@@ -73,7 +74,21 @@ public class WeaponButtonsMenu : MonoBehaviour
     {
         if (initialized && gameObject.activeSelf)
         {
-            actionsButtonGroup.Select(0);
+            StartCoroutine(WaitBeforeSelectingFirstButton(0.1f));
         }
+    }
+
+    void OnDisable()
+    {
+        if (initialized)
+        {
+            actionsButtonGroup.Select(null);
+        }
+    }
+
+    public IEnumerator WaitBeforeSelectingFirstButton(float waitTime)
+    {
+        yield return new WaitForSeconds(waitTime);
+        actionsButtonGroup.Select(0);
     }
 }

@@ -25,7 +25,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         return new GrandArc(Weapon, this);
     }
 
-    private class GrandArc : WeaponAction, SingleTarget, EndsTurn
+    private class GrandArc : WeaponAction, SingleTarget, EndsTurn, IDamaging
     {
         private GrandArcSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -34,7 +34,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => Weapon.AD * 1.25f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.25f : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -64,7 +64,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
                 Range = TargetRange,
                 Target = Target
             };       

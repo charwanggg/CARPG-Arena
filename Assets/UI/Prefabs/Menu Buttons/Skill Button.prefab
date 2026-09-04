@@ -92,6 +92,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8150831935119694766, guid: aa7400ac4c9e9e64dac798ead8a3ab3b, type: 3}
+      propertyPath: m_fontSize
+      value: 17.8
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 735655002278370039, guid: aa7400ac4c9e9e64dac798ead8a3ab3b, type: 3}
     m_RemovedGameObjects: []
@@ -171,6 +175,7 @@ MonoBehaviour:
   outlineAnimationSpeed: 12
   defaultColor: {r: 1, g: 1, b: 1, a: 1}
   clickedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   colorAnimationSpeed: 12
 --- !u!114 &2997437541462673513
 MonoBehaviour:
@@ -184,7 +189,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0c4b7e34c3b97a4eb18824bff7ad0d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::SkillHoverable
-  hoverRequiredDuration: 0.25
+  hoverRequiredDuration: 0.05
   skillCard: {fileID: 6377745595067963234}
 --- !u!114 &4903191573952696288 stripped
 MonoBehaviour:

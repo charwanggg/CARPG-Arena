@@ -48,4 +48,4 @@ MonoBehaviour:
   empoweredClip: {fileID: 7400000, guid: c892641333d517340829b0acffdcb276, type: 2}
   defaultWave: {fileID: 6163724974112047345, guid: e4bfa800d3eea104bab0c2c4cbda2b4b, type: 3}
   empoweredWave: {fileID: 1224782647477693539, guid: 1b060aca425c97c4f9d72a1f0e89869c, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: f931510236c730744bf8f7456ba060cb, type: 2}

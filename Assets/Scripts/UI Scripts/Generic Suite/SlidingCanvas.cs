@@ -15,8 +15,8 @@ public class SlidingCanvas : BasicCanvas
     private bool isOpen;
     private RectTransform rect;
     private float t = 1;
-    private Vector3 closeScaleV; 
-    private float lastOpenTime;
+    private Vector3 openScaleV;
+    private Vector3 closeScaleV;
     private bool initialized;
     public event System.Action OnOpen; 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -36,6 +36,7 @@ public class SlidingCanvas : BasicCanvas
         cg = GetComponent<CanvasGroup>();
 
         openPosition = rect.anchoredPosition;
+        openScaleV = rect.localScale;
         isOpen = true;
 
         closePosition = openPosition + closeDeltaPos;
@@ -61,20 +62,32 @@ public class SlidingCanvas : BasicCanvas
     {
         int dir = isOpen ? 1 : -1;
 
-        t += dir * Time.deltaTime / animDuration;
-        t = Mathf.Clamp(t, 0, 1);
-        float actualT = animCurve.Evaluate(t);
-
-        rect.anchoredPosition = Vector2.Lerp(closePosition, openPosition, actualT);
-        rect.localScale = Vector3.Lerp(closeScaleV, rect.localScale, actualT);
-        cg.alpha = actualT;
-
-        // Disable only AFTER fully closed
-        if (!isOpen && t < 0.00001 && Time.time > lastOpenTime + 1f)
+        if (animDuration <= 0f)
         {
-            rect.anchoredPosition = closePosition; // snap cleanly
+            t = isOpen ? 1f : 0f;
+        }
+        else
+        {
+            t += dir * Time.deltaTime / animDuration;
+        }
+        t = Mathf.Clamp(t, 0, 1);
+        ApplyVisualState();
+
+        if (!isOpen && t <= 0f)
+        {
             gameObject.SetActive(false);
         }
+    }
+
+    private void ApplyVisualState()
+    {
+        float actualT = animCurve != null && animCurve.length > 0
+            ? animCurve.Evaluate(t)
+            : t;
+
+        rect.anchoredPosition = Vector2.LerpUnclamped(closePosition, openPosition, actualT);
+        rect.localScale = Vector3.LerpUnclamped(closeScaleV, openScaleV, actualT);
+        cg.alpha = Mathf.Clamp01(actualT);
     }
 
     public override void Open()
@@ -89,7 +102,6 @@ public class SlidingCanvas : BasicCanvas
     public override void Close()
     {
         EnsureInitialized();
-        lastOpenTime = Time.time;
         cg.blocksRaycasts = false;
         isOpen = false;
     }

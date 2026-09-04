@@ -19,7 +19,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         return new RiposteReaction(weaponObj.Owner, weaponObj, this);
     }
 
-    private class RiposteReaction : Reaction
+    private class RiposteReaction : Reaction, IDamaging
     {
         private IWeapon weapon;
         private RiposteSkill skillObj;
@@ -42,6 +42,11 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
             BonusNegation = 1f;
             ReactionType = FocusType.Block;
         }
+
+        public float Damage(int ind = 0)
+        {
+            return ind == 0 ? absorbedDamage * 0.5f + weapon.ATK * 0.5f : 0f;
+        }
         
         
         public override List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
@@ -57,7 +62,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
                 Reactor.PlayAnimationTrigger("Parry");
                 ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
 
-                DuelManager.Instance.InsertActionFront(new RiposteResolvable(Reactor, attacker, weapon, skillObj, absorbedDamage * 0.5f));
+                DuelManager.Instance.InsertActionFront(new RiposteResolvable(Reactor, attacker, weapon, skillObj, Damage()));
                 yield return null;
             }
         }
@@ -69,15 +74,15 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
         private readonly Actor enemyTarget;
         private readonly IWeapon weapon;
         private readonly RiposteSkill skillObj;
-        private readonly float counterDamage;
+        private readonly float damage;
 
-        public RiposteResolvable(Actor actor, Actor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float counterDamage)
+        public RiposteResolvable(Actor actor, Actor enemyTarget, IWeapon weapon, RiposteSkill skillObj, float damage)
         {
             this.actor = actor;
             this.enemyTarget = enemyTarget;
             this.weapon = weapon;
             this.skillObj = skillObj;
-            this.counterDamage = counterDamage;
+            this.damage = damage;
         }
 
         public IEnumerator ResolveCoroutine
@@ -92,7 +97,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
                 {
                     ActionUser = actor,
                     Target = enemyTarget,
-                    Damage = counterDamage + weapon.ATK * 0.5f,
+                    Damage = damage,
                     Range = weapon.Range
                 };
 

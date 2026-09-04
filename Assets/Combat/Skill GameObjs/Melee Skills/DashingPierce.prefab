@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: b5b639f2773373949960f9457ad31e68, type: 2}
   dashParticles: {fileID: 2312640606468150118}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: dd00d77e4a1d3e64ba3d0e48501f0a40, type: 2}
 --- !u!1001 &8477424369312472539
 PrefabInstance:
   m_ObjectHideFlags: 0

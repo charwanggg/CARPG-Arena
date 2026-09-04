@@ -19,7 +19,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         return new AlmightyShove(Weapon, this);
     }
 
-    public class AlmightyShove : WeaponAction, SingleTarget
+    public class AlmightyShove : WeaponAction, SingleTarget, IDamaging
     {
         private AlmightyShoveSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -28,7 +28,15 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => false;
         public override int TargetRange => 1;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => 10;
+        public float Damage(int ind = 0)
+        {
+            return ind switch
+            {
+                0 => 10f + (Target != null ? 0.06f * Target.MaxHP : 0f),
+                1 => Target != null ? 0.04f * Target.MaxHP : 0f,
+                _ => 0f,
+            };
+        }
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private Vector2Int targetStarting;
@@ -94,7 +102,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
                     if (Target is Actor targetChar)
                     {
-                        targetChar.TakeDamageMitigated(damage + 0.06f * targetChar.MaxHP);
+                        targetChar.TakeDamageMitigated(Damage());
                     }
                 
 
@@ -126,7 +134,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
                                 ) {
                                     if (Target is Actor a)
                                     {
-                                        a.TakeDamageMitigated(0.04f * a.MaxHP);
+                                        a.TakeDamageMitigated(Damage(1));
                                     }
                 
                                 }

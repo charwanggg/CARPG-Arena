@@ -21,7 +21,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     {
         return new BulletLance(Weapon, SkillToken, this);
     }
-    private class BulletLance : WeaponAction, AxialAiming, Originate
+    private class BulletLance : WeaponAction, AxialAiming, Originate, IDamaging
     {
         private BulletLanceSkill skillObj;
         public override string Name => skillObj.SkillName;
@@ -30,7 +30,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public override bool IsAttack => true;
         public override int TargetRange => 20;
         public WeaponData WeaponData => Weapon.WeaponInfo;
-        private float damage => Weapon.AD * 1.2f;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.2f : 0f;
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
@@ -63,7 +63,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = this.ActionUser,
                 Weapon = Weapon,
-                Damage = damage,
+                Damage = Damage(),
             };
             _bits.Add(aoeHit);
             if (targetDirection == Vector2Int.zero) return;

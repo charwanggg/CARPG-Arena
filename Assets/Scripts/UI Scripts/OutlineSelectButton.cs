@@ -147,6 +147,7 @@ public class OutlineSelectButton : SelectableButton,
     {
         hovered = false;
         pressed = false;
+        outline.fillAmount = 0f;
     }
 
     private void OnDestroy()

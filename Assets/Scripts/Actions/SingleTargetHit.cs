@@ -13,6 +13,7 @@ public class SingleTargetHit : IHitBit
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
     public float DamageBonus {get; set; } = 0f;
+    public float LifeSteal {get; set; } = 0f;
     public IWeapon Weapon {get; set; }
     public int Range { get; set; }
     public Reaction Reaction { get; private set; }
@@ -62,10 +63,12 @@ public class SingleTargetHit : IHitBit
                 Target,
                 "Miss!",
                 DamageFeedbackType.Miss);
+            ActionUser.HandleOnHitFailed(this);
             return;
         }
 
         Target.HandleGetsHit(MakeHitInfo());
+
         if (TrueStrike > 0f)
         {
             info = "hit"; 
@@ -81,6 +84,7 @@ public class SingleTargetHit : IHitBit
             {
                 info = Reaction.ResolutionInfo;
                 DuelManager.Instance.DispatchCoroutine(Reaction.ReactionResolveCoroutine);
+                ActionUser.HandleOnHitFailed(this);
             }
             else
             {
@@ -106,12 +110,14 @@ public class SingleTargetHit : IHitBit
         float preMitDamage = UniqueMultiplier * HitDamageBonus * Damage;
         return new HitInfo
         {
+            Source = ActionUser,
             Reaction = this.Reaction,
             DamageOrigin = ActionUser.ObjectTransform.position,
             Damage = (int) preMitDamage,
             TrueStrike = this.TrueStrike,
             NegationPen = this.NegationPen,
             DamageBonus = this.DamageBonus,
+            LifeSteal = this.LifeSteal
         };
     }
 }
@@ -121,9 +127,10 @@ public interface IHitBit : IActionBit
     Actor ActionUser { get; }
     float Damage { get; set; }
     bool IsDeft { get; }
-    float NegationPen { get; }
-    float TrueStrike { get; }
-    float DamageBonus {get; }
+    float NegationPen { get; set; }
+    float TrueStrike { get; set; }
+    float DamageBonus {get; set; }
+    float LifeSteal {get; set; }
     IWeapon Weapon {get; }
     public event System.Action<Reaction> OnReactionAdded; //Reaction given is new reaction
     public event System.Action<Reaction> OnReactionRemoved; //Reaction is the removed;
@@ -134,10 +141,12 @@ public interface IHitBit : IActionBit
 
 public struct HitInfo
 {
+    public Actor Source;
     public Reaction Reaction;
     public Vector3 DamageOrigin;
     public int Damage;
     public float TrueStrike;
     public float NegationPen;
     public float DamageBonus;
+    public float LifeSteal;
 }

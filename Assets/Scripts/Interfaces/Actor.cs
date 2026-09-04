@@ -393,7 +393,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
         Poise += amount;
     }
 
-    //public abstract int HandleGetsHit(HitInfo hit);
     public virtual int TakeFinalDamage(float damage)
     {
         int damageAsInt = (int)(damage + 0.001f);
@@ -496,6 +495,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);
+
+        hit.Source?.ReceiveHealing(finalDamage * hit.LifeSteal);
 
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
         float getsHitStrength = Mathf.Clamp01(Mathf.InverseLerp(0.05f, 0.5f, percentMaxHPTaken));

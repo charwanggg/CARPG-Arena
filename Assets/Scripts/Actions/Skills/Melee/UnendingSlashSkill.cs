@@ -94,7 +94,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             }
         }
     }
-    private class UnendingSlash : WeaponAction, SingleTarget
+    private class UnendingSlash : WeaponAction, SingleTarget, IDamaging
     {
         private UnendingSlashSkill skillObj;
         private int stage;
@@ -103,7 +103,21 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        private float AD => Weapon.ATK;
+        public float Damage(int ind = 0)
+        {
+            if (ind != 0) return 0f;
+
+            float multiplier = stage switch
+            {
+                1 => 0.8f,
+                2 => 0.3f,
+                3 => 1f,
+                4 => 0.6f,
+                5 => 2.5f,
+                _ => 0.8f,
+            };
+            return Weapon.ATK * multiplier;
+        }
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
@@ -141,7 +155,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
                 {
                     ActionUser = ActionUser,
                     Weapon = Weapon,
-                    Damage = AD * mult,
+                    Damage = Damage(),
                     Range = TargetRange,
                     Target = Target,
                 };

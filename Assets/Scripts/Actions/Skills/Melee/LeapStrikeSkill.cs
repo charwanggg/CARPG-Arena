@@ -9,24 +9,25 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject slashBullet;
     [SerializeField] public Transform dashTrail;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Leap Strike";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
         return new LeapStrike(weapon, this);
     }
 
-    public class LeapStrike : WeaponAction, Movement, SpaceTarget, AxialAiming
+    public class LeapStrike : WeaponAction, Movement, SpaceTarget, AxialAiming, IDamaging
     {
         private LeapStrikeSkill skillObj;
 
         public override string Name => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Owner.STR / 5;
+        public float Damage(int ind = 0) => ind == 0 ? 0.75f * Weapon.ATK : 0f;
         public override Actor ActionUser { get; }
 
         //Movement
@@ -48,15 +49,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
         private List<IActionBit> _bits;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Describe what the skill does.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {
@@ -87,14 +80,14 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             AOEHit aoeDamage = new AOEHit()
             {
                 ActionUser = ActionUser,
-                Damage = 0.75f * Weapon.ATK,
+                Damage = Damage(),
                 Weapon = Weapon
             };
 
             AOEHit aoeDamage2 = new AOEHit()
             {
                 ActionUser = ActionUser,
-                Damage = 0.75f * Weapon.ATK,
+                Damage = Damage(),
                 Weapon = Weapon
             };
 

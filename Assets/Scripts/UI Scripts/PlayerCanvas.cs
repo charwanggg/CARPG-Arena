@@ -45,6 +45,9 @@ public class PlayerCanvas : MonoBehaviour
     //Private
     private Actor highlighted;
     private Dictionary<Actor, WorldSpaceHealthBar> ActorHealthBar;
+    private Coroutine heroSpecificUIFadeCoroutine;
+
+    private const float HeroSpecificUIFadeDuration = 0.15f;
 
     public void InitializeCanvas(PlayerController p, List<Hero> heroes)
     {
@@ -60,6 +63,13 @@ public class PlayerCanvas : MonoBehaviour
             HeroSpecificUI hspui = Instantiate(heroSpecificUIPrefab, transform);
             HeroToUI[h] = hspui;
             hspui.Initialize(pc, h, this);
+
+            CanvasGroup canvasGroup = hspui.GetComponent<CanvasGroup>();
+            bool isInitiallySelected = ReferenceEquals(h, pc.AssignedCharacter);
+            canvasGroup.alpha = isInitiallySelected ? 1f : 0f;
+            canvasGroup.interactable = isInitiallySelected;
+            canvasGroup.blocksRaycasts = isInitiallySelected;
+            hspui.gameObject.SetActive(isInitiallySelected);
         }
         
 
@@ -89,7 +99,8 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.OnCharacterReceiveStatus += (a, b) => CreateStatusPopUp(a, b);
         DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
         DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
-
+        
+        
 
         //Bag
         //BagMenu.Initialize(AssignedCharacter);
@@ -147,20 +158,107 @@ public class PlayerCanvas : MonoBehaviour
             DuelManager.Instance.CurrentRound
         );
 
+        pc.Input.Player.Lock.canceled += (_) => {
+            HoverInfoBox.SetLock(!HoverInfoBox.Locked);
+        };
+
+        HoverInfoBox.transform.SetAsLastSibling();
+        HoverInfoBox.Close();
+
     }
 
     private void ToggleHeroSpecificUI(Hero h)
     {
+        if (heroSpecificUIFadeCoroutine != null)
+        {
+            StopCoroutine(heroSpecificUIFadeCoroutine);
+        }
+
+        Dictionary<CanvasGroup, float> startingAlphas = new();
+        int topHeroUISiblingIndex = 0;
+
+        foreach (HeroSpecificUI heroSpecificUI in HeroToUI.Values)
+        {
+            topHeroUISiblingIndex = Mathf.Max(
+                topHeroUISiblingIndex,
+                heroSpecificUI.transform.GetSiblingIndex());
+        }
+
         foreach (KeyValuePair<Hero, HeroSpecificUI> pair in HeroToUI)
         {
-            if (ReferenceEquals(pair.Key, h)) {
-                pair.Value.gameObject.SetActive(true);
+            GameObject heroUI = pair.Value.gameObject;
+            CanvasGroup canvasGroup = pair.Value.GetComponent<CanvasGroup>();
+            bool isIncoming = ReferenceEquals(pair.Key, h);
+
+            if (isIncoming)
+            {
+                if (!heroUI.activeSelf)
+                {
+                    canvasGroup.alpha = 0f;
+                    heroUI.SetActive(true);
+                }
+
+                heroUI.transform.SetSiblingIndex(topHeroUISiblingIndex);
+                canvasGroup.interactable = true;
+                canvasGroup.blocksRaycasts = true;
             }
             else
             {
-                pair.Value.gameObject.SetActive(false);
+                canvasGroup.interactable = false;
+                canvasGroup.blocksRaycasts = false;
+
+                if (!heroUI.activeSelf)
+                {
+                    canvasGroup.alpha = 0f;
+                }
             }
+
+            startingAlphas[canvasGroup] = canvasGroup.alpha;
         }
+
+        heroSpecificUIFadeCoroutine = StartCoroutine(
+            FadeHeroSpecificUIs(h, startingAlphas));
+    }
+
+    private IEnumerator FadeHeroSpecificUIs(
+        Hero incomingHero,
+        Dictionary<CanvasGroup, float> startingAlphas)
+    {
+        float elapsed = 0f;
+
+        while (elapsed < HeroSpecificUIFadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(elapsed / HeroSpecificUIFadeDuration);
+            float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+
+            foreach (KeyValuePair<Hero, HeroSpecificUI> pair in HeroToUI)
+            {
+                if (!ReferenceEquals(pair.Key, incomingHero))
+                {
+                    continue;
+                }
+
+                CanvasGroup canvasGroup = pair.Value.GetComponent<CanvasGroup>();
+                canvasGroup.alpha = Mathf.Lerp(
+                    startingAlphas[canvasGroup],
+                    1f,
+                    easedProgress);
+            }
+
+            yield return null;
+        }
+
+        foreach (KeyValuePair<Hero, HeroSpecificUI> pair in HeroToUI)
+        {
+            bool isIncoming = ReferenceEquals(pair.Key, incomingHero);
+            CanvasGroup canvasGroup = pair.Value.GetComponent<CanvasGroup>();
+
+            canvasGroup.alpha = isIncoming ? 1f : 0f;
+            pair.Value.gameObject.SetActive(isIncoming);
+        }
+
+        heroSpecificUIFadeCoroutine = null;
     }
 
     public void Highlight(Actor a)

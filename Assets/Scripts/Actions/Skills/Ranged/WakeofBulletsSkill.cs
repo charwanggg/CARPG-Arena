@@ -21,14 +21,14 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         return new WakeofBullets(weapon, this);
     }
 
-    private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget
+    private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget, IDamaging
     {
         private WakeofBulletsSkill skillObj;
         public override string Name => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => true;
-        private float damage => 0.2f * Weapon.ATK;
+        public float Damage(int ind = 0) => ind == 0 ? 0.2f * Weapon.ATK : 0f;
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
@@ -89,7 +89,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             IHitBit hb = new SingleTargetHit()
             {
                 ActionUser = ActionUser,
-                Damage = damage,
+                Damage = Damage(),
                 Weapon = Weapon,
                 Range = TargetRange,
                 Target = this.Target,
@@ -207,7 +207,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                 skillObj.dashParticles.StopPlaying();
 
                 SingleTargetHit sth = (SingleTargetHit) Bits[Bits.Count - 1];
-                sth.Damage = damage * traveledSpaces;
+                sth.Damage = Damage() * traveledSpaces;
                 yield return BulletCoroutine(sth);
                 
                 float buffFloat = (dashRange - traveledSpaces) * 0.1f;

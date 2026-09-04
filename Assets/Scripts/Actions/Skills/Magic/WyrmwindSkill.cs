@@ -16,7 +16,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         return new Wyrmwind(weapon, this);
     }
 
-    private class Wyrmwind : WeaponAction, AxialAiming
+    private class Wyrmwind : WeaponAction, AxialAiming, IDamaging
     {
         private const int StaminaCost = 25;
         private const int PushDistance = 2;
@@ -36,7 +36,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         public override bool isInputComplete => targetDirection != Vector2Int.zero;
         internal Vector2Int Origin => origin;
 
-        private float Damage => Weapon.AD;
+        public float Damage(int ind = 0) => ind == 0 ? Weapon.AD : 0f;
 
         public override string Description
         {
@@ -80,7 +80,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
-                Damage = Damage,
+                Damage = Damage(),
             };
             bits.Add(hit);
 
@@ -124,7 +124,6 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
 
                 AOEHit hit = (AOEHit)Bits[0];
                 List<ITargetable> hitTargets = new List<ITargetable>();
-                ActionUser.HandleOnBeforeHit(hit);
 
                 foreach (Vector2Int boardPosition in hit.TargetSpaces)
                 {
