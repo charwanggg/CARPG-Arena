@@ -21,10 +21,15 @@ public class ReactionButton : MonoBehaviour
         ReactionType.text = reaction.Name.ToUpper();
         ActionCount.text = reaction.ActionCost + "A";
 
-        hero.OnReactionPrompt += (a) => button.SetInteractable(true);
+        hero.OnReactionPrompt += (a) => button.SetInteractable(IsWeaponEquipped(hero));
         hero.OnCommitsReaction += (a) => button.SetInteractable(false);
         button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
         button.SetInteractable(false);
+    }
+
+    private bool IsWeaponEquipped(Hero hero)
+    {
+        return hero.Hands.TryGetValue(weapon, out int equippedHands) && equippedHands > 0;
     }
 
     public void InitializeCard(PlayerController pc)

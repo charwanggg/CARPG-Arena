@@ -124,13 +124,18 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
         locations.Add(BattleField.Instance.BoardToWorldSpace(before.BoardPosition));
         
         pc.im.HideAll();
-        GhostIndicator ghostbefore =  (GhostIndicator) pc.im.GetIndicatorOfType("BeforeGhost", IndicatorType.Ghost);
-        
-        ghostbefore.GhostObj.SetMaterial(GhostColors.Red);
-        ghostbefore.MoveIndicator(before.BoardPosition);
-        ghostbefore.Show();
-        ghostbefore.GhostObj.SetActor(before.Actor);
 
+        if (before.BoardPosition != action.ActionUser.BoardPosition)
+        {
+            GhostIndicator ghostbefore = (GhostIndicator) pc.im.GetIndicatorOfType("BeforeGhost", IndicatorType.Ghost);
+        
+            ghostbefore.GhostObj.SetActor(before.Actor);
+            ghostbefore.GhostObj.SetColor(GhostColors.Red);
+            ghostbefore.MoveIndicator(before.BoardPosition);
+            ghostbefore.Show();
+        
+        }
+        
         // Debug.Log("Ghost Before" + before);
         
         if (before.BoardPosition != after.BoardPosition)
@@ -138,10 +143,12 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
             locations.Add(BattleField.Instance.BoardToWorldSpace(after.BoardPosition));
             GhostIndicator ghostafter = (GhostIndicator) pc.im.GetIndicatorOfType("AfterGhost", IndicatorType.Ghost);
             
-            ghostafter.GhostObj.SetMaterial(GhostColors.Red);
+            ghostafter.GhostObj.SetColor(GhostColors.Red);
+            ghostafter.GhostObj.SetActor(after.Actor);
+            
             ghostafter.MoveIndicator(after.BoardPosition);
             ghostafter.Show();
-            ghostafter.GhostObj.SetActor(after.Actor);
+            
 
             
             if (action is Movement m)

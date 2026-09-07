@@ -34,7 +34,7 @@ public class Afterimage : MonoBehaviour
 
     public void SetHero(Hero h)
     {
-        MiniAnimator.SetIdle(animator, h.HuskData.idlePose);
+        RiggedMiniAnimator.SetIdle(animator, h.ActorData.idlePose);
     }
     // Update is called once per frame
     void Update()

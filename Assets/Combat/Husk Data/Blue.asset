@@ -15,4 +15,5 @@ MonoBehaviour:
   Name: Berow the Bee
   Icon: {fileID: -303426143, guid: 6af8492ca63312f4fa594f0b6dfb8e14, type: 3}
   material: {fileID: 2100000, guid: fdce70bcf24fb79469ba41e8cf2e11f4, type: 2}
+  ModelPrefab: {fileID: 2419255714747771304, guid: c0688df97a078ad4288ffc5503b110b3, type: 3}
   idlePose: {fileID: 7400000, guid: d0dd68370be47334f84fab5b6273825e, type: 2}

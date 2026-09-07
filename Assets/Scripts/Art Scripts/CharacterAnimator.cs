@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 
-public class MiniAnimator : MonoBehaviour
+public class CharacterAnimator : MonoBehaviour
 {
     public Animator Animator;
 
@@ -16,9 +16,6 @@ public class MiniAnimator : MonoBehaviour
     private PlayableGraph _graph;
     private AnimatorControllerPlayable _controllerPlayable;
     private AnimationClipPlayable _currentClipPlayable;
-    private AnimationClip _rigIdleSourceClip;
-    private AnimatorOverrideController _rigOverrideController;
-
     private float _blendDuration = 0.15f;
     // private float _blendTime = 0f;
 
@@ -673,28 +670,6 @@ public class MiniAnimator : MonoBehaviour
             StopCoroutine(_blendRoutine);
 
         _blendRoutine = StartCoroutine(BlendBack());
-    }
-    public static void SetIdle(Animator RigAnimator, AnimationClip clip)
-    {
-        if (!RigAnimator || !clip)
-            return;
-
-        var controller = RigAnimator.runtimeAnimatorController;
-        if (!controller)
-            return;
-
-
-        var defaultStateClips = RigAnimator.GetCurrentAnimatorClipInfo(0);
-        var _rigIdleSourceClip = defaultStateClips[0].clip;
-
-        AnimatorOverrideController _rigOverrideController =
-                controller as AnimatorOverrideController ??
-                new AnimatorOverrideController(controller);
-
-        _rigOverrideController[_rigIdleSourceClip] = clip;
-        RigAnimator.runtimeAnimatorController = _rigOverrideController;
-        RigAnimator.Rebind();
-        RigAnimator.Update(0f); 
     }
     private IEnumerator BlendBack()
     {

@@ -12,7 +12,6 @@ public class HeroSpecificUI : MonoBehaviour
     [SerializeField] private EndTurnButton endTurnButton;
     [SerializeField] private InputInfo inputInfo;
     [SerializeField] private CanvasToggler mainToggler;
-    [SerializeField] private BagMenu bagMenu;
 
     [Header("Turn Declaration")]
     [SerializeField] private Transform turnDeclarationContent;

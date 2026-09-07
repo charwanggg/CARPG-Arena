@@ -47,7 +47,12 @@ public class SkillButton : MonoBehaviour
         button.enabled = false;
         reactButton.enabled = true;
 
-        hero.OnReactionPrompt += (a) => reactButton.SetInteractable(true);
+        hero.OnReactionPrompt += (a) =>
+        {
+            bool isWeaponEquipped = hero.Hands.TryGetValue(weapon, out int equippedHands)
+                && equippedHands > 0;
+            reactButton.SetInteractable(isWeaponEquipped);
+        };
         hero.OnCommitsReaction += (a) => reactButton.SetInteractable(false);
         
         reactButton.OnClickEvent.AddListener(() =>

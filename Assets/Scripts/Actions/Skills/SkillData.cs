@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-[CreateAssetMenu(fileName = "New SkillData", menuName = "SkillData", order = 650)]
+[CreateAssetMenu(fileName = "New SkillData", menuName = "SkillData", order = 500)]
 public class SkillData : ScriptableObject
 {
     [SerializeField] private int skillID;

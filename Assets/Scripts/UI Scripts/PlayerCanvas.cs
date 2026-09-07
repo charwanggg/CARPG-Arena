@@ -126,6 +126,8 @@ public class PlayerCanvas : MonoBehaviour
 
         foreach (Hero h in pc.ControllableCharacters)
         {
+            h.OnMessage += playerAlerts.Show;
+
             h.OnReactionPrompt += (turn) =>
             {
                 ReactionCanvas.SetUpReactionCanvas(turn, h);

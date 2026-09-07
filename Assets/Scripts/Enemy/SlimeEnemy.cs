@@ -8,11 +8,10 @@ public class SlimeEnemy : Actor
     //==================================================
     // Serialized
     //==================================================
-    [SerializeField] private string _name;
     [SerializeField] private Ghost actorGhost;
-    [SerializeField] private RiggedMiniAnimator charAnimator;
+    [SerializeField] private CharacterAnimator charAnimator;
     [SerializeField] private List<BasicWeapon> weapons;
-    public override MiniAnimator CharAnimator => charAnimator;
+    public override CharacterAnimator CharAnimator => charAnimator;
     [SerializeField] private Transform ModelObject;
     public override Transform ObjectTransform { get => ModelObject; }
     [SerializeField] private HeroVFX heroVFX;
@@ -20,20 +19,12 @@ public class SlimeEnemy : Actor
     [SerializeField] private SlimeVFX slimeVFX;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
-    [SerializeField] private Sprite icon;
-    public override Sprite Icon => icon;
-
     //==================================================
     // Core Resources
     //==================================================
     public ResourceField HpField { get; private set; }
     public ResourceField StmField { get; private set; }
     public ResourceField PoiseField { get; private set; }
-    public override string Name
-    {
-        get { return _name; }
-        set { _name = value; }
-    }
     public override int HP
     {
         get => HpField.Value;
@@ -151,6 +142,11 @@ public class SlimeEnemy : Actor
         heroVFX.Initialize(this);
 
         declaredTurn = new List<SimpleAction>();
+    }
+
+    public override void AssignActorData(ActorData actorData)
+    {
+        this.actorData = actorData;
     }
 
 

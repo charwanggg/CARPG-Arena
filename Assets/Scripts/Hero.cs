@@ -15,8 +15,9 @@ public class Hero : Actor
     private ICharacterSkill CharacterSkill;
 
     [Header("Model & Animations")]
-    [SerializeField] private RiggedMiniAnimator charAnimator;
-    public override MiniAnimator CharAnimator => charAnimator;
+    [SerializeField] private CharacterAnimator charAnimator;
+    [SerializeField] private RiggedMiniAnimator riggedMiniAnimator;
+    public override CharacterAnimator CharAnimator => charAnimator;
     [SerializeField] private Transform ModelObject;
     public override Transform ObjectTransform { get => ModelObject; }
     [SerializeField] private Transform WeaponBag;
@@ -25,8 +26,6 @@ public class Hero : Actor
     public override HeroVFX VFXController => heroVFX;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
-    private Sprite icon;
-    public override Sprite Icon => icon;
 
     [Header("Autofilled")]    
     [SerializeField] private Transform LeftHandTransform;
@@ -42,11 +41,6 @@ public class Hero : Actor
     public ResourceField PoiseField { get; private set; }
 
     public override int? DuelID { get; protected set; }
-    public override string Name
-    {
-        get { return _name; }
-        set { _name = value; }
-    }
     public override int HP
     {
         get => HpField.Value;
@@ -156,16 +150,12 @@ public class Hero : Actor
 
         declaredTurn = new List<SimpleAction>();
     }
-    public HuskData HuskData => _huskData;
-    private HuskData _huskData;
-    public void AssignHuskData(HuskData huskData)
+    public override void AssignActorData(ActorData actorData)
     {
-        _huskData = huskData;
-        _name = huskData.name;
-        ModelRenderer.material = huskData.material;
-        icon = huskData.Icon;
-        MiniAnimator.SetIdle(ghost.GhostAnimator, huskData.idlePose);
-        charAnimator.SetIdle(huskData.idlePose);
+        this.actorData = actorData;
+        ModelRenderer.material = actorData.material;
+        RiggedMiniAnimator.SetIdle(ghost.GhostAnimator, actorData.idlePose);
+        riggedMiniAnimator.SetIdle(actorData.idlePose);
     }
 
     /*EVENTS*/
@@ -175,6 +165,13 @@ public class Hero : Actor
     public override event System.Action<List<Reaction>> OnCommitsReaction;
     public event System.Action<SimpleAction> OnAddAction;
     public event System.Action<SimpleAction> OnRemoveAction;
+    public event System.Action<string> OnMessage;
+
+    public void HandleOnMessage(string message)
+    {
+        OnMessage?.Invoke(message);
+    }
+
     public override void StartTurn()
     {
         ghost.SetGhostActive(true);
@@ -246,7 +243,7 @@ public class Hero : Actor
             int i = DeclaredActions.Count - 1;
             if (i >= 0 && DeclaredActions[DeclaredActions.Count - 1] is EndsTurn)
             {
-                Debug.Log("Previous Action forces Turn End");
+                HandleOnMessage("Previous Action Ends Turn.\nCannot Declare More Actions.");
                 return;
             }
 
@@ -256,10 +253,6 @@ public class Hero : Actor
             {
                 OnAddAction?.Invoke(action);
                 declaredTurn.Add(action);
-            }
-            else
-            {
-                Debug.Log("Action Count or STM insufficient");
             }
         }
     }

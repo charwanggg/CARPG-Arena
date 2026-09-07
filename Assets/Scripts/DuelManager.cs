@@ -238,11 +238,11 @@ public class DuelManager : MonoBehaviour
     {
         PlayerController pc = Instantiate(PlayerPrefab);
         List<Hero> thisPCsHeroes = new List<Hero>();
-        foreach (HuskData hd in pf.ControlledHuskDatas) {
+        foreach (ActorData hd in pf.ControlledHuskDatas) {
             Hero hero = Instantiate(heroPrefab);
             hero.AssignDuelID(GetNextDuelID());
             hero.AssignTeamID(pf.TeamID);
-            hero.AssignHuskData(hd);
+            hero.AssignActorData(hd);
             if (spawningWeaponOrder != null)
             {
                 GiveWeaponsAndSkills(
@@ -1256,6 +1256,6 @@ public struct SpawnPoint
 
 public struct PlayerInfo
 {
-    public List<HuskData> ControlledHuskDatas;
+    public List<ActorData> ControlledHuskDatas;
     public int TeamID;
 }

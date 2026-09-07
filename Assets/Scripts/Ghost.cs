@@ -88,6 +88,18 @@ public class Ghost : MonoBehaviour
         if (hovered is WeaponAction weaponAction &&
             (!CurrentState.Hands.TryGetValue(weaponAction.Weapon, out int hands) || hands < weaponAction.Weapon.RequiredHands))
         {
+            if (character is Hero h)
+            {
+                if (hands == 0)
+                {
+                    h.HandleOnMessage("Weapon not equipped");
+                }
+                else
+                {
+                    h.HandleOnMessage($"Weapon requires {weaponAction.Weapon.RequiredHands} hands to use");
+                }
+            }
+            
             return false;
         }
 
@@ -130,6 +142,36 @@ public class Ghost : MonoBehaviour
             }           
             
             return true;
+        }
+        else
+        {
+            if (character is Hero h)
+            {
+                bool noAC = false;
+                bool noSTM = false;
+                if (hovered.Cost.ActionCount > CurrentState.ActionCount)
+                {
+                    noAC = true;
+                }
+                if (hovered.Cost.Stamina > CurrentState.STM)
+                {
+                    noSTM = true;
+                }
+
+                if (noAC && noSTM)
+                {
+                    h.HandleOnMessage("Insufficient Action Energy<sprite name=\"actionenergy\"> and Stamina.");
+                }
+                else if (noAC)
+                {
+                    h.HandleOnMessage("Insufficient Action Energy<sprite name=\"actionenergy\"> ");
+                }
+                else if (noSTM)
+                {
+                    h.HandleOnMessage("Insufficient Stamina");
+                }
+            }
+            
         }
         return false;
     }

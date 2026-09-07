@@ -90,12 +90,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     {
         TeamID = id;
     }
-
-    public abstract string Name { get; set; }
-    public abstract Sprite Icon { get; }
     public abstract Transform ObjectTransform { get; }
-    public abstract MiniAnimator CharAnimator { get; }
-    public abstract HeroVFX VFXController { get; }
     public abstract Ghost ghost { get; protected set; }
     public virtual Vector2Int BoardPosition { get; protected set; }
 
@@ -385,6 +380,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         int finalHeal = Mathf.RoundToInt(
             healAmount * Mathf.Max(0f, healingMultiplier));
+        DuelManager.Instance.ReportDamageFeedback(
+                            this,
+                            "+" + ((int) finalHeal).ToString(),
+                            DamageFeedbackType.Healing);
         if (finalHeal > 0) HP += finalHeal;
     }
 
@@ -496,7 +495,9 @@ public abstract class Actor : MonoBehaviour, ITargetable
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);
 
-        hit.Source?.ReceiveHealing(finalDamage * hit.LifeSteal);
+        if (hit.LifeSteal > 0) {
+            hit.Source?.ReceiveHealing(finalDamage * hit.LifeSteal);
+        }
 
         float percentMaxHPTaken = (float) finalDamage / MaxHP;
         float getsHitStrength = Mathf.Clamp01(Mathf.InverseLerp(0.05f, 0.5f, percentMaxHPTaken));
@@ -739,11 +740,21 @@ public abstract class Actor : MonoBehaviour, ITargetable
     //==================================================
     // Presentation
     //==================================================
+
+    public string Name => ActorData.Name;
+    public Sprite Icon => ActorData.Icon;
+    public abstract CharacterAnimator CharAnimator { get; }
+    public abstract HeroVFX VFXController { get; }
+
     private Coroutine rotationCoroutine;
     protected virtual float RotationSpeed => 540f;
     protected virtual Quaternion FacingRotationOffset => Quaternion.Euler(0f, -90f, 0f);
     protected virtual float ModelCenterHeight => 1.6f;
     protected virtual float ProjectileSpawnForwardOffset => 1.5f;
+
+    public ActorData ActorData => actorData;
+    [SerializeField] protected ActorData actorData;
+    public abstract void AssignActorData(ActorData actorData);
 
     public virtual void FaceTransform(Transform target)
     {
