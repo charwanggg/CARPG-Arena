@@ -12,6 +12,13 @@ public class ActionOrder : MonoBehaviour
     [SerializeField] private float animationTime = 2f;
     public Dictionary<TurnEvent, ActionOrderCard> cardLookup = new Dictionary<TurnEvent, ActionOrderCard>();
     private Round currentRound;
+    private PlayerController pc;
+
+    public void Initialize(PlayerController playerController)
+    {
+        pc = playerController;
+    }
+
     public void PopCard()
     {
         
@@ -58,7 +65,7 @@ public class ActionOrder : MonoBehaviour
         {
             firstCard = Instantiate(CardPrefab, CardContainer);
             cardLookup[currentTurn] = firstCard;
-            firstCard.Initialize(currentTurn);
+            firstCard.Initialize(pc, currentTurn);
             firstCard.BeginAnimate(new Vector2(0, y), newScale, animationTime);
             y -= firstCard.Height * newScale.y + space;
             firstCard.UpdateActionCount();
@@ -78,7 +85,7 @@ public class ActionOrder : MonoBehaviour
             {
                 card = Instantiate(CardPrefab, CardContainer);
                 cardLookup[t] = card;
-                card.Initialize(t);
+                card.Initialize(pc, t);
                 card.BeginAnimate(new Vector2(0, y), newScale, animationTime);
                 y -= card.Height * newScale.y + space;
             }

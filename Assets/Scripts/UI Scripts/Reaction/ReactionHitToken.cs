@@ -33,6 +33,7 @@ public class ReactionHitToken : MonoBehaviour,
     private Hero currDisplayingFor;
 
     private readonly Dictionary<Hero, GameObject> HeroToToken = new();
+    private readonly Dictionary<Hero, AddTokenTrail> HeroToTrail = new();
     void Awake()
     {
         originalScale = transform.localScale;
@@ -64,6 +65,21 @@ public class ReactionHitToken : MonoBehaviour,
         {
             pc.OnHeroChange -= DisplayFor;
         }
+
+        CancelAddTokenTrails();
+    }
+
+    public void CancelAddTokenTrails()
+    {
+        foreach (AddTokenTrail trail in HeroToTrail.Values)
+        {
+            if (trail != null && !trail.Arrived)
+            {
+                trail.Stop();
+            }
+        }
+
+        HeroToTrail.Clear();
     }
     void Start()
     {
@@ -88,6 +104,16 @@ public class ReactionHitToken : MonoBehaviour,
     public void DisplayFor(Hero h)
     {
         currDisplayingFor = h;
+
+        foreach (KeyValuePair<Hero, AddTokenTrail> pair in HeroToTrail)
+        {
+            if (!ReferenceEquals(pair.Key, h)
+                && pair.Value != null
+                && !pair.Value.Arrived)
+            {
+                pair.Value.Stop();
+            }
+        }
 
         if (hb is SingleTargetHit singleTargetHit)
         {
@@ -116,29 +142,81 @@ public class ReactionHitToken : MonoBehaviour,
 
     public void SetReaction(Reaction r)
     {
+        if (r.Reactor is not Hero h)
+        {
+            return;
+        }
+
+        StopTrailFor(h);
+
+        if (HeroToToken.TryGetValue(h, out GameObject previousToken))
+        {
+            Destroy(previousToken);
+        }
+
         GameObject token = Instantiate(r.Token, container);
         token.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
-        token.transform.SetParent(container);
-        token.SetActive(ReferenceEquals(r.Reactor, currDisplayingFor));
+        HeroToToken[h] = token;
 
-        if (r.Reactor is Hero h)
+        if (ReferenceEquals(h, currDisplayingFor))
         {
-            if (HeroToToken.TryGetValue(h, out GameObject t))
+            AddTokenTrail trail = rc.PlayAddTokenTrail(token);
+            if (trail != null)
             {
-                Destroy(t);
+                HeroToTrail[h] = trail;
             }
-            HeroToToken[h] = token;
         }
-        
+        else
+        {
+            token.SetActive(false);
+        }
     }
 
     public void RemoveReactionFor(Hero h)
     {
-        if (HeroToToken.TryGetValue(h, out GameObject t))
+        if (h == null)
         {
-            Destroy(t);
+            return;
+        }
+
+        HeroToToken.TryGetValue(h, out GameObject token);
+
+        if (ReferenceEquals(h, currDisplayingFor))
+        {
+            if (HeroToTrail.TryGetValue(h, out AddTokenTrail trail)
+                && trail != null
+                && !trail.Arrived)
+            {
+                rc.PlayRemovalBurst(trail.transform.position);
+            }
+            else if (token != null)
+            {
+                rc.PlayRemovalBurst(token.transform.position);
+            }
+        }
+
+        StopTrailFor(h);
+
+        if (token != null)
+        {
+            Destroy(token);
         }
         HeroToToken[h] = null;
+    }
+
+    private void StopTrailFor(Hero h)
+    {
+        if (!HeroToTrail.TryGetValue(h, out AddTokenTrail trail))
+        {
+            return;
+        }
+
+        if (trail != null && !trail.Arrived)
+        {
+            trail.Stop();
+        }
+
+        HeroToTrail.Remove(h);
     }
 
     public void OnPointerEnter(PointerEventData eventData)

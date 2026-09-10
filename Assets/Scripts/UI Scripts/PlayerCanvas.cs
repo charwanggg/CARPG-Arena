@@ -143,6 +143,8 @@ public class PlayerCanvas : MonoBehaviour
         //==================================================
         // Action Order
         //==================================================
+        actionOrder.Initialize(pc);
+
         DuelManager.Instance.OnActionOrderChanged += (a) =>
         {
             actionOrder.UpdateTurnOrder();

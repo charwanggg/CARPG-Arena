@@ -1050,6 +1050,7 @@ public class DuelManager : MonoBehaviour
         }
     }
 
+
     private void StartNextTurn()
     {
         if (currState == State.Over) return;
@@ -1142,7 +1143,6 @@ public class DuelManager : MonoBehaviour
 
     IEnumerator ResolveRoundEnd()
     {
-        yield return new WaitForSeconds(2f);
         yield return StartCoroutine(ResolveQueue(roundEndEventQueue));
         StartNextRound();
         yield return StartCoroutine(ResolveQueue(roundStartEventQueue));

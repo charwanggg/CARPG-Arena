@@ -14,6 +14,8 @@ public class ReactionCanvas : MonoBehaviour
     [SerializeField] private Transform container;
     [SerializeField] private GameObject reactionCardPrefab;
     [SerializeField] private SelectableButtonGroup buttonGroup;
+    [SerializeField] private GameObject addTrail;
+    [SerializeField] private GameObject removalBurst;
 
     [Header("Profile Area")]
     [SerializeField] private GameObject profilePrefab;
@@ -33,6 +35,7 @@ public class ReactionCanvas : MonoBehaviour
     private int currHitInd;
     private List<GhostState> thisTurnGhostStates;
     private readonly Dictionary<Hero, ReactionProfilePic> HeroToReactionPfp = new();
+    private PlayerCanvas playerCanvas;
 
 
     void Awake()
@@ -43,6 +46,7 @@ public class ReactionCanvas : MonoBehaviour
     public void Initialize(PlayerController pc)
     {
         this.pc = pc;
+        playerCanvas = GetComponentInParent<PlayerCanvas>();
         pc.OnHeroChange += (a) =>
         {
             if (opened)
@@ -51,6 +55,63 @@ public class ReactionCanvas : MonoBehaviour
             }
         };
     }
+
+    public AddTokenTrail PlayAddTokenTrail(GameObject token)
+    {
+        if (token == null || addTrail == null || playerCanvas == null)
+        {
+            if (token != null)
+            {
+                token.SetActive(true);
+            }
+
+            return null;
+        }
+
+        GameObject trail = Instantiate(addTrail, playerCanvas.transform);
+        AddTokenTrail tokenTrail = trail.GetComponent<AddTokenTrail>();
+
+        if (tokenTrail == null)
+        {
+            Destroy(trail);
+            token.SetActive(true);
+            return null;
+        }
+
+        RectTransform canvasRect = playerCanvas.GetComponent<RectTransform>();
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            canvasRect,
+            Input.mousePosition,
+            playerCanvas.UICamera,
+            out Vector2 start);
+
+        Vector2 endScreenPoint = RectTransformUtility.WorldToScreenPoint(
+        playerCanvas.UICamera,
+        token.transform.position);
+
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            canvasRect,
+            endScreenPoint,
+            playerCanvas.UICamera,
+            out Vector2 end);
+
+        end += Vector2.up * 20f;
+        tokenTrail.Init(start, end, token);
+        token.SetActive(false);
+        return tokenTrail;
+    }
+
+    public void PlayRemovalBurst(Vector3 position)
+    {
+        if (removalBurst == null || playerCanvas == null)
+        {
+            return;
+        }
+
+        GameObject burst = Instantiate(removalBurst, playerCanvas.transform);
+        burst.transform.position = position;
+    }
+
     private bool opened;
     public void SetUpReactionCanvas(List<SimpleAction> turn, Hero h)
     {
@@ -179,6 +240,7 @@ public class ReactionCanvas : MonoBehaviour
 
     public void Close()
     {
+        CancelAddTokenTrails();
         opened = false;
         this.gameObject.SetActive(false);
     }
@@ -381,6 +443,8 @@ public class ReactionCanvas : MonoBehaviour
 
     void ClearChildren()
     {
+        CancelAddTokenTrails();
+
         List<GameObject> children = new List<GameObject>();
 
         foreach (Transform child in container)
@@ -394,5 +458,29 @@ public class ReactionCanvas : MonoBehaviour
         }
         reactionInputCards = new List<ReactionInputCard>();
         buttonGroup.Clear();
+    }
+
+    private void CancelAddTokenTrails()
+    {
+        if (reactionInputCards == null)
+        {
+            return;
+        }
+
+        foreach (ReactionInputCard card in reactionInputCards)
+        {
+            if (card == null || card.reactHitTokens == null)
+            {
+                continue;
+            }
+
+            foreach (ReactionHitToken token in card.reactHitTokens)
+            {
+                if (token != null)
+                {
+                    token.CancelAddTokenTrails();
+                }
+            }
+        }
     }
 }

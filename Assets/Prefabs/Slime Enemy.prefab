@@ -11383,8 +11383,8 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: e24150984a6a80444ac6f30705af2617, type: 2}
   blueTeam: {r: 0.453422, g: 2.7561462, b: 5.3403134, a: 1}
   redTeam: {r: 2.041503, g: 0.49249184, b: 0.5274318, a: 1}
-  meshRenderer: {fileID: 0}
-  shifter: {fileID: 0}
+  meshRenderer: {fileID: 4844268935592150955}
+  shifter: {fileID: 3126875878726419569}
   getsHitShakeStrength: 0.3
   getsHitShakeFrequency: 7
   getsHitShakeDamping: 7

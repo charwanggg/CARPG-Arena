@@ -112,8 +112,8 @@ public class CharacterAnimator : MonoBehaviour
         _graph.Play();
     }
 
-    private Hero AssignedCharacter;
-    public void Initialize(Hero h)
+    private Actor AssignedCharacter;
+    public void Initialize(Actor h)
     {
         AssignedCharacter = h;
 
@@ -144,7 +144,7 @@ public class CharacterAnimator : MonoBehaviour
                 if ((shifter.position - lastAfterImagePosition).sqrMagnitude > afterImageDistance)
                 {
                     Afterimage af = Instantiate(afterimage);
-                    af.SetHero(AssignedCharacter);
+                    af.SetActor(AssignedCharacter);
                     af.transform.position = shifter.position;  
                     af.transform.rotation = Quaternion.LookRotation(AssignedCharacter.ObjectTransform.forward);
                     lastAfterImageTime = Time.time;

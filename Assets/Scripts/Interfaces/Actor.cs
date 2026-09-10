@@ -111,19 +111,19 @@ public abstract class Actor : MonoBehaviour, ITargetable
     }
     private int savedAC;
 
-    public ResourceField DodgeFocusField { get; private set; }
+    public ResourceField DodgeFocusField { get; protected set; }
     public int DodgeFocus
     {
         get => DodgeFocusField.Value;
         protected set => DodgeFocusField.Set(value);
     }
-    public ResourceField BlockFocusField { get; private set; }
+    public ResourceField BlockFocusField { get; protected set; }
     public int BlockFocus
     {
         get => BlockFocusField.Value;
         protected set => BlockFocusField.Set(value);
     }
-    public ResourceField ParryFocusField { get; private set; }
+    public ResourceField ParryFocusField { get; protected set; }
     public int ParryFocus
     {
         get => ParryFocusField.Value;
@@ -255,10 +255,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
     protected virtual void Awake()
     {
         AcField = new ResourceField(0, 0, 9) { IsAuthoritative = ResourceAuthorityGate };
-        DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = ResourceAuthorityGate };
-        BlockFocusField = new ResourceField(2 * (DFS / 5)) { IsAuthoritative = ResourceAuthorityGate };
-        ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = ResourceAuthorityGate };
-
+        
+        SetInitialFocus();
         AcField.OnChanged += (previous, current) =>
         {
             OnActionCountChanged?.Invoke(previous, current);
@@ -272,6 +270,12 @@ public abstract class Actor : MonoBehaviour, ITargetable
         OnRoundStart += roundNumber => ResetActionCount();
     }
 
+    protected virtual void SetInitialFocus()
+    {
+        DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = ResourceAuthorityGate };
+        BlockFocusField = new ResourceField(2 * (DFS / 5)) { IsAuthoritative = ResourceAuthorityGate };
+        ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = ResourceAuthorityGate };
+    }
     // Network state writes carry canonical host values, so they bypass the local
     // gameplay authority gate.
     public void ApplyAuthoritativeDelta(StatKind kind, int newValue)
@@ -575,7 +579,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public abstract void SendTurnToDM();
 
-    public abstract void DeclareAction(SimpleAction simpleAction);
+    public virtual void DeclareAction(SimpleAction simpleAction)
+    {
+        
+    }
     private Coroutine airborneCoroutine;
 
     public virtual void Airborne()

@@ -84,23 +84,28 @@ public class CameraWrapper : MonoBehaviour
             HandleSpecialCameraEvent(sce);
         };
 
-        pc.OnHeroChange += (a) =>
-        {
-            if (!this.gameObject.activeSelf) return;    
-            if (currentState != CameraState.FreeControl) return;
-            if (active != null)
-            {
-                StopCoroutine(active);
-                ResetTargetPosToCurrent();
-            }
-            active = StartCoroutine(CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(a.BoardPosition)));
-        };
+        pc.OnHeroChange += PanTo;
             
         targetPos = BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition);
         targetDir = this.transform.forward;
         zoomDist = maxZoomDistance;
         this.transform.position = targetPos + targetDir * -zoomDist;
         currentState = CameraState.FreeControl;
+    }
+
+    public void PanTo(IBoardEntity unit)
+    {
+        if (!gameObject.activeSelf) return;
+        if (currentState != CameraState.FreeControl) return;
+
+        if (active != null)
+        {
+            StopCoroutine(active);
+            ResetTargetPosToCurrent();
+        }
+
+        active = StartCoroutine(
+            CameraPointCoroutine(BattleField.Instance.BoardToWorldSpace(unit.BoardPosition)));
     }
 
     // Update is called once per frame
@@ -566,7 +571,7 @@ public class CameraWrapper : MonoBehaviour
 
         duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
 
-        DuelManager.Instance.AddFillerTime(duration);
+        DuelManager.Instance.AddFillerTime(duration * 0.5f);
 
         float t = 0f;
         float t1 = t;

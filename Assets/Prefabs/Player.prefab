@@ -7458,6 +7458,8 @@ MonoBehaviour:
   container: {fileID: 6751148180263846470}
   reactionCardPrefab: {fileID: 796660693709645222, guid: b85c8a3467569d04487eed68b7afc208, type: 3}
   buttonGroup: {fileID: 7833283008058799866}
+  addTrail: {fileID: 1674409824673091384, guid: 9de4db7a24fac9d41843a97c6e6796d4, type: 3}
+  removalBurst: {fileID: 2139420903820596147, guid: f90a2e6ad1a09ac4da71d070332b9471, type: 3}
   profilePrefab: {fileID: 313077299805393155, guid: c9013b04fd17b6e478a7812d7342e7e2, type: 3}
   profileLayout: {fileID: 26340744552844594}
   AttackerIcon: {fileID: 8409486520160347852}

@@ -472,9 +472,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rect: {fileID: 5951389367258010161}
-  image: {fileID: 31967010284467033}
+  pfp: {fileID: 31967010284467033}
+  background: {fileID: 1659632426908694852}
   actionCountText: {fileID: 7558272639265694514}
   canvasGroup: {fileID: 1592477221838107671}
+  defaultColor: {r: 1, g: 1, b: 1, a: 1}
+  hoveredColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+  pressedColor: {r: 0.504043, g: 0.504043, b: 0.504043, a: 1}
+  colorTransitionSpeed: 12
 --- !u!225 &1592477221838107671
 CanvasGroup:
   m_ObjectHideFlags: 0

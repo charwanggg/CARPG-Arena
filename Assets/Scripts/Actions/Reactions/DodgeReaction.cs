@@ -63,6 +63,22 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
     {
         return new DodgeMoveInput(dodgeMove);
     }
+
+    public Vector2Int PathTo(Vector2Int destination)
+    {
+        return dodgeMove.PathTo(destination);
+    }
+
+    public bool DeclareMove()
+    {
+        if (dodgeMove.path.Count <= 1)
+        {
+            return false;
+        }
+
+        dodgeMove.Declare();
+        return true;
+    }
 }
 
 public class DodgeMoveInput : MovementInput

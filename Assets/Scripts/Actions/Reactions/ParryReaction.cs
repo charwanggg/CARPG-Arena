@@ -40,7 +40,7 @@ public class ParryReaction : Reaction
             
             Reactor.CharAnimator.PlayAnimByName("Parry");
             Actor attacker = AffectedHitBits[0].ActionUser;
-            ((Hero)Reactor).VFXController.PlayParryVFX(attacker);
+            Reactor.VFXController.PlayParryVFX(attacker);
             
             //Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             DuelManager.Instance.TimePulse(0.05f, 0.15f, 0.15f);

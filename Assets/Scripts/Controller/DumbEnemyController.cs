@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -29,7 +30,7 @@ public class DumbEnemyController : MonoBehaviour, Controller
         List<SimpleAction> possible = AssignedCharacter.GetAvailableActions().ToList();
         Actor closestEnemy = AssignedCharacter.ClosestEnemy();
 
-        while (AssignedCharacter.DeclaredActions.Count < 2)
+        while (AssignedCharacter.DeclaredActions.Count < 2 && AssignedCharacter.ghost.ActionCount > 0)
         {
             if (BattleField.Distance(closestEnemy.BoardPosition, AssignedCharacter.ghost.BoardPosition) > 1)
             {
@@ -74,7 +75,71 @@ public class DumbEnemyController : MonoBehaviour, Controller
     {
         Debug.Log("THINKING REACTION");
         yield return new WaitForSeconds(0.5f);
-        AssignedCharacter.EndReactionDeclaration();
+
+        if (AssignedCharacter.ToReact != null && AssignedCharacter.ToReactTurn != null)
+        {
+            List<IHitBit> incomingHits = AssignedCharacter.ToReact.ToList();
+            List<SimpleAction> incomingTurn = AssignedCharacter.ToReactTurn.ToList();
+
+            if (incomingHits.Count >= 4 && AssignedCharacter.DodgeFocus > 0)
+            {
+                DodgeReaction dodge = new DodgeReaction(AssignedCharacter);
+                Reaction declaredDodge = AssignedCharacter.ghost.TryPerformReaction(
+                    dodge,
+                    incomingHits[0],
+                    incomingHits,
+                    incomingTurn);
+
+                if (declaredDodge is DodgeReaction successfulDodge)
+                {
+                    Actor closestEnemy = AssignedCharacter.ClosestEnemy();
+                    if (closestEnemy != null)
+                    {
+                        List<Vector2Int> path = BattleField.Instance.FindPath(
+                            AssignedCharacter.ghost.BoardPosition,
+                            closestEnemy.BoardPosition,
+                            true);
+
+                        for (int i = 1; i < path.Count; i++)
+                        {
+                            successfulDodge.PathTo(path[i]);
+                        }
+
+                        if (successfulDodge.DeclareMove())
+                        {
+                            AssignedCharacter.ghost.MoveTo(successfulDodge.Destination);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                IWeapon weapon = AssignedCharacter.Hands.Keys.FirstOrDefault();
+                if (weapon != null)
+                {
+                    foreach (IHitBit hit in incomingHits)
+                    {
+                        int choice = Random.Range(0, 3);
+                        Reaction reaction = choice switch
+                        {
+                            0 => weapon.GetReaction(0),
+                            1 => weapon.GetReaction(2),
+                            _ => null,
+                        };
+
+                        if (reaction != null)
+                        {
+                            AssignedCharacter.ghost.TryPerformReaction(
+                                reaction,
+                                hit,
+                                incomingHits,
+                                incomingTurn);
+                        }
+                    }
+                }
+            }
+        }
+
         DuelManager.Instance.LockInReaction(AssignedCharacter);
     }
 

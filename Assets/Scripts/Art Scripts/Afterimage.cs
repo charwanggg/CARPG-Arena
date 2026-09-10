@@ -11,7 +11,7 @@ public class Afterimage : MonoBehaviour
     [SerializeField] private MeshRenderer baseRenderer;
     [SerializeField] private GameObject parent;
     [SerializeField] private Material sourceMaterial;
-    [SerializeField] private Animator animator;
+    private Animator animator;
     public float lifetime;
     private Material runtimeMaterial;
     private Color startingColor;
@@ -22,6 +22,11 @@ public class Afterimage : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        
+    }
+
+    void SetUp()
+    {
         skinRenderers = parent.GetComponentsInChildren<SkinnedMeshRenderer>().ToList();
 
         runtimeMaterial = new Material(sourceMaterial);
@@ -31,10 +36,16 @@ public class Afterimage : MonoBehaviour
             r.sharedMaterial = runtimeMaterial;
         baseRenderer.sharedMaterial = runtimeMaterial;
     }
-
-    public void SetHero(Hero h)
+    public void SetActor(Actor a)
     {
-        RiggedMiniAnimator.SetIdle(animator, h.ActorData.idlePose);
+        Instantiate(a.ActorData.ModelPrefab, parent.transform);
+        if (a is Hero h)
+        {
+            animator = parent.GetComponentInChildren<Animator>();
+            RiggedMiniAnimator.SetIdle(animator, h.ActorData.idlePose);
+        }
+
+        SetUp();
     }
     // Update is called once per frame
     void Update()

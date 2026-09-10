@@ -13,6 +13,7 @@ public class HoverInfoBox : MonoBehaviour
     [SerializeField] private Sprite unlockedSprite;
     [SerializeField, Min(0f)] private float closeDelay = 0.15f;
     [SerializeField] private float hoverInfoY = 40f;
+    [SerializeField] private int sortingOrder = 16;
 
     public bool IsOpen => isOpen;
     public bool Locked => locked;
@@ -26,6 +27,15 @@ public class HoverInfoBox : MonoBehaviour
     void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
+
+        Canvas canvas = GetComponent<Canvas>();
+        if (canvas == null)
+        {
+            canvas = gameObject.AddComponent<Canvas>();
+        }
+
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = sortingOrder;
 
         CanvasGroup canvasGroup = GetComponent<CanvasGroup>();
         if (canvasGroup != null)

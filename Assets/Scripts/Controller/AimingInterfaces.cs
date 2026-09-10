@@ -48,3 +48,8 @@ public interface EndsTurn
 {
     
 }
+
+public interface NoRepeat
+{
+    
+}

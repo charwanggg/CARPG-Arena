@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 
-public class BagAction : SimpleAction, InstantResolution
+public class BagAction : SimpleAction, InstantResolution, NoRepeat
 {
     public override string Name => "Bag";
     public override string Description { get; }

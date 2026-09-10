@@ -1,34 +1,115 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine.UI;
 
-public class ActionOrderCard : MonoBehaviour
+public class ActionOrderCard : MonoBehaviour,
+    IPointerEnterHandler,
+    IPointerExitHandler,
+    IPointerDownHandler,
+    IPointerUpHandler,
+    IPointerClickHandler
 {  
+    [Header("References")]
     public RectTransform rect;
-    public UnityEngine.UI.Image image;
+    public UnityEngine.UI.Image pfp;
+    [SerializeField] private Image background;
     public TextMeshProUGUI actionCountText;
     public CanvasGroup canvasGroup;
+
+    [Header("Colors")]
+    [SerializeField] private Color defaultColor = Color.white;
+    [SerializeField] private Color hoveredColor = new Color(0.85f, 0.85f, 0.85f, 1f);
+    [SerializeField] private Color pressedColor = new Color(0.65f, 0.65f, 0.65f, 1f);
+    [SerializeField, Min(0f)] private float colorTransitionSpeed = 12f;
+
     public float Height => rect.rect.height;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     
     private TurnEvent turn;
-    void Start()
+    private PlayerController pc;
+    private bool hovered;
+    private bool pressed;
+
+    private void Awake()
     {
         rect = GetComponent<RectTransform>();
+        if (background == null)
+            background = GetComponent<Image>();
+
+        SetColor(defaultColor);
     }
 
-    public void Initialize(TurnEvent t)
+    private void Update()
     {
+        Color targetColor = pressed
+            ? pressedColor
+            : hovered ? hoveredColor : defaultColor;
+        float t = 1f - Mathf.Exp(-colorTransitionSpeed * Time.unscaledDeltaTime);
+
+        if (pfp != null)
+            pfp.color = Color.Lerp(pfp.color, targetColor, t);
+        if (background != null)
+            background.color = Color.Lerp(background.color, targetColor, t);
+    }
+
+    public void Initialize(PlayerController playerController, TurnEvent t)
+    {
+        pc = playerController;
         turn = t;
         UpdateActionCount();
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+        if (turn is not CharacterTurn characterTurn) return;
+
+        pc.PlayerCamera.PanTo(characterTurn.character);
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        hovered = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        hovered = false;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left)
+            pressed = true;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        pressed = false;
+    }
+
+    private void OnDisable()
+    {
+        hovered = false;
+        pressed = false;
+        SetColor(defaultColor);
+    }
+
+    private void SetColor(Color color)
+    {
+        if (pfp != null)
+            pfp.color = color;
+        if (background != null)
+            background.color = color;
     }
 
     public void UpdateActionCount()
     {
         if (turn is CharacterTurn ct)
         {
-            image.sprite = ct.character.Icon;
+            pfp.sprite = ct.character.Icon;
             actionCountText.text = ct.character.ActionCount.ToString();
         }
     }

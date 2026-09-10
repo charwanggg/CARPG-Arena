@@ -96,6 +96,13 @@ public class SlimeEnemy : Actor
 
         //ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
     }
+
+    protected override void SetInitialFocus()
+    {
+        DodgeFocusField = new ResourceField(1) { IsAuthoritative = ResourceAuthorityGate };
+        BlockFocusField = new ResourceField(2) { IsAuthoritative = ResourceAuthorityGate };
+        ParryFocusField = new ResourceField(1) { IsAuthoritative = ResourceAuthorityGate };
+    }
     public override void StartTurn()
     {
         ghost.UpdateGhost(this);
@@ -139,7 +146,9 @@ public class SlimeEnemy : Actor
             weapon.AssignPlayer(this);
         }
 
+        Debug.Log("DF" + DodgeFocus);
         heroVFX.Initialize(this);
+        charAnimator.Initialize(this);
 
         declaredTurn = new List<SimpleAction>();
     }
