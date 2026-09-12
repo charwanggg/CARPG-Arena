@@ -9937,6 +9937,7 @@ MonoBehaviour:
     teamID: 1
   WeaponPrefabs:
   - {fileID: 7248608559182451358, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
+  - {fileID: 7248608559182451358, guid: f9ce51ce3d721554a953c4647036e401, type: 3}
   - {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
   - {fileID: 6671498383675598283, guid: 5f7e22841267f514a8f50c7f3dd203ac, type: 3}
   - {fileID: 7583522955118516391, guid: 3ad0409a777908c42a23f68f8c49b6d4, type: 3}

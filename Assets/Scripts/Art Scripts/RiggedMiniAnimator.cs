@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class RiggedMiniAnimator : MonoBehaviour
@@ -8,6 +10,13 @@ public class RiggedMiniAnimator : MonoBehaviour
     {
         if (!RigAnimator)
             RigAnimator = GetComponentInChildren<Animator>();
+    }
+
+    public void SetMaterial(Material mat)
+    {
+        List<SkinnedMeshRenderer> skinRenderers = this.GetComponentsInChildren<SkinnedMeshRenderer>().ToList();
+        foreach (Renderer r in skinRenderers)
+            r.sharedMaterial = mat;
     }
 
     public void SetIdle(AnimationClip clip)

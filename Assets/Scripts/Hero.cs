@@ -154,8 +154,13 @@ public class Hero : Actor
     {
         this.actorData = actorData;
         ModelRenderer.material = actorData.material;
-        RiggedMiniAnimator.SetIdle(ghost.GhostAnimator, actorData.idlePose);
+        riggedMiniAnimator.SetMaterial(actorData.material);
         riggedMiniAnimator.SetIdle(actorData.idlePose);
+    }
+
+    public void UpdateWeaponStance()
+    {
+        
     }
 
     /*EVENTS*/
@@ -715,4 +720,12 @@ public enum FocusType
     Block,
     Dodge,
     Parry
+}
+
+
+[System.Serializable]
+public struct WeaponStance
+{
+    public string Name;
+    public AnimationClip idle;
 }
