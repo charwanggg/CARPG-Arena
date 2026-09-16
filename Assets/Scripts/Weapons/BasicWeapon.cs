@@ -41,7 +41,14 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         get
         {
             if (Owner == null) return BD;
-            else return (int) (BD + ScalingFactor * (float) Owner.GetStat(ScalingStat));
+            else {
+                float ad = BD + ScalingFactor * Owner.GetStat(ScalingStat);
+                if (this.ContainsAttribute(Attribute.Versatile) && Owner.GetHandsOnWeapon(this) == 2)
+                {
+                    ad += 0.5f * Owner.GetStat(ScalingStat);
+                }
+                return (int) ad;
+            }
         }
     }
     
@@ -65,12 +72,19 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         get
         {
+            int baseRange = 1;
+            switch (weaponData.weaponType)
+            {
+                case (WeaponType.Melee): baseRange = 1; break;
+                case (WeaponType.Ranged): baseRange = 6; break;
+                case (WeaponType.Magic): baseRange = 3; break;
+            }
             int bonusRange = 0;
             if (ContainsAttribute(Attribute.Reach))
             {
                 bonusRange += 1;
             }
-            return weaponData.Range + bonusRange;
+            return baseRange + bonusRange;
         }
     }
     public float ScalingFactor => weaponData.scalingFactor;
@@ -95,31 +109,31 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
 
     public int SkillsKnown => _skillObjs.Count + _reactionSkillObjs.Count;
-    public int InHand
-    {
-        get
-        {
-            if (Owner == null || !Owner.Hands.TryGetValue(this, out int hands) || hands < 1)
-            {
-                return -1;
-            }
+    // public int InHand
+    // {
+    //     get
+    //     {
+    //         if (Owner == null || !Owner.Hands.TryGetValue(this, out int hands) || hands < 1)
+    //         {
+    //             return -1;
+    //         }
 
-            if (hands >= 2)
-            {
-                return 0;
-            }
+    //         if (hands >= 2)
+    //         {
+    //             return 0;
+    //         }
 
-            int handIndex = 0;
-            foreach (KeyValuePair<IWeapon, int> weaponHands in Owner.Hands)
-            {
-                if (weaponHands.Value < 1) continue;
-                if (ReferenceEquals(weaponHands.Key, this)) return handIndex;
-                handIndex++;
-            }
+    //         int handIndex = 0;
+    //         foreach (KeyValuePair<IWeapon, int> weaponHands in Owner.Hands)
+    //         {
+    //             if (weaponHands.Value < 1) continue;
+    //             if (ReferenceEquals(weaponHands.Key, this)) return handIndex;
+    //             handIndex++;
+    //         }
 
-            return -1;
-        }
-    }
+    //         return -1;
+    //     }
+    // }
 
     public int MaxHands
     {
@@ -146,37 +160,76 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     public Transform ObjectTransform => objectTransform;
     private List<Buff> currentWeaponBuffs;
-    public void EquipToHero(Hero p, Transform Hand, int handID)
+    public void FollowHand(Transform hand, int handID)
     {
-        this.gameObject.SetActive(true);
-        weaponFollow.Initialize(p.ObjectTransform, Hand, handID);
-        Owner = p;
-
-        currentWeaponBuffs = new List<Buff>();
-        if (ContainsAttribute(Attribute.Light)) {
-            Buff buff = new LightBuff(this);
-            currentWeaponBuffs.Add(buff);
-            p.ReceiveBuff(buff);
-        }
-        if (ContainsAttribute(Attribute.Heavy))
-        {
-            Buff buff = new HeavyBuff(this);
-            currentWeaponBuffs.Add(buff);
-            p.ReceiveBuff(buff);
-        }
+        gameObject.SetActive(true);
+        weaponFollow.Initialize(Owner.ObjectTransform, hand, handID);
     }
 
     public void EquipTo(Actor a)
     {
+        bool wasAlreadyEquipped = gameObject.activeSelf && ReferenceEquals(Owner, a);
         Owner = a;
+        
+        if (wasAlreadyEquipped || a is not Hero hero)
+        {
+            return;
+        }
+
+        currentWeaponBuffs = new List<Buff>();
+        if (ContainsAttribute(Attribute.Light))
+        {
+            Buff buff = new LightBuff(this);
+            currentWeaponBuffs.Add(buff);
+            hero.ReceiveBuff(buff);
+        }
+    }
+
+    public void GhostEquip(Ghost ghost)
+    {
+        if (ghost == null || !ContainsAttribute(Attribute.Light))
+        {
+            return;
+        }
+
+        foreach (Buff buff in ghost.Buffs)
+        {
+            if (buff is LightBuff lightBuff && ReferenceEquals(lightBuff.SourceWeapon, this))
+            {
+                return;
+            }
+        }
+
+        ghost.ReceiveBuff(new LightBuff(this));
+    }
+
+    public void GhostUnequip(Ghost ghost)
+    {
+        if (ghost == null)
+        {
+            return;
+        }
+
+        for (int i = ghost.Buffs.Count - 1; i >= 0; i--)
+        {
+            if (ghost.Buffs[i] is LightBuff lightBuff &&
+                ReferenceEquals(lightBuff.SourceWeapon, this))
+            {
+                ghost.RemoveBuff(lightBuff);
+            }
+        }
     }
 
     public void Unequip()
     {
         this.gameObject.SetActive(false);
-        foreach (Buff b in currentWeaponBuffs)
+        if (currentWeaponBuffs != null)
         {
-            Owner.RemoveBuff(b);
+            foreach (Buff b in currentWeaponBuffs)
+            {
+                Owner.RemoveBuff(b);
+            }
+            currentWeaponBuffs.Clear();
         }
         
         Owner.VFXController.PlayWeaponDisintegrate(primaryRenderer);
@@ -272,6 +325,8 @@ public class BasicWeapon : MonoBehaviour, IWeapon
 
     private class LightBuff : Buff
     {
+        public IWeapon SourceWeapon { get; }
+
         public override bool isType(BuffType t)
         {
             return t == BuffType.MoveSpeedInt;
@@ -284,25 +339,11 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             }
             else return 0f;
         }
-        private Actor affectedCharacter;
-        private IWeapon sourceWeapon;
         public LightBuff(IWeapon weapon)
         {
             Name = null;
-            sourceWeapon = weapon;
+            SourceWeapon = weapon;
         }
-        public override void OnApply(Actor c)
-        {
-            affectedCharacter = c;
-        }
-        public override void OnRemove()
-        {
-            if (affectedCharacter is Hero h)
-            {
-                h.Hands.TryGetValue(sourceWeapon, out int hands);
-                affectedCharacter.ReceiveBuff(this);
-            }
-        }   
     }
 
     private class HeavyBuff : Buff

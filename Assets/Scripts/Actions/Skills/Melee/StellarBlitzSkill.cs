@@ -99,7 +99,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => true;
-        public override int TargetRange => Weapon.WeaponInfo.Range;
+        public override int TargetRange => Weapon.Range;
         public float Damage(int ind = 0)
         {
             if (ind != 0) return 0f;

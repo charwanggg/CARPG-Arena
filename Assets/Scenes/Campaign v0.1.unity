@@ -9938,16 +9938,17 @@ MonoBehaviour:
   WeaponPrefabs:
   - {fileID: 7248608559182451358, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
   - {fileID: 7248608559182451358, guid: f9ce51ce3d721554a953c4647036e401, type: 3}
-  - {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
-  - {fileID: 6671498383675598283, guid: 5f7e22841267f514a8f50c7f3dd203ac, type: 3}
   - {fileID: 7583522955118516391, guid: 3ad0409a777908c42a23f68f8c49b6d4, type: 3}
   - {fileID: 8164784465872983336, guid: 996aee4ad66f88e4fafb74e223c7bbc0, type: 3}
+  - {fileID: 7248608559182451358, guid: f9ce51ce3d721554a953c4647036e401, type: 3}
   - {fileID: 3003155616301657233, guid: 72d660cc4063acf4596f36530d7b7cde, type: 3}
+  - {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
+  - {fileID: 6671498383675598283, guid: 5f7e22841267f514a8f50c7f3dd203ac, type: 3}
+  - {fileID: 6671498383675598283, guid: e349841456a2ad94aa919e88286811c2, type: 3}
   - {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
   - {fileID: 190597761974277174, guid: 908db1dd8e4ea3c48a92625ad58422a4, type: 3}
-  ForceWeaponList:
-  - {fileID: 1033142688}
-  teamCount: 2
+  ForceWeaponList: []
+  teamCount: 3
   PlayerInfos:
   - ControlledHuskDatas:
     - {fileID: 11400000, guid: 3688bfc459d13d344b3a3e751a795354, type: 2}
@@ -38274,11 +38275,6 @@ Transform:
   - {fileID: 855769483}
   m_Father: {fileID: 92506503}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1033142688 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
-  m_PrefabInstance: {fileID: 1727050381}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1036318199
 GameObject:
   m_ObjectHideFlags: 0

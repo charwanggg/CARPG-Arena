@@ -24,14 +24,6 @@ public class GhostObject : MonoBehaviour
 
     public void SetActor(Actor actor)
     {
-        // if (a is Hero h)
-        // {
-        //     
-        //     if (this.gameObject.activeInHierarchy)
-        //     {
-        //         RiggedMiniAnimator.SetIdle(animator, h.ActorData.idlePose);
-        //     }
-        // }
         this.transform.rotation = Quaternion.LookRotation(actor.ObjectTransform.forward);
         if (visualInstance) {Destroy(visualInstance);}
 
@@ -41,12 +33,11 @@ public class GhostObject : MonoBehaviour
         visualInstance.transform.localPosition -= Vector3.up * 0.05f;
         Animator animator = visualInstance.GetComponentInChildren<Animator>();
 
-        //SWITCH THIS OUT WHEN DOING POSES
-        if (actor.ActorData.idlePose != null)
+        if (actor is Hero h && h.CurrentPose != null)
         {
             RiggedMiniAnimator.SetIdle(
-            animator,
-            actor.ActorData.idlePose);
+                animator,
+                h.CurrentPose);
         }
         else
         {

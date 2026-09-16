@@ -66,7 +66,7 @@ public class CameraWrapper : MonoBehaviour
             currentState = CameraState.Resolving;
             HandleCameraWork(r);
         };
-        DuelManager.Instance.OnTurnStarted
+        DuelManager.Instance.OnTurnPrompted
          += (c) =>
         {
             if (!this.gameObject.activeSelf) return;    

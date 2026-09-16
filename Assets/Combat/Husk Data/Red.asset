@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Red
   m_EditorClassIdentifier: Assembly-CSharp::HuskData
   Name: Alegababa
-  Icon: {fileID: 21300000, guid: f41d7829b99d42f4e8b3722e7e69c462, type: 3}
+  Icon: {fileID: 21300000, guid: 6b7988cf2535f5a40aa96f6c77ba827e, type: 3}
   material: {fileID: 2100000, guid: 8e5c0829ce5ec554ea8cf24c61c4142d, type: 2}
   ModelPrefab: {fileID: 2419255714747771304, guid: c0688df97a078ad4288ffc5503b110b3, type: 3}
-  idlePose: {fileID: 7400000, guid: 5eae7090f85acd44f9ec8ef3554ef52d, type: 2}

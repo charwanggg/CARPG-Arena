@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Blue
   m_EditorClassIdentifier: Assembly-CSharp::HuskData
   Name: Berow the Bee
-  Icon: {fileID: -303426143, guid: 6af8492ca63312f4fa594f0b6dfb8e14, type: 3}
+  Icon: {fileID: 21300000, guid: 57ad7d162e95aa0469cfa7a7c0dd5508, type: 3}
   material: {fileID: 2100000, guid: fdce70bcf24fb79469ba41e8cf2e11f4, type: 2}
   ModelPrefab: {fileID: 2419255714747771304, guid: c0688df97a078ad4288ffc5503b110b3, type: 3}
-  idlePose: {fileID: 7400000, guid: a23866146ea74214d88d44a236159edc, type: 2}

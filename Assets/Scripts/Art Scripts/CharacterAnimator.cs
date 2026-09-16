@@ -153,13 +153,13 @@ public class CharacterAnimator : MonoBehaviour
         }
     }
 
-    public static AnimationClip PickClip(AnimationData anim, BasicWeapon weapon)
-    {
-        if (weapon.InHand == 0)
-            return anim.Left;
-        else
-            return anim.Right;
-    }
+    // public static AnimationClip PickClip(AnimationData anim, BasicWeapon weapon)
+    // {
+    //     if (weapon.InHand == 0)
+    //         return anim.Left;
+    //     else
+    //         return anim.Right;
+    // }
 
     public void PlayHeroAnimation(string name, IWeapon weapon)
     {

@@ -6,8 +6,6 @@ using UnityEngine;
 public class Ghost : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    private Movement currMove;
-    public Animator GhostAnimator;
     [SerializeField] GhostObject ghostObj;
 
     //Current State [i] should represent the Husk's State after this action ends. 
@@ -38,6 +36,7 @@ public class Ghost : MonoBehaviour
     public event System.Action<int, int> OnActionCountChanged;
     public event System.Action OnWeaponsInHandChanged;
     private Actor character;
+    private bool ghostActive;
     void Start()
     {
     }
@@ -49,8 +48,8 @@ public class Ghost : MonoBehaviour
 
     public void SetGhostActive(bool b)
     {
-        if (ghostObj == null) return;
-        ghostObj.gameObject.SetActive(b);        
+        ghostActive = b;
+        UpdateGhostObjectVisibility();
     }
 
     public void UpdateGhost(Actor c)
@@ -69,10 +68,11 @@ public class Ghost : MonoBehaviour
             DodgeFocus = c.DodgeFocus,
         };
         character = c;
-        if (ghostObj != null) ghostObj.SetActor(character);
+        
 
         CurrentState = iniState;
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
+        UpdateGhostObjectVisibility();
     }
 
     public List<GhostState> GetGhostStates()
@@ -286,7 +286,36 @@ public class Ghost : MonoBehaviour
             return;
         }
 
+        Dictionary<IWeapon, int> previousHands = CurrentState.Hands;
         CurrentState.Hands = new Dictionary<IWeapon, int>(weaponHandDictionary);
+
+        HashSet<IWeapon> weapons = new HashSet<IWeapon>(weaponHandDictionary.Keys);
+        if (previousHands != null)
+        {
+            weapons.UnionWith(previousHands.Keys);
+        }
+
+        foreach (IWeapon weapon in weapons)
+        {
+            if (weapon == null) continue;
+
+            int previousCount = previousHands != null && previousHands.TryGetValue(weapon, out int oldCount)
+                ? oldCount
+                : 0;
+            int currentCount = weaponHandDictionary.TryGetValue(weapon, out int newCount)
+                ? newCount
+                : 0;
+
+            if (previousCount < 1 && currentCount > 0)
+            {
+                weapon.GhostEquip(this);
+            }
+            else if (previousCount > 0 && currentCount < 1)
+            {
+                weapon.GhostUnequip(this);
+            }
+        }
+
         OnWeaponsInHandChanged?.Invoke();
     }
     public void RemoveBuff(Buff b)
@@ -326,11 +355,29 @@ public class Ghost : MonoBehaviour
     {
         CurrentState.BoardPosition += v;
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
+        UpdateGhostObjectVisibility();
     }
     public void MoveTo(Vector2Int v)
     {
         CurrentState.BoardPosition = v;
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
+        UpdateGhostObjectVisibility();
+    }
+
+    private void UpdateGhostObjectVisibility()
+    {
+        if (ghostObj == null)
+        {
+            return;
+        }
+
+        bool heroGhostHasMoved = character is Hero &&
+                                 CurrentState.BoardPosition != character.BoardPosition;
+        bool shouldShow = ghostActive &&
+                          (character is not Hero || heroGhostHasMoved);
+        ghostObj.gameObject.SetActive(shouldShow);
+        if (character != null && shouldShow) ghostObj.SetActor(character);
+        
     }
 
     public static GhostState Copy(GhostState original)

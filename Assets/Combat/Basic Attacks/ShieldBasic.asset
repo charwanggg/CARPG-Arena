@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01d62a5cdc3ed734cac77be2a63c7677, type: 3}
   m_Name: ShieldBasic
   m_EditorClassIdentifier: CARPG.Runtime::BashAttack
-  AttackAnimation: {fileID: 7400000, guid: fdb8b47d717e5c3498cf8ab10044e8d0, type: 2}
+  AttackAnimation: {fileID: 7400000, guid: 9ccbbab2b2d594343a13dd4cf9c4f36c, type: 2}
   bashVFX: {fileID: 1709438196003934715, guid: 6e2e9b9c7810d864984d00a84ff863d3, type: 3}
   windup: 0.5

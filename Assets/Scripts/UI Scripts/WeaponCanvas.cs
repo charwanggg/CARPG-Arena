@@ -103,7 +103,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             }
         };
 
-        DuelManager.Instance.OnTurnStarted += (a) =>
+        DuelManager.Instance.OnTurnPrompted += (a) =>
         {
             string descrip = $"{a.Name}'s Turn!";
             narrativeCanvas.Play(descrip);

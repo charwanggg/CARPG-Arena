@@ -15,6 +15,7 @@ public class HeroVFX : MonoBehaviour
     [SerializeField] private VisualEffect SpideySense;
     [SerializeField] private ParticleSystem WeaponDisintegrate;
     [SerializeField] private ParticleSystem deathParticles;
+    public VFXWrapper WeaponStanceVFX;
     public DashParticles dashParticles;
     public StunParticles StunnedParticles;
 

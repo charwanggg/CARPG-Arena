@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Albedo:
-        m_Texture: {fileID: 2800000, guid: eb3f17e8f09e30a47b65ffefb2ae15fd, type: 3}
+        m_Texture: {fileID: 2800000, guid: 40a137a31b7fc9d45bf29492c388e54d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _EmissionTex:
@@ -57,13 +57,13 @@ Material:
     - _DissolveAmount: 0
     - _DissolveGlowWidth: 0.03
     - _DissolveScale: 80.62
-    - _Metal: 0.03
+    - _Metal: 0
     - _Metallic: 0
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Smoothness: 6.39
+    - _Smoothness: 2.32
     m_Colors:
-    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 1, g: 0.77493256, b: 0.77493256, a: 1}
     - _DissolveColor: {r: 3.0452201, g: 0.2835734, b: 0, a: 0}
     - _Emission: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []

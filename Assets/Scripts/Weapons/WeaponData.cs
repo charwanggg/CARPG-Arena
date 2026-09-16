@@ -13,7 +13,8 @@ public class WeaponData : ScriptableObject
     public float scalingFactor;
     public float blockNeg;
     public int parryRed;
-    public int Range;
+    public int magazineSize;
+    //public int Range;
     public GameObject basicAttackToken;
     public Attribute[] WeaponAttributes;
     

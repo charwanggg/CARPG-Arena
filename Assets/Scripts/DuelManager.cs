@@ -1074,8 +1074,9 @@ public class DuelManager : MonoBehaviour
         OnTurnStarted?.Invoke(activeChar);
         yield return StartCoroutine(ResolveQueue(turnStartEventQueue));
         //ConfigureLocalTurnController();
-        t.Execute();
         OnTurnPrompted?.Invoke(activeChar);
+        yield return new WaitForSeconds(0.5f);
+        t.Execute();
         currState = State.Turn; 
     }
 

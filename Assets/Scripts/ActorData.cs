@@ -8,6 +8,5 @@ public class ActorData : ScriptableObject
     public Sprite Icon;
     public Material material;
     public GameObject ModelPrefab;
-    public AnimationClip idlePose; //Maybe Switch with struct later
 }
 

@@ -62,7 +62,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: isEmpowered ? 1 : 2, stm: isEmpowered ? 5 : 10);
         public override bool IsAttack => true;
-        public override int TargetRange => Weapon.WeaponInfo.Range;
+        public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;

@@ -836,6 +836,7 @@ MonoBehaviour:
   unlockedSprite: {fileID: 21300000, guid: 1642f0f0dbe82704ba8e3730546a3114, type: 3}
   closeDelay: 0.15
   hoverInfoY: 200
+  sortingOrder: 16
 --- !u!225 &433792639139650929
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -6876,7 +6877,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:

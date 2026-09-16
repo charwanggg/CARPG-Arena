@@ -24,4 +24,4 @@ MonoBehaviour:
   parryRed: 0
   Range: 6
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
-  WeaponAttributes: 0e000000020000000f000000
+  WeaponAttributes: 0e0000000f000000

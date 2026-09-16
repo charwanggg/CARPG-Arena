@@ -25,8 +25,10 @@ public interface IWeapon
     void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
     void AssignPlayer(Actor a);
-    void EquipToHero(Hero p, Transform Hand, int handID);
     void EquipTo(Actor a);
+    void GhostEquip(Ghost ghost);
+    void GhostUnequip(Ghost ghost);
+    void FollowHand(Transform hand, int handID);
     void Unequip();
     IReadOnlyList<ISkillObj> SkillObjs { get; }
     IReadOnlyList<IReactionSkillObj> ReactionSkillObjs {get; }

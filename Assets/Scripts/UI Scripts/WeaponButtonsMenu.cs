@@ -6,6 +6,7 @@ public class WeaponButtonsMenu : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] private Transform actionsContainer;
     [SerializeField] private Transform reactionsContainer;
+    [SerializeField] private WeaponInfoCard weaponInfo;
 
     [Header("Prefabs")]
     [SerializeField] private GameObject weaponInfoPrefab;
@@ -29,8 +30,9 @@ public class WeaponButtonsMenu : MonoBehaviour
 
     public void InitializeActions(Hero hero)
     {
-        GameObject winfoGameObject = Instantiate(weaponInfoPrefab, actionsContainer);
-        winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
+        // GameObject winfoGameObject = Instantiate(weaponInfoPrefab, actionsContainer);
+        // winfoGameObject.GetComponent<WeaponInfoCard>().InitializeCard(weapon);
+        weaponInfo.InitializeCard(weapon);
 
         GameObject baInfoGameObject = Instantiate(basicAttackPrefab, actionsContainer);
         baInfoGameObject.GetComponent<BasicAttackButton>().InitializeCard(pc, hero, weapon);

@@ -17,6 +17,8 @@ public class Hero : Actor
     [Header("Model & Animations")]
     [SerializeField] private CharacterAnimator charAnimator;
     [SerializeField] private RiggedMiniAnimator riggedMiniAnimator;
+    [SerializeField] private List<WeaponStance> AnimationStances;
+    public AnimationClip CurrentPose { get; private set; }
     public override CharacterAnimator CharAnimator => charAnimator;
     [SerializeField] private Transform ModelObject;
     public override Transform ObjectTransform { get => ModelObject; }
@@ -155,12 +157,7 @@ public class Hero : Actor
         this.actorData = actorData;
         ModelRenderer.material = actorData.material;
         riggedMiniAnimator.SetMaterial(actorData.material);
-        riggedMiniAnimator.SetIdle(actorData.idlePose);
-    }
-
-    public void UpdateWeaponStance()
-    {
-        
+        UpdateWeaponStance();
     }
 
     /*EVENTS*/
@@ -501,7 +498,6 @@ public class Hero : Actor
             }
         }
 
-        int handIndex = 0;
         foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
             if (weaponHands.Value < 1)
@@ -512,12 +508,10 @@ public class Hero : Actor
                 continue;
             }
 
-            weaponHands.Key.EquipToHero(
-                this,
-                handIndex == 0 ? LeftHandTransform : RightHandTransform,
-                handIndex);
-            handIndex++;
+            weaponHands.Key.EquipTo(this);
         }
+
+        UpdateWeaponStance();
     }
 
     public void UnequipWeapon(IWeapon weapon)
@@ -526,6 +520,7 @@ public class Hero : Actor
 
         _hands[weapon] = 0;
         weapon.Unequip();
+        UpdateWeaponStance();
     }
 
     public bool IsLegalBagRearrangement(Dictionary<IWeapon, int> weaponHandDictionary)
@@ -592,7 +587,6 @@ public class Hero : Actor
 
         _hands = newInHand;
 
-        int handIndex = 0;
         foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
         {
             if (weaponHands.Value < 1)
@@ -601,9 +595,10 @@ public class Hero : Actor
             }
 
             IWeapon weapon = weaponHands.Key;
-            weapon.EquipToHero(this, handIndex == 0 ? LeftHandTransform : RightHandTransform, handIndex);
-            handIndex++;
+            weapon.EquipTo(this);
         }
+
+        UpdateWeaponStance();
     }
 
     public override void Airborne()
@@ -701,6 +696,249 @@ public class Hero : Actor
 
         return null;
     }
+
+
+    public void UpdateWeaponStance()
+    {
+        GetEquippedWeaponSlots(out IWeapon weapon1, out IWeapon weapon2);
+
+        if (IsNamedPair(weapon1, weapon2, "Shield", "Pike"))
+        {
+            SetUpShieldSpearStance(weapon1, weapon2);
+        }
+        else if ((IsWeaponNamed(weapon1, "Shield") && IsNonShieldMelee(weapon2)) ||
+                 (IsWeaponNamed(weapon2, "Shield") && IsNonShieldMelee(weapon1)))
+        {
+            SetUpShieldMeleeStance(weapon1, weapon2);
+        }
+        else if (BothHandsHold(weapon1, weapon2, "Claymore"))
+        {
+            SetUpClaymoreStance(weapon1);
+        }
+        else if (BothHandsHold(weapon1, weapon2, "Crossbow"))
+        {
+            SetUpCrossbowStance(weapon1);
+        }
+        else if (BothHandsHold(weapon1, weapon2, "Rifle"))
+        {
+            SetUpRifleStance(weapon1);
+        }
+        else if (BothHandsHold(weapon1, weapon2, "Longbow") ||
+                 BothHandsHold(weapon1, weapon2, "Sling"))
+        {
+            SetUpBowSlingStance(weapon1);
+        }
+        else if (IsTypeAndNamedPair(weapon1, weapon2, WeaponType.Magic, "Ring"))
+        {
+            SetUpRingMagicStance(weapon1, weapon2);
+        }
+        else if (IsTypeAndNamedPair(weapon1, weapon2, WeaponType.Magic, "Wand") ||
+                 IsTypeAndNamedPair(weapon1, weapon2, WeaponType.Magic, "Staff"))
+        {
+            SetUpWandMagicStance(weapon1, weapon2);
+        }
+        else if (IsWeaponNamed(weapon1, "Handgun") || IsWeaponNamed(weapon2, "Handgun"))
+        {
+            SetUpGunOtherStance(weapon1, weapon2);
+        }
+        else if (IsNonShieldMelee(weapon1) && IsNonShieldMelee(weapon2))
+        {
+            SetUpMeleeMeleeStance(weapon1, weapon2);
+        }
+        else
+        {
+            SetUpDefaultStance(weapon1, weapon2);
+        }
+    }
+
+    public void SetUpShieldSpearStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        SetUpNamedWeaponRightStance("Shield Spear", weapon1, weapon2, "Shield");
+    }
+
+    public void SetUpShieldMeleeStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        SetUpNamedWeaponRightStance("Shield Melee", weapon1, weapon2, "Shield");
+    }
+
+    public void SetUpClaymoreStance(IWeapon claymore)
+    {
+        SetUpStance("Claymore", claymore, null);
+    }
+
+    public void SetUpBowSlingStance(IWeapon bow)
+    {
+        SetUpStance("Bow Sling", bow, null);
+    }
+
+    public void SetUpCrossbowStance(IWeapon crossbow)
+    {
+        SetUpStance("Crossbow", crossbow, null);
+    }
+
+    public void SetUpRifleStance(IWeapon rifle)
+    {
+        SetUpStance("Rifle", rifle, null);
+    }
+
+    public void SetUpGunOtherStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        SetUpNamedWeaponRightStance("Gun Other", weapon1, weapon2, "Handgun");
+    }
+
+    public void SetUpRingMagicStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        SetUpNamedWeaponRightStance("Ring Magic", weapon1, weapon2, "Ring");
+    }
+
+    public void SetUpWandMagicStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        if (IsWeaponNamed(weapon1, "Wand") || IsWeaponNamed(weapon1, "Staff"))
+        {
+            SetUpStance("Wand Magic", weapon2, weapon1);
+            return;
+        }
+
+        SetUpStance("Wand Magic", weapon1, weapon2);
+    }
+
+    public void SetUpMeleeMeleeStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        SetUpStance("Melee Melee", weapon1, weapon2);
+    }
+
+    public void SetUpDefaultStance(IWeapon weapon1, IWeapon weapon2)
+    {
+        SetUpStance("Default", weapon1, weapon2);
+    }
+
+    private void SetUpNamedWeaponLeftStance(
+        string stanceName,
+        IWeapon weapon1,
+        IWeapon weapon2,
+        string leftWeaponName)
+    {
+        if (IsWeaponNamed(weapon1, leftWeaponName))
+        {
+            SetUpStance(stanceName, weapon1, weapon2);
+            return;
+        }
+
+        SetUpStance(stanceName, weapon2, weapon1);
+    }
+
+    private void SetUpNamedWeaponRightStance(
+        string stanceName,
+        IWeapon weapon1,
+        IWeapon weapon2,
+        string rightWeaponName)
+    {
+        if (IsWeaponNamed(weapon2, rightWeaponName))
+        {
+            SetUpStance(stanceName, weapon1, weapon2);
+            return;
+        }
+
+        SetUpStance(stanceName, weapon2, weapon1);
+    }
+
+    private void SetUpStance(string stanceName, IWeapon leftWeapon, IWeapon rightWeapon)
+    {
+        WeaponStance stance = AnimationStances != null
+            ? AnimationStances.FirstOrDefault(candidate =>
+                string.Equals(candidate.Name, stanceName, StringComparison.OrdinalIgnoreCase))
+            : default;
+
+        CurrentPose = stance.idle;
+        riggedMiniAnimator?.SetIdle(CurrentPose);
+
+        leftWeapon?.FollowHand(LeftHandTransform, 0);
+        if (rightWeapon != null && !ReferenceEquals(rightWeapon, leftWeapon))
+        {
+            rightWeapon.FollowHand(RightHandTransform, 1);
+        }
+
+        VFXController.WeaponStanceVFX.Play();
+    }
+
+    private void GetEquippedWeaponSlots(out IWeapon firstWeapon, out IWeapon secondWeapon)
+    {
+        firstWeapon = null;
+        secondWeapon = null;
+
+        if (_hands == null) return;
+
+        foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)
+        {
+            if (weaponHands.Key == null || weaponHands.Value < 1) continue;
+
+            if (firstWeapon == null)
+            {
+                firstWeapon = weaponHands.Key;
+                if (weaponHands.Value >= 2)
+                {
+                    secondWeapon = weaponHands.Key;
+                    return;
+                }
+            }
+            else
+            {
+                secondWeapon = weaponHands.Key;
+                return;
+            }
+        }
+    }
+
+    private static bool IsNamedPair(
+        IWeapon firstWeapon,
+        IWeapon secondWeapon,
+        string firstName,
+        string secondName)
+    {
+        return (IsWeaponNamed(firstWeapon, firstName) && IsWeaponNamed(secondWeapon, secondName)) ||
+               (IsWeaponNamed(firstWeapon, secondName) && IsWeaponNamed(secondWeapon, firstName));
+    }
+
+    private static bool IsTypeAndNamedPair(
+        IWeapon firstWeapon,
+        IWeapon secondWeapon,
+        WeaponType otherType,
+        string namedWeapon)
+    {
+        return !ReferenceEquals(firstWeapon, secondWeapon) &&
+               ((IsWeaponType(firstWeapon, otherType) && IsWeaponNamed(secondWeapon, namedWeapon)) ||
+                (IsWeaponType(secondWeapon, otherType) && IsWeaponNamed(firstWeapon, namedWeapon)));
+    }
+
+    private static bool BothHandsHold(IWeapon firstWeapon, IWeapon secondWeapon, string weaponName)
+    {
+        return ReferenceEquals(firstWeapon, secondWeapon) &&
+               IsWeaponNamed(firstWeapon, weaponName);
+    }
+
+    private static bool IsNonShieldMelee(IWeapon weapon)
+    {
+        return IsWeaponType(weapon, WeaponType.Melee) &&
+               !IsWeaponNamed(weapon, "Shield");
+    }
+
+    private static bool IsWeaponType(IWeapon weapon, WeaponType weaponType)
+    {
+        return weapon != null && weapon.WeaponInfo != null &&
+               weapon.WeaponInfo.weaponType == weaponType;
+    }
+
+    private static bool IsWeaponNamed(IWeapon weapon, string weaponName)
+    {
+        if (weapon == null || weapon.WeaponInfo == null)
+        {
+            return false;
+        }
+
+        return string.Equals(weapon.WeaponName, weaponName, StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(weapon.WeaponInfo.WeaponName, weaponName, StringComparison.OrdinalIgnoreCase);
+    }
+
 }
 
 

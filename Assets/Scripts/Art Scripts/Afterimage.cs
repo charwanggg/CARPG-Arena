@@ -42,7 +42,7 @@ public class Afterimage : MonoBehaviour
         if (a is Hero h)
         {
             animator = parent.GetComponentInChildren<Animator>();
-            RiggedMiniAnimator.SetIdle(animator, h.ActorData.idlePose);
+            RiggedMiniAnimator.SetIdle(animator, h.CurrentPose);
         }
 
         SetUp();

@@ -26,7 +26,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
         public override bool IsAttack => true;
-        public override int TargetRange => WeaponData.Range;
+        public override int TargetRange => 1;
         public float Damage(int ind = 0) => ind == 0 ? Owner.STR : 0f;
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public override Actor ActionUser { get; }

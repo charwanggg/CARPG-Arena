@@ -203,6 +203,11 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public virtual Dictionary<IWeapon, int> Hands {get; } = new Dictionary<IWeapon, int>();
     public virtual int BagSize {get; }
 
+    public int GetHandsOnWeapon(IWeapon weapon)
+    {
+        return weapon != null && Hands.TryGetValue(weapon, out int hands) ? hands : 0;
+    }
+
 
     public abstract IReadOnlyList<SimpleAction> DeclaredActions { get; }
     public abstract IReadOnlyList<Reaction> DeclaredReactions { get; }

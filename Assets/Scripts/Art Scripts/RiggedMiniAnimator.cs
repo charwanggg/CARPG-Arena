@@ -42,6 +42,23 @@ public class RiggedMiniAnimator : MonoBehaviour
             controller as AnimatorOverrideController ??
             new AnimatorOverrideController(controller);
 
+        // GetCurrentAnimatorClipInfo returns the replacement clip after the first
+        // override. Resolve it back to the controller's source clip so subsequent
+        // weapon swaps keep updating the same idle state.
+        if (controller is AnimatorOverrideController)
+        {
+            List<KeyValuePair<AnimationClip, AnimationClip>> overrides =
+                new List<KeyValuePair<AnimationClip, AnimationClip>>(overrideController.overridesCount);
+            overrideController.GetOverrides(overrides);
+
+            KeyValuePair<AnimationClip, AnimationClip> currentOverride =
+                overrides.FirstOrDefault(overridePair => overridePair.Value == idleSourceClip);
+            if (currentOverride.Key)
+            {
+                idleSourceClip = currentOverride.Key;
+            }
+        }
+
         overrideController[idleSourceClip] = clip;
         rigAnimator.runtimeAnimatorController = overrideController;
         rigAnimator.Rebind();

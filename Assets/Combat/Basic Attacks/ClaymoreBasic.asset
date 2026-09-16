@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dfe843b3b27a7644ad43b76303a2f88, type: 3}
   m_Name: ClaymoreBasic
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 7400000, guid: 19f109b8c085ab1488eac379f613ea3e, type: 2}
-  slashVFX: {fileID: 3310930110382708750, guid: 0d805946643442d429b9871affdb41da, type: 3}
-  windup: 1
+  AttackAnimation: {fileID: 7400000, guid: f705f0d290590c742928c1fcf0a1469f, type: 2}
+  slashVFX: {fileID: 3715319088211100453, guid: 52f4bcc638bc63347b201ed6ba5da09a, type: 3}
+  windup: 0.9
