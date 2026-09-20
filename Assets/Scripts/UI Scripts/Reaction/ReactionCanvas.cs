@@ -410,21 +410,6 @@ public class ReactionCanvas : MonoBehaviour
         //StartCoroutine(FloatIn(lockInButton.GetComponent<CanvasGroup>(), lockInButton.GetComponent<RectTransform>()));
         Select(0);
         buttonGroup.Select(0);
-
-        yield return new WaitForSeconds(0.5f);
-
-        if (pc.AssignedCharacter.IsDazed)
-        {
-            foreach (ReactionInputCard ric in reactionInputCards)
-            {
-                foreach (ReactionHitToken rht in ric.reactHitTokens)
-                {
-                    rht.AddTokenWithAnimation();
-                    yield return new WaitForSeconds(0.25f);
-                }
-            }
-        }
-        
     }
 
     private IEnumerator FloatIn(CanvasGroup cg, RectTransform rect)

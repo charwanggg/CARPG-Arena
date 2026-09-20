@@ -187,6 +187,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   AssignedCharacter: {fileID: 0}
   playerCanvas: {fileID: 8326783183732691579}
+  profilePicture: {fileID: 8650114910773767837}
   PlayerCamera: {fileID: 7637744106402112699}
   im: {fileID: 3799089692685671705}
   mousePosAction:
@@ -3642,7 +3643,6 @@ MonoBehaviour:
   mainCamera: {fileID: 2677853569026011420}
   ReactionCanvas: {fileID: 147748820143421093}
   maincanvas: {fileID: 2402415818410206485}
-  profilePicture: {fileID: 8650114910773767837}
   endScreen: {fileID: 5592433593700560804}
   heroSpecificUIPrefab: {fileID: 1158757059938229832, guid: 97361a25ac3bdef4dbf0af6ab9153177, type: 3}
   swapButton: {fileID: 3883315092847169290}

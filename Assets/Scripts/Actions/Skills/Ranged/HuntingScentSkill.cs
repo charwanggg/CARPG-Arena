@@ -81,9 +81,11 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         private float damageBonus;
         private Actor buffedCharacter;
         private BuffVFX activeVFX;
+        private IHitBit pendingRangedHit;
 
         private Action<IHitBit> beforeHitHandler;
-        private Action<IHitBit, ITargetable> hitHandler;
+        private Action<ITargetable> hitHandler;
+        private Action<IHitBit> hitFailedHandler;
         private Action turnEndHandler;
 
         public override bool IsBuff => true;
@@ -116,39 +118,59 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
 
             beforeHitHandler = ApplyRangedBonuses;
             hitHandler = OnSuccessfulHit;
+            hitFailedHandler = OnHitFailed;
             turnEndHandler = ResetDamageBonus;
 
             character.OnBeforeHit += beforeHitHandler;
             character.OnHit += hitHandler;
+            character.OnHitFailed += hitFailedHandler;
             character.OnTurnEnd += turnEndHandler;
             DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
 
         private void ApplyRangedBonuses(IHitBit hit)
         {
-            if (hit?.Weapon?.WeaponInfo != null &&
-                hit.Weapon.WeaponInfo.weaponType == WeaponType.Ranged)
+            pendingRangedHit = null;
+            if (hit.Weapon == null
+                || hit.Weapon.WeaponInfo.weaponType != WeaponType.Ranged)
             {
                 return;
             }
+
+            pendingRangedHit = hit;
 
             hit.LifeSteal += LifeStealBonus;
             hit.DamageBonus += damageBonus;
         }
 
-        private void OnSuccessfulHit(IHitBit hit, ITargetable _)
+        private void OnSuccessfulHit(ITargetable target)
         {
-            if (hit?.Weapon?.WeaponInfo != null &&
-                hit.Weapon.WeaponInfo.weaponType == WeaponType.Ranged)
+            if (pendingRangedHit == null)
             {
                 return;
             }
 
             damageBonus += DamageBonusPerHit;
+
+            // An AOE can report several successful targets after one OnBeforeHit.
+            if (pendingRangedHit is SingleTargetHit)
+            {
+                pendingRangedHit = null;
+            }
         }
+
+        private void OnHitFailed(IHitBit hit)
+        {
+            if (ReferenceEquals(hit, pendingRangedHit))
+            {
+                pendingRangedHit = null;
+            }
+        }
+
         private void ResetDamageBonus()
         {
             damageBonus = 0f;
+            pendingRangedHit = null;
         }
 
         private void DurationTickDown()
@@ -169,6 +191,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
 
             buffedCharacter.OnBeforeHit -= beforeHitHandler;
             buffedCharacter.OnHit -= hitHandler;
+            buffedCharacter.OnHitFailed -= hitFailedHandler;
             buffedCharacter.OnTurnEnd -= turnEndHandler;
             DuelManager.Instance.OnRoundEnd -= DurationTickDown;
         }

@@ -64,7 +64,6 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
                 ActionUser = ActionUser,
                 Damage = Damage(),
                 Weapon = Weapon,
-                IsDeft = true,
             };
 
             List<Vector2Int> affecting = BattleField.Instance.GetAreaOfEffect(1);

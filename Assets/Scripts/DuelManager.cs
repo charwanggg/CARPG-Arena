@@ -786,6 +786,7 @@ public class DuelManager : MonoBehaviour
         }
 
         OnEndResolution?.Invoke(activeChar);
+        yield return new WaitForSeconds(0.75f);
         
 
         // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
@@ -871,8 +872,6 @@ public class DuelManager : MonoBehaviour
         if (b) Debug.Log("Removed from EndRoundQueue" + c);
         activeActors.Remove(c);
         round.RemoveCharacterTurnFromRound(c);
-        c.ObjectTransform.gameObject.SetActive(false);
-        c.Die();
 
         int winningTeam;
         bool endBattle = EvaluateWinCondition(out winningTeam);
@@ -934,9 +933,9 @@ public class DuelManager : MonoBehaviour
         bool[] isTeamOfThisIDHasAliveMember = new bool[2]; 
         winningTeam = -1;
 
-        foreach (Actor actor in Actors)
+        foreach (Actor actor in activeActors)
         {
-            if (!actor.IsActuallyDead)
+            if (!actor.IsDead)
             {
                 isTeamOfThisIDHasAliveMember[actor.TeamID] = true;
             }
@@ -1073,10 +1072,10 @@ public class DuelManager : MonoBehaviour
     private IEnumerator ResolveTurnStart(TurnEvent t)
     {
         OnTurnStarted?.Invoke(activeChar);
-        yield return StartCoroutine(ResolveQueue(turnStartEventQueue, 0.5f));
+        yield return StartCoroutine(ResolveQueue(turnStartEventQueue));
         //ConfigureLocalTurnController();
         OnTurnPrompted?.Invoke(activeChar);
-        //yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.5f);
         t.Execute();
         currState = State.Turn; 
     }
@@ -1152,12 +1151,12 @@ public class DuelManager : MonoBehaviour
         StartNextTurn();
     }
 
-    IEnumerator ResolveQueue(List<IResolvable> r, float waitTime = 0f)
+    IEnumerator ResolveQueue(List<IResolvable> r)
     {
         resolveQueue = r;
         if (resolveQueue.Count == 0)
         {
-            yield return new WaitForSeconds(waitTime);
+            yield return new WaitForSeconds(0.75f);
         }
         for (int i = 0; i < resolveQueue.Count; i++)
         {

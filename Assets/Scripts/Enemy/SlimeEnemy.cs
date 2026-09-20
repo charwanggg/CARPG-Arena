@@ -334,7 +334,9 @@ public class SlimeEnemy : Actor
                 slimeVFX.DeathPulse.Play();
                 yield return new WaitForSeconds(1.5f);
                 Instantiate(slimeVFX.DeathExplosion, actor.GetModelCenter(), Quaternion.identity);
+                ActionUser.Die();
                 DuelManager.Instance.RemoveCharacterFromPlay(ActionUser);
+                ActionUser.ObjectTransform.gameObject.SetActive(false);
             }
         }
     }

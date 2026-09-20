@@ -105,7 +105,7 @@ public override IInputHandler GetInputHandler()
         private Actor buffedCharacter;
         private AngerIssuesSkill skillObj;
         private BuffVFX buffVFX;
-        private System.Action<IHitBit, ITargetable> OnHitEffect;
+        private System.Action<ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur, AngerIssuesSkill skill)
         {
             Name = "Anger Issues";
@@ -127,7 +127,7 @@ public override IInputHandler GetInputHandler()
             
             buffedCharacter = c;
 
-            OnHitEffect = (hit, t) =>
+            OnHitEffect = (t) =>
             {
                 if (t is Actor h)
                 {

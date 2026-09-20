@@ -134,7 +134,7 @@ public class AOEHit : IHitBit
                 info = "hit"; 
                 DuelManager.Instance.DispatchCoroutine(reaction.ReactionResolveCoroutine);
                 target.HandleGetsHit(MakeHitInfo(reaction));
-                ActionUser.HandleOnHit(this, target);
+                ActionUser.HandleOnHit(target);
                 return;
             }
             else
@@ -149,7 +149,7 @@ public class AOEHit : IHitBit
                 else
                 {
                     info = "hit";
-                    ActionUser.HandleOnHit(this, target);
+                    ActionUser.HandleOnHit(target);
                 }
                 return;
             }

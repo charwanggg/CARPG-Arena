@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -180,26 +179,9 @@ public abstract class Actor : MonoBehaviour, ITargetable
         }
     }
     protected bool deathEventQueued;
-    // Reaching zero HP prevents further actions immediately, while actual death
-    // is deferred until the death presentation and removal have completed.
-    public bool IsDead => HP <= 0;
-    public bool IsActuallyDead { get; private set; }
+    public virtual bool IsDead { get; protected set; }
     public virtual bool IsStanceBroken { get; protected set; }
     public virtual bool Exhausted { get; protected set; }
-
-    public virtual bool IsDazed {
-        get
-        {
-            foreach (Buff b in Buffs)
-            {
-                if (b.isType(BuffType.Dazed))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
     public virtual bool IsGhosted
     {
         get
@@ -259,7 +241,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public abstract event System.Action<List<SimpleAction>> OnDeclareTurn;
     public abstract event System.Action<List<Reaction>> OnCommitsReaction;
     public event System.Action<IHitBit> OnBeforeHit;
-    public event System.Action<IHitBit, ITargetable> OnHit;
+    public event System.Action<ITargetable> OnHit;
     public event System.Action<IHitBit> OnHitFailed;
     public event System.Action<SimpleAction> OnBeforeAction;
     public event System.Action<SimpleAction> OnAfterAction;
@@ -452,7 +434,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public void Die()
     {
         BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
-        IsActuallyDead = true;
+        IsDead = true;
         RaiseDeath();
         DecisionState = DecisionState.Dead;
     }
@@ -465,7 +447,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     protected virtual void HandleDeath()
     {
-        if (!IsDead || IsActuallyDead || deathEventQueued) return;
+        if (IsDead || deathEventQueued) return;
         deathEventQueued = true;
 
         DuelManager duelManager = DuelManager.Instance;
@@ -480,6 +462,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
             }
         }
         
+        IsDead = true;
         DecisionState = DecisionState.Dead;
 
         duelManager.InsertActionAt(DeathResovable, deathIndex);
@@ -743,9 +726,9 @@ public abstract class Actor : MonoBehaviour, ITargetable
     {
         OnAfterAction?.Invoke(a);
     }
-    public virtual void HandleOnHit(IHitBit hitBit, ITargetable target)
+    public virtual void HandleOnHit(ITargetable target)
     {
-        OnHit?.Invoke(hitBit, target);
+        OnHit?.Invoke(target);
     }
     public virtual void HandleOnHitFailed(IHitBit hb)
     {
@@ -960,7 +943,9 @@ public class ActorDeath : EventOnActor
             yield return new WaitForSeconds(1.8f);
             ActionUser.VFXController.Dissolve(2f);           
             yield return new WaitForSeconds(2f);
+            ActionUser.Die();
             DuelManager.Instance.RemoveCharacterFromPlay(ActionUser);
+            ActionUser.ObjectTransform.gameObject.SetActive(false);
         }
     }
 }
