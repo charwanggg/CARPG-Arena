@@ -15,7 +15,6 @@ public class PlayerController : MonoBehaviour, Controller
     private List<Hero> controllableCharacters;
     public IReadOnlyList<Hero> ControllableCharacters => controllableCharacters;
     [SerializeField] private PlayerCanvas playerCanvas;
-    [SerializeField] private ProfilePicture profilePicture;
     public PlayerCanvas PlayerCanvas => playerCanvas;
     public IInputPromptService InputPrompts => playerCanvas.HeroSpecificUI.InputInfo;
     public IBagService BagService => playerCanvas.HeroSpecificUI.WeaponCanvas;
@@ -54,7 +53,7 @@ public class PlayerController : MonoBehaviour, Controller
 
         playerCanvas.InitializeCanvas(this, controllableCharacters);
         PlayerCamera.Initialize(this);
-        profilePicture.Initialize(this);
+        
         
         ToggleToHero(0);
         

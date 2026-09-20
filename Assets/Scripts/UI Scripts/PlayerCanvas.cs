@@ -18,6 +18,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private Camera mainCamera;
     [SerializeField] public ReactionCanvas ReactionCanvas;
     [SerializeField] private RectTransform maincanvas;
+    [SerializeField] private ProfilePicture profilePicture;
     [SerializeField] private EndScreen endScreen;
     public Dictionary<Hero, HeroSpecificUI> HeroToUI;
     [SerializeField] private HeroSpecificUI heroSpecificUIPrefab;
@@ -53,6 +54,7 @@ public class PlayerCanvas : MonoBehaviour
     {
         pc = p;
         ReactionCanvas.Initialize(pc);
+        profilePicture.Initialize(pc);
 
         dm = DuelManager.Instance;
 
@@ -349,9 +351,11 @@ public class PlayerCanvas : MonoBehaviour
     public void PlayEndScreen(bool win)
     {
         HeroSpecificUI.HideActionCanvas();
+        
         actionOrder.gameObject.SetActive(false);
         totalDamageTally.gameObject.SetActive(false);
-        
+        profilePicture.gameObject.SetActive(false);
+        actionReactionWaitDisplay.gameObject.SetActive(false);
         endScreen.Play(win);
     }
 

@@ -58,6 +58,7 @@ MonoBehaviour:
   - {fileID: 4270660168248637687, guid: c8987e38d26fb83459ea8df295db7bdf, type: 3}
   - {fileID: 423643139526717746, guid: 6aa8b42ec2499074aa3fc80b9ee1d19e, type: 3}
   - {fileID: 2288297340289147439, guid: 86119a6dfc9244b2974fc5ccb99729b8, type: 3}
+  - {fileID: 6872517935462018734, guid: 79d14c948eb84b0fae7d2ac91e53b67f, type: 3}
   magicSpells:
   - {fileID: 4547487462399661692, guid: 7619e99c967ec984484767e7a5df6e9a, type: 3}
   - {fileID: 2477747687706901874, guid: 0596ea081790a934c866c9dd1a91e5bb, type: 3}

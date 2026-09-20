@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,6 +20,9 @@ public class ReactionHitToken : MonoBehaviour,
     [SerializeField] private CanvasGroup cg;
     [Header("References")]
     [SerializeField] private GameObject frame;
+    [SerializeField] private GameObject hitToken;
+    [SerializeField] private CustomHorizontalLayout chl;
+    [SerializeField] private AnimationCurve hitTokenDropCurve;
     [Header("Selection Feedback")]
     [SerializeField] private Color selectedColor = Color.yellow;
     [SerializeField] private float clickScale = 0.9f;
@@ -57,6 +61,50 @@ public class ReactionHitToken : MonoBehaviour,
 
         currDisplayingFor = pc.AssignedCharacter;
         pc.OnHeroChange += DisplayFor;
+        chl.Add(hitToken);
+        if (hitBit.IsDeft)
+        {
+            AddToken();
+        }
+        //AddToken();
+    }
+
+    public void AddToken()
+    {
+        GameObject token = Instantiate(hitToken, chl.transform);
+        chl.Add(token);
+    }
+
+    public void AddTokenWithAnimation()
+    {
+        GameObject token = Instantiate(hitToken, chl.transform);
+
+        chl.Add(token);
+        StartCoroutine(AddTokenCoroutine(token.transform.GetChild(0).gameObject));
+    }
+
+    private IEnumerator AddTokenCoroutine(GameObject token)
+    {
+        float elapsed = 0f;
+        const float duration = 0.25f;
+        Vector3 startPosition = new Vector3(30f, 40f, 0f);
+
+        token.transform.localPosition = startPosition;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / duration;
+            t = hitTokenDropCurve.Evaluate(t);
+            token.transform.localPosition = Vector3.Lerp(
+                startPosition,
+                Vector3.zero,
+                t
+            );
+            yield return null;
+        }
+
+        token.transform.localPosition = Vector3.zero;
     }
 
     private void OnDestroy()

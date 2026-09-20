@@ -123,10 +123,10 @@ public class ConcussSpell : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.5f);
             }
         }
-        private Action<ITargetable> handler;
+        private Action<IHitBit, ITargetable> handler;
         public override void ApplySpellChargeEffect()
         {
-            handler = (target) =>
+            handler = (hit, target) =>
             {
                 if (target is Actor a)
                 {

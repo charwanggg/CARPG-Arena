@@ -163,6 +163,11 @@ public class CustomHorizontalLayout : MonoBehaviour
         }
     }
 
+    public void ClearList()
+    {
+        children.Clear();
+    }
+
     public void Clear()
     {
         List<GameObject> childrenToDestroy = new List<GameObject>();

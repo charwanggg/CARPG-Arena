@@ -131,11 +131,11 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             }
         }
 
-        private Action<ITargetable> handler;
+        private Action<IHitBit, ITargetable> handler;
         public override void ApplySpellChargeEffect()
         {
             handler = null;
-            handler = (target) =>
+            handler = (hit, target) =>
             {
                 if (target is Actor a)
                 {

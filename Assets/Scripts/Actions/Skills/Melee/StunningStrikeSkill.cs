@@ -102,7 +102,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => true;
         private int stunAmount;
         private Actor buffedCharacter;
-        private System.Action<ITargetable> OnTriggerEffect;
+        private System.Action<IHitBit, ITargetable> OnTriggerEffect;
         public StunningStrikeBuff(int stunA)
         {
             Name = "Stunning Strike";
@@ -112,7 +112,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public override void OnApply(Actor c)
         {
             buffedCharacter = c;
-            OnTriggerEffect = (t) => 
+            OnTriggerEffect = (hit, t) => 
             {
                 if (t is Hero targetHero)
                 {

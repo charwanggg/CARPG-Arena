@@ -13,7 +13,7 @@ public class OutlineButton : ClassicButton,
     IDeselectHandler
 {
     [Header("References")]
-    [SerializeField] private Image outline;
+    [SerializeField] protected Image outline;
     [SerializeField] private Graphic mainGraphic;
 
     [Header("Hover")]
@@ -27,13 +27,14 @@ public class OutlineButton : ClassicButton,
     private bool hovered;
     private bool pressed;
 
-    private void Awake()
+    protected virtual void Awake()
     {
+        OnClickEvent ??= new UnityEvent();
         outline.fillAmount = 0f;
         mainGraphic.color = interactable ? defaultColor : disabledColor;
     }
 
-    private void Update()
+    protected virtual void Update()
     {
         float targetFill = interactable && hovered ? 1f : 0f;
         outline.fillAmount = Mathf.Lerp(
@@ -101,7 +102,7 @@ public class OutlineButton : ClassicButton,
         }
     }
 
-    private void OnDisable()
+    protected virtual void OnDisable()
     {
         hovered = false;
         pressed = false;

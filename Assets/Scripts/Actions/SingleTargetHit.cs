@@ -8,13 +8,13 @@ public class SingleTargetHit : IHitBit
 {
     public Actor ActionUser { get; set; }
     public ITargetable Target { get; set; }
+    public IWeapon Weapon {get; set; }
     public float Damage { get; set; }    
     public bool IsDeft { get; set; } = false;
     public float NegationPen { get; set; } = 0f;
     public float TrueStrike { get; set; } = 0f;
     public float DamageBonus {get; set; } = 0f;
     public float LifeSteal {get; set; } = 0f;
-    public IWeapon Weapon {get; set; }
     public int Range { get; set; }
     public Reaction Reaction { get; private set; }
     public event System.Action<Reaction> OnReactionAdded;
@@ -72,7 +72,7 @@ public class SingleTargetHit : IHitBit
         if (TrueStrike > 0f)
         {
             info = "hit"; 
-            ActionUser.HandleOnHit(Target);
+            ActionUser.HandleOnHit(this, Target);
             if (Reaction != null)
             {
                 DuelManager.Instance.DispatchCoroutine(Reaction.ReactionResolveCoroutine);
@@ -89,7 +89,7 @@ public class SingleTargetHit : IHitBit
             else
             {
                 info = "hit";
-                ActionUser.HandleOnHit(Target);
+                ActionUser.HandleOnHit(this, Target);
             }
         }
     }
