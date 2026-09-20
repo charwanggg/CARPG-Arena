@@ -12579,7 +12579,7 @@ TerrainCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_TerrainData: {fileID: 15600000, guid: b503d0d68342c89489171953d09d908c, type: 2}
+  m_TerrainData: {fileID: 15600000, guid: 969b2f7f45ef4a74fac505320172f887, type: 2}
   m_EnableTreeColliders: 1
 --- !u!218 &311360846
 Terrain:
@@ -79962,6 +79962,10 @@ PrefabInstance:
     - target: {fileID: 8654760691128105501, guid: aa232ef0bba695441b62163868840fe3, type: 3}
       propertyPath: m_Name
       value: Chest
+      objectReference: {fileID: 0}
+    - target: {fileID: 8654760691128105501, guid: aa232ef0bba695441b62163868840fe3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
