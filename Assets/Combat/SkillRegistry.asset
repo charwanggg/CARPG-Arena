@@ -62,3 +62,18 @@ MonoBehaviour:
   magicSpells:
   - {fileID: 4547487462399661692, guid: 7619e99c967ec984484767e7a5df6e9a, type: 3}
   - {fileID: 2477747687706901874, guid: 0596ea081790a934c866c9dd1a91e5bb, type: 3}
+  skillData:
+  - {fileID: 11400000, guid: dd00d77e4a1d3e64ba3d0e48501f0a40, type: 2}
+  - {fileID: 11400000, guid: 57910eae4706dd143b21a1886d97a9f5, type: 2}
+  - {fileID: 11400000, guid: 9ee9b45fefd0f0a4c80b0a1239f66451, type: 2}
+  - {fileID: 11400000, guid: 2f42499d73d842c4a92302a94d7531ab, type: 2}
+  - {fileID: 11400000, guid: 8eb281f50bdf9f343bf3bd6ce9b0cf35, type: 2}
+  - {fileID: 11400000, guid: d6960ad0c38014342a64a0e49fc167ed, type: 2}
+  - {fileID: 11400000, guid: 035fe6787afa40a4d9860ffc3123eb36, type: 2}
+  - {fileID: 11400000, guid: 2930b6dc5bdba7a41bcc6b4de4f39fe2, type: 2}
+  - {fileID: 11400000, guid: dba2246a4c79c764a98d11c75832d260, type: 2}
+  - {fileID: 11400000, guid: d85c16da7e10a7046b93d2881c75ef24, type: 2}
+  - {fileID: 11400000, guid: 0212333d20d88494a90b456f7fb0ddb3, type: 2}
+  - {fileID: 11400000, guid: b00c8e0bec2d60b4c9cff94ef8e91166, type: 2}
+  - {fileID: 11400000, guid: 102a3e66af421644bb1ff25d6c955248, type: 2}
+  - {fileID: 11400000, guid: f931510236c730744bf8f7456ba060cb, type: 2}

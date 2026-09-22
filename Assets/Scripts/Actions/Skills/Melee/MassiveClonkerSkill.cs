@@ -20,7 +20,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
     private class MassiveClonker : WeaponAction, SingleTarget, IDamaging
     {
         private MassiveClonkerSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;

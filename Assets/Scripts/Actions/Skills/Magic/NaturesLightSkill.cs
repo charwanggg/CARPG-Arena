@@ -44,7 +44,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
     private class NaturesLight : WeaponAction, SingleTarget
     {
         private NaturesLightSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => false;

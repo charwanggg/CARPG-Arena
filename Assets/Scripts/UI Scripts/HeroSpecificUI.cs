@@ -111,7 +111,7 @@ public class HeroSpecificUI : MonoBehaviour
 
     public void AddTurnDeclaration(SimpleAction action)
     {
-        GameObject tokenPrefab = action.Token != null ? action.Token : TokenManager.Instance.GenericToken;
+        GameObject tokenPrefab = action.Token != null ? action.Token : GeneralInfoManager.Instance.GetToken("Generic");
         GameObject token = Instantiate(tokenPrefab, turnDeclarationContent);
         turnDeclarationLayout.Add(token);
 

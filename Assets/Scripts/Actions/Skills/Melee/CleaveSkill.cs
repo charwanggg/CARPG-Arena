@@ -23,8 +23,8 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             ac: Weapon.xA,
             stm: 20);
         private CleaveSkill skillObj;
-        public override string Name => skillObj.SkillName;
-        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
+        public override string ActionName => skillObj.SkillName;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);

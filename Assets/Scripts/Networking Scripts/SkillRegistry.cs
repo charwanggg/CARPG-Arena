@@ -13,10 +13,12 @@ public class SkillRegistry : ScriptableObject
     [SerializeField] private List<GameObject> rangedSkills = new List<GameObject>();
     [SerializeField] private List<GameObject> magicSkills = new List<GameObject>();
     [SerializeField] private List<GameObject> magicSpells = new List<GameObject>();
+    [SerializeField] private List<SkillData> skillData = new List<SkillData>();
 
     public IReadOnlyList<GameObject> Melee => meleeSkills;
     public IReadOnlyList<GameObject> Ranged => rangedSkills;
     public IReadOnlyList<GameObject> Magic => magicSkills;
+    public IReadOnlyList<SkillData> SkillData => skillData;
 
     public IReadOnlyList<GameObject> GetForWeaponType(WeaponType type)
     {

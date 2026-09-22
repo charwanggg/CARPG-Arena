@@ -25,7 +25,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
     private class Crosscourt : WeaponAction, SingleTarget, IDamaging
     {
         private CrosscourtSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;

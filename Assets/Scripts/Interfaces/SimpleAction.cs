@@ -6,7 +6,7 @@ using UnityEngine;
 
 public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
 {
-    public abstract string Name { get; }
+    public abstract string ActionName { get; }
     public abstract string Description { get; }
     public abstract ResourceCost BaseCost { get; }
     public ResourceCost Cost => modifiedCost ?? BaseCost;

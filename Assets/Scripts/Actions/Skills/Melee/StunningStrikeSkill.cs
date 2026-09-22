@@ -20,7 +20,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
     private class StunningStrike : WeaponAction, EndsTurn
     {
         private StunningStrikeSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 20);
         public override bool IsAttack => false;

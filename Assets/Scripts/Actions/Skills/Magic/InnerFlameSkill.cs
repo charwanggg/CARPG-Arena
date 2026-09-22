@@ -28,7 +28,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         private readonly InnerFlameSkill skillObj;
         private readonly List<IActionBit> bits = new List<IActionBit>();
 
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: ActionCost, stm: StaminaCost);
         public override bool IsAttack => false;

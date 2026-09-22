@@ -82,7 +82,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             
             if (a is SimpleAction sa)
             {
-                string descrip = $"{sa.ActionUser.Name} uses {sa.Name}!";
+                string descrip = $"{sa.ActionUser.Name} uses {sa.ActionName}!";
                 if (descrip == narrativeCanvas.CurrText)
                 {
                     nextResolvableStartAddRepeatNumber = true;

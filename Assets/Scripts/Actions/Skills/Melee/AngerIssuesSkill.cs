@@ -30,7 +30,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     private class AngerIssues : WeaponAction
     {
         private AngerIssuesSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => false;

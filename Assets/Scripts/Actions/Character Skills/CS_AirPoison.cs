@@ -27,7 +27,7 @@ public class CS_AirPoison : MonoBehaviour, ICharacterSkill
     internal class AirPoisonAction : SimpleAction, SingleTarget
     {
         private CS_AirPoison charSkillObj;
-        public override string Name => "Debuff";
+        public override string ActionName => "Debuff";
         public override string Description => "";
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 20);
         public override bool IsAttack => false;

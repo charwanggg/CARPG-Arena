@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
 {
-    public override string Name => "Follow-Up Attack";
+    public override string ActionName => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
     public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount - 1, stm: 10);

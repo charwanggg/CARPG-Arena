@@ -1,7 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class RewardManager : MonoBehaviour
 {
@@ -13,6 +16,9 @@ public class RewardManager : MonoBehaviour
     private int rewardSetsRemaining;
     private int minimumRewardOptions = 1;
     private int maximumRewardOptions = 3;
+    [SerializeField] private List<WeightedReward> rewardPool;
+    [SerializeField] private WeaponRegistry weaponRegistry;
+    [SerializeField] private SkillRegistry skillRegistry;
 
 
     [Header("Camera")]
@@ -20,13 +26,17 @@ public class RewardManager : MonoBehaviour
     [SerializeField] private AnimationCurve camLookUpCurve;
     [Header("Upgrade Effects")]
     [SerializeField] private Animator chestAnim;
+    [SerializeField] private ParticleSystem flash;
     [SerializeField] private VFXWrapper upgradeVFX;
     [SerializeField] private VFXWrapper noupgradeVFX;
     [SerializeField] private VFXWrapper openVFX;
     [SerializeField, Min(0f)] private float upgradeVFXDelay = 0.25f;
+    [SerializeField] private float noupgradeVFXDelay = 0.25f;
     [SerializeField] private Transform pipContainer;
     [SerializeField] private HandPip upgradePipPrefab;
     [SerializeField] private List<RewardSkyBoxColor> rewardSkyBoxColors;
+    [SerializeField] private GameObject remainingRewardsContainer;
+    [SerializeField] private TextMeshProUGUI remainingRewardsText;
 
     [Header("Rewards")]
     [SerializeField] private RewardOption rewardOption;
@@ -44,6 +54,7 @@ public class RewardManager : MonoBehaviour
     private Coroutine delayedUpgradeVFXCo;
     private Coroutine rewardSetCo;
     private VFXWrapper pendingUpgradeVFX;
+    private bool isPendingSuccessfulUpgradeVFX;
     private bool isOpened;
     private bool isChangingRewardSet;
 
@@ -67,7 +78,10 @@ public class RewardManager : MonoBehaviour
         {
             if (delayedUpgradeVFXCo != null)
             {
-                PlayPendingUpgradeVFX();
+                if (!isPendingSuccessfulUpgradeVFX)
+                {
+                    PlayPendingUpgradeVFX();
+                }
                 return;
             }
 
@@ -75,14 +89,16 @@ public class RewardManager : MonoBehaviour
             {
                 return;
             }
-            if (UpgradeChances > 0)
-            {
-                TryUpgrade();
-            }
-            else
+
+            if (UpgradeChances == 0 || currentTier == maxTier)
             {
                 Open();
             }
+            else
+            {
+                TryUpgrade();
+            }
+
         }
     }
 
@@ -93,21 +109,27 @@ public class RewardManager : MonoBehaviour
         if (rand == 1)
         {
             chestAnim.SetTrigger("Upgrade");
-            StartDelayedUpgradeVFX(upgradeVFX);
+            StartDelayedUpgradeVFX(upgradeVFX, upgradeVFXDelay, isUpgrade: true);
+            flash.Play();
             ApplyNextSkyboxColor();
-            currentTier++;
+            currentTier = Mathf.Min(currentTier + 1, maxTier);
+            if (currentTier == maxTier)
+            {
+                pipContainer.gameObject.SetActive(false);
+            }
         }
         else
         {
             chestAnim.SetTrigger("Spin");
-            StartDelayedUpgradeVFX(noupgradeVFX);
+            StartDelayedUpgradeVFX(noupgradeVFX, noupgradeVFXDelay, isUpgrade: false);
+            flash.Play();
         }
 
         upgradeChancePips[UpgradeChances].SetCharged(false);
 
     }
 
-    private void StartDelayedUpgradeVFX(VFXWrapper vfx)
+    private void StartDelayedUpgradeVFX(VFXWrapper vfx, float delay, bool isUpgrade)
     {
         if (delayedUpgradeVFXCo != null)
         {
@@ -115,16 +137,18 @@ public class RewardManager : MonoBehaviour
         }
 
         pendingUpgradeVFX = vfx;
-        delayedUpgradeVFXCo = StartCoroutine(PlayUpgradeVFXAfterDelay());
+        isPendingSuccessfulUpgradeVFX = isUpgrade;
+        delayedUpgradeVFXCo = StartCoroutine(PlayUpgradeVFXAfterDelay(delay));
     }
 
-    private IEnumerator PlayUpgradeVFXAfterDelay()
+    private IEnumerator PlayUpgradeVFXAfterDelay(float delay)
     {
-        yield return new WaitForSeconds(upgradeVFXDelay);
+        yield return new WaitForSeconds(delay);
 
         VFXWrapper vfx = pendingUpgradeVFX;
         delayedUpgradeVFXCo = null;
         pendingUpgradeVFX = null;
+        isPendingSuccessfulUpgradeVFX = false;
         vfx?.Play();
     }
 
@@ -138,6 +162,7 @@ public class RewardManager : MonoBehaviour
         VFXWrapper vfx = pendingUpgradeVFX;
         delayedUpgradeVFXCo = null;
         pendingUpgradeVFX = null;
+        isPendingSuccessfulUpgradeVFX = false;
         vfx?.Play();
     }
 
@@ -235,6 +260,7 @@ public class RewardManager : MonoBehaviour
         pipContainer.gameObject.SetActive(false);
 
         rewardSetsRemaining = NumRewardSetsByTier[currentTier - 1];
+        remainingRewardsText.text = rewardSetsRemaining + "";
         isOpened = true;
     }
 
@@ -243,6 +269,7 @@ public class RewardManager : MonoBehaviour
         yield return new WaitForSeconds(rewardOpenDelay + 0.5f);
         rewardSetCo = null;
         InstantiateNextItemSet();
+        remainingRewardsContainer.SetActive(true);
     }
 
     private IEnumerator LookUpCamera()
@@ -290,25 +317,108 @@ public class RewardManager : MonoBehaviour
         {
             return;
         }
+
+        List<WeaponData> availableWeapons = new();
+        if (weaponRegistry != null)
+        {
+            foreach (WeaponData weapon in weaponRegistry.Weapons)
+            {
+                if (weapon != null) availableWeapons.Add(weapon);
+            }
+        }
+
+        List<SkillData> availableSkills = new();
+        if (skillRegistry != null)
+        {
+            foreach (SkillData skill in skillRegistry.SkillData)
+            {
+                if (skill != null) availableSkills.Add(skill);
+            }
+        }
+
+        List<WeightedReward> availableRewards = new();
+        if (rewardPool != null)
+        {
+            foreach (WeightedReward reward in rewardPool)
+            {
+                bool hasSource = reward.rewardType switch
+                {
+                    RewardType.Item => reward.item != null && reward.HasValidQuantity,
+                    RewardType.Weapon => availableWeapons.Count > 0,
+                    RewardType.SkillOrb => availableSkills.Count > 0,
+                    _ => false,
+                };
+                if (hasSource && reward.weight > 0f && !float.IsInfinity(reward.weight))
+                {
+                    availableRewards.Add(reward);
+                }
+            }
+        }
+
+        if (availableRewards.Count == 0)
+        {
+            Debug.LogError("RewardManager has no valid weighted rewards to draw.", this);
+            return;
+        }
+
+        int optionCount = Mathf.Min(
+            Random.Range(minimumRewardOptions, maximumRewardOptions + 1),
+            availableRewards.Count);
         rewardSetsRemaining--;
+        remainingRewardsText.text = rewardSetsRemaining + "";
 
-        int optionCount = Random.Range(minimumRewardOptions, maximumRewardOptions + 1);
-
-        StartCoroutine(InstantiateRewardSetCor(optionCount));
+        StartCoroutine(InstantiateRewardSetCor(optionCount, availableRewards, availableWeapons, availableSkills));
     }
 
-    private IEnumerator InstantiateRewardSetCor(int optionCount)
+    private static WeightedReward DrawReward(List<WeightedReward> availableRewards)
+    {
+        double totalWeight = 0d;
+        foreach (WeightedReward reward in availableRewards)
+        {
+            totalWeight += reward.weight;
+        }
+
+        double roll = Random.value * totalWeight;
+        for (int i = 0; i < availableRewards.Count; i++)
+        {
+            roll -= availableRewards[i].weight;
+            if (roll < 0d || i == availableRewards.Count - 1)
+            {
+                WeightedReward selected = availableRewards[i];
+                availableRewards.RemoveAt(i);
+                return selected;
+            }
+        }
+
+        // The loop always returns for a nonempty list.
+        throw new System.InvalidOperationException("Cannot draw from an empty reward pool.");
+    }
+
+    private IEnumerator InstantiateRewardSetCor(int optionCount, List<WeightedReward> availableRewards,
+        List<WeaponData> availableWeapons, List<SkillData> availableSkills)
     {
         for (int i = 0; i < optionCount; i++)
         {
+            WeightedReward drawnReward = DrawReward(availableRewards);
             RewardOption option = Instantiate(rewardOption, rewardLayout.transform);
+            switch (drawnReward.rewardType)
+            {
+                case RewardType.Item:
+                    option.InitializeItem(drawnReward.item, drawnReward.RollQuantity());
+                    break;
+                case RewardType.Weapon:
+                    option.InitializeWeapon(availableWeapons[Random.Range(0, availableWeapons.Count)]);
+                    break;
+                case RewardType.SkillOrb:
+                    option.InitializeSkillOrb(availableSkills[Random.Range(0, availableSkills.Count)]);
+                    break;
+            }
             rewardLayout.Add(option.gameObject);     
             option.gameObject.SetActive(false);       
     
             option.OnChosen += HandleRewardChosen;
             activeRewardOptions.Add(option);
         }
-
 
 
         foreach (RewardOption opt in activeRewardOptions)
@@ -330,6 +440,14 @@ public class RewardManager : MonoBehaviour
 
         isChangingRewardSet = true;
         float closeDuration = chosenOption.CloseDuration;
+
+        switch(chosenOption.SelectedRewardType)
+        {
+            case RewardType.Item: 
+                SinglePlayerCampaignManager.Instance.Inventory.Add(chosenOption.Item.ID, chosenOption.Quantity);
+                break;
+            
+        }
 
         foreach (RewardOption option in activeRewardOptions)
         {
@@ -383,4 +501,46 @@ public struct RewardSkyBoxColor
 {
     public Color top;
     public Color bottom;
+}
+
+
+public enum RewardQuantityMode
+{
+    Constant,
+    RandomRange,
+}
+
+public enum RewardType { Item, Weapon, SkillOrb }
+
+[System.Serializable]
+public struct WeightedReward
+{
+    public RewardType rewardType;
+    public ItemDefinition item;
+    public RewardQuantityMode quantityMode;
+    public int quantity;
+    public int minQuantity;
+    public int maxQuantity;
+    public float weight;
+
+    public bool HasValidQuantity => quantityMode switch
+    {
+        RewardQuantityMode.Constant => quantity > 0,
+        RewardQuantityMode.RandomRange => minQuantity > 0 && maxQuantity >= minQuantity,
+        _ => false,
+    };
+
+    public int RollQuantity()
+    {
+        if (quantityMode == RewardQuantityMode.Constant)
+        {
+            return quantity;
+        }
+
+        // Random.Range's integer upper bound is exclusive. Shift the interval
+        // down when the maximum is int.MaxValue to keep both ends reachable.
+        return maxQuantity == int.MaxValue
+            ? Random.Range(minQuantity - 1, maxQuantity) + 1
+            : Random.Range(minQuantity, maxQuantity + 1);
+    }
 }

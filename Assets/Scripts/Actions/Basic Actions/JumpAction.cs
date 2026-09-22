@@ -4,13 +4,13 @@ using System.Collections.Generic;
 
 public class JumpAction : SimpleAction
 {
-    public override string Name => "Jump";
+    public override string ActionName => "Jump";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }
-    public override GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
 
     public JumpAction(Actor a)
     {

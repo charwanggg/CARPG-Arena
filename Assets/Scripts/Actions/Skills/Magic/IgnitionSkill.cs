@@ -29,7 +29,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         private readonly IgnitionSkill skillObj;
         private List<IActionBit> bits;
 
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: IgnitionActionCost, stm: IgnitionStaminaCost);
         public override bool IsAttack => true;

@@ -34934,13 +34934,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dcb7d8fac7899e4ba96a950ba1b69ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
-  moveToken: {fileID: 6247683529309258771, guid: b7924e4d40bb2ce479b640f681b5daa8, type: 3}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
-  blockToken: {fileID: 2387070485720670376, guid: f3e2f2563c2a71b42bf0d4a4e653bbf2, type: 3}
-  dodgeToken: {fileID: 550182617029016892, guid: be133a7b92bdceb439fdaa3e21d665f6, type: 3}
-  parryToken: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
-  genericToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  generalTokens:
+  - TokenName: Attack
+    TokenPrefab: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  - TokenName: Move
+    TokenPrefab: {fileID: 6247683529309258771, guid: b7924e4d40bb2ce479b640f681b5daa8, type: 3}
+  - TokenName: Skill
+    TokenPrefab: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  - TokenName: Block
+    TokenPrefab: {fileID: 2387070485720670376, guid: f3e2f2563c2a71b42bf0d4a4e653bbf2, type: 3}
+  - TokenName: Dodge
+    TokenPrefab: {fileID: 550182617029016892, guid: be133a7b92bdceb439fdaa3e21d665f6, type: 3}
+  - TokenName: Parry
+    TokenPrefab: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
+  - TokenName: Generic
+    TokenPrefab: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
   actionCounterObject: {fileID: 3663847952218894835, guid: 47d0dd1d809d61244b5f24b372efbc6e, type: 3}
   ghost: {fileID: 5337562567531182871, guid: 816868bb9e900ff49a3e1a7b6f3853c8, type: 3}
 --- !u!1 &1655750929

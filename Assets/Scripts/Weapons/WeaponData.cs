@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "New WeaponData", menuName = "WeaponData", order = 500)]
 public class WeaponData : ScriptableObject
 {
-    public string WeaponName;
+    public string DisplayName;
     public Sprite sprite;
     public int id;
     public int BD;
@@ -14,6 +14,7 @@ public class WeaponData : ScriptableObject
     public float blockNeg;
     public int parryRed;
     public int magazineSize;
+    [TextArea] public string description;
     //public int Range;
     public GameObject basicAttackToken;
     public Attribute[] WeaponAttributes;

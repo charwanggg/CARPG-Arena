@@ -24,7 +24,7 @@ public class ActionButton : MonoBehaviour
     public void Initialize(PlayerController pc, Hero hero)
     {
         button.OnSelectEvent.AddListener(() => pc.OnAbilityPressed(ActionID));
-        ActionNameText.text = hero.GetBasicAction(ActionID).Name;
+        ActionNameText.text = hero.GetBasicAction(ActionID).ActionName;
         string acstm = $"{hero.GetBasicAction(ActionID).Cost.ActionCount}A";
 
         if (hero.GetBasicAction(ActionID).Cost.Stamina > 0)

@@ -28,7 +28,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
     private class GrandArc : WeaponAction, SingleTarget, EndsTurn, IDamaging
     {
         private GrandArcSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 20);
         public override bool IsAttack => true;

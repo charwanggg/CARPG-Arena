@@ -6,13 +6,13 @@ using System.Linq;
 
 public class SaveAction : SimpleAction, EndsTurn
 {
-    public override string Name => "Save";
+    public override string ActionName => "Save";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 0, stm: 0);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }
-    public override GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
 
     public SaveAction(Actor a)
     {

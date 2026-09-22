@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class SpellChargedAttack: WeaponAction
 {
-    public override string Name => "Spell Charged Attack";
+    public override string ActionName => "Spell Charged Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
     public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount, stm: 10);

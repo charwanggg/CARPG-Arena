@@ -7,7 +7,7 @@ using System.Linq;
 
 public class BlockReaction : Reaction
 {
-    public override GameObject Token => TokenManager.Instance.BlockToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Block");
     public IWeapon Weapon => weapon;
     private IWeapon weapon;
     public BlockReaction(Actor p, IWeapon w)

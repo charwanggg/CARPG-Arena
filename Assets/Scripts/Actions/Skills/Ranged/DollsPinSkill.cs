@@ -23,7 +23,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
     private class DollsPin : WeaponAction, SingleTarget, IDamaging
     {
         private DollsPinSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 15);
         public override bool IsAttack => true;

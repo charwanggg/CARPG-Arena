@@ -21,7 +21,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
     private class Coldball : WeaponAction, SingleTarget, IDamaging
     {
         private ColdballSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 25);
         public override bool IsAttack => true;

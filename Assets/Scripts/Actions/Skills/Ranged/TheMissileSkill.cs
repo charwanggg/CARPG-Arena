@@ -27,7 +27,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
     private class TheMissileAction : WeaponAction, SpaceTarget, RectangleAOE, IDamaging
     {
         private TheMissileSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 20);
         public override bool IsAttack => true;

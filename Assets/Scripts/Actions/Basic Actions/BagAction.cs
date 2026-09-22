@@ -5,13 +5,13 @@ using System.Collections.Generic;
 
 public class BagAction : SimpleAction, InstantResolution, NoRepeat
 {
-    public override string Name => "Bag";
+    public override string ActionName => "Bag";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }
-    public override GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
 
     public BagAction(Actor a)
     {

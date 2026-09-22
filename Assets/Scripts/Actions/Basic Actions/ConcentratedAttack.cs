@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
 {
-    public override string Name => "Follow-Up Attack";
+    public override string ActionName => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1 * Stacks, stm: 5 + 5 * Stacks);

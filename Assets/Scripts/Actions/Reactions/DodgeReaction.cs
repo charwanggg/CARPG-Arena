@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine.UIElements;
 public class DodgeReaction : Reaction, IHandlesInput, Movement
 {
-    public override GameObject Token => TokenManager.Instance.DodgeToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Dodge");
     private DodgeMove dodgeMove;
     public int spacesLeft => dodgeMove.spacesLeft;
     public Vector2Int Destination => dodgeMove.Destination;

@@ -24,7 +24,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     private class Jacks : WeaponAction, Movement, MovementAim, IDamaging
     {
         private JacksSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => false;

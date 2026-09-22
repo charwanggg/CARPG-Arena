@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8a74e694dc046f2bf418da65fe21c37, type: 3}
+  m_Name: Weapon Registry
+  m_EditorClassIdentifier: CARPG.Runtime::WeaponRegistry
+  weapons:
+  - {fileID: 11400000, guid: 3cda7dbab35c4154ea27907fa77511f7, type: 2}
+  - {fileID: 11400000, guid: 6757f385a3452a249a867338c008b9cb, type: 2}
+  - {fileID: 11400000, guid: f80c379370ffa8e45bc4a43b4b9d377b, type: 2}
+  - {fileID: 11400000, guid: 7adc8572f9346ae44a69f530dd7b35fc, type: 2}
+  - {fileID: 11400000, guid: ea057a732681ac04bb9c34eef6d3d391, type: 2}
+  - {fileID: 11400000, guid: 9920331d538685e4694eabedecbdd602, type: 2}
+  - {fileID: 11400000, guid: ecec32249ed141c43b5e81a98773e6a8, type: 2}
+  - {fileID: 11400000, guid: 20ced0fb131e35447b5ca1e3394e4fb6, type: 2}
+  - {fileID: 11400000, guid: 8f3de5cf24122f646a4ece0ad370fab7, type: 2}
+  - {fileID: 11400000, guid: ac6b825e8ac4feb4f9e06c9c826b58fd, type: 2}
+  prefabs:
+  - {fileID: 273613951868115317, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
+  - {fileID: 273613951868115317, guid: f9ce51ce3d721554a953c4647036e401, type: 3}
+  - {fileID: 227832691964718323, guid: e349841456a2ad94aa919e88286811c2, type: 3}
+  - {fileID: 227832691964718323, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
+  - {fileID: 227832691964718323, guid: 5f7e22841267f514a8f50c7f3dd203ac, type: 3}
+  - {fileID: 4932358380276117721, guid: 3ad0409a777908c42a23f68f8c49b6d4, type: 3}
+  - {fileID: 7399549805547681660, guid: 996aee4ad66f88e4fafb74e223c7bbc0, type: 3}
+  - {fileID: 1432564242771300063, guid: 72d660cc4063acf4596f36530d7b7cde, type: 3}
+  - {fileID: 213191958711094745, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
+  - {fileID: 5048170975228645266, guid: 908db1dd8e4ea3c48a92625ad58422a4, type: 3}

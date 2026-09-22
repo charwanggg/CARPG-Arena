@@ -27,7 +27,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         private Vector2Int targetDirection;
         public Vector2Int origin;
 
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: StaminaCost);
         public override bool IsAttack => true;

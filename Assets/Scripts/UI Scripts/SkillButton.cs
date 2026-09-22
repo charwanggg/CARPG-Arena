@@ -23,7 +23,7 @@ public class SkillButton : MonoBehaviour
         playerController = pc;
         ID = id;
         skillAction = w.GetAction(id);
-        skillName.text = skillAction.Name.ToUpper();
+        skillName.text = skillAction.ActionName.ToUpper();
         actionCountAndStamina.text = $"{skillAction.Cost.ActionCount}A \n{skillAction.Cost.Stamina} STM ";
 
         hero.OnTurnPrompt += () => button.SetInteractable(true);

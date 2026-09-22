@@ -36,7 +36,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
             }
         }
 
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;

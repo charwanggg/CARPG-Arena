@@ -8,7 +8,7 @@ using UnityEngine.VFX;
 public class SprintAction : SimpleAction, Movement, MovementAim, DisplayableNumber
 {
     //IACTION
-    public override string Name => "Sprint";
+    public override string ActionName => "Sprint";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
     public override int TargetRange => 0;
@@ -56,7 +56,7 @@ public class SprintAction : SimpleAction, Movement, MovementAim, DisplayableNumb
             return ret;
         }
     }
-    public override GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
     private List<MoveBit> moves;
     public override SimpleAction Copy()
     {

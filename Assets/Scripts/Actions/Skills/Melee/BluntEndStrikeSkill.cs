@@ -21,7 +21,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     private class BluntEndStrike : Reaction
     {
         private BluntEndStrikeSkill skillObj;
-        public override GameObject Token => TokenManager.Instance.ParryToken;
+        public override GameObject Token => GeneralInfoManager.Instance.GetToken("Parry");
         public string description
         {
             get

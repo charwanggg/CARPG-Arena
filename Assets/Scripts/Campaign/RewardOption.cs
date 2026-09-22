@@ -1,12 +1,21 @@
 using System;
 using System.Collections;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class RewardOption : OutlineButton
 {
     public event Action<RewardOption> OnChosen;
     public float CloseDuration => Mathf.Max(animationDuration, 0.01f);
+
+    [Header("References")]
+    [SerializeField] private Image icon;
+    [SerializeField] private TextMeshProUGUI itemName;
+    [SerializeField] private TextMeshProUGUI description;
+    [SerializeField] private TextMeshProUGUI typeText;
 
     [Header("Reward Option Params")]
     [SerializeField] private CanvasGroup cg;
@@ -17,6 +26,11 @@ public class RewardOption : OutlineButton
     private Vector2 openPosition;
     private Coroutine animationCoroutine;
     private bool isChosen;
+    public RewardType SelectedRewardType { get; private set; }
+    public ItemDefinition Item { get; private set; }
+    public WeaponData Weapon { get; private set; }
+    public SkillData SkillOrb { get; private set; }
+    public int Quantity { get; private set; }
 
     protected override void Awake()
     {
@@ -31,6 +45,56 @@ public class RewardOption : OutlineButton
         }
 
         OnClickEvent.AddListener(Choose);
+    }
+
+    public void InitializeItem(ItemDefinition item, int quantity)
+    {
+        SelectedRewardType = RewardType.Item;
+        Item = item;
+        Weapon = null;
+        SkillOrb = null;
+        Quantity = quantity;
+
+        switch (item.Category)
+        {
+            case ItemCategory.CraftingMaterial: typeText.text = "Material"; break;
+            case ItemCategory.Consumable: typeText.text = "Consumable"; break;
+            default: typeText.text = item.Category.ToString(); break;
+        }
+        icon.sprite = item.Icon;
+        itemName.text = $"<color=#FFFF00>{quantity}</color> {item.DisplayName}";
+        description.text = item.description;
+        SetOpenPositionFromCurrentLayout();
+    }
+
+    public void InitializeWeapon(WeaponData weapon)
+    {
+        SelectedRewardType = RewardType.Weapon;
+        Item = null;
+        Weapon = weapon;
+        SkillOrb = null;
+        Quantity = 1;
+
+        icon.sprite = weapon.sprite;
+        itemName.text = weapon.DisplayName;
+        typeText.text = "Complete Weapon";
+        description.text = weapon.description;
+        SetOpenPositionFromCurrentLayout();
+    }
+
+    public void InitializeSkillOrb(SkillData skill)
+    {
+        SelectedRewardType = RewardType.SkillOrb;
+        Item = null;
+        Weapon = null;
+        SkillOrb = skill;
+        Quantity = 1;
+
+        icon.sprite = skill.Icon;
+        itemName.text = skill.DisplayName;
+        typeText.text = "Skill Orb";
+        description.text = skill.Description;
+        SetOpenPositionFromCurrentLayout();
     }
 
     public void SetOpenPositionFromCurrentLayout()

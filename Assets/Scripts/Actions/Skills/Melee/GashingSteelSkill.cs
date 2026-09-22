@@ -26,8 +26,8 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
     private class GashingSteel : WeaponAction, SingleTarget, IDamaging
     {
         private GashingSteelSkill skillObj;
-        public override string Name => skillObj.SkillName;
-        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
+        public override string ActionName => skillObj.SkillName;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;

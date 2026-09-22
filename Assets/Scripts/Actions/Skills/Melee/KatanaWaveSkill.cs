@@ -35,8 +35,8 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
         {
             return ReferenceEquals(skillObj, sk);
         }
-        public override string Name => skillObj.SkillName;
-        public override GameObject Token => TokenManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
+        public override string ActionName => skillObj.SkillName;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => 3;

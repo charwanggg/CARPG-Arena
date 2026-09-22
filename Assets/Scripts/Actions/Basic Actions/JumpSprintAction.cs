@@ -7,7 +7,7 @@ using UnityEngine.VFX;
 public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
 {
     //IACTION
-    public override string Name => "Jump Move";
+    public override string ActionName => "Jump Move";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 10);
     public override int TargetRange => ActionUser.MoveSpeed + 2;
@@ -51,7 +51,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
             return ret;
         }
     }
-    public override GameObject Token => TokenManager.Instance.MoveToken;
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
     private List<MoveBit> moves;
     public override SimpleAction Copy()
     {

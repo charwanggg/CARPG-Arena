@@ -26,7 +26,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
     private class HeavyBallistics : WeaponAction, SingleTarget, IDamaging
     {
         private HeavyBallisticsSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;

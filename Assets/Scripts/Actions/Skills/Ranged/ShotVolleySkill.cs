@@ -23,7 +23,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
     private class ShotVolley : WeaponAction, SingleTarget, IDamaging
     {
         private ShotVolleySkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => true;
@@ -38,7 +38,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
             get
             {
                 StringBuilder desc = new StringBuilder();
-                desc.AppendLine(ActionUser.Name + " " + Name + " | " + Cost.ActionCount + "A | " + (Damage() * 100f).ToString("0") + "% ATK per hit");
+                desc.AppendLine(ActionUser.Name + " " + ActionName + " | " + Cost.ActionCount + "A | " + (Damage() * 100f).ToString("0") + "% ATK per hit");
                 desc.AppendLine("Hits: 2. Range: 3. If target is within Range 3/2/1 deal 1/2/3x damage.");
                 return desc.ToString();
             }

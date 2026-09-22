@@ -47,6 +47,7 @@ public class HandPip : MonoBehaviour
         {
             StopCoroutine(ColorLerp);
         }
+        if (!this.gameObject.activeInHierarchy) return;
         ColorLerp = StartCoroutine(colorChange(newCol));
     }
 }

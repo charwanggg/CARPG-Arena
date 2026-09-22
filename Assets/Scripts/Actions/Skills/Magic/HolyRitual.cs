@@ -27,7 +27,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     private class HolyRitual : WeaponAction, SingleTarget
     {
         private HolyRitualSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 4, stm: 30);
         public override bool IsAttack => false;

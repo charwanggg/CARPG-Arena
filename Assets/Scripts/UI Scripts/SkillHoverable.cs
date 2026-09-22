@@ -11,7 +11,7 @@ public class SkillHoverable : Hoverable
 
         if (skillCard.IsActionCard)
         {
-            string name = skillCard.SkillAction.Name;
+            string name = skillCard.SkillAction.ActionName;
             string actionSTM = $"{skillCard.SkillAction.Cost.ActionCount}A {skillCard.SkillAction.Cost.Stamina} STM";
             string description = skillCard.SkillAction.Description;
             hoverInfoBox.SetUpInfo(name, actionSTM, description);

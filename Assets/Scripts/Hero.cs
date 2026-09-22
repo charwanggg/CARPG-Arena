@@ -75,7 +75,6 @@ public class Hero : Actor
     public override int HandSize => 2;
     public override int BagSize => END / 10;
 
-
     protected override void Awake()
     {
         base.Awake();
@@ -107,7 +106,7 @@ public class Hero : Actor
         //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
         RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
 
-        ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+        ghost = Instantiate(GeneralInfoManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
 
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
@@ -936,7 +935,7 @@ public class Hero : Actor
         }
 
         return string.Equals(weapon.WeaponName, weaponName, StringComparison.OrdinalIgnoreCase) ||
-               string.Equals(weapon.WeaponInfo.WeaponName, weaponName, StringComparison.OrdinalIgnoreCase);
+               string.Equals(weapon.WeaponInfo.DisplayName, weaponName, StringComparison.OrdinalIgnoreCase);
     }
 
 }

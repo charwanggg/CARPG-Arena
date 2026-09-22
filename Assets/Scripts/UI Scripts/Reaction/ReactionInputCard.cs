@@ -89,7 +89,7 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
         GameObject t = Instantiate(action.Token);
         attackContainer.Insert(t.GetComponent<RectTransform>());
 
-        actionNameText.text = a.Name;
+        actionNameText.text = a.ActionName;
         actinoCountText.text = a.Cost.ActionCount + "";
     }
 

@@ -20,7 +20,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
     private class Headbutt : WeaponAction, SingleTarget, IDamaging
     {
         private HeadbuttSkill skillObj;
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 20);
         public override bool IsAttack => true;

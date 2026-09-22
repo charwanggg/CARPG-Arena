@@ -21,7 +21,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         private bool moveQueued;
         private int bonusSpaces;
         private MoveAction dodgeMove;
-        public override GameObject Token => TokenManager.Instance.DodgeToken;
+        public override GameObject Token => GeneralInfoManager.Instance.GetToken("Dodge");
         public int spacesLeft => dodgeMove?.spacesLeft ?? 0;
         public Vector2Int Destination => dodgeMove?.Destination ?? Vector2Int.zero;
         public List<Vector2Int> path => dodgeMove?.path ?? new List<Vector2Int>();

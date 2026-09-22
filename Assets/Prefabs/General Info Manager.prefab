@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8241790567367020490
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4998699562478598239}
+  - component: {fileID: 7439424180336368146}
+  m_Layer: 0
+  m_Name: General Info Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4998699562478598239
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8241790567367020490}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 522.33966, y: 271.79852, z: 196.12451}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7439424180336368146
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8241790567367020490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20e5a10306f7f7341a271bb8f2a74c19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CARPG.Runtime::GeneralInfoManager
+  skillRegistry: {fileID: 11400000, guid: c3811768b95da5e4b9430daf369b0dea, type: 2}
+  weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
+  generalTokens:
+  - TokenName: Generic
+    TokenPrefab: {fileID: 6247683529309258771, guid: b7924e4d40bb2ce479b640f681b5daa8, type: 3}
+  - TokenName: Move
+    TokenPrefab: {fileID: 6247683529309258771, guid: b7924e4d40bb2ce479b640f681b5daa8, type: 3}
+  - TokenName: Attack
+    TokenPrefab: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
+  - TokenName: Skill
+    TokenPrefab: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  - TokenName: Block
+    TokenPrefab: {fileID: 2387070485720670376, guid: f3e2f2563c2a71b42bf0d4a4e653bbf2, type: 3}
+  - TokenName: Dodge
+    TokenPrefab: {fileID: 550182617029016892, guid: be133a7b92bdceb439fdaa3e21d665f6, type: 3}
+  - TokenName: Parry
+    TokenPrefab: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
+  - TokenName: Brace
+    TokenPrefab: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
+  ghost: {fileID: 5337562567531182871, guid: 816868bb9e900ff49a3e1a7b6f3853c8, type: 3}

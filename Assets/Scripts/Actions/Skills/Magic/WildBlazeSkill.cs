@@ -34,7 +34,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         private Vector2Int origin;
         private bool hasTargetDirection;
 
-        public override string Name => skillObj.SkillName;
+        public override string ActionName => skillObj.SkillName;
         public override string Description
         {
             get
