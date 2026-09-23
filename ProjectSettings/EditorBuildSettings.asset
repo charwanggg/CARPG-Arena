@@ -8,9 +8,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Networking stuff.unity
     guid: 85d0045d61bd82c4bbedb6c04c35355f
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Arena v0.6.unity
     guid: 3de04f52d155fbc449ddc0104d83503b
+  - enabled: 1
+    path: Assets/Scenes/Reward.unity
+    guid: ecb9baa67a8367044a8ee39089320c7b
+  - enabled: 1
+    path: Assets/Scenes/Campaign v0.1.unity
+    guid: f979e2aa33ce41841995646cff459c7d
+  - enabled: 1
+    path: Assets/Scenes/Rest Scene.unity
+    guid: 827ecb58d9357bc4b9bb5ab47aafd0aa
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

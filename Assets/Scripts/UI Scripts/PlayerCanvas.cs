@@ -39,7 +39,7 @@ public class PlayerCanvas : MonoBehaviour
 
     [Header("Other Stuff")]
     [SerializeField] private TotalDamageTally totalDamageTally;
-    [SerializeField] public RoundBanner roundBanner;
+    [SerializeField] public BannerElement roundBanner;
     [SerializeField] private PlayerAlerts playerAlerts;
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
 

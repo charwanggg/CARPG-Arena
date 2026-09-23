@@ -2,7 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-public class RoundBanner : MonoBehaviour
+public class BannerElement : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI text;
     [SerializeField] private CanvasGroup cg;
@@ -34,15 +34,19 @@ public class RoundBanner : MonoBehaviour
         this.gameObject.SetActive(false);
     }
     private Coroutine bannerRoutine;
-    void Play()
+    public void Play()
     {
         this.gameObject.SetActive(true);
-        if (bannerRoutine != null)
-        StopCoroutine(bannerRoutine);
+        if (bannerRoutine != null) StopCoroutine(bannerRoutine);
 
         bannerRoutine = StartCoroutine(BannerCoroutine());
     }
 
+
+    public void SetText(string t)
+    {
+        text.text = t;
+    }
     private IEnumerator BannerCoroutine()
     {
         RectTransform rt = GetComponent<RectTransform>();

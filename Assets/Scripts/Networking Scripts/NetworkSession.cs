@@ -9,6 +9,7 @@ using Unity.Services.Relay;
 using Unity.Services.Relay.Models;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 
 // Gameplay-facing seam between DuelManager / Hero and the transport layer.
 // Owns IsHost, LocalTeam, IsLocalCharacter, and the OnMatchReady event.
@@ -189,8 +190,8 @@ public class NetworkSession : MonoBehaviour
 
     private static void ReturnToLobby()
     {
-        if (SceneManager.GetActiveScene().name != LobbySceneName)
-            SceneManager.LoadScene(LobbySceneName);
+        if (UnitySceneManager.GetActiveScene().name != LobbySceneName)
+            UnitySceneManager.LoadScene(LobbySceneName);
     }
 
     public bool IsLocalCharacter(int duelID)
@@ -216,10 +217,10 @@ public class NetworkSession : MonoBehaviour
     {
         MatchStarted = true;
         Debug.Log($"NetworkSession: match ready (LocalTeam={LocalTeam}, IsHost={IsHost})");
-        if (SceneManager.GetActiveScene().name != ArenaSceneName)
+        if (UnitySceneManager.GetActiveScene().name != ArenaSceneName)
         {
-            SceneManager.sceneLoaded += OnArenaSceneLoaded;
-            SceneManager.LoadScene(ArenaSceneName);
+            UnitySceneManager.sceneLoaded += OnArenaSceneLoaded;
+            UnitySceneManager.LoadScene(ArenaSceneName);
             return;
         }
         FinishMatchStart();
@@ -236,7 +237,7 @@ public class NetworkSession : MonoBehaviour
     private void OnArenaSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         if (scene.name != ArenaSceneName) return;
-        SceneManager.sceneLoaded -= OnArenaSceneLoaded;
+        UnitySceneManager.sceneLoaded -= OnArenaSceneLoaded;
         FinishMatchStart();
     }
 

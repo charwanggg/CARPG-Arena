@@ -21,4 +21,17 @@ public class ItemDefinition : ScriptableObject
     public string DisplayName => displayName;
     public Sprite Icon => icon;
     public ItemCategory Category => category;
+
+    public string TypeString { 
+        get
+        {
+            switch (category)
+            {
+                case ItemCategory.CraftingMaterial: return "Material";
+                case ItemCategory.Consumable: return "Consumable";
+                default: return category.ToString(); 
+            }
+        }
+        
+    }
 }

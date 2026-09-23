@@ -78,10 +78,10 @@ public class RewardManager : MonoBehaviour
         {
             if (delayedUpgradeVFXCo != null)
             {
-                if (!isPendingSuccessfulUpgradeVFX)
-                {
-                    PlayPendingUpgradeVFX();
-                }
+                // if (!isPendingSuccessfulUpgradeVFX)
+                // {
+                //     PlayPendingUpgradeVFX();
+                // }
                 return;
             }
 
@@ -150,6 +150,7 @@ public class RewardManager : MonoBehaviour
         pendingUpgradeVFX = null;
         isPendingSuccessfulUpgradeVFX = false;
         vfx?.Play();
+        yield return new WaitForSeconds(0.1f);
     }
 
     private void PlayPendingUpgradeVFX()
@@ -311,6 +312,7 @@ public class RewardManager : MonoBehaviour
         if (rewardSetsRemaining <= 0)
         {
             Debug.Log("DONE, go back");
+            SceneTransitionManager.Instance.TransitionToScene("Rest Scene");
             return;
         }
         if (isChangingRewardSet || activeRewardOptions.Count > 0)

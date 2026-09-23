@@ -10,6 +10,11 @@ public class SinglePlayerCampaignManager : MonoBehaviour
 
     public PlayerInventory Inventory { get; private set; }
 
+    public ItemDefinition GetItemDefinition(string itemID)
+    {
+        return itemRegistry == null ? null : itemRegistry.Get(itemID);
+    }
+
     public bool GiveItem(ItemDefinition item, int quantity)
     {
         return Inventory != null && Inventory.Add(item, quantity);

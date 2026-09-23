@@ -273,8 +273,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 70
-      minScalar: 60
+      scalar: 100
+      minScalar: 80
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -5583,8 +5583,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 80
-      minScalar: 60
+      scalar: 100
+      minScalar: 80
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -21352,8 +21352,8 @@ MonoBehaviour:
   upgradeVFX: {fileID: 505398301}
   noupgradeVFX: {fileID: 1654227407}
   openVFX: {fileID: 1471473659}
-  upgradeVFXDelay: 0.35
-  noupgradeVFXDelay: 0.1
+  upgradeVFXDelay: 0.3
+  noupgradeVFXDelay: 0.2
   pipContainer: {fileID: 1900682417}
   upgradePipPrefab: {fileID: 1007328811858947297, guid: 9db32d8d57638af4499ebd9a433c3f3f, type: 3}
   rewardSkyBoxColors:
@@ -26502,7 +26502,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.4
+      scalar: 0.3
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -27439,7 +27439,7 @@ ParticleSystem:
           inWeight: 0.33333334
           outWeight: 0.17473732
         - serializedVersion: 3
-          time: 0.30917138
+          time: 0.42407006
           value: 1
           inSlope: 0.072560936
           outSlope: 0.072560936
@@ -31286,6 +31286,63 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1001 &271136261028419612
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1353293491959095901, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_Name
+      value: Scene Transition Manager
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 104.86086
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -88.88623
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -12.13813
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5831223863283767884, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a474ce20c3c5b744a9b6dba00e9ccf3f, type: 3}
 --- !u!1 &1107312564559884111
 GameObject:
   m_ObjectHideFlags: 0
@@ -31482,7 +31539,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 0.4
+      scalar: 0.3
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -36186,6 +36243,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 19375412}
   - {fileID: 1714925848}
+  - {fileID: 271136261028419612}
   - {fileID: 1275628026}
   - {fileID: 1088185864}
   - {fileID: 1458960198}

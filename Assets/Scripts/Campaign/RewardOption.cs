@@ -55,12 +55,7 @@ public class RewardOption : OutlineButton
         SkillOrb = null;
         Quantity = quantity;
 
-        switch (item.Category)
-        {
-            case ItemCategory.CraftingMaterial: typeText.text = "Material"; break;
-            case ItemCategory.Consumable: typeText.text = "Consumable"; break;
-            default: typeText.text = item.Category.ToString(); break;
-        }
+        typeText.text = item.TypeString;
         icon.sprite = item.Icon;
         itemName.text = $"<color=#FFFF00>{quantity}</color> {item.DisplayName}";
         description.text = item.description;
