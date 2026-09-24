@@ -35,6 +35,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        public TargetType TargetType => global::TargetType.Ally;
         public override bool isInputComplete => Target != null;
         public override List<IActionBit> Bits => bits;
 
@@ -99,15 +100,14 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
 
         public override IInputHandler GetInputHandler()
         {
-            SingleTargetInput input = new SingleTargetInput(this);
-            input.SetTargetType(2);
-            return input;
+            return new SingleTargetInput(this);
         }
     }
 }
 
 public class InnerFlameBuff : Buff, EventOnActor
 {
+    public override bool IsUnique => true;
     private readonly float maxHealthDamage;
     private readonly float damageBonusIncrease;
     private int roundsRemaining;

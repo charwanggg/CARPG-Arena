@@ -75,6 +75,7 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
 
     private class KillrangeBuff : Buff
     {
+        public override bool IsUnique => true;
         private const float DamageBonus = 0.5f;
         private const float TrueStrike = 0.2f;
 

@@ -6,9 +6,17 @@ public interface AxialAiming
     void TargetDirection(Vector2Int dir);
 }
 
+public enum TargetType
+{
+    Anything,
+    Enemy,
+    Ally,
+}
+
 public interface SingleTarget
 {
     ITargetable Target {get;}
+    TargetType TargetType => global::TargetType.Enemy;
     void TargetTargetable(ITargetable target);
 }
 
@@ -19,6 +27,7 @@ public interface Originate
 
 public interface SpaceTarget
 {
+    bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context);
     void TargetSpace(Vector2Int coords);
 }
 
@@ -37,11 +46,6 @@ public interface Movement
 public interface FrontBackAim
 {
     void TargetFrontBack(int dir);
-}
-
-public interface RectangleAOE
-{
-    Vector2Int Size {get; }
 }
 
 public interface EndsTurn

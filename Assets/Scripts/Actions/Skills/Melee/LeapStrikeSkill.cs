@@ -18,7 +18,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         return new LeapStrike(weapon, this);
     }
 
-    public class LeapStrike : WeaponAction, Movement, SpaceTarget, AxialAiming, IDamaging
+    public class LeapStrike : WeaponAction, Movement, SpaceTarget, AxialAiming, IDamaging, IActionCandidateSource
     {
         private LeapStrikeSkill skillObj;
 
@@ -34,6 +34,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public int spacesLeft {get; private set; }
         public Vector2Int Starting {get; private set; }
         public Vector2Int Destination {get; private set; }
+        private bool hasDestination;
         public List<Vector2Int> path
         {
             get
@@ -177,26 +178,63 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public bool CanTargetSpace(Vector2Int boardSpace, ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            Vector2Int origin = actor.ghost.BoardPosition;
+            Space destinationSpace = BattleField.Instance.SpaceAt(boardSpace);
+            return destinationSpace != null
+                && boardSpace != origin
+                && destinationSpace.onThisSpace == null
+                && BattleField.InRange(spacesLeft, origin, boardSpace);
+        }
+
         public void TargetSpace(Vector2Int boardSpace)
         {
-            Starting = ActionUser.ghost.BoardPosition;
-            if (BattleField.InRange(spacesLeft, ActionUser.ghost.BoardPosition, boardSpace))
-            {
-                if (BattleField.Instance.WithinBounds(boardSpace))
-                {
-                    Destination = boardSpace;
-                }
-            }
-            else
+            if (!CanTargetSpace(boardSpace, new ActionPlanningContext(ActionUser)))
             {
                 Debug.Log("out of range");
+                return;
             }
+
+            Starting = ActionUser.ghost.BoardPosition;
+            Destination = boardSpace;
+            hasDestination = true;
         }
         private Vector2Int targetDirection;
+        private bool hasTargetDirection;
         public void TargetDirection(Vector2Int dir)
         {
+            if (!BattleField.AxialDirections.Contains(dir)) return;
+
             targetDirection = dir;
+            hasTargetDirection = true;
             CreateBits();
+        }
+
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            if (actor == null || BattleField.Instance == null) yield break;
+
+            Vector2Int origin = actor.ghost.BoardPosition;
+            foreach (Vector2Int destination in ActionCandidateGenerator.EnumerateSpaces(
+                         origin,
+                         TargetRange))
+            {
+                foreach (Vector2Int direction in BattleField.AxialDirections)
+                {
+                    LeapStrike candidate = (LeapStrike)Copy();
+                    if (!candidate.CanTargetSpace(destination, context)) continue;
+
+                    candidate.TargetSpace(destination);
+                    candidate.TargetDirection(direction);
+                    if (candidate.isInputComplete)
+                    {
+                        yield return candidate;
+                    }
+                }
+            }
         }
 
         public override SimpleAction Copy()
@@ -205,7 +243,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             return copy;
         }
 
-        public override bool isInputComplete => Destination != null;
+        public override bool isInputComplete => hasDestination && hasTargetDirection;
         public override IInputHandler GetInputHandler()
         {
             return new LeapStrikeInput(this);

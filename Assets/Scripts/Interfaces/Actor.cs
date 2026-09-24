@@ -366,6 +366,18 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     protected void ApplyBuffInternal(Buff b)
     {
+        if (b.IsUnique)
+        {
+            Type buffType = b.GetType();
+            Buff[] existingBuffs = _buffs.Where(existing => existing.GetType() == buffType).ToArray();
+
+            foreach (Buff existing in existingBuffs)
+            {
+                RemoveBuffInternal(existing);
+                OnBuffRemoved(existing);
+            }
+        }
+
         _buffs.Add(b);
         b.OnApply(this);
         DuelManager.Instance.CharacterReceivesStatus(this, b);
@@ -504,9 +516,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
         DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
 
-    public virtual int HandleGetsHit(HitInfo hit)
+    public virtual int GetHitDamage(HitInfo hit)
     {
-        int prevHP = HP;
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
 
@@ -517,6 +528,13 @@ public abstract class Actor : MonoBehaviour, ITargetable
         OnGetsHit?.Invoke(hit);
 
         int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
+        return finalDamage;
+    }
+
+    public virtual int HandleGetsHit(HitInfo hit)
+    {
+        OnGetsHit?.Invoke(hit);
+        int finalDamage = GetHitDamage(hit);
 
         TakePoiseDamage(finalDamage);
         TakeFinalDamage(finalDamage);

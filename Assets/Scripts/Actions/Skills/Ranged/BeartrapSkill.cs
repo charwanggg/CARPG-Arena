@@ -22,7 +22,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         return new BeartrapAction(Weapon, SkillToken, this);
     }
 
-    private class BeartrapAction : WeaponAction, SpaceTarget, IDamaging
+    private class BeartrapAction : WeaponAction, SpaceTarget, IDamaging, IActionCandidateSource
     {
         private BeartrapSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -92,13 +92,50 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         }
 
         private List<Vector2Int> spawnLocations;
+        public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            Space targetSpace = BattleField.Instance.SpaceAt(coords);
+            return targetSpace != null
+                && targetSpace.onThisSpace == null
+                && !spawnLocations.Contains(coords)
+                && currState < 2
+                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, coords);
+        }
+
         public void TargetSpace(Vector2Int coords)
         {
-            if (!spawnLocations.Contains(coords) && currState < 2
-            && BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, coords))
+            if (!CanTargetSpace(coords, new ActionPlanningContext(ActionUser))) return;
+
+            spawnLocations.Add(coords);
+            currState++;
+        }
+
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            if (actor == null || BattleField.Instance == null) yield break;
+
+            List<Vector2Int> legalSpaces = ActionCandidateGenerator.EnumerateSpaces(
+                    actor.ghost.BoardPosition,
+                    TargetRange)
+                .Where(space => CanTargetSpace(space, context))
+                .ToList();
+
+            for (int firstIndex = 0; firstIndex < legalSpaces.Count; firstIndex++)
             {
-                spawnLocations.Add(coords);
-                currState++;
+                for (int secondIndex = firstIndex + 1;
+                     secondIndex < legalSpaces.Count;
+                     secondIndex++)
+                {
+                    BeartrapAction candidate = (BeartrapAction)Copy();
+                    candidate.TargetSpace(legalSpaces[firstIndex]);
+                    candidate.TargetSpace(legalSpaces[secondIndex]);
+                    if (candidate.isInputComplete)
+                    {
+                        yield return candidate;
+                    }
+                }
             }
         }
 

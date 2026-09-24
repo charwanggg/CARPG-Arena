@@ -106,7 +106,9 @@ public class Hero : Actor
         //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
         RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
 
-        ghost = Instantiate(GeneralInfoManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+        GameObject g = Instantiate(GeneralInfoManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform);
+        ghost = g.GetComponent<Ghost>();
+        InitializeInventory(new List<IWeapon>());
 
         modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
@@ -150,6 +152,8 @@ public class Hero : Actor
         charAnimator.Initialize(this);
 
         declaredTurn = new List<SimpleAction>();
+
+        
     }
     public override void AssignActorData(ActorData actorData)
     {

@@ -106,6 +106,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 }
     private class WarCryBuff : Buff
     {
+        public override bool IsUnique => true;
         public GameObject Icon { get; }
         public override bool IsBuff => true;
         public override bool isType(BuffType t)
@@ -170,6 +171,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
 
     private class WarCryInstanceBuff : ActionAffectingBuff
     {
+        public override bool IsUnique => true;
         public GameObject Icon { get; }
         public override bool IsBuff => true;
         public override bool isType(BuffType t)

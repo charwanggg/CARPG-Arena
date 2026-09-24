@@ -89,6 +89,7 @@ public override IInputHandler GetInputHandler()
     }
     private class AngerIssuesBuff : Buff
     {
+        public override bool IsUnique => true;
         public int FlatDamage { get; private set; }
         public GameObject Icon { get; }
         public override bool isType(BuffType t)

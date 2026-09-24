@@ -34,6 +34,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        public TargetType TargetType => global::TargetType.Ally;
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -94,13 +95,12 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         public override bool isInputComplete => (Target != null);
 public override IInputHandler GetInputHandler()
         {
-            SingleTargetInput sti = new SingleTargetInput(this);
-            sti.SetTargetType(2);
-            return sti;
+            return new SingleTargetInput(this);
         }
     }
     private class BattleReadyBuff : Buff
     {
+        public override bool IsUnique => true;
         public float DamagePercentModifier { get; private set; }    
         public float DamageNegationModifier { get; private set; }   
         public float MoveSpeedPercentModifier { get; private set; }

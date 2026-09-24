@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class GeneralInfoManager : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -17,7 +18,7 @@ public class GeneralInfoManager : MonoBehaviour
 
     [SerializeField] private GameObject ghost;
     public GameObject Ghost => ghost;
-
+    
     void Awake()
     {
         if (instance != null && instance != this)

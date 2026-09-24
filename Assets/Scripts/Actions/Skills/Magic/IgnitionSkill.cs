@@ -149,6 +149,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
 
 public class IgnitionBurn : Buff, EventOnActor
 {
+    public override bool IsUnique => true;
     private readonly float maxHealthDamage;
     private int roundsRemaining;
     private Action durationHandler;

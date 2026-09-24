@@ -19,7 +19,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         return new AlmightyShove(Weapon, this);
     }
 
-    public class AlmightyShove : WeaponAction, SingleTarget, IDamaging
+    public class AlmightyShove : WeaponAction, SingleTarget, IDamaging, IActionCandidateSource
     {
         private AlmightyShoveSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -173,14 +173,58 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public int pushDistance {get; private set; }
         public void TargetTargetable(ITargetable target)
         {
+            if (target == null ||
+                !BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, target.BoardPosition))
+            {
+                Target = null;
+                pushDistance = 0;
+                _bits = null;
+                return;
+            }
+
             Target = target;
             targetStarting = target.BoardPosition;
             pushDirection = Target.BoardPosition - ActionUser.ghost.BoardPosition;
+            pushDistance = 0;
+            _bits = null;
         }
 
         public void SetPushDistance(int dist)
         {
+            if (Target == null || dist < 1 || dist > 3 ||
+                !BattleField.Instance.WithinBounds(Target.BoardPosition + pushDirection * dist))
+            {
+                pushDistance = 0;
+                _bits = null;
+                return;
+            }
+
             pushDistance = dist;
+            _bits = null;
+        }
+
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            if (actor == null || BattleField.Instance == null) yield break;
+
+            foreach (ITargetable target in ActionCandidateGenerator.EnumerateTargets(
+                         actor,
+                         actor.ghost.BoardPosition,
+                         TargetRange,
+                         ((SingleTarget)this).TargetType))
+            {
+                for (int distance = 1; distance <= 3; distance++)
+                {
+                    AlmightyShove candidate = (AlmightyShove)Copy();
+                    candidate.TargetTargetable(target);
+                    candidate.SetPushDistance(distance);
+                    if (candidate.isInputComplete)
+                    {
+                        yield return candidate;
+                    }
+                }
+            }
         }
         
         public override SimpleAction Copy()
@@ -188,7 +232,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             AlmightyShove ret = new AlmightyShove(Weapon, skillObj);
             return ret;
         }
-        public override bool isInputComplete =>  true;
+        public override bool isInputComplete => Target != null && pushDistance > 0;
 
         public override IInputHandler GetInputHandler()
         {
@@ -242,6 +286,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         {   
             if (currentStage == 0)
             {
+                if (currentTarget == null) return;
+
                 skillAction.TargetTargetable(currentTarget);
                 currentStage++;
                 UpdateDotIndicator(pos);

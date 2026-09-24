@@ -51,6 +51,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
+        public TargetType TargetType => global::TargetType.Ally;
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -132,9 +133,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
 
         public override IInputHandler GetInputHandler()
         {
-            SingleTargetInput sti = new SingleTargetInput(this);
-            sti.SetTargetType(2);
-            return sti;
+            return new SingleTargetInput(this);
         }
 }
 }

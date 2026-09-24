@@ -251,13 +251,13 @@ MonoBehaviour:
   stats:
     _VIT: 5
     _END: 20
-    _STR: 10
-    _DEX: 10
-    _MAG: 10
+    _STR: 20
+    _DEX: 20
+    _MAG: 20
     _SPD: 10
     _DFS: 10
     _RES: 10
-  actorData: {fileID: 0}
+  actorData: {fileID: 11400000, guid: 41df84ef39925e4468614d1d30c6d916, type: 2}
   _name: Alegabababa
   charAnimator: {fileID: 7744283633185206478}
   riggedMiniAnimator: {fileID: 401530171156736114}
@@ -269,21 +269,21 @@ MonoBehaviour:
   - Name: Shield Spear
     idle: {fileID: 7400000, guid: 779a4e1ee9b88e34295b6388a67bf0da, type: 2}
   - Name: Claymore
-    idle: {fileID: 7400000, guid: b4fb2e4bf4046d74f8532aaef76d3b00, type: 2}
+    idle: {fileID: 7400000, guid: 4506a757dee7dad42a00b1c5f118ecec, type: 2}
   - Name: Bow Sling
     idle: {fileID: 7400000, guid: fc69f2134b5b81c45b1055c9f58c2633, type: 2}
   - Name: Crossbow
-    idle: {fileID: 7400000, guid: a23866146ea74214d88d44a236159edc, type: 2}
+    idle: {fileID: 7400000, guid: 57576ab3286625446b5eda104dfcccbe, type: 2}
   - Name: Rifle
     idle: {fileID: 7400000, guid: 7cf87e88ef408214b84fa41acff6496a, type: 2}
   - Name: Gun Other
-    idle: {fileID: 7400000, guid: ff37612fb4e9d2d4f97d813144f7246c, type: 2}
+    idle: {fileID: 7400000, guid: 1d2788f7b392fff4ab34e67444b006a6, type: 2}
   - Name: Ring Magic
     idle: {fileID: 7400000, guid: 7577e1d03a647874cb64e02d7b53fb53, type: 2}
   - Name: Wand Magic
     idle: {fileID: 7400000, guid: 1bc8a1776686e3c4f9a34c5da75cc453, type: 2}
   - Name: Default
-    idle: {fileID: 7400000, guid: 2493318f9f292ad4e822731a2a8538be, type: 2}
+    idle: {fileID: 7400000, guid: 1ef4479eafa15ef46bd4ee44fb82c794, type: 2}
   ModelObject: {fileID: 6705087510835591300}
   WeaponBag: {fileID: 8502583426723761920}
   heroVFX: {fileID: 2580854942097986640}

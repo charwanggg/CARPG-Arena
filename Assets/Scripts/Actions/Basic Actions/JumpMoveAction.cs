@@ -16,6 +16,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
     public override Actor ActionUser { get; }
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
+    private bool hasDestination;
     public List<Vector2Int> path
     {
         get
@@ -57,7 +58,7 @@ public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
         return new JumpMoveAction(ActionUser);
     }
 
-    public override bool isInputComplete => true;
+    public override bool isInputComplete => hasDestination;
     public override IInputHandler GetInputHandler()
     {
         return new SpaceTargetInput(this);
@@ -94,19 +95,27 @@ public override IEnumerator ResolveCoroutine
         }
     }
 
+    public bool CanTargetSpace(Vector2Int boardSpace, ActionPlanningContext context)
+    {
+        Actor actor = context.Actor ?? ActionUser;
+        Vector2Int origin = actor.ghost.BoardPosition;
+        Space destinationSpace = BattleField.Instance.SpaceAt(boardSpace);
+        return destinationSpace != null
+            && boardSpace != origin
+            && destinationSpace.onThisSpace == null
+            && BattleField.InRange(spacesLeft, origin, boardSpace);
+    }
+
     public void TargetSpace(Vector2Int boardSpace)
     {
-        if (BattleField.InRange(spacesLeft, ActionUser.ghost.BoardPosition, boardSpace))
-        {
-            if (BattleField.Instance.WithinBounds(boardSpace))
-            {
-                Destination = boardSpace; 
-            }
-        }
-        else
+        if (!CanTargetSpace(boardSpace, new ActionPlanningContext(ActionUser)))
         {
             Debug.Log("out of range");
+            return;
         }
+
+        Destination = boardSpace;
+        hasDestination = true;
     }
 }
 

@@ -17,7 +17,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     {
         return new Cleave(Weapon, this);
     }
-    private class Cleave : WeaponAction, AxialAiming, RectangleAOE, IDamaging
+    private class Cleave : WeaponAction, AxialAiming, IDamaging
     {
         public override ResourceCost BaseCost => new ResourceCost(
             ac: Weapon.xA,
@@ -32,6 +32,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
+        private bool hasTargetDirection;
         private List<IActionBit> _bits;
         public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
@@ -119,17 +120,23 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
 
         public void TargetDirection(Vector2Int dir)
         {
+            if (!BattleField.AxialDirections.Contains(dir)) return;
+
             targetDirection = dir;
+            hasTargetDirection = true;
             CreateBits();
         }
 
         public override SimpleAction Copy()
         {
             Cleave ret = new Cleave(Weapon, skillObj);
-            ret.TargetDirection(targetDirection);
+            if (hasTargetDirection)
+            {
+                ret.TargetDirection(targetDirection);
+            }
             return ret;
         }
-        public override bool isInputComplete => (targetDirection != null);
+        public override bool isInputComplete => hasTargetDirection;
         public override IInputHandler GetInputHandler()
         {
             return new CleaveInput(this);

@@ -6,6 +6,7 @@ using UnityEngine.VFX;
 public class MoveBit : IActionBit
 {
     private readonly IBoardEntity actingEntity;
+    public IBoardEntity ActingEntity => actingEntity;
     public Vector2Int destination { get; }
     public Vector2Int? Starting { get; }
     public bool IsFinalStep { get; set; } = true;

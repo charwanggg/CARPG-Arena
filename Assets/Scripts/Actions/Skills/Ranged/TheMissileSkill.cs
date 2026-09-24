@@ -24,7 +24,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         return new TheMissileAction(Weapon, this);
     }
 
-    private class TheMissileAction : WeaponAction, SpaceTarget, RectangleAOE, IDamaging
+    private class TheMissileAction : WeaponAction, SpaceTarget, IDamaging
     {
         private TheMissileSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -181,16 +181,23 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         }
 
         private Vector2Int TargetedSpace;
+        private bool hasTargetSpace;
+        public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            return BattleField.Instance.WithinBounds(coords)
+                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, coords);
+        }
+
         public void TargetSpace(Vector2Int coords)
         {
-            if (BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, coords)
-                && BattleField.Instance.WithinBounds(coords))
-            {
-                TargetedSpace = coords;
-                CreateBits();
-            }
+            if (!CanTargetSpace(coords, new ActionPlanningContext(ActionUser))) return;
+
+            TargetedSpace = coords;
+            hasTargetSpace = true;
+            CreateBits();
         }
-        public override bool isInputComplete => true;
+        public override bool isInputComplete => hasTargetSpace;
         public override IInputHandler GetInputHandler()
         {
             return new TheMissileInput(this);

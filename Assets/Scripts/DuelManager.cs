@@ -44,9 +44,10 @@ public class DuelManager : MonoBehaviour
     [SerializeField] protected int teamCount;
     [SerializeField] protected List<PlayerInfo> PlayerInfos;
     [SerializeField] private SkillManager skillManager;
-    private int[] spawningWeaponOrder;
-    private int[][] spawningSkillIDs;
-    private int spawningWeaponIndex;
+    protected int[] spawningWeaponOrder;
+    protected int[][] spawningSkillIDs;
+    protected int spawningWeaponIndex;
+    protected virtual int AdditionalRandomWeaponSlots => 0;
     public LayerMask Targetable;
     public LayerMask Ground;
     
@@ -156,7 +157,8 @@ public class DuelManager : MonoBehaviour
         if (!isNetworkedGuest)
         {
             int heroCount = PlayerInfos.Sum(playerInfo => playerInfo.ControlledHuskDatas.Count);
-            int weaponCount = heroCount * (heroPrefab.HandSize + heroPrefab.BagSize);
+            int weaponCount = heroCount * (heroPrefab.HandSize + heroPrefab.BagSize)
+                              + AdditionalRandomWeaponSlots;
             if (!TryChooseWeaponPrefabs(weaponCount, out spawningWeaponOrder)) return;
 
             spawningSkillIDs = new int[spawningWeaponOrder.Length][];
@@ -334,7 +336,7 @@ public class DuelManager : MonoBehaviour
         return skillIDs;
     }
 
-    private void GiveWeaponsAndSkills(
+    protected void GiveWeaponsAndSkills(
         Hero hero,
         IReadOnlyList<int> prefabIDs,
         int[][] skillIDs,
@@ -372,16 +374,17 @@ public class DuelManager : MonoBehaviour
         // Instantiate the host-selected prefabs, apply skills, and initialize inventories.
         List<GameObject> weaponCatalog = BuildWeaponCatalog();
         int weaponIndex = 0;
-        for (int i = 0; i < heroes.Count; i++)
+        List<Hero> loadoutHeroes = Actors.OfType<Hero>().ToList();
+        for (int i = 0; i < loadoutHeroes.Count; i++)
         {
             List<IWeapon> weapons = new List<IWeapon>();
-            int inventorySize = heroes[i].HandSize + heroes[i].BagSize;
+            int inventorySize = loadoutHeroes[i].HandSize + loadoutHeroes[i].BagSize;
             for (int j = 0; j < inventorySize; j++)
             {
                 int prefabID = loadout.weaponOrder[weaponIndex];
                 GameObject weaponObject = Instantiate(weaponCatalog[prefabID]);
                 IWeapon weapon = weaponObject.GetComponent<IWeapon>();
-                weapon.AssignPlayer(heroes[i]);
+                weapon.AssignPlayer(loadoutHeroes[i]);
                 weaponObject.SetActive(false);
                 if (weaponIndex < loadout.skillIDsPerWeapon.Length && loadout.skillIDsPerWeapon[weaponIndex] != null)
                 {
@@ -390,7 +393,7 @@ public class DuelManager : MonoBehaviour
                 weapons.Add(weapon);
                 weaponIndex++;
             }
-            heroes[i].InitializeInventory(weapons);
+            loadoutHeroes[i].InitializeInventory(weapons);
         }
     }
 

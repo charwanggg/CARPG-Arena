@@ -4,8 +4,22 @@ using UnityEngine;
 public class CampaignDuelManager : DuelManager
 {
     [SerializeField] private GameObject slimePrefab;
+    [SerializeField] private GameObject huskEnemyPrefab;
     [SerializeField] private DumbEnemyController DumbEnemyController;
     [SerializeField] private int NumOfEnemies;
+
+    protected override int AdditionalRandomWeaponSlots
+    {
+        get
+        {
+            Hero enemyHero = huskEnemyPrefab != null
+                ? huskEnemyPrefab.GetComponentInChildren<Hero>()
+                : null;
+            return enemyHero == null
+                ? 0
+                : NumOfEnemies * (enemyHero.HandSize + enemyHero.BagSize);
+        }
+    }
 
     protected override List<Actor> CreateActors()
     {
@@ -13,7 +27,7 @@ public class CampaignDuelManager : DuelManager
 
         for (int i = 0; i < NumOfEnemies; i++)
         {
-            Actor actor = SpawnSlime();
+            Actor actor = SpawnHuskEnemy();
             actors.Add(actor);
         }
 
@@ -28,6 +42,29 @@ public class CampaignDuelManager : DuelManager
         
         Controller dec = actor.GetComponentInChildren<Controller>();
         controllers.Add(dec);
+        return actor;
+    }
+
+    protected Actor SpawnHuskEnemy()
+    {
+        GameObject enemy = Instantiate(huskEnemyPrefab);
+
+        Hero actor = enemy.GetComponentInChildren<Hero>();
+        Controller controller = enemy.GetComponentInChildren<Controller>();
+
+        if (spawningWeaponOrder != null)
+        {
+            GiveWeaponsAndSkills(
+                actor,
+                spawningWeaponOrder,
+                spawningSkillIDs,
+                ref spawningWeaponIndex);
+        }
+
+        actor.AssignDuelID(GetNextDuelID());
+        actor.AssignTeamID(1);
+
+        controllers.Add(controller);
         return actor;
     }
 }

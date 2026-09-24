@@ -73,6 +73,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
 
     private class HuntingScentBuff : Buff
     {
+        public override bool IsUnique => true;
         private const float LifeStealBonus = 0.25f;
         private const float DamageBonusPerHit = 0.25f;
 

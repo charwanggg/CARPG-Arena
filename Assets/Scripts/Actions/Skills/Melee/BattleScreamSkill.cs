@@ -103,6 +103,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
 
     private class BattleScreamBuff : Buff
     {
+        public override bool IsUnique => true;
         public GameObject Icon { get; }
         public override bool IsBuff => true;
         public override bool isType(BuffType t)
@@ -156,6 +157,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
 
     private class BattleScreamInstanceBuff : ActionAffectingBuff
     {
+        public override bool IsUnique => true;
         public GameObject Icon { get; }
         public override bool IsBuff => true;
         public override bool isType(BuffType t)

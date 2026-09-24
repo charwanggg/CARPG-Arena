@@ -139,18 +139,6 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
             {
                 if (target is Actor a)
                 {
-                    List<Buff> toRemove = new List<Buff>();
-                    foreach (Buff b in a.Buffs)
-                    {
-                        if (b is InfernoBurn)
-                        {
-                            toRemove.Add(b);
-                        }
-                    }
-                    foreach (Buff b in toRemove)
-                    {
-                        a.RemoveBuff(b);
-                    }
                     a.ReceiveBuff(new InfernoBurn(0.06f * (1 + SpellEffectiveness), 2, skillObj.BurnVFX));
                     DuelManager.Instance.DispatchCoroutine(BurnApplication(a));
                 }
@@ -187,6 +175,7 @@ public class InfernoSpell : MonoBehaviour, ISkillObj
 
 public class InfernoBurn : Buff, EventOnActor
 {
+    public override bool IsUnique => true;
     private int duration;
     private int roundsRemaining;
     private float MaxHPDamage;

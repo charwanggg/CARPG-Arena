@@ -21,7 +21,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         return new WakeofBullets(weapon, this);
     }
 
-    private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget, IDamaging
+    private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget, IDamaging, IActionCandidateSource
     {
         private WakeofBulletsSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -112,21 +112,27 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             _bits = null;
         }
         private bool hasTargetSpace;
-        public void TargetSpace(Vector2Int coords)
+        public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
         {
-            if (targetDirection == Vector2Int.zero) return;
+            if (targetDirection == Vector2Int.zero) return false;
 
-            Vector2Int origin = ActionUser.ghost.BoardPosition;
+            Actor actor = context.Actor ?? ActionUser;
+            Vector2Int origin = actor.ghost.BoardPosition;
             Vector2Int delta = coords - origin;
             int dist = BattleField.Distance(origin, coords);
-            if (dist <= 0 || dist > dashRange) return;
+            return BattleField.Instance.WithinBounds(coords)
+                && dist > 0
+                && dist <= dashRange
+                && delta == targetDirection * dist;
+        }
 
-            if (delta == targetDirection * dist)
-            {
-                targetSpace = coords;
-                hasTargetSpace = true;
-                CreateBits();
-            }
+        public void TargetSpace(Vector2Int coords)
+        {
+            if (!CanTargetSpace(coords, new ActionPlanningContext(ActionUser))) return;
+
+            targetSpace = coords;
+            hasTargetSpace = true;
+            CreateBits();
         }
         public override IEnumerator ResolveCoroutine
         {
@@ -288,6 +294,40 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            if (actor == null || BattleField.Instance == null) yield break;
+
+            Vector2Int origin = actor.ghost.BoardPosition;
+            foreach (Vector2Int direction in BattleField.AxialDirections)
+            {
+                for (int distance = 1; distance <= DashRange; distance++)
+                {
+                    Vector2Int destination = origin + direction * distance;
+                    WakeofBullets destinationCandidate = (WakeofBullets)Copy();
+                    destinationCandidate.TargetDirection(direction);
+                    if (!destinationCandidate.CanTargetSpace(destination, context)) continue;
+
+                    foreach (ITargetable target in ActionCandidateGenerator.EnumerateTargets(
+                                 actor,
+                                 destination,
+                                 TargetRange,
+                                 ((SingleTarget)this).TargetType))
+                    {
+                        WakeofBullets candidate = (WakeofBullets)Copy();
+                        candidate.TargetDirection(direction);
+                        candidate.TargetSpace(destination);
+                        candidate.TargetTargetable(target);
+                        if (candidate.isInputComplete)
+                        {
+                            yield return candidate;
+                        }
+                    }
+                }
+            }
+        }
+
         public override SimpleAction Copy()
         {
             return new WakeofBullets(Weapon, skillObj);
@@ -303,6 +343,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
     private class WakeofBulletsBuff : Buff
     {
+        public override bool IsUnique => true;
         float damageBuff;
         SimpleAction applyingAction;
         public WakeofBulletsBuff(float modifier, SimpleAction applying)

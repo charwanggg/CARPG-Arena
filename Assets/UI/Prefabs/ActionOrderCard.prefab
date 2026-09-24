@@ -31,8 +31,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 7750400232980777421}
   - {fileID: 7408060575830090315}
+  - {fileID: 7750400232980777421}
   m_Father: {fileID: 5951389367258010161}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 738718467465662280}
   - component: {fileID: 1335764506322411765}
   m_Layer: 5
-  m_Name: Darken
+  m_Name: Background Shade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116,17 +116,17 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1894152969907606050}
-  m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1.47, y: 1.47, z: 1.47}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 8740451242305598276}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.48, y: -2.53}
-  m_SizeDelta: {x: 110.8, y: 77.03}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 3.9950051}
+  m_SizeDelta: {x: 0, y: -7.9899893}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &738718467465662280
 CanvasRenderer:
@@ -149,14 +149,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 0.131627, b: 0, a: 0.05882353}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7f061a771518ca548bf4de355ebe40a5, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -231,7 +231,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -303426143, guid: 6af8492ca63312f4fa594f0b6dfb8e14, type: 3}
+  m_Sprite: {fileID: 21300000, guid: dc0eaa71793bdf644a6caceb1375b1bb, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -335,8 +335,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 60
-  m_fontSizeBase: 60
+  m_fontSize: 52
+  m_fontSizeBase: 52
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -476,6 +476,9 @@ MonoBehaviour:
   background: {fileID: 1659632426908694852}
   actionCountText: {fileID: 7558272639265694514}
   canvasGroup: {fileID: 1592477221838107671}
+  colored: {fileID: 1335764506322411765}
+  team0Color: {r: 0, g: 0.44313726, b: 1, a: 0.05882353}
+  team1Color: {r: 1, g: 0.13333334, b: 0, a: 0.05882353}
   defaultColor: {r: 1, g: 1, b: 1, a: 1}
   hoveredColor: {r: 0.85, g: 0.85, b: 0.85, a: 1}
   pressedColor: {r: 0.504043, g: 0.504043, b: 0.504043, a: 1}

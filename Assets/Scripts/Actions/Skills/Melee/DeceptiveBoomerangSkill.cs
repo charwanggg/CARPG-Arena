@@ -21,7 +21,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         return new DeceptiveBoomerang(Weapon, this);
     }
     
-    private class DeceptiveBoomerang : WeaponAction, SingleTarget, IDamaging
+    private class DeceptiveBoomerang : WeaponAction, SingleTarget, IDamaging, IActionCandidateSource
     {
         private DeceptiveBoomerangSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -190,10 +190,38 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            if (actor == null || BattleField.Instance == null) yield break;
+
+            foreach (ITargetable target in ActionCandidateGenerator.EnumerateTargets(
+                         actor,
+                         actor.ghost.BoardPosition,
+                         TargetRange,
+                         ((SingleTarget)this).TargetType))
+            {
+                for (int mode = 0; mode <= 1; mode++)
+                {
+                    DeceptiveBoomerang candidate = (DeceptiveBoomerang)Copy();
+                    candidate.Mode = mode;
+                    candidate.TargetTargetable(target);
+                    if (candidate.isInputComplete)
+                    {
+                        yield return candidate;
+                    }
+                }
+            }
+        }
+
         public override SimpleAction Copy()
         {
             DeceptiveBoomerang ret = new DeceptiveBoomerang(Weapon, skillObj);
-            ret.TargetTargetable(Target);
+            ret.Mode = Mode;
+            if (Target != null)
+            {
+                ret.TargetTargetable(Target);
+            }
             return ret;
         }
 

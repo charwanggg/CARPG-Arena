@@ -90,6 +90,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
 
     private class StunningStrikeBuff : Buff
     {
+        public override bool IsUnique => true;
         public GameObject Icon { get; }
         public override bool isType(BuffType t)
         {

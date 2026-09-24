@@ -18,7 +18,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         return new KineticSalvo(weapon, this);
     }
 
-    private class KineticSalvo : WeaponAction, SpaceTarget, AxialAiming, IDamaging
+    private class KineticSalvo : WeaponAction, SpaceTarget, AxialAiming, IDamaging, IActionCandidateSource
     {
         private readonly KineticSalvoSkill skillObj;
 
@@ -187,10 +187,16 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             Destroy(arrowObj);
 }
 
+        public bool CanTargetSpace(Vector2Int boardPosition, ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            return BattleField.Instance.WithinBounds(boardPosition)
+                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, boardPosition);
+        }
+
         public void TargetSpace(Vector2Int boardPosition)
         {
-            if (!BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, boardPosition) ||
-                !BattleField.Instance.WithinBounds(boardPosition)) return;
+            if (!CanTargetSpace(boardPosition, new ActionPlanningContext(ActionUser))) return;
 
             StartSpace = boardPosition;
             hasStartSpace = true;
@@ -204,6 +210,31 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             Direction = direction;
             hasDirection = true;
             CreateBits();
+        }
+
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            if (actor == null || BattleField.Instance == null) yield break;
+
+            Vector2Int origin = actor.ghost.BoardPosition;
+            foreach (Vector2Int startSpace in ActionCandidateGenerator.EnumerateSpaces(
+                         origin,
+                         TargetRange))
+            {
+                foreach (Vector2Int direction in BattleField.AxialDirections)
+                {
+                    KineticSalvo candidate = (KineticSalvo)Copy();
+                    if (!candidate.CanTargetSpace(startSpace, context)) continue;
+
+                    candidate.TargetSpace(startSpace);
+                    candidate.TargetDirection(direction);
+                    if (candidate.isInputComplete)
+                    {
+                        yield return candidate;
+                    }
+                }
+            }
         }
 
         public override SimpleAction Copy()

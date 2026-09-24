@@ -7,6 +7,7 @@ public abstract class Buff
     public String Name { get; protected set; } //If name is null, it will not display a popup.
     public Actor AfflictedCharacter {get; protected set; }
     public bool isRemoveable {get; protected set;} = true;
+    public virtual bool IsUnique => false;
     public virtual bool isType(BuffType t)
     {
         return false;

@@ -99,6 +99,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
     
     private class GalestepBuff : Buff
     {
+        public override bool IsUnique => true;
         public float MoveSpeedInt { get; private set; }
         public GameObject Icon { get; }
         public override bool isType(BuffType t)

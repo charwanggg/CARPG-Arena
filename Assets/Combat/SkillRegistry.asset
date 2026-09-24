@@ -62,6 +62,7 @@ MonoBehaviour:
   magicSpells:
   - {fileID: 4547487462399661692, guid: 7619e99c967ec984484767e7a5df6e9a, type: 3}
   - {fileID: 2477747687706901874, guid: 0596ea081790a934c866c9dd1a91e5bb, type: 3}
+  - {fileID: 7785857936631354368, guid: f995e19f84b8471aa75ce430ff00fd2a, type: 3}
   skillData:
   - {fileID: 11400000, guid: dd00d77e4a1d3e64ba3d0e48501f0a40, type: 2}
   - {fileID: 11400000, guid: 57910eae4706dd143b21a1886d97a9f5, type: 2}

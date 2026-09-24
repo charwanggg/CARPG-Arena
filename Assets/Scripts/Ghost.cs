@@ -274,6 +274,12 @@ public class Ghost : MonoBehaviour
 
     public void ReceiveBuff(Buff b)
     {
+        if (b.IsUnique)
+        {
+            System.Type buffType = b.GetType();
+            Buffs.RemoveAll(existing => existing.GetType() == buffType);
+        }
+
         Buffs.Add(b);
         b.OnApplyGhost(this);
     }

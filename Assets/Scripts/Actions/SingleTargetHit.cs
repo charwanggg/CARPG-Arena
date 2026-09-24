@@ -137,6 +137,21 @@ public interface IHitBit : IActionBit
     void SetReaction(Reaction r);
     Reaction GetReactionFor(Actor actor); 
     void RemoveReaction(Actor actor);
+
+    public static int GetHitDamageOnActor(HitInfo hit, Actor target)
+    {
+        float TrueDamage = hit.Damage * hit.TrueStrike;
+        float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
+
+        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
+
+        float finalNegation = Mathf.Clamp01(((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + target.DMGnegation) * (1 - hit.NegationPen));
+        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
+
+        int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
+        return finalDamage;
+    }
+
 }
 
 public struct HitInfo

@@ -65,13 +65,16 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
             this.skillObj = skillObj;
         }
 
+        public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
+        {
+            Actor actor = context.Actor ?? ActionUser;
+            return BattleField.Instance.WithinBounds(coords)
+                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, coords);
+        }
+
         public void TargetSpace(Vector2Int coords)
         {
-            if (!BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, coords)
-                || !BattleField.Instance.WithinBounds(coords))
-            {
-                return;
-            }
+            if (!CanTargetSpace(coords, new ActionPlanningContext(ActionUser))) return;
 
             targetedSpace = coords;
             hasTarget = true;

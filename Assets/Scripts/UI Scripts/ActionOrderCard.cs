@@ -17,6 +17,9 @@ public class ActionOrderCard : MonoBehaviour,
     [SerializeField] private Image background;
     public TextMeshProUGUI actionCountText;
     public CanvasGroup canvasGroup;
+    [SerializeField] private Image colored;
+    [SerializeField] private Color team0Color;
+    [SerializeField] private Color team1Color;
 
     [Header("Colors")]
     [SerializeField] private Color defaultColor = Color.white;
@@ -58,6 +61,18 @@ public class ActionOrderCard : MonoBehaviour,
     {
         pc = playerController;
         turn = t;
+        if (t is CharacterTurn ct)
+        {
+            int teamID = ct.character.TeamID;
+            if (teamID == 0)
+            {
+                colored.color = team0Color;
+            }
+            else
+            {
+                colored.color = team1Color;
+            }
+        }
         UpdateActionCount();
     }
 

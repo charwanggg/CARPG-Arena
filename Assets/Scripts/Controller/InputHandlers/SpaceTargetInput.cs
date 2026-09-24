@@ -3,12 +3,14 @@ using UnityEngine;
 public class SpaceTargetInput : IInputHandler
 {
     protected SimpleAction action;
+    protected SpaceTarget spaceTarget;
     protected PlayerController pc;
     protected const string SpaceIndicatorId = "Dot";
     protected int range;
     public SpaceTargetInput(SpaceTarget spaceTarget)
     {
         action = (SimpleAction) spaceTarget;
+        this.spaceTarget = spaceTarget;
         range = action.TargetRange;
     }
 
@@ -37,14 +39,20 @@ public class SpaceTargetInput : IInputHandler
         Space s = hoveredSpace;
         SimpleAction toAdd = action.Copy();
         if (s == null) return;
-        ((SpaceTarget)toAdd).TargetSpace(s.boardPosition);
-        pc.AddAction(toAdd);
+
+        SpaceTarget target = (SpaceTarget)toAdd;
+        ActionPlanningContext context = new ActionPlanningContext(toAdd.ActionUser);
+        if (!target.CanTargetSpace(s.boardPosition, context)) return;
+
+        target.TargetSpace(s.boardPosition);
+        if (toAdd.isInputComplete) pc.AddAction(toAdd);
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
         Space s = pc.RaycastSpace(pos);
         if (s == null) return;
-        if (!BattleField.InRange(action.TargetRange, s.boardPosition, pc.AssignedCharacter.ghost.BoardPosition))
+        ActionPlanningContext context = new ActionPlanningContext(action.ActionUser);
+        if (!spaceTarget.CanTargetSpace(s.boardPosition, context))
         {
             s = SpaceClosestToCursorInRange(pos);
             if (s == null) return;
@@ -63,6 +71,9 @@ public class SpaceTargetInput : IInputHandler
         {
             Space candidate = BattleField.Instance.SpaceAt(origin + offset);
             if (candidate == null) continue;
+            if (!spaceTarget.CanTargetSpace(
+                    candidate.boardPosition,
+                    new ActionPlanningContext(action.ActionUser))) continue;
 
             Vector3 screenPosition = pc.PlayerCamera.main.WorldToScreenPoint(candidate.gameObject.transform.position);
             if (screenPosition.z < 0f) continue;
