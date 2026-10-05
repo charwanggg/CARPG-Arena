@@ -18,6 +18,7 @@ public class PlayerController : MonoBehaviour, Controller
     public PlayerCanvas PlayerCanvas => playerCanvas;
     public IInputPromptService InputPrompts => playerCanvas.HeroSpecificUI.InputInfo;
     public IBagService BagService => playerCanvas.HeroSpecificUI.WeaponCanvas;
+    public IQueryOptionHandler QueryOptionHandler => playerCanvas.PlayerQuery;
     private Reaction currReaction;
     private IHitBit currReactingTo;
     public CameraWrapper PlayerCamera;
@@ -154,12 +155,12 @@ public class PlayerController : MonoBehaviour, Controller
                 if (t != null) {
                     if (t is Actor actor)
                     {
-                        playerCanvas.Highlight(actor);
+                        playerCanvas.MouseHighlight(actor);
                     }
                 } 
                 else
                 {
-                    playerCanvas.Highlight(null);
+                    playerCanvas.MouseHighlight(null);
                 }
 
             if (midClickAction.IsPressed())
@@ -374,7 +375,63 @@ public class PlayerController : MonoBehaviour, Controller
 
     public void AddAction(SimpleAction action)
     {
-        AssignedCharacter.DeclareAction(action);
+        Hero hero = AssignedCharacter;
+        if (hero.TryDeclareAction(action, out ActionFailure failure)) return;
+
+        if (action is WeaponAction weaponAction &&
+            (failure == ActionFailure.WeaponNotEquipped || failure == ActionFailure.InsufficientHands))
+        {
+            ShowWeaponSwapQuery(hero, weaponAction.Weapon);
+        }
+    }
+
+    private void ShowWeaponSwapQuery(Hero hero, IWeapon weapon)
+    {
+        QueryOptionHandler.SetPrompt("Weapon not equipped. Swap to this weapon with Bag Action?");
+        QueryOptionHandler.SetQueryOptions(
+            new QueryOption { Name = "Yes", action = () => AddWeaponSwap(hero, weapon) },
+            new QueryOption { Name = "No" });
+        QueryOptionHandler.OpenQuery();
+    }
+
+    private void AddWeaponSwap(Hero hero, IWeapon weapon)
+    {
+        if (!ReferenceEquals(hero, AssignedCharacter) ||
+            hero.DecisionState != DecisionState.Acting ||
+            weapon == null ||
+            !hero.Inventory.Contains(weapon)) return;
+
+        int requiredHands = weapon.RequiredHands;
+        if (requiredHands > hero.HandSize || requiredHands > weapon.MaxHands)
+        {
+            hero.HandleOnMessage("Not enough hands to equip this weapon.");
+            return;
+        }
+
+        Dictionary<IWeapon, int> hands = new Dictionary<IWeapon, int>();
+        foreach (IWeapon inventoryWeapon in hero.Inventory)
+        {
+            if (inventoryWeapon == null) continue;
+            hands[inventoryWeapon] = hero.ghost.CurrentState.Hands.TryGetValue(inventoryWeapon, out int count)
+                ? count : 0;
+        }
+
+        hands[weapon] = requiredHands;
+        int excess = hands.Values.Sum() - hero.HandSize;
+        foreach (IWeapon inventoryWeapon in hero.Inventory)
+        {
+            if (excess <= 0) break;
+            if (inventoryWeapon == null || ReferenceEquals(inventoryWeapon, weapon)) continue;
+            int released = Math.Min(hands[inventoryWeapon], excess);
+            hands[inventoryWeapon] -= released;
+            excess -= released;
+        }
+
+        if (excess > 0 || !hero.IsLegalBagRearrangement(hands)) return;
+
+        BagAction bagAction = new BagAction(hero);
+        bagAction.SetFinalBagSetUp(hands);
+        hero.TryDeclareAction(bagAction, out _);
     }
 
     public Vector2Int RayCastCardinalDirection(Vector2 pos, Vector3 center)

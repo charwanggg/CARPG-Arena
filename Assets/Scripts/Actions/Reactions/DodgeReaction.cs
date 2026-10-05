@@ -97,25 +97,23 @@ public class DodgeMoveInput : MovementInput
     public override void OnMouseUp(Vector2 pos)
     {   
         leftClick = false;
-        Space s = pc.RaycastSpace(pos); 
-        if (s == null) return;
-        if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
+        currSpace = null;
+        Space s = pc.RaycastSpace(pos);
+        if (s != null && !(s.onThisSpace is Terrain))
+        {
+            ((MovementAim)movementaction).PathTo(s.boardPosition);
+        }
+
+        if (movementaction.path.Count > 1)
         {
             ((DodgeMove)movementaction).Declare();
-            pc.AssignedCharacter.ghost.MoveTo(s.boardPosition);
+            pc.AssignedCharacter.ghost.MoveTo(movementaction.Destination);
             pc.HandleFinishAction(); 
-            return;
-        } 
+        }
         else
         {
-            if (!(s.onThisSpace is Terrain))
-            {
-                Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pc.Indicators.ShowMovementPath("Line", movementaction);
-            }
-            
+            pc.Indicators.ShowMovementPath("Line", movementaction);
         }
-        currSpace = null;
     }
 
     public override void HideIndicators()

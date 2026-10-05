@@ -1531,7 +1531,7 @@ ParticleSystem:
       countCurve:
         serializedVersion: 2
         minMaxState: 0
-        scalar: 64
+        scalar: 20
         minScalar: 30
         maxCurve:
           serializedVersion: 2
@@ -4680,7 +4680,7 @@ ParticleSystem:
     widthOverTrail:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 19.3
+      scalar: 20.27
       minScalar: 1
       maxCurve:
         serializedVersion: 2

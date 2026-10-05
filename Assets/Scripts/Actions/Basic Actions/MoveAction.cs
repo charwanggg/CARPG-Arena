@@ -7,7 +7,6 @@ using UnityEngine;
 using UnityEngine.VFX;
 public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
 {
-    //IACTION
     public override string ActionName => "Move";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);
@@ -146,7 +145,7 @@ public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
                 elapsed += Time.deltaTime;
                 yield return null;
             } 
-            yield return new WaitForSeconds(0.2f);
+            yield return new WaitForSeconds(0.1f);
         }
         
     }

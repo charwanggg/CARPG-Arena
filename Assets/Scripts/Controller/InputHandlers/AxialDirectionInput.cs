@@ -36,6 +36,7 @@ public class AxialDirectionInput : IInputHandler
     public virtual void OnMouseUp(Vector2 pos)
     {   
         SimpleAction toAdd = action.Copy();
+        ((Originate)toAdd).SetOrigin(pc.AssignedCharacter.ghost.BoardPosition);
         ((AxialAiming) toAdd).TargetDirection(currDirection);
         pc.AddAction(toAdd);
     }

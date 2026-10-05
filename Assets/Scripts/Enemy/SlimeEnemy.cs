@@ -72,6 +72,13 @@ public class SlimeEnemy : Actor
     {
         base.Awake();
 
+        DecisionState = DecisionState.Waiting;
+
+        //ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
+    }
+
+    protected override void InitialStatSetUp()
+    {
         int maxHP = 100 + 10 * VIT;
         int maxSTM = 50;
         int maxPoise = 60 + 3 * RES;    
@@ -91,10 +98,6 @@ public class SlimeEnemy : Actor
         };
         StmField.OnChanged += (prev, curr) => RaiseSTMChanged(curr - prev);
         PoiseField.OnChanged += (prev, curr) => RaisePoiseChanged(curr - prev);
-
-        DecisionState = DecisionState.Waiting;
-
-        //ghost = Instantiate(TokenManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform).GetComponent<Ghost>();
     }
 
     protected override void SetInitialFocus()
@@ -226,7 +229,7 @@ public class SlimeEnemy : Actor
                 return;
             }
 
-            bool success = ghost.TryPerformAction(action);
+            bool success = ghost.TryPerformAction(action, out ActionFailure failure);
 
             if (success)
             {
@@ -235,7 +238,7 @@ public class SlimeEnemy : Actor
             }
             else
             {
-                Debug.Log("Action Count or STM insufficient");
+                Debug.Log($"Action failed: {failure}");
             }
         }
     }

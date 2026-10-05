@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public interface AxialAiming
+public interface AxialAiming : Originate
 {
     void TargetDirection(Vector2Int dir);
 }
@@ -22,6 +22,8 @@ public interface SingleTarget
 
 public interface Originate
 {
+    // Overrides the ghost position used by normal input. Planning supplies
+    // the actor's position in the current search context before targeting.
     void SetOrigin(Vector2Int og);
 }
 

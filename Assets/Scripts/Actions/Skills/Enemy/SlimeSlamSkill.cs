@@ -22,7 +22,6 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
     private class SlimeSlam : WeaponAction, SingleTarget, IDamaging
     {
         private SlimeSlamSkill skillObj;
-
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
@@ -64,7 +63,7 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
                 ActionUser = ActionUser,
                 Damage = Damage(),
                 Weapon = Weapon,
-                IsDeft = true,
+                IsDeft = false,
             };
 
             List<Vector2Int> affecting = BattleField.Instance.GetAreaOfEffect(1);

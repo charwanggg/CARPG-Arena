@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 
-public class BagAction : SimpleAction, InstantResolution, NoRepeat
+public class BagAction : SimpleAction, InstantResolution, NoRepeat, IActionCandidateSource
 {
     public override string ActionName => "Bag";
     public override string Description { get; }
@@ -29,13 +29,82 @@ public class BagAction : SimpleAction, InstantResolution, NoRepeat
 
     public override SimpleAction Copy()
     {
-        return new SaveAction(ActionUser);
+        BagAction copy = new BagAction(ActionUser);
+        if (WeaponHandDictionary != null)
+        {
+            copy.SetFinalBagSetUp(WeaponHandDictionary);
+        }
+
+        return copy;
     }
 
     private Dictionary<IWeapon, int> WeaponHandDictionary;
+    public IReadOnlyDictionary<IWeapon, int> WeaponHands => WeaponHandDictionary;
+
     public void SetFinalBagSetUp(Dictionary<IWeapon, int> weaponHandDict)
     {
-        WeaponHandDictionary = weaponHandDict;
+        WeaponHandDictionary = weaponHandDict == null
+            ? null
+            : new Dictionary<IWeapon, int>(weaponHandDict);
+    }
+
+    public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+    {
+        Actor actor = context.Actor ?? ActionUser;
+        if (actor == null || !ReferenceEquals(actor, ActionUser) || actor.Inventory == null)
+        {
+            yield break;
+        }
+
+        List<IWeapon> weapons = new List<IWeapon>();
+        HashSet<IWeapon> seenWeapons = new HashSet<IWeapon>();
+        foreach (IWeapon weapon in actor.Inventory)
+        {
+            if (weapon != null && seenWeapons.Add(weapon))
+            {
+                weapons.Add(weapon);
+            }
+        }
+
+        Dictionary<IWeapon, int> handSetup = new Dictionary<IWeapon, int>();
+        foreach (SimpleAction candidate in GenerateHandSetups(
+                     weapons,
+                     handSetup,
+                     weaponIndex: 0,
+                     handsRemaining: actor.HandSize))
+        {
+            yield return candidate;
+        }
+    }
+
+    private IEnumerable<SimpleAction> GenerateHandSetups(
+        IReadOnlyList<IWeapon> weapons,
+        Dictionary<IWeapon, int> handSetup,
+        int weaponIndex,
+        int handsRemaining)
+    {
+        if (weaponIndex >= weapons.Count)
+        {
+            BagAction candidate = new BagAction(ActionUser);
+            candidate.SetFinalBagSetUp(handSetup);
+            yield return candidate;
+            yield break;
+        }
+
+        IWeapon weapon = weapons[weaponIndex];
+        int maxHandsForWeapon = Mathf.Min(weapon.MaxHands, handsRemaining);
+        for (int handCount = 0; handCount <= maxHandsForWeapon; handCount++)
+        {
+            handSetup[weapon] = handCount;
+            foreach (SimpleAction candidate in GenerateHandSetups(
+                         weapons,
+                         handSetup,
+                         weaponIndex + 1,
+                         handsRemaining - handCount))
+            {
+                yield return candidate;
+            }
+        }
     }
 
     public override bool isInputComplete => true;

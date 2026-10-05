@@ -87,12 +87,23 @@ public static class ActionCandidateGenerator
 
         if (templateAction.isInputComplete)
         {
-            yield return templateAction.Copy();
+            yield return CopyForContext(templateAction, context);
             yield break;
         }
 
         Debug.LogWarning(
             $"No candidate generation strategy exists for {templateAction.ActionName}.");
+    }
+
+    internal static SimpleAction CopyForContext(SimpleAction template, ActionPlanningContext context)
+    {
+        SimpleAction candidate = template.Copy();
+        if (candidate is Originate originate)
+        {
+            // Targeting may immediately build hit or movement bits.
+            originate.SetOrigin(context.GetPosition(context.Actor ?? candidate.ActionUser));
+        }
+        return candidate;
     }
 
     private static int CountSelectionDimensions(SimpleAction template)
@@ -119,7 +130,7 @@ public static class ActionCandidateGenerator
         Actor actor = context.Actor ?? template.ActionUser;
         if (actor == null || BattleField.Instance == null) yield break;
 
-        Vector2Int origin = actor.ghost.BoardPosition;
+        Vector2Int origin = context.GetPosition(actor);
         int maxSpaces = templateMovement.spacesLeft;
         if (maxSpaces <= 0) yield break;
 
@@ -142,7 +153,7 @@ public static class ActionCandidateGenerator
                 continue;
             }
 
-            SimpleAction candidate = template.Copy();
+            SimpleAction candidate = CopyForContext(template, context);
             if (candidate is not MovementAim candidateAim ||
                 candidate is not Movement candidateMovement)
             {
@@ -177,7 +188,7 @@ public static class ActionCandidateGenerator
         if (actor == null || BattleField.Instance == null) yield break;
 
         SingleTarget templateTargeting = (SingleTarget)template;
-        Vector2Int origin = actor.ghost.BoardPosition;
+        Vector2Int origin = context.GetPosition(actor);
         int range = Mathf.Max(0, template.TargetRange);
 
         foreach (ITargetable target in EnumerateTargets(
@@ -186,7 +197,7 @@ public static class ActionCandidateGenerator
                      range,
                      templateTargeting.TargetType))
         {
-            SimpleAction candidate = template.Copy();
+            SimpleAction candidate = CopyForContext(template, context);
             if (candidate is not SingleTarget candidateTargeting) continue;
 
             candidateTargeting.TargetTargetable(target);
@@ -203,7 +214,7 @@ public static class ActionCandidateGenerator
     {
         foreach (Vector2Int direction in BattleField.AxialDirections)
         {
-            SimpleAction candidate = template.Copy();
+            SimpleAction candidate = CopyForContext(template, context);
             if (candidate is not AxialAiming candidateAiming) continue;
 
             candidateAiming.TargetDirection(direction);
@@ -221,7 +232,7 @@ public static class ActionCandidateGenerator
         Actor actor = context.Actor ?? template.ActionUser;
         if (actor == null || BattleField.Instance == null) yield break;
 
-        Vector2Int origin = actor.ghost.BoardPosition;
+        Vector2Int origin = context.GetPosition(actor);
         int range = Mathf.Max(0, template.TargetRange);
 
         foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(range))
@@ -229,7 +240,7 @@ public static class ActionCandidateGenerator
             Vector2Int position = origin + offset;
             if (BattleField.Instance.SpaceAt(position) == null) continue;
 
-            SimpleAction candidate = template.Copy();
+            SimpleAction candidate = CopyForContext(template, context);
             if (candidate is not SpaceTarget candidateTargeting ||
                 !candidateTargeting.CanTargetSpace(position, context))
             {

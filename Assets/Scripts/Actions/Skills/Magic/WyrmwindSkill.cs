@@ -26,6 +26,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> bits;
         private Vector2Int targetDirection;
         public Vector2Int origin;
+        private Vector2Int? originOverride;
 
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
@@ -74,7 +75,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         public void CreateBits()
         {
             bits = new List<IActionBit>();
-            origin = ActionUser.ghost.BoardPosition;
+            origin = originOverride ?? ActionUser.ghost.BoardPosition;
 
             AOEHit hit = new AOEHit
             {
@@ -179,9 +180,17 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            origin = og;
+            bits = null;
+        }
+
         public override SimpleAction Copy()
         {
             Wyrmwind copy = new Wyrmwind(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
             if (targetDirection != Vector2Int.zero)
             {
                 copy.TargetDirection(targetDirection);

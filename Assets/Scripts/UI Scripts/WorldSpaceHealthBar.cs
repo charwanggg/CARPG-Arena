@@ -55,9 +55,13 @@ public class WorldSpaceHealthBar : MonoBehaviour
         poiseText.text = AssignedCharacter.Poise.ToString(); 
     }
     // Update is called once per frame
+    private float closeTime;
     void Update()
     {
-
+        if (Time.time > closeTime)
+        {
+            
+        }
         //if (Time.time > lastSetActive + 2f) SetHealthBarActive(false);
         // if (currCamera == null || !currCamera.activeSelf)
         // {

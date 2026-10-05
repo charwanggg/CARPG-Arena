@@ -20,6 +20,7 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private RectTransform maincanvas;
     [SerializeField] private ProfilePicture profilePicture;
     [SerializeField] private EndScreen endScreen;
+    public PlayerQuery PlayerQuery;
     public Dictionary<Hero, HeroSpecificUI> HeroToUI;
     [SerializeField] private HeroSpecificUI heroSpecificUIPrefab;
     public HeroSpecificUI HeroSpecificUI => HeroToUI[pc.AssignedCharacter];
@@ -44,8 +45,9 @@ public class PlayerCanvas : MonoBehaviour
     [SerializeField] private ActionReactionWaitDisplay actionReactionWaitDisplay;
 
     //Private
-    private Actor highlighted;
+    private Actor mouseHighlightedActor;
     private Dictionary<Actor, WorldSpaceHealthBar> ActorHealthBar;
+    private readonly Dictionary<Actor, Coroutine> timedHighlightCoroutines = new();
     private Coroutine heroSpecificUIFadeCoroutine;
 
     private const float HeroSpecificUIFadeDuration = 0.15f;
@@ -53,6 +55,7 @@ public class PlayerCanvas : MonoBehaviour
     public void InitializeCanvas(PlayerController p, List<Hero> heroes)
     {
         pc = p;
+        PlayerQuery.gameObject.SetActive(false);
         ReactionCanvas.Initialize(pc);
         profilePicture.Initialize(pc);
 
@@ -84,7 +87,7 @@ public class PlayerCanvas : MonoBehaviour
             Actor a = actorList[i];
             wsh.Initialize(a, this);
             ActorHealthBar[a] = wsh;
-            a.OnDeath += () => { ActorHealthBar[a].Close(); };
+            a.OnDeath += () => HandleActorDeath(a);
         }
 
         swapButton.OnClickEvent.AddListener(() => pc.ToggleToNextHero());
@@ -102,24 +105,7 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
         DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
         
-        
-
-        //Bag
-        //BagMenu.Initialize(AssignedCharacter);
-
-        //==================================================
-        // Class/Character Skill Stuff
-        //==================================================
-        // if (AssignedCharacter.CharacterSkill != null)
-        // {
-        //     for (int i = 0; i < AssignedCharacter.CharacterSkill.NumberOfActions; i++)
-        //     {
-        //         int skillID = i + 100;
-        //         SkillCard charSkillCard = Instantiate(SkillCardPrefab, soulflareLayout);
-        //         //charSkillCard.InitializeCard(pc, skillID);
-        //     }
-        //     soulFlareText.text = AssignedCharacter.CharacterSkill.Name;
-        // }
+        DuelManager.Instance.OnCharacterTakeDamage += (c, d) => Highlight(c);
 
         pc.OnHeroChange += (a) =>
         {
@@ -170,7 +156,6 @@ public class PlayerCanvas : MonoBehaviour
 
         HoverInfoBox.transform.SetAsLastSibling();
         HoverInfoBox.Close();
-
     }
 
     private void ToggleHeroSpecificUI(Hero h)
@@ -267,27 +252,100 @@ public class PlayerCanvas : MonoBehaviour
         heroSpecificUIFadeCoroutine = null;
     }
 
-    public void Highlight(Actor a)
+    public void MouseHighlight(Actor a)
     {
-        if (a == null)
+        Actor nextMouseHighlightedActor =
+            a != null && !a.IsDead && ActorHealthBar.ContainsKey(a) ? a : null;
+
+        if (ReferenceEquals(mouseHighlightedActor, nextMouseHighlightedActor))
         {
-            if (highlighted != null) 
-            {
-                ActorHealthBar[highlighted].ToggleTo(false);
-                highlighted = null;
-                return;
-            }
+            return;
         }
-        else
+
+        Actor previouslyMouseHighlightedActor = mouseHighlightedActor;
+        mouseHighlightedActor = nextMouseHighlightedActor;
+
+        UpdateHighlight(previouslyMouseHighlightedActor);
+        UpdateHighlight(mouseHighlightedActor);
+    }
+
+    public void Highlight(Actor a, float duration = 2.5f)
+    {
+        if (a == null || a.IsDead || duration <= 0f || !ActorHealthBar.ContainsKey(a))
         {
-            if (ActorHealthBar.ContainsKey(a))
+            return;
+        }
+
+        if (timedHighlightCoroutines.TryGetValue(a, out Coroutine existingCoroutine))
+        {
+            StopCoroutine(existingCoroutine);
+        }
+
+        timedHighlightCoroutines[a] = StartCoroutine(TimedHighlight(a, duration));
+        UpdateHighlight(a);
+    }
+
+    private IEnumerator TimedHighlight(Actor a, float duration)
+    {
+        yield return new WaitForSeconds(duration);
+
+        timedHighlightCoroutines.Remove(a);
+        UpdateHighlight(a);
+    }
+
+    private void UpdateHighlight(Actor a)
+    {
+        if (a == null || a.IsDead || !ActorHealthBar.TryGetValue(a, out WorldSpaceHealthBar healthBar))
+        {
+            return;
+        }
+
+        bool shouldHighlight =
+            ReferenceEquals(mouseHighlightedActor, a) ||
+            timedHighlightCoroutines.ContainsKey(a);
+
+        healthBar.ToggleTo(shouldHighlight);
+    }
+
+    private void HandleActorDeath(Actor a)
+    {
+        if (timedHighlightCoroutines.TryGetValue(a, out Coroutine highlightCoroutine))
+        {
+            StopCoroutine(highlightCoroutine);
+            timedHighlightCoroutines.Remove(a);
+        }
+
+        if (ReferenceEquals(mouseHighlightedActor, a))
+        {
+            mouseHighlightedActor = null;
+        }
+
+        if (ActorHealthBar.TryGetValue(a, out WorldSpaceHealthBar healthBar))
+        {
+            healthBar.Close();
+        }
+    }
+
+    private void OnDisable()
+    {
+        foreach (Coroutine highlightCoroutine in timedHighlightCoroutines.Values)
+        {
+            StopCoroutine(highlightCoroutine);
+        }
+
+        timedHighlightCoroutines.Clear();
+        mouseHighlightedActor = null;
+
+        if (ActorHealthBar == null)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<Actor, WorldSpaceHealthBar> pair in ActorHealthBar)
+        {
+            if (pair.Key != null && !pair.Key.IsDead)
             {
-                if (highlighted != null)
-                {
-                    ActorHealthBar[highlighted].ToggleTo(false);
-                }
-                ActorHealthBar[a].ToggleTo(true);
-                highlighted = a;
+                pair.Value.ToggleTo(false);
             }
         }
     }
@@ -351,11 +409,12 @@ public class PlayerCanvas : MonoBehaviour
     public void PlayEndScreen(bool win)
     {
         HeroSpecificUI.HideActionCanvas();
-        
-        actionOrder.gameObject.SetActive(false);
-        totalDamageTally.gameObject.SetActive(false);
-        profilePicture.gameObject.SetActive(false);
-        actionReactionWaitDisplay.gameObject.SetActive(false);
+
+        for (int i = 0; i < this.transform.childCount; i++)
+        {
+            this.transform.GetChild(i).gameObject.SetActive(false);
+        }
+        endScreen.gameObject.SetActive(true);
         endScreen.Play(win);
     }
 

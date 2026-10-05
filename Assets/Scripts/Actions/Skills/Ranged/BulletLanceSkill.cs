@@ -21,7 +21,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     {
         return new BulletLance(Weapon, SkillToken, this);
     }
-    private class BulletLance : WeaponAction, AxialAiming, Originate, IDamaging
+    private class BulletLance : WeaponAction, AxialAiming, IDamaging, SpecialCameraRule
     {
         private BulletLanceSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -34,6 +34,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
+        private Vector2Int? originOverride;
         private List<IActionBit> _bits;
         public override string Description
         {
@@ -55,10 +56,34 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
+        public List<Vector3> CriticalLocations
+        {
+            get
+            {
+                List<Vector3> locations = new List<Vector3>
+                {
+                    ActionUser.ObjectTransform.position
+                };
+
+                List<ITargetable> threatenedTargets = ((AOEHit)Bits[0]).GetAllThreatenedTargets();
+                foreach (ITargetable target in threatenedTargets)
+                {
+                    locations.Add(BattleField.Instance.BoardToWorldSpace(target.BoardPosition));
+                }
+
+                if (threatenedTargets.Count == 0)
+                {
+                    Vector2Int fallbackSpace = ActionUser.BoardPosition + targetDirection * 3;
+                    locations.Add(BattleField.Instance.BoardToWorldSpace(fallbackSpace));
+                }
+
+                return locations;
+            }
+        }
         public void CreateBits()
         {
             _bits = new List<IActionBit>();
-            origin = ActionUser.ghost.BoardPosition;
+            origin = originOverride ?? ActionUser.ghost.BoardPosition;
             AOEHit aoeHit = new AOEHit()
             {
                 ActionUser = this.ActionUser,
@@ -135,12 +160,15 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
 
         public void SetOrigin(Vector2Int og)
         {
+            originOverride = og;
             origin = og;
+            _bits = null;
         }
 
         public override SimpleAction Copy()
         {
             BulletLance ret = new BulletLance(Weapon, Token, skillObj);
+            if (originOverride.HasValue) ret.SetOrigin(originOverride.Value);
             ret.TargetDirection(targetDirection);
             return ret;
         }
@@ -172,8 +200,8 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         {
             Vector3 playerPos = pc.AssignedCharacter.ghost.transform.position;
             currDirection = pc.RayCastAxialDirection(pos, playerPos);
-            skillAction.TargetDirection(currDirection);
             skillAction.SetOrigin(pc.AssignedCharacter.ghost.BoardPosition);
+            skillAction.TargetDirection(currDirection);
             BuildIndicator();
         }
 

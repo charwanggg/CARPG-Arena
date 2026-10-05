@@ -79,9 +79,25 @@ public class Hero : Actor
     {
         base.Awake();
 
-        int maxHP = 50 + 10 * VIT;
+        DecisionState = DecisionState.Waiting;
+
+        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
+        LeftHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_l");
+        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
+        RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
+
+        GameObject g = Instantiate(GeneralInfoManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform);
+        ghost = g.GetComponent<Ghost>();
+        InitializeInventory(new List<IWeapon>());
+
+        modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
+    }
+
+    protected override void InitialStatSetUp()
+    {
+        int maxHP = 80 + 8 * VIT;
         int maxSTM = 75 + 5 * END;
-        int maxPoise = 35 + 3 * RES;
+        int maxPoise = 50 + 2 * RES;
 
         HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = ResourceAuthorityGate };
         StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = ResourceAuthorityGate };
@@ -98,19 +114,6 @@ public class Hero : Actor
         };
         StmField.OnChanged += (prev, curr) => RaiseSTMChanged(curr - prev);
         PoiseField.OnChanged += (prev, curr) => RaisePoiseChanged(curr - prev);
-
-        DecisionState = DecisionState.Waiting;
-
-        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.L");
-        LeftHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_l");
-        //LeftHandTransform = FindChildRecursive(ObjectTransform, "DEF-hand.r");
-        RightHandTransform = FindChildRecursive(ObjectTransform, "WeaponSocket_r");
-
-        GameObject g = Instantiate(GeneralInfoManager.Instance.Ghost, this.transform.GetChild(0).position, this.transform.GetChild(0).rotation, this.transform);
-        ghost = g.GetComponent<Ghost>();
-        InitializeInventory(new List<IWeapon>());
-
-        modelRenderer = this.GetComponentInChildren<SkinnedMeshRenderer>();
     }
 
     public override ResourceField FieldFor(StatKind kind)
@@ -143,6 +146,11 @@ public class Hero : Actor
             }
         };
 
+        DuelManager.Instance.OnRoundStart += (roundNum) =>
+        {
+            
+        };
+
         // DuelManager.Instance.OnResolutionEnded += (a) =>
         // {
         //     FaceClosestEnemy();
@@ -151,9 +159,7 @@ public class Hero : Actor
         heroVFX.Initialize(this);
         charAnimator.Initialize(this);
 
-        declaredTurn = new List<SimpleAction>();
-
-        
+        declaredTurn = new List<SimpleAction>();        
     }
     public override void AssignActorData(ActorData actorData)
     {
@@ -215,7 +221,7 @@ public class Hero : Actor
         base.StartRound(roundNum);
         if (IsStanceBroken)
         {
-            DuelManager.Instance.AddRoundStartResolvable(new HeroStanceBreakRecovery(this));
+            DuelManager.Instance.AddRoundStartResolvable(new ActorStanceBreakRecovery(this));
         }
     }
 
@@ -243,23 +249,32 @@ public class Hero : Actor
     }
     public override void DeclareAction(SimpleAction action)
     {
+        TryDeclareAction(action, out _);
+    }
+
+    public bool TryDeclareAction(SimpleAction action, out ActionFailure failure)
+    {
+        failure = ActionFailure.NotActing;
         if (DecisionState == DecisionState.Acting)
         {
             int i = DeclaredActions.Count - 1;
             if (i >= 0 && DeclaredActions[DeclaredActions.Count - 1] is EndsTurn)
             {
                 HandleOnMessage("Previous Action Ends Turn.\nCannot Declare More Actions.");
-                return;
+                failure = ActionFailure.TurnEnded;
+                return false;
             }
 
-            bool success = ghost.TryPerformAction(action);
+            bool success = ghost.TryPerformAction(action, out failure);
 
             if (success)
             {
                 OnAddAction?.Invoke(action);
                 declaredTurn.Add(action);
             }
+            return success;
         }
+        return false;
     }
     protected override void OnBuffApplied(Buff b) => BroadcastBuffIfHost(b, isApply: true);
     protected override void OnBuffRemoved(Buff b) => BroadcastBuffIfHost(b, isApply: false);
@@ -382,8 +397,11 @@ public class Hero : Actor
             }
         }
         actions.Add(GetBasicAction(5));
+        actions.Add(GetBasicAction(6));
 
-        foreach (IWeapon weapon in Hands.Where(weaponHands => weaponHands.Value >= 1).Select(weaponHands => weaponHands.Key))
+        foreach (IWeapon weapon in context.Hands
+                     .Where(weaponHands => weaponHands.Value >= 1)
+                     .Select(weaponHands => weaponHands.Key))
         {
             actions.Add(weapon.GetAction(0));
             for (int skillIndex = 1; skillIndex <= weapon.SkillObjs.Count; skillIndex++)
@@ -658,27 +676,6 @@ public class Hero : Actor
                 
                 hero.RaiseStanceBreak();
                 yield return new WaitForSeconds(0.5f);
-            }   
-        }
-    }
-
-    public class HeroStanceBreakRecovery : EventOnActor
-    {
-        private Hero hero;
-        public Actor ActionUser => hero;
-        public HeroStanceBreakRecovery(Hero h)
-        {
-            hero = h;
-        }
-
-        public IEnumerator ResolveCoroutine
-        {
-            get {
-                Debug.Log("Recovered from Stance Break");
-                hero.VFXController.StunnedParticles.gameObject.SetActive(false);
-                hero.RestorePoise(hero.MaxPoise);
-                hero.IsStanceBroken = false;
-                yield return new WaitForSeconds(1f);
             }   
         }
     }

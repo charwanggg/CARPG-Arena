@@ -32,6 +32,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
         internal Vector2Int origin;
+        private Vector2Int? originOverride;
         private bool hasTargetDirection;
         private List<IActionBit> _bits;
         public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
@@ -49,7 +50,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public void CreateBits()
         {
             _bits = new List<IActionBit>();
-            origin = ActionUser.ghost.BoardPosition;
+            origin = originOverride ?? ActionUser.ghost.BoardPosition;
             AOEHit cleaveHit = new AOEHit()
             {
                 ActionUser = this.ActionUser,
@@ -127,9 +128,17 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             CreateBits();
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            origin = og;
+            _bits = null;
+        }
+
         public override SimpleAction Copy()
         {
             Cleave ret = new Cleave(Weapon, skillObj);
+            if (originOverride.HasValue) ret.SetOrigin(originOverride.Value);
             if (hasTargetDirection)
             {
                 ret.TargetDirection(targetDirection);

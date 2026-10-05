@@ -11,7 +11,7 @@ public class RewardManager : MonoBehaviour
     //Essential
     private const int maxTier = 4;
     private int currentTier = 1;
-    private static readonly int[] NumRewardSetsByTier = { 6, 8, 10, 12 };
+    private static readonly int[] NumRewardSetsByTier = { 3, 5, 7, 9 };
     [SerializeField] private int UpgradeChances;
     private int rewardSetsRemaining;
     private int minimumRewardOptions = 1;

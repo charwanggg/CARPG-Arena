@@ -35,6 +35,8 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public Vector2Int Starting {get; private set; }
         public Vector2Int Destination {get; private set; }
         private bool hasDestination;
+        private Vector2Int? originOverride;
+        private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
         public List<Vector2Int> path
         {
             get
@@ -181,25 +183,42 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public bool CanTargetSpace(Vector2Int boardSpace, ActionPlanningContext context)
         {
             Actor actor = context.Actor ?? ActionUser;
-            Vector2Int origin = actor.ghost.BoardPosition;
+            return CanTargetSpace(boardSpace, context.GetPosition(actor), context);
+        }
+
+        private bool CanTargetSpace(Vector2Int boardSpace, Vector2Int origin, ActionPlanningContext context)
+        {
             Space destinationSpace = BattleField.Instance.SpaceAt(boardSpace);
             return destinationSpace != null
                 && boardSpace != origin
-                && destinationSpace.onThisSpace == null
+                && !context.IsOccupied(boardSpace)
                 && BattleField.InRange(spacesLeft, origin, boardSpace);
         }
 
         public void TargetSpace(Vector2Int boardSpace)
         {
-            if (!CanTargetSpace(boardSpace, new ActionPlanningContext(ActionUser)))
+            TargetSpace(boardSpace, new ActionPlanningContext(ActionUser));
+        }
+
+        private void TargetSpace(Vector2Int boardSpace, ActionPlanningContext context)
+        {
+            if (!CanTargetSpace(boardSpace, Origin, context))
             {
                 Debug.Log("out of range");
                 return;
             }
 
-            Starting = ActionUser.ghost.BoardPosition;
+            Starting = Origin;
             Destination = boardSpace;
             hasDestination = true;
+            _bits = null;
+        }
+
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            Starting = og;
+            _bits = null;
         }
         private Vector2Int targetDirection;
         private bool hasTargetDirection;
@@ -217,17 +236,17 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             Actor actor = context.Actor ?? ActionUser;
             if (actor == null || BattleField.Instance == null) yield break;
 
-            Vector2Int origin = actor.ghost.BoardPosition;
+            Vector2Int origin = context.GetPosition(actor);
             foreach (Vector2Int destination in ActionCandidateGenerator.EnumerateSpaces(
                          origin,
                          TargetRange))
             {
                 foreach (Vector2Int direction in BattleField.AxialDirections)
                 {
-                    LeapStrike candidate = (LeapStrike)Copy();
+                    LeapStrike candidate = (LeapStrike)ActionCandidateGenerator.CopyForContext(this, context);
                     if (!candidate.CanTargetSpace(destination, context)) continue;
 
-                    candidate.TargetSpace(destination);
+                    candidate.TargetSpace(destination, context);
                     candidate.TargetDirection(direction);
                     if (candidate.isInputComplete)
                     {
@@ -240,6 +259,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             LeapStrike copy = new LeapStrike(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
             return copy;
         }
 

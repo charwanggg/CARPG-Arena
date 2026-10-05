@@ -43,19 +43,18 @@ public class SaveAction : SimpleAction, EndsTurn
     public void HandleInput(PlayerController pc)
     {
     }
-public override IEnumerator ResolveCoroutine
+    public override IEnumerator ResolveCoroutine
     {
         get
         {
             yield return new WaitForSeconds(0.25f);
-            int poiseheal = 0;
-            if (ActionUser is Hero)
-            {
-                poiseheal += ((Hero)ActionUser).RES + ((Hero)ActionUser).ActionCount * 5;
-            }
+            // int poiseheal = 0;
+            // poiseheal += ActionUser.RES + ((Hero)ActionUser).ActionCount * 5;
+            // ActionUser.RestorePoise(poiseheal);
+
             ActionUser.SaveActionCount();
-            ActionUser.RestorePoise(poiseheal);
             DuelManager.Instance.ExhaustPlayer(ActionUser);
+            yield return new WaitForSeconds(0.25f);
         }
     }
 }

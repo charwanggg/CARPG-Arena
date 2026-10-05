@@ -32,11 +32,13 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         private int dashRange;
         private Vector2Int targetDirection;
         private Vector2Int targetSpace;
+        private Vector2Int? originOverride;
+        private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
         private bool hasTargetSpace;
         private List<Vector2Int> _path;
         public int DashRange => dashRange;
         public Vector2Int Destination => targetSpace;
-        public List<Vector2Int> path => _path ?? new List<Vector2Int> { ActionUser.BoardPosition };
+        public List<Vector2Int> path => _path ?? new List<Vector2Int> { Origin };
         public int spacesLeft
         {
             get
@@ -72,7 +74,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
 
-            Vector2Int location = ActionUser.ghost.BoardPosition;
+            Vector2Int location = Origin;
             AOEHit hb = new AOEHit()
             {
                 ActionUser = ActionUser,
@@ -103,10 +105,14 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
         {
+            Actor actor = context.Actor ?? ActionUser;
+            return CanTargetSpace(coords, context.GetPosition(actor));
+        }
+
+        private bool CanTargetSpace(Vector2Int coords, Vector2Int origin)
+        {
             if (targetDirection == Vector2Int.zero) return false;
 
-            Actor actor = context.Actor ?? ActionUser;
-            Vector2Int origin = actor.ghost.BoardPosition;
             Vector2Int delta = coords - origin;
             int dist = BattleField.Distance(origin, coords);
             return BattleField.Instance.WithinBounds(coords)
@@ -117,7 +123,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int coords)
         {
-            if (!CanTargetSpace(coords, new ActionPlanningContext(ActionUser))) return;
+            if (!CanTargetSpace(coords, Origin)) return;
 
             targetSpace = coords;
             hasTargetSpace = true;
@@ -183,13 +189,13 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             Actor actor = context.Actor ?? ActionUser;
             if (actor == null || BattleField.Instance == null) yield break;
 
-            Vector2Int origin = actor.ghost.BoardPosition;
+            Vector2Int origin = context.GetPosition(actor);
             foreach (Vector2Int direction in BattleField.AxialDirections)
             {
                 for (int distance = 1; distance <= DashRange; distance++)
                 {
                     Vector2Int destination = origin + direction * distance;
-                    DashingPierce candidate = (DashingPierce)Copy();
+                    DashingPierce candidate = (DashingPierce)ActionCandidateGenerator.CopyForContext(this, context);
                     candidate.TargetDirection(direction);
                     if (!candidate.CanTargetSpace(destination, context)) continue;
 
@@ -202,9 +208,17 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            _path = null;
+            _bits = null;
+        }
+
         public override SimpleAction Copy()
         {
             DashingPierce ret = new DashingPierce(Weapon, skillObj);
+            if (originOverride.HasValue) ret.SetOrigin(originOverride.Value);
             // ret.TargetDirection(targetDirection);
             // if (hasTargetSpace)
             // {

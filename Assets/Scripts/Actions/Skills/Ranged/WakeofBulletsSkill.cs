@@ -35,10 +35,12 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         private int dashRange;
         private Vector2Int targetDirection;
         private Vector2Int targetSpace;
+        private Vector2Int? originOverride;
+        private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
         public int DashRange => dashRange;
         public Vector2Int Destination => targetSpace;
         private List<Vector2Int> _path;
-        public List<Vector2Int> path => _path ?? new List<Vector2Int> { ActionUser.BoardPosition };
+        public List<Vector2Int> path => _path ?? new List<Vector2Int> { Origin };
         public int spacesLeft
         {
             get
@@ -74,7 +76,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         private void CreateBits()
         {
             _bits = new List<IActionBit>();
-            Vector2Int location = ActionUser.ghost.BoardPosition;
+            Vector2Int location = Origin;
             while (location != targetSpace)
             {
                 Vector2Int starting = location;
@@ -114,10 +116,14 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         private bool hasTargetSpace;
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
         {
+            Actor actor = context.Actor ?? ActionUser;
+            return CanTargetSpace(coords, context.GetPosition(actor));
+        }
+
+        private bool CanTargetSpace(Vector2Int coords, Vector2Int origin)
+        {
             if (targetDirection == Vector2Int.zero) return false;
 
-            Actor actor = context.Actor ?? ActionUser;
-            Vector2Int origin = actor.ghost.BoardPosition;
             Vector2Int delta = coords - origin;
             int dist = BattleField.Distance(origin, coords);
             return BattleField.Instance.WithinBounds(coords)
@@ -128,7 +134,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int coords)
         {
-            if (!CanTargetSpace(coords, new ActionPlanningContext(ActionUser))) return;
+            if (!CanTargetSpace(coords, Origin)) return;
 
             targetSpace = coords;
             hasTargetSpace = true;
@@ -299,13 +305,13 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             Actor actor = context.Actor ?? ActionUser;
             if (actor == null || BattleField.Instance == null) yield break;
 
-            Vector2Int origin = actor.ghost.BoardPosition;
+            Vector2Int origin = context.GetPosition(actor);
             foreach (Vector2Int direction in BattleField.AxialDirections)
             {
                 for (int distance = 1; distance <= DashRange; distance++)
                 {
                     Vector2Int destination = origin + direction * distance;
-                    WakeofBullets destinationCandidate = (WakeofBullets)Copy();
+                    WakeofBullets destinationCandidate = (WakeofBullets)ActionCandidateGenerator.CopyForContext(this, context);
                     destinationCandidate.TargetDirection(direction);
                     if (!destinationCandidate.CanTargetSpace(destination, context)) continue;
 
@@ -315,7 +321,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                                  TargetRange,
                                  ((SingleTarget)this).TargetType))
                     {
-                        WakeofBullets candidate = (WakeofBullets)Copy();
+                        WakeofBullets candidate = (WakeofBullets)ActionCandidateGenerator.CopyForContext(this, context);
                         candidate.TargetDirection(direction);
                         candidate.TargetSpace(destination);
                         candidate.TargetTargetable(target);
@@ -328,9 +334,18 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            _path = null;
+            _bits = null;
+        }
+
         public override SimpleAction Copy()
         {
-            return new WakeofBullets(Weapon, skillObj);
+            WakeofBullets copy = new WakeofBullets(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
+            return copy;
         }
 
         public override bool isInputComplete => Target != null && hasTargetSpace;

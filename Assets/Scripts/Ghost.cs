@@ -3,6 +3,16 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 
+public enum ActionFailure
+{
+    None,
+    WeaponNotEquipped,
+    InsufficientHands,
+    InsufficientResources,
+    TurnEnded,
+    NotActing
+}
+
 public class Ghost : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -83,11 +93,14 @@ public class Ghost : MonoBehaviour
         return ret;
     }
 
-    public bool TryPerformAction(SimpleAction hovered)
+    public bool TryPerformAction(SimpleAction hovered, out ActionFailure failure)
     {
+        failure = ActionFailure.None;
         if (hovered is WeaponAction weaponAction &&
             (!CurrentState.Hands.TryGetValue(weaponAction.Weapon, out int hands) || hands < weaponAction.Weapon.RequiredHands))
         {
+            failure = hands == 0 ? ActionFailure.WeaponNotEquipped : ActionFailure.InsufficientHands;
+            
             if (character is Hero h)
             {
                 if (hands == 0)
@@ -99,9 +112,9 @@ public class Ghost : MonoBehaviour
                     h.HandleOnMessage($"Weapon requires {weaponAction.Weapon.RequiredHands} hands to use");
                 }
             }
-            
             return false;
         }
+        
 
         GhostState statePostAction = Copy(CurrentState);
 
@@ -145,6 +158,7 @@ public class Ghost : MonoBehaviour
         }
         else
         {
+            failure = ActionFailure.InsufficientResources;
             if (character is Hero h)
             {
                 bool noAC = false;

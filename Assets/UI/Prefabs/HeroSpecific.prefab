@@ -7081,7 +7081,6 @@ MonoBehaviour:
   endTurnButton: {fileID: 2018863996202493757}
   inputInfo: {fileID: 8730604096072677039}
   mainToggler: {fileID: 8610296618274173074}
-  bagMenu: {fileID: 0}
   turnDeclarationContent: {fileID: 722287509016568815}
   turnDeclarationLayout: {fileID: 3738662731938666077}
   turnDeclaration: {fileID: 6087208777299820836}

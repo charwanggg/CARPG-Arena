@@ -16,7 +16,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         return new Monsoon(weapon, this);
     }
 
-    private class Monsoon : WeaponAction, AxialAiming, IDamaging
+    private class Monsoon : WeaponAction, AxialAiming, IDamaging, SpecialCameraRule
     {
         private const int MonsoonActionCost = 4;
         private const int MonsoonStaminaCost = 20;
@@ -29,6 +29,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         private List<List<Vector2Int>> hitLayers;
         private Vector2Int targetDirection;
         private Vector2Int origin;
+        private Vector2Int? originOverride;
 
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.skillToken;
@@ -63,6 +64,30 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
                 return bits;
             }
         }
+        public List<Vector3> CriticalLocations
+        {
+            get
+            {
+                List<Vector3> locations = new List<Vector3>
+                {
+                    ActionUser.ObjectTransform.position
+                };
+
+                List<ITargetable> threatenedTargets = ((AOEHit)Bits[0]).GetAllThreatenedTargets();
+                foreach (ITargetable target in threatenedTargets)
+                {
+                    locations.Add(BattleField.Instance.BoardToWorldSpace(target.BoardPosition));
+                }
+
+                if (threatenedTargets.Count == 0)
+                {
+                    Vector2Int fallbackSpace = ActionUser.BoardPosition + targetDirection * 3;
+                    locations.Add(BattleField.Instance.BoardToWorldSpace(fallbackSpace));
+                }
+
+                return locations;
+            }
+        }
 
         internal Vector2Int Origin => origin;
 
@@ -78,7 +103,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         {
             bits = new List<IActionBit>();
             hitLayers = new List<List<Vector2Int>>();
-            origin = ActionUser.ghost.BoardPosition;
+            origin = originOverride ?? ActionUser.ghost.BoardPosition;
 
             AOEHit hit = new AOEHit
             {
@@ -172,9 +197,17 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            origin = og;
+            bits = null;
+        }
+
         public override SimpleAction Copy()
         {
             Monsoon copy = new Monsoon(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
             if (targetDirection != Vector2Int.zero)
             {
                 copy.TargetDirection(targetDirection);

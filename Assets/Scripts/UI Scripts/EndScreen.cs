@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class EndScreen : MonoBehaviour
@@ -40,6 +41,7 @@ public class EndScreen : MonoBehaviour
         this.gameObject.SetActive(true);
         GameObject gameObject = isVictory ? VictoryText : DefeatText;
         TextMeshProUGUI wideText = isVictory ? victoryWideText : defeatWideText;
+        button.GetComponent<ClassicButton>().OnClickEvent.AddListener(() => {DuelManager.Instance.GoToNextScene(isVictory);});
         StartCoroutine(TextCoroutine(gameObject, wideText));
     }
 

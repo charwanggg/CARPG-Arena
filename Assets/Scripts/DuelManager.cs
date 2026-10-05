@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class DuelManager : MonoBehaviour
 {
@@ -195,6 +196,17 @@ public class DuelManager : MonoBehaviour
         }
 
         CompleteMatchInit();
+    }
+
+    public void GoToNextScene(bool isVictory) {
+        if (isVictory)
+        {
+            SceneManager.LoadScene("Reward");
+        }
+        else
+        {
+            Debug.Log("I would go back to a main menu... IF THERE WAS ONE!");
+        }
     }
 
     protected virtual List<Actor> CreateActors()
@@ -409,10 +421,11 @@ public class DuelManager : MonoBehaviour
             return;
         }
 
+        RoundNumber = 1;
         foreach (Actor actor in Actors)
         {
             actor.FaceClosestEnemyInstant();
-            actor.StartRound(1);
+            actor.StartRound(RoundNumber);
         }
 
         foreach (Controller controller in controllers)
@@ -424,9 +437,23 @@ public class DuelManager : MonoBehaviour
             playerController.SetEnabledDebug(false);
         }
 
+        if (roundStartEventQueue.Count > 0)
+        {
+            currState = State.InBetweenTurns;
+            StartCoroutine(ResolveInitialRoundStart());
+        }
+        else
+        {
+            StartNextTurn();
+            ConfigureLocalTurnController();
+        }
+    }
+
+    private IEnumerator ResolveInitialRoundStart()
+    {
+        yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
         StartNextTurn();
         ConfigureLocalTurnController();
-        RoundNumber = 1;
     }
 
     private void SpawnActorsByTeam()
@@ -1137,13 +1164,18 @@ public class DuelManager : MonoBehaviour
         RoundNumber++;
         Debug.Log("Round " + RoundNumber + " begins");
         round = new Round(round.NextRoundInitalOrder());
+
+        var poiseHeal = new RoundStartPoiseHealResolvable(round.GetCharacters());
+        if (poiseHeal.HasHealingActors)
+            AddRoundStartResolvable(poiseHeal);
+
         foreach (Actor c in round.GetCharacters())
         {
             c.StartRound(RoundNumber);
         }
         OnRoundStart?.Invoke(round);
-        ExhaustQueue = new List<Actor>();
         
+        ExhaustQueue = new List<Actor>();
     }
 
     IEnumerator ResolveRoundEnd()
@@ -1239,6 +1271,41 @@ public class DuelManager : MonoBehaviour
     }
     // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and
     // NetworkSession.cs. DuelManager only consumes those events via NetworkSession.OnMatchReady.
+}
+
+public class RoundStartPoiseHealResolvable : IResolvable, SpecialCameraRule
+{
+    private readonly List<Actor> actors;
+
+    public RoundStartPoiseHealResolvable(IEnumerable<Actor> roundActors)
+    {
+        actors = roundActors.Where(actor => actor != null && !actor.IsDead && !actor.IsStanceBroken).ToList();
+    }
+
+    private static bool WillHeal(Actor actor) =>
+        actor != null && !actor.IsDead && !actor.IsStanceBroken &&
+        (int)((actor.MaxPoise - actor.Poise) * 0.5f) > 0;
+
+    public bool HasHealingActors => actors.Any(WillHeal);
+
+    public List<Vector3> CriticalLocations => actors
+        .Where(WillHeal)
+        .Select(actor => BattleField.Instance.BoardToWorldSpace(actor.BoardPosition))
+        .ToList();
+
+    public IEnumerator ResolveCoroutine
+    {
+        get
+        {
+            yield return new WaitForSeconds(0.5f);
+            foreach (Actor actor in actors)
+            {
+                if (actor != null && !actor.IsDead && !actor.IsStanceBroken)
+                    actor.RoundStartPoiseHeal();
+            }
+            yield return new WaitForSeconds(1f);
+        }
+    }
 }
 
 

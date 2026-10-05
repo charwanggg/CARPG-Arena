@@ -32,6 +32,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         private List<List<Vector2Int>> hitLayers;
         private Vector2Int targetDirection;
         private Vector2Int origin;
+        private Vector2Int? originOverride;
         private bool hasTargetDirection;
 
         public override string ActionName => skillObj.SkillName;
@@ -77,7 +78,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         {
             bits = new List<IActionBit>();
             hitLayers = new List<List<Vector2Int>>();
-            origin = ActionUser.ghost.BoardPosition;
+            origin = originOverride ?? ActionUser.ghost.BoardPosition;
 
             // Distance zero is its own layer so the caster's space is hit and
             // ignited before the cone expands outwards.
@@ -210,9 +211,17 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            origin = og;
+            bits = null;
+        }
+
         public override SimpleAction Copy()
         {
             WildBlaze copy = new WildBlaze(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
             if (hasTargetDirection)
             {
                 copy.TargetDirection(targetDirection);

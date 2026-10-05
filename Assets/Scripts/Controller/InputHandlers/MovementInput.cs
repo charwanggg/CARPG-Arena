@@ -28,42 +28,79 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
     }
 
     protected bool leftClick = false;
-    protected Vector2Int downedPos;
-    protected Vector2Int confirmDestination;
     protected Space currSpace;
     public virtual void OnMouseDown(Vector2 pos)
     {
         leftClick = true;
         Space s = pc.RaycastSpace(pos);
-        if (s != null) { downedPos = s.boardPosition;}
+        if (s == null) return;
 
-        confirmDestination = movementaction.Destination;
-        // if (s == null) return;
-        // Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
+         if (currSpace != s && !(s.onThisSpace is Terrain))
+        {
+            currSpace = s;
+            Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
+            pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
+        }
+
+        if (!(s.onThisSpace is Terrain))
+        {
+            pc.Indicators.ShowPoint(DotIndicatorId, s.gameObject.transform.position);
+        }
     }
 
     public virtual void OnMouseUp(Vector2 pos)
     {   
         leftClick = false;
-        Space s = pc.RaycastSpace(pos); 
-        if (s == null) return;
-        if (s.boardPosition == downedPos && movementaction.path.Count > 1 && s.boardPosition == confirmDestination)
-        {
-            pc.AddAction((SimpleAction) movementaction);
-            movementaction = (Movement) ((SimpleAction) movementaction).Copy();
-            ((MovementAim) movementaction).Clear();            
-            pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
-            return;
-        } 
-        else
-        {
-            if ( !(s.onThisSpace is Terrain))
-            {
-                Vector2Int a = ((MovementAim)movementaction).PathTo(s.boardPosition);
-                pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
-            }
-        }
         currSpace = null;
+        Space s = pc.RaycastSpace(pos);
+        if (s != null && !(s.onThisSpace is Terrain))
+        {
+            ((MovementAim)movementaction).PathTo(s.boardPosition);
+        }
+
+        if (movementaction.path.Count > 1)
+        {
+            SimpleAction action = (SimpleAction)movementaction;
+            if (PathContainsObstacle(action))
+            {
+                Hero hero = pc.AssignedCharacter;
+                pc.QueryOptionHandler.SetPrompt("You are moving through an obstacle. Confirm movement?");
+                pc.QueryOptionHandler.SetQueryOptions(
+                    new QueryOption
+                    {
+                        Name = "Yes",
+                        action = () =>
+                        {
+                            if (object.ReferenceEquals(pc.AssignedCharacter, hero) &&
+                                hero.DecisionState == DecisionState.Acting &&
+                                ((Movement)action).path[0] == hero.ghost.BoardPosition)
+                            {
+                                pc.AddAction(action);
+                            }
+                        }
+                    },
+                    new QueryOption { Name = "No" });
+                pc.QueryOptionHandler.OpenQuery();
+            }
+            else
+            {
+                pc.AddAction(action);
+            }
+            movementaction = (Movement) ((SimpleAction) movementaction).Copy();
+            ((MovementAim)movementaction).Clear();
+        }
+        pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
+    }
+
+    private bool PathContainsObstacle(SimpleAction action)
+    {
+        var path = ((Movement)action).path;
+        for (int i = 1; i < path.Count; i++)
+        {
+            IBoardEntity occupant = BattleField.Instance.SpaceAt(path[i])?.onThisSpace;
+            if (occupant != null && occupant.IsObstacleTo(action.ActionUser)) return true;
+        }
+        return false;
     }
     public virtual void OnMouseMove(Vector2 pos)
     {
@@ -107,7 +144,6 @@ public class MovementInput : IInputHandler, IUndoableInput, IWorldTextProvider
     public virtual void Undo()
     {
         ((MovementAim)movementaction).Clear();
-        downedPos = new Vector2Int(-1, -1);
         pc.Indicators.ShowMovementPath(PathIndicatorId, movementaction);
         leftClick = false;
     }

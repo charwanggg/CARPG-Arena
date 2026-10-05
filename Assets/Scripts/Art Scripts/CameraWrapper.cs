@@ -16,6 +16,14 @@ public class CameraWrapper : MonoBehaviour
     [SerializeField] private float scrollZoomSpeed = 10f;
     [SerializeField] private float minZoomDistance = 2f;
     [SerializeField] private float maxZoomDistance = 50f;
+    [Header("Focus Framing")]
+    [SerializeField, Min(0f)] private float bottomUiPixels = 400f;
+    [SerializeField, Min(0f)] private float focusLeftPaddingPixels = 32f;
+    [SerializeField, Min(0f)] private float focusRightPaddingPixels = 32f;
+    [SerializeField, Min(0f)] private float focusTopPaddingPixels = 32f;
+    [SerializeField, Min(0f)] private float focusBottomPaddingPixels = 32f;
+    [SerializeField, Min(0f)] private float focusWorldPadding = 1f;
+    [SerializeField, Min(0f)] private float reactionFocusLeftPaddingPixels = 800f;
     // [SerializeField] private float rubberStrength = 8f;
     // [SerializeField] private float rubberDamping = 12f;
     [Header("Camera Movement")]
@@ -216,86 +224,233 @@ public class CameraWrapper : MonoBehaviour
 
 
 
-    public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
+    private readonly struct FocusPose
     {
-        if (locations == null || locations.Count == 0) return;
-        Vector3 centroid = Vector3.zero;
-        foreach (var p in locations)
+        public readonly Vector3 Position;
+        public readonly Quaternion Rotation;
+        public readonly float Distance;
+        public readonly Vector3 Centroid;
+        public readonly float AnchorSlopeX;
+        public readonly float AnchorSlopeY;
+
+        public FocusPose(
+            Vector3 position,
+            Quaternion rotation,
+            float distance,
+            Vector3 centroid,
+            float anchorSlopeX,
+            float anchorSlopeY)
         {
-            centroid += p;
+            Position = position;
+            Rotation = rotation;
+            Distance = distance;
+            Centroid = centroid;
+            AnchorSlopeX = anchorSlopeX;
+            AnchorSlopeY = anchorSlopeY;
+        }
+    }
+
+    private FocusPose CalculateFocusPose(
+        ICollection<Vector3> locations,
+        Quaternion cameraRotation,
+        Vector2 composition,
+        float additionalLeftPaddingPixels = 0f)
+    {
+        if (locations == null || locations.Count == 0)
+        {
+            throw new System.ArgumentException(
+                "At least one focus location is required.",
+                nameof(locations));
+        }
+
+        composition.x = Mathf.Clamp01(composition.x);
+        composition.y = Mathf.Clamp01(composition.y);
+
+        Vector3 centroid = Vector3.zero;
+        foreach (Vector3 location in locations)
+        {
+            centroid += location;
         }
         centroid /= locations.Count;
 
-        float maxDistToCenter = 0f;
-        foreach (var p in locations)
+        float boundingRadius = 0f;
+        foreach (Vector3 location in locations)
         {
-            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+            boundingRadius = Mathf.Max(
+                boundingRadius,
+                Vector3.Distance(centroid, location));
         }
-        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+        boundingRadius += focusWorldPadding;
 
-        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
-        float halfheight = height/2;
-        float shortheight = halfheight - 250f;
+        Rect safeViewport = GetFocusSafeViewport(additionalLeftPaddingPixels);
+        float anchorViewportX = Mathf.Lerp(
+            safeViewport.xMin,
+            safeViewport.xMax,
+            composition.x);
+        float anchorViewportY = Mathf.Lerp(
+            safeViewport.yMin,
+            safeViewport.yMax,
+            composition.y);
 
-        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
-        float h = halfheight / Mathf.Sin(verticalHalfFov);
-        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
-        
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
-        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
+        float tanVerticalHalfFov = Mathf.Tan(
+            mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float horizontalScale = tanVerticalHalfFov * mainCamera.aspect;
 
-        float radius = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
+        float leftSlope = ViewportToSlope(safeViewport.xMin, horizontalScale);
+        float rightSlope = ViewportToSlope(safeViewport.xMax, horizontalScale);
+        float bottomSlope = ViewportToSlope(safeViewport.yMin, tanVerticalHalfFov);
+        float topSlope = ViewportToSlope(safeViewport.yMax, tanVerticalHalfFov);
+        float anchorSlopeX = ViewportToSlope(anchorViewportX, horizontalScale);
+        float anchorSlopeY = ViewportToSlope(anchorViewportY, tanVerticalHalfFov);
 
-        zoomDist = radius;
-        targetPos = centroid;
+        float requiredDistance = minZoomDistance;
+        requiredDistance = Mathf.Max(
+            requiredDistance,
+            DistanceRequiredForPlane(boundingRadius, anchorSlopeX, leftSlope));
+        requiredDistance = Mathf.Max(
+            requiredDistance,
+            DistanceRequiredForPlane(boundingRadius, anchorSlopeX, rightSlope));
+        requiredDistance = Mathf.Max(
+            requiredDistance,
+            DistanceRequiredForPlane(boundingRadius, anchorSlopeY, bottomSlope));
+        requiredDistance = Mathf.Max(
+            requiredDistance,
+            DistanceRequiredForPlane(boundingRadius, anchorSlopeY, topSlope));
 
-        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
-        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
+        requiredDistance = Mathf.Max(
+            requiredDistance,
+            boundingRadius + mainCamera.nearClipPlane);
 
-        StartCoroutine(FocusCameraCoroutine(cameraPos, cameraRot, timeBeforeRelease));
+        Vector3 cameraForward = cameraRotation * Vector3.forward;
+        Vector3 cameraRight = cameraRotation * Vector3.right;
+        Vector3 cameraUp = cameraRotation * Vector3.up;
+
+        Vector3 cameraPosition = centroid
+            - cameraForward * requiredDistance
+            - cameraRight * (anchorSlopeX * requiredDistance)
+            - cameraUp * (anchorSlopeY * requiredDistance);
+
+        return new FocusPose(
+            cameraPosition,
+            cameraRotation,
+            requiredDistance,
+            centroid,
+            anchorSlopeX,
+            anchorSlopeY);
+    }
+
+    private Rect GetFocusSafeViewport(float additionalLeftPaddingPixels = 0f)
+    {
+        Rect pixelRect = mainCamera.pixelRect;
+
+        float left = pixelRect.xMin
+            + focusLeftPaddingPixels
+            + Mathf.Max(0f, additionalLeftPaddingPixels);
+        float right = pixelRect.xMax - focusRightPaddingPixels;
+        float bottom = Mathf.Max(pixelRect.yMin, bottomUiPixels)
+            + focusBottomPaddingPixels;
+        float top = pixelRect.yMax - focusTopPaddingPixels;
+
+        if (right <= left || top <= bottom)
+        {
+            Debug.LogWarning(
+                $"Camera focus safe area is invalid for a {pixelRect.width}x{pixelRect.height} " +
+                $"viewport with {bottomUiPixels}px of bottom UI.");
+
+            left = Mathf.Clamp(left, pixelRect.xMin, pixelRect.xMax - 1f);
+            right = Mathf.Clamp(right, left + 1f, pixelRect.xMax);
+            bottom = Mathf.Clamp(bottom, pixelRect.yMin, pixelRect.yMax - 1f);
+            top = Mathf.Clamp(top, bottom + 1f, pixelRect.yMax);
+        }
+
+        return Rect.MinMaxRect(
+            (left - pixelRect.xMin) / pixelRect.width,
+            (bottom - pixelRect.yMin) / pixelRect.height,
+            (right - pixelRect.xMin) / pixelRect.width,
+            (top - pixelRect.yMin) / pixelRect.height);
+    }
+
+    private static float ViewportToSlope(float viewportCoordinate, float projectionScale)
+    {
+        float normalizedDeviceCoordinate = viewportCoordinate * 2f - 1f;
+        return normalizedDeviceCoordinate * projectionScale;
+    }
+
+    private static float DistanceRequiredForPlane(
+        float sphereRadius,
+        float anchorSlope,
+        float boundarySlope)
+    {
+        float slopeDifference = Mathf.Abs(anchorSlope - boundarySlope);
+        if (slopeDifference <= Mathf.Epsilon)
+        {
+            return float.PositiveInfinity;
+        }
+
+        return sphereRadius
+            * Mathf.Sqrt(1f + boundarySlope * boundarySlope)
+            / slopeDifference;
+    }
+
+    private static Vector3 CalculateFocusTargetPosition(FocusPose pose, float distance)
+    {
+        Vector3 cameraRight = pose.Rotation * Vector3.right;
+        Vector3 cameraUp = pose.Rotation * Vector3.up;
+
+        return pose.Centroid
+            - cameraRight * (pose.AnchorSlopeX * distance)
+            - cameraUp * (pose.AnchorSlopeY * distance);
+    }
+
+    public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
+    {
+        if (locations == null || locations.Count == 0) return;
+
+        Quaternion cameraRotation = Quaternion.LookRotation(targetDir, Vector3.up);
+        FocusPose pose = CalculateFocusPose(
+            locations,
+            cameraRotation,
+            new Vector2(0.5f, 0.5f));
+
+        zoomDist = pose.Distance;
+        targetPos = CalculateFocusTargetPosition(pose, zoomDist);
+
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+
+        active = StartCoroutine(FocusCameraCoroutine(
+            pose.Position,
+            pose.Rotation,
+            timeBeforeRelease));
     }
 
     public void FocusCameraPanAndZoomOut(List<Vector3> locations, float timeBeforeRelease = 1f)
     {
         if (locations == null || locations.Count == 0) return;
 
-        float previousZoomDist = zoomDist;
-        Vector3 centroid = Vector3.zero;
-        foreach (var p in locations)
+        Quaternion cameraRotation = Quaternion.LookRotation(targetDir, Vector3.up);
+        FocusPose pose = CalculateFocusPose(
+            locations,
+            cameraRotation,
+            new Vector2(0.5f, 0.5f));
+
+        zoomDist = pose.Distance;
+
+        // RestoreLastFreeControl uses targetPos with lastStateZoom, so build the
+        // target for that distance while retaining the same safe-area framing.
+        float restoreZoom = Mathf.Clamp(lastStateZoom, minZoomDistance, maxZoomDistance);
+        targetPos = CalculateFocusTargetPosition(pose, restoreZoom);
+
+        if (active != null)
         {
-            centroid += p;
-        }
-        centroid /= locations.Count;
-
-        float maxDistToCenter = 0f;
-        foreach (var p in locations)
-        {
-            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
+            StopCoroutine(active);
         }
 
-        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
-
-        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
-        float halfheight = height / 2f;
-        float shortheight = halfheight - 250f;
-
-        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
-        float h = halfheight / Mathf.Sin(verticalHalfFov);
-        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
-
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
-        float halfFov = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
-
-        zoomDist = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
-        targetPos = centroid;
-
-        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
-        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
-
-        //currentState = CameraState.Focusing;
-        StartCoroutine(FocusCameraPanAndZoomOutCoroutine(
-            cameraPos,
-            cameraRot,
+        active = StartCoroutine(FocusCameraPanAndZoomOutCoroutine(
+            pose.Position,
+            pose.Rotation,
             timeBeforeRelease));
     }
 
@@ -339,6 +494,7 @@ public class CameraWrapper : MonoBehaviour
     public void FocusCameraCinematic(HashSet<Vector3> locations, float releaseTimeAfterFocus = -1f)
     {
         if (locations == null || locations.Count == 0) return;
+
         Vector3 centroid = Vector3.zero;
         foreach (var p in locations)
         {
@@ -352,27 +508,8 @@ public class CameraWrapper : MonoBehaviour
             maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
         }
 
-        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
-
-        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
-        float halfheight = height/2;
-        float shortheight = halfheight - 250f;
-
-        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
-        float h = halfheight / Mathf.Sin(verticalHalfFov);
-        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
-        
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
-        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
-        
-        float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
-
-        float radius = Mathf.Clamp(maxDistToCenter / Mathf.Sin(halfFov), minZoomDistance, maxZoomDistance);
-
         float t = Mathf.Clamp(maxDistToCenter / (8 * 1.73205f * BattleField.Instance.meter), 0f, 1f);
-        // Debug.Log("Lowerbound t: " + t + " radius: " + radius + " max dist to center " + maxDistToCenter);
         float lowerbound = Mathf.Lerp(30, 60, t);
-        // Debug.Log("Radius " + radius + " Lower " + lowerbound);
 
         float pitchDeg =  Random.Range(lowerbound, 75f);
         float pitchRad = pitchDeg * Mathf.Deg2Rad;
@@ -382,14 +519,16 @@ public class CameraWrapper : MonoBehaviour
         if (yawDeg > -10 && yawDeg < 0) {yawDeg = 0; }
         float yawRad = yawDeg * Mathf.Deg2Rad;
 
-        float x = Mathf.Sin(yawRad) * Mathf.Cos(pitchRad) * radius;
-        float y = Mathf.Sin(pitchRad) * radius;
-        float z = -Mathf.Cos(yawRad) * Mathf.Cos(pitchRad) * radius;
+        float x = Mathf.Sin(yawRad) * Mathf.Cos(pitchRad);
+        float y = Mathf.Sin(pitchRad);
+        float z = -Mathf.Cos(yawRad) * Mathf.Cos(pitchRad);
 
         Vector3 lookDir = new Vector3(x, y, z).normalized;
-        Vector3 tp = centroid + lookDir * radius;
-
-        Quaternion tr = Quaternion.LookRotation(-lookDir, Vector3.up);
+        Quaternion cameraRotation = Quaternion.LookRotation(-lookDir, Vector3.up);
+        FocusPose pose = CalculateFocusPose(
+            locations,
+            cameraRotation,
+            new Vector2(0.5f, 0.5f));
 
         if (active != null)
         {
@@ -397,7 +536,10 @@ public class CameraWrapper : MonoBehaviour
         }
         currentState = CameraState.Focusing;
 
-        active = StartCoroutine(FocusCameraCoroutine(tp, tr, releaseTimeAfterFocus));
+        active = StartCoroutine(FocusCameraCoroutine(
+            pose.Position,
+            pose.Rotation,
+            releaseTimeAfterFocus));
     }
 
     private IEnumerator FocusCameraCoroutine(
@@ -421,59 +563,41 @@ public class CameraWrapper : MonoBehaviour
     public void FocusCameraOffsetForReactions(HashSet<Vector3> locations)
     {
         if (locations == null || locations.Count == 0) return;
-        Vector3 centroid = Vector3.zero;
-        foreach (var p in locations)
-        {
-            centroid += p;
-        }
-        centroid /= locations.Count;
 
-        float maxDistToCenter = 0f;
-        foreach (var p in locations)
-        {
-            maxDistToCenter = Mathf.Max(maxDistToCenter, Vector3.Distance(centroid, p));
-        }
+        Quaternion cameraRotation = Quaternion.LookRotation(targetDir, Vector3.up);
+        FocusPose pose = CalculateFocusPose(
+            locations,
+            cameraRotation,
+            new Vector2(0.5f, 0.5f),
+            reactionFocusLeftPaddingPixels);
 
-        float halfFovRad = mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad;
+        zoomDist = pose.Distance;
+        targetPos = CalculateFocusTargetPosition(pose, zoomDist);
 
-        float height = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.height;
-        float halfheight = height/2;
-        float shortheight = halfheight - 250f;
-
-        float verticalHalfFov = mainCamera.fieldOfView * Mathf.Deg2Rad * 0.5f;
-        float h = halfheight / Mathf.Sin(verticalHalfFov);
-        float actualVerticalHalfFov = Mathf.Atan(shortheight / h);
-        
-        float horizHalfFov = Mathf.Atan(Mathf.Tan(halfFovRad) * mainCamera.aspect);
-        float halfFov  = Mathf.Min(horizHalfFov, actualVerticalHalfFov);
-        
-        float width = pc.PlayerCanvas.MainCanvas.GetComponent<RectTransform>().rect.width;
-
-        float ratio = 0.9f;
-        float radius = Mathf.Clamp(maxDistToCenter / (Mathf.Sin(halfFov)), minZoomDistance, maxZoomDistance);
-
-        Vector3 focus = centroid - new Vector3(1, 0, 0) * maxDistToCenter - new Vector3(0, 0, 1);
         if (active != null)
         {
             StopCoroutine(active);
         }
         currentState = CameraState.Focusing;
-        active = StartCoroutine(PointAndZoomCoroutine(focus, radius * ratio));
+        active = StartCoroutine(PointToFocusAndReleaseCoroutine(
+            pose.Position,
+            pose.Rotation));
     }
-    private IEnumerator PointAndZoomCoroutine(Vector3 position, float zoom, float transitionTime = 0.35f)
+
+    private IEnumerator PointToFocusAndReleaseCoroutine(
+        Vector3 position,
+        Quaternion rotation,
+        float transitionTime = 0.35f)
     {
-        zoomDist = Mathf.Clamp(zoom, minZoomDistance, maxZoomDistance);
-        targetPos = position;
+        yield return StartCoroutine(LerpTransform(
+            transform,
+            position,
+            rotation,
+            transitionTime));
 
-        Vector3 cameraPos = targetPos + targetDir * -zoomDist;
-        Quaternion cameraRot = Quaternion.LookRotation(targetDir);
-
-        yield return StartCoroutine(LerpTransform(this.transform, cameraPos, cameraRot, transitionTime));
         currentState = CameraState.FreeControl;
     }
     
-
-
     float lastCameraChangeTime;
     private HashSet<Vector3> lastCriticalLocations = new HashSet<Vector3>();
     void HandleCameraWork(IResolvable r)
@@ -526,6 +650,11 @@ public class CameraWrapper : MonoBehaviour
             {
                 locations.Add(BattleField.Instance.BoardToWorldSpace(v));
             }
+
+            //Add some more weight to the destination
+            locations.Add(BattleField.Instance.BoardToWorldSpace(m.Destination));
+            locations.Add(BattleField.Instance.BoardToWorldSpace(m.Destination));
+
         }
         foreach (IActionBit bit in action.Bits)
         {

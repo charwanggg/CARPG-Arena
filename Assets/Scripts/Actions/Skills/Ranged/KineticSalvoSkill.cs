@@ -35,6 +35,8 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         public Vector2Int Direction { get; private set; }
 
         private bool hasStartSpace;
+        private Vector2Int? originOverride;
+        private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
         private bool hasDirection;
         private List<IActionBit> _bits;
 
@@ -95,7 +97,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             {
                 Vector2Int targetSpace = StartSpace + Direction * i;
                 if (!BattleField.Instance.WithinBounds(targetSpace) ||
-                    !BattleField.InRange(TargetRange, ActionUser.ghost.BoardPosition, targetSpace))
+                    !BattleField.InRange(TargetRange, Origin, targetSpace))
                 {
                     yield break;
                 }
@@ -190,13 +192,18 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         public bool CanTargetSpace(Vector2Int boardPosition, ActionPlanningContext context)
         {
             Actor actor = context.Actor ?? ActionUser;
+            return CanTargetSpace(boardPosition, context.GetPosition(actor));
+        }
+
+        private bool CanTargetSpace(Vector2Int boardPosition, Vector2Int origin)
+        {
             return BattleField.Instance.WithinBounds(boardPosition)
-                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, boardPosition);
+                && BattleField.InRange(TargetRange, origin, boardPosition);
         }
 
         public void TargetSpace(Vector2Int boardPosition)
         {
-            if (!CanTargetSpace(boardPosition, new ActionPlanningContext(ActionUser))) return;
+            if (!CanTargetSpace(boardPosition, Origin)) return;
 
             StartSpace = boardPosition;
             hasStartSpace = true;
@@ -217,14 +224,14 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             Actor actor = context.Actor ?? ActionUser;
             if (actor == null || BattleField.Instance == null) yield break;
 
-            Vector2Int origin = actor.ghost.BoardPosition;
+            Vector2Int origin = context.GetPosition(actor);
             foreach (Vector2Int startSpace in ActionCandidateGenerator.EnumerateSpaces(
                          origin,
                          TargetRange))
             {
                 foreach (Vector2Int direction in BattleField.AxialDirections)
                 {
-                    KineticSalvo candidate = (KineticSalvo)Copy();
+                    KineticSalvo candidate = (KineticSalvo)ActionCandidateGenerator.CopyForContext(this, context);
                     if (!candidate.CanTargetSpace(startSpace, context)) continue;
 
                     candidate.TargetSpace(startSpace);
@@ -237,9 +244,17 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             }
         }
 
+        public void SetOrigin(Vector2Int og)
+        {
+            originOverride = og;
+            _bits = null;
+        }
+
         public override SimpleAction Copy()
         {
-            return new KineticSalvo(Weapon, skillObj);
+            KineticSalvo copy = new KineticSalvo(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
+            return copy;
         }
 
         public override bool isInputComplete => hasStartSpace && hasDirection;

@@ -7,6 +7,7 @@ public class CampaignDuelManager : DuelManager
     [SerializeField] private GameObject huskEnemyPrefab;
     [SerializeField] private DumbEnemyController DumbEnemyController;
     [SerializeField] private int NumOfEnemies;
+    [SerializeField] private bool UseHuskEnemies;
 
     protected override int AdditionalRandomWeaponSlots
     {
@@ -27,7 +28,7 @@ public class CampaignDuelManager : DuelManager
 
         for (int i = 0; i < NumOfEnemies; i++)
         {
-            Actor actor = SpawnHuskEnemy();
+            Actor actor = UseHuskEnemies ? SpawnHuskEnemy() : SpawnSlime();
             actors.Add(actor);
         }
 
@@ -51,6 +52,7 @@ public class CampaignDuelManager : DuelManager
 
         Hero actor = enemy.GetComponentInChildren<Hero>();
         Controller controller = enemy.GetComponentInChildren<Controller>();
+        actor.AssignActorData(actor.ActorData);
 
         if (spawningWeaponOrder != null)
         {

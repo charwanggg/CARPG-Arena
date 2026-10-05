@@ -17,6 +17,23 @@ public readonly struct ActionPlanningContext
 {
     public Actor Actor { get; }
     public IReadOnlyList<SimpleAction> DeclaredActions { get; }
+    public GameState State { get; }
+    public bool IsSimulated => State != null;
+
+    private ActorSnapshot PlanningActor => GetSnapshot(Actor);
+
+    public Vector2Int Position => IsSimulated
+        ? PlanningActor.Position
+        : Actor.ghost?.BoardPosition ?? Actor.BoardPosition;
+    public int ActionCount => IsSimulated
+        ? PlanningActor.ActionCount
+        : Actor.ghost?.ActionCount ?? Actor.ActionCount;
+    public int Stamina => IsSimulated
+        ? PlanningActor.Stamina
+        : Actor.ghost?.STM ?? Actor.STM;
+    public IReadOnlyDictionary<IWeapon, int> Hands => IsSimulated
+        ? PlanningActor.Hands
+        : Actor.ghost?.CurrentState.Hands ?? Actor.Hands;
 
     public ActionPlanningContext(
         Actor actor,
@@ -24,6 +41,85 @@ public readonly struct ActionPlanningContext
     {
         Actor = actor;
         DeclaredActions = declaredActions ?? actor?.DeclaredActions;
+        State = null;
+    }
+
+    private ActionPlanningContext(
+        Actor actor,
+        GameState state,
+        IReadOnlyList<SimpleAction> declaredActions)
+    {
+        Actor = actor ?? throw new ArgumentNullException(nameof(actor));
+        State = state ?? throw new ArgumentNullException(nameof(state));
+        DeclaredActions = declaredActions ?? Array.Empty<SimpleAction>();
+        // A search branch must never silently consult a live actor when its
+        // snapshot is absent.
+        if (GetSnapshot(actor) == null)
+            throw new ArgumentException("Planning actor is missing from the game state.", nameof(state));
+    }
+
+    public static ActionPlanningContext CreateSearchRoot(Actor actor)
+    {
+        if (actor == null) throw new ArgumentNullException(nameof(actor));
+        return new ActionPlanningContext(
+            actor,
+            GameState.GetCurrentGameState(actor),
+            Array.AsReadOnly(actor.DeclaredActions?.ToArray() ?? Array.Empty<SimpleAction>()));
+    }
+
+    public ActionPlanningContext After(SimpleAction candidate)
+    {
+        if (!IsSimulated)
+            throw new InvalidOperationException("Create a search root before advancing a planning context.");
+        if (candidate == null || !ReferenceEquals(candidate.ActionUser, Actor) ||
+            !candidate.isInputComplete || !CanConsume(candidate.Cost))
+            throw new ArgumentException("The candidate cannot be applied to this context.", nameof(candidate));
+        if (DeclaredActions.Count > 0 && DeclaredActions[DeclaredActions.Count - 1] is EndsTurn)
+            throw new InvalidOperationException("The turn has already ended.");
+
+        SimpleAction[] history = new SimpleAction[DeclaredActions.Count + 1];
+        for (int i = 0; i < DeclaredActions.Count; i++) history[i] = DeclaredActions[i];
+        history[history.Length - 1] = candidate;
+        return new ActionPlanningContext(
+            Actor, GameState.FindNextGameState(State, candidate), Array.AsReadOnly(history));
+    }
+
+    public ActorSnapshot GetSnapshot(Actor actor)
+    {
+        if (!IsSimulated || actor == null || !actor.DuelID.HasValue) return null;
+        return State.FindSnapshot(actor.DuelID.Value);
+    }
+
+    public Vector2Int GetPosition(Actor actor)
+    {
+        if (!IsSimulated) return actor.ghost?.BoardPosition ?? actor.BoardPosition;
+        return GetSnapshot(actor)?.Position
+            ?? throw new ArgumentException("Actor is missing from the game state.", nameof(actor));
+    }
+
+    public int GetHP(Actor actor)
+    {
+        if (!IsSimulated) return actor.HP;
+        return GetSnapshot(actor)?.HP
+            ?? throw new ArgumentException("Actor is missing from the game state.", nameof(actor));
+    }
+
+    public bool CanConsume(ResourceCost cost)
+    {
+        if (IsSimulated) return PlanningActor.CanConsume(cost);
+        return Actor.ghost != null && Actor.ghost.CanConsume(cost);
+    }
+
+    public bool IsOccupied(Vector2Int position)
+    {
+        if (IsSimulated && State.actorSnapshots.Any(snapshot =>
+                snapshot.HP > 0 && snapshot.Position == position)) return true;
+
+        Space space = BattleField.Instance?.SpaceAt(position);
+        if (space == null) return false;
+        // Actors on the live board may have moved in this simulated branch.
+        return space.onThisSpace != null &&
+            (!IsSimulated || space.onThisSpace is not global::Actor);
     }
 }
 
@@ -291,7 +387,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
         ParryFocusField.OnChanged += (previous, current) => OnParryFocusChanged?.Invoke(current);
 
         OnRoundStart += roundNumber => ResetActionCount();
+        InitialStatSetUp();
     }
+
+    protected abstract void InitialStatSetUp();
 
     protected virtual void SetInitialFocus()
     {
@@ -431,6 +530,12 @@ public abstract class Actor : MonoBehaviour, ITargetable
         Poise += amount;
     }
 
+    public virtual void RoundStartPoiseHeal()
+    {
+        RestorePoise((int) ((MaxPoise - Poise) * 0.5f));
+        DuelManager.Instance.CharacterSpecialStatus(this, "Recovered Poise");
+    }
+
     public virtual int TakeFinalDamage(float damage)
     {
         int damageAsInt = (int)(damage + 0.001f);
@@ -516,7 +621,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
         DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
     }
 
-    public virtual int GetHitDamage(HitInfo hit)
+    public virtual int GetHitDamage(HitInfo hit, out int PoiseDamage)
     {
         float TrueDamage = hit.Damage * hit.TrueStrike;
         float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
@@ -527,16 +632,24 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         OnGetsHit?.Invoke(hit);
 
-        int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
+        float afterFlatReduction = Mathf.Max(NormalDamage - flatReduction, 0);
+        float afterDamageMult = afterFlatReduction * DMGMult;
+        float afterNegation = afterDamageMult * (1 - finalNegation);
+        float poiseAfterNegation = afterDamageMult * (1 - finalNegation * 0.5f);
+        int finalDamage = Mathf.Max((int) (afterNegation + TrueDamage), 0);
+
+        PoiseDamage = hit.Reaction != null && hit.Reaction.ReactionType == FocusType.Parry ? 
+            0 : Mathf.Max((int) (poiseAfterNegation + TrueDamage), 0);
+
         return finalDamage;
     }
 
     public virtual int HandleGetsHit(HitInfo hit)
     {
         OnGetsHit?.Invoke(hit);
-        int finalDamage = GetHitDamage(hit);
+        int finalDamage = GetHitDamage(hit, out int poiseDamage);
 
-        TakePoiseDamage(finalDamage);
+        TakePoiseDamage(poiseDamage);
         TakeFinalDamage(finalDamage);
 
         if (hit.LifeSteal > 0) {
@@ -951,10 +1064,12 @@ public abstract class Actor : MonoBehaviour, ITargetable
         {
             get
             {
+                yield return new WaitForSeconds(0.5f);
                 Debug.Log("Recovered from Stance Break");
                 actor.VFXController.StunnedParticles.gameObject.SetActive(false);
                 actor.RestorePoise(actor.MaxPoise);
                 actor.IsStanceBroken = false;
+                DuelManager.Instance.CharacterSpecialStatus(actor, "Recovered Stance");
                 yield return new WaitForSeconds(1f);
             }
         }

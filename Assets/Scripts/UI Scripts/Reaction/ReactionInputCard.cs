@@ -93,6 +93,11 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
         actinoCountText.text = a.Cost.ActionCount + "";
     }
 
+    private void OnDisable()
+    {
+        UnsubscribeFromHitBits();
+    }
+
     private void OnDestroy()
     {
         UnsubscribeFromHitBits();

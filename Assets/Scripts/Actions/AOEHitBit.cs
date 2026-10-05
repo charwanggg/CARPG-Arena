@@ -103,6 +103,7 @@ public class AOEHit : IHitBit
         OnReactionRemoved?.Invoke(reaction);
         Reactions.Remove(reactor);
     }
+
     public void HitOn(Vector2Int coord, out string info, bool HandleBeforeHit = true)
     {
         if (HandleBeforeHit) ActionUser.HandleOnBeforeHit(this);
