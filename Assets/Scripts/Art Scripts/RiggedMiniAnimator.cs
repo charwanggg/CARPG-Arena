@@ -24,6 +24,16 @@ public class RiggedMiniAnimator : MonoBehaviour
         SetIdle(RigAnimator, clip);
     }
 
+    public void PlayStanceBreak()
+    {
+        RigAnimator.SetTrigger("StanceBreak");
+    }
+
+    public void PlayRecovery()
+    {
+        RigAnimator.SetTrigger("Recovery");
+    }
+
     public static void SetIdle(Animator rigAnimator, AnimationClip clip)
     {
         if (!rigAnimator || !clip)

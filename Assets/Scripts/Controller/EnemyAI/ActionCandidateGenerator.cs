@@ -300,9 +300,13 @@ public static class ActionCandidateGenerator
 
         if (!TryGetTeamId(target, out int targetTeamId)) return false;
 
-        return targetType == TargetType.Ally
-            ? targetTeamId == actionUser.TeamID
-            : targetTeamId != actionUser.TeamID;
+        return targetType switch
+        {
+            TargetType.Ally => targetTeamId == actionUser.TeamID &&
+                               !ReferenceEquals(target, actionUser),
+            TargetType.AllyAndSelf => targetTeamId == actionUser.TeamID,
+            _ => targetTeamId != actionUser.TeamID,
+        };
     }
 
     private static bool TryGetTeamId(ITargetable target, out int teamId)

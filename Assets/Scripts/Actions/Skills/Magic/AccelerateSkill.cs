@@ -1,0 +1,131 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class AccelerateSkill : MonoBehaviour, ISkillObj
+{
+    [SerializeField] private AnimationClip animClip;
+    [SerializeField] private GameObject skillToken;
+
+    public string SkillName => "Accelerate";
+
+    public SimpleAction GetSkillAction(IWeapon weapon)
+    {
+        return new Accelerate(weapon, this);
+    }
+
+    private class Accelerate : WeaponAction, SingleTarget, EndsTurn
+    {
+        private readonly AccelerateSkill skillObj;
+
+        public override string ActionName => skillObj.SkillName;
+        public override string Description =>
+            "Target an ally and Rally them, then end your turn. Their next attack deals 30% bonus damage.";
+        public override GameObject Token => skillObj.skillToken;
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
+        public override bool IsAttack => false;
+        public override int TargetRange => Weapon.Range;
+        public override Actor ActionUser { get; }
+        public override List<IActionBit> Bits => new List<IActionBit>();
+        public override bool isInputComplete => Target != null;
+
+        public ITargetable Target { get; private set; }
+        public TargetType TargetType => global::TargetType.Ally;
+
+        internal Accelerate(IWeapon weapon, AccelerateSkill skillObj)
+        {
+            Weapon = weapon;
+            Owner = weapon.Owner;
+            ActionUser = weapon.Owner;
+            this.skillObj = skillObj;
+        }
+
+        public void TargetTargetable(ITargetable target)
+        {
+            Target = target is Actor ally &&
+                     ally != ActionUser &&
+                     ally.TeamID == ActionUser.TeamID
+                ? ally
+                : null;
+        }
+
+        public override IEnumerator ResolveCoroutine
+        {
+            get
+            {
+                if (skillObj.animClip != null)
+                {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                }
+
+                yield return new WaitForSeconds(0.5f);
+
+                if (Target is Actor ally &&
+                    ally.HP > 0 &&
+                    ally.TeamID == ActionUser.TeamID &&
+                    BattleField.InRange(TargetRange, ActionUser.BoardPosition, ally.BoardPosition))
+                {
+                    DuelManager.Instance.Rally(ally);
+                    ally.ReceiveBuff(new AccelerateBuff());
+                }
+            }
+        }
+
+        public override SimpleAction Copy()
+        {
+            Accelerate copy = new Accelerate(Weapon, skillObj);
+            copy.TargetTargetable(Target);
+            return copy;
+        }
+
+        public override IInputHandler GetInputHandler()
+        {
+            return new SingleTargetInput(this);
+        }
+    }
+
+    private class AccelerateBuff : Buff
+    {
+        private const float BonusDamage = 0.3f;
+        private Actor buffedCharacter;
+
+        public AccelerateBuff()
+        {
+            Name = "Accelerate";
+        }
+
+        public override bool IsUnique => true;
+
+        public override bool isType(BuffType type)
+        {
+            return type == BuffType.DamageBonus;
+        }
+
+        public override float getModifierOfType(BuffType type)
+        {
+            return type == BuffType.DamageBonus ? BonusDamage : 0f;
+        }
+
+        public override void OnApply(Actor character)
+        {
+            buffedCharacter = character;
+            character.OnAfterAction += ConsumeOnAttack;
+        }
+
+        private void ConsumeOnAttack(SimpleAction action)
+        {
+            if (action.IsAttack)
+            {
+                buffedCharacter.RemoveBuff(this);
+            }
+        }
+
+        public override void OnRemove()
+        {
+            if (buffedCharacter != null)
+            {
+                buffedCharacter.OnAfterAction -= ConsumeOnAttack;
+            }
+        }
+    }
+}

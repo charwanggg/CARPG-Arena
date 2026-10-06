@@ -904,6 +904,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public string Name => ActorData.Name;
     public Sprite Icon => ActorData.Icon;
     public abstract CharacterAnimator CharAnimator { get; }
+    public abstract RiggedMiniAnimator RiggedMiniAnimator { get; }
     public abstract HeroVFX VFXController { get; }
 
     private Coroutine rotationCoroutine;
@@ -1050,9 +1051,31 @@ public abstract class Actor : MonoBehaviour, ITargetable
             CharAnimator.Animator.SetTrigger(triggerName);
     }
 
+    public class ActorStanceBreak : EventOnActor
+    {
+        private Actor actor;
+        public Actor ActionUser => actor;
+        public ActorStanceBreak(Actor a)
+        {
+            actor = a;
+        }
+        public IEnumerator ResolveCoroutine
+        {
+            get {
+                actor.VFXController.StunnedParticles.gameObject.SetActive(true);
+                yield return new WaitForSeconds(0.75f);
+                actor.ChangeActionCount(-1 * actor.ActionCount);
+                DuelManager.Instance.ExhaustPlayerImmediate(actor);
+                
+                actor.RaiseStanceBreak();
+                yield return new WaitForSeconds(0.5f);
+            }   
+        }
+    }
+
     public class ActorStanceBreakRecovery : EventOnActor
     {
-        private readonly Actor actor;
+        protected readonly Actor actor;
         public Actor ActionUser => actor;
 
         public ActorStanceBreakRecovery(Actor actor)
@@ -1060,17 +1083,19 @@ public abstract class Actor : MonoBehaviour, ITargetable
             this.actor = actor;
         }
 
-        public IEnumerator ResolveCoroutine
+        public virtual IEnumerator ResolveCoroutine
         {
             get
             {
-                yield return new WaitForSeconds(0.5f);
-                Debug.Log("Recovered from Stance Break");
+                yield return new WaitForSeconds(0.2f);
+                if (actor.RiggedMiniAnimator != null) actor.RiggedMiniAnimator.PlayRecovery();
+                yield return new WaitForSeconds(0.3f);
                 actor.VFXController.StunnedParticles.gameObject.SetActive(false);
                 actor.RestorePoise(actor.MaxPoise);
                 actor.IsStanceBroken = false;
                 DuelManager.Instance.CharacterSpecialStatus(actor, "Recovered Stance");
                 yield return new WaitForSeconds(1f);
+
             }
         }
     }

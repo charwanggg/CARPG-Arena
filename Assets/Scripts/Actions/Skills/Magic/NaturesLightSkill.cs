@@ -51,7 +51,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
-        public TargetType TargetType => global::TargetType.Ally;
+        public TargetType TargetType => global::TargetType.AllyAndSelf;
         private List<IActionBit> _bits;
         public override string Description
         {

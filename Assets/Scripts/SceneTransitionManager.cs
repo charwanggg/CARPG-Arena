@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,8 +8,10 @@ public class SceneTransitionManager : MonoBehaviour
     public static SceneTransitionManager Instance;
 
     [SerializeField, Min(0.01f)] private float fadeDuration = 0.35f;
-    [SerializeField] private BannerElement bannerElement;
+    //[SerializeField] private BannerElement bannerElement;
     [SerializeField] private CanvasGroup fadeGroup;
+    [SerializeField] private TextMeshProUGUI toolTipTitle;
+    [SerializeField] private TextMeshProUGUI toolTipDescription;
     private bool transitioning;
 
     private void Awake()
@@ -38,6 +41,12 @@ public class SceneTransitionManager : MonoBehaviour
         StartCoroutine(Transition(sceneName));
     }
 
+    public void SetToolTip(string title, string description)
+    {
+        toolTipTitle.text = title;
+        toolTipDescription.text = description;
+    }
+
     private IEnumerator Transition(string sceneName)
     {
 
@@ -52,8 +61,8 @@ public class SceneTransitionManager : MonoBehaviour
         
         yield return FadeTo(1f, fadeDuration);
         yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName);
-        bannerElement.SetText(bannerText);
-        bannerElement.Play();
+        // bannerElement.SetText(bannerText);
+        // bannerElement.Play();
         yield return new WaitForSeconds(1.3f);
         yield return FadeTo(0f, fadeDuration);
 

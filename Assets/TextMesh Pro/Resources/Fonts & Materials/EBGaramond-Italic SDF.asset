@@ -10470,6 +10470,36 @@ MonoBehaviour:
           m_YAdvance: 0
       m_FeatureLookupFlags: -202284099
     - m_FirstAdjustmentRecord:
+        m_GlyphIndex: 89
+        m_GlyphValueRecord:
+          m_XPlacement: 0
+          m_YPlacement: 0
+          m_XAdvance: 0
+          m_YAdvance: 0
+      m_SecondAdjustmentRecord:
+        m_GlyphIndex: 2403
+        m_GlyphValueRecord:
+          m_XPlacement: 0
+          m_YPlacement: 0
+          m_XAdvance: 0
+          m_YAdvance: 0
+      m_FeatureLookupFlags: -544971843
+    - m_FirstAdjustmentRecord:
+        m_GlyphIndex: 89
+        m_GlyphValueRecord:
+          m_XPlacement: 0
+          m_YPlacement: 0
+          m_XAdvance: 0
+          m_YAdvance: 0
+      m_SecondAdjustmentRecord:
+        m_GlyphIndex: 2478
+        m_GlyphValueRecord:
+          m_XPlacement: 0
+          m_YPlacement: 0
+          m_XAdvance: 0
+          m_YAdvance: 0
+      m_FeatureLookupFlags: -544971843
+    - m_FirstAdjustmentRecord:
         m_GlyphIndex: 92
         m_GlyphValueRecord:
           m_XPlacement: 0
@@ -62465,6 +62495,14 @@ MonoBehaviour:
     - m_BaseGlyphID: 73
       m_BaseGlyphAnchorPoint:
         m_XCoordinate: 26.820002
+        m_YCoordinate: -2.7
+      m_MarkGlyphID: 2809
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: -6.57
+        m_YPositionAdjustment: -2.7
+    - m_BaseGlyphID: 89
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: 30.330002
         m_YCoordinate: -2.7
       m_MarkGlyphID: 2809
       m_MarkPositionAdjustment:

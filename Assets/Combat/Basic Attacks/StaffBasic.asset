@@ -9,12 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d56ea45dc34924549807bc22b5e16211, type: 3}
+  m_Script: {fileID: 11500000, guid: 008e408979883d94aa33aef14a69e3e1, type: 3}
   m_Name: StaffBasic
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: CARPG.Runtime::BeamAttack
   AttackAnimation: {fileID: 7400000, guid: f705f0d290590c742928c1fcf0a1469f, type: 2}
-  MagicBullet: {fileID: 285698082091605581, guid: 5db790d0e5ec71342a6e88a4e9994303, type: 3}
-  StartSpeed: 1
-  MaxSpeed: 30
-  Acceleration: 15
+  beamVFX: {fileID: 3304840339441344804, guid: 083cf33516438be4f9e3d543faaae1b2, type: 3}
   windup: 0.8
+  TimeBeforeHit: 0.15
+  endLag: 0.4

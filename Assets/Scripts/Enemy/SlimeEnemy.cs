@@ -12,6 +12,7 @@ public class SlimeEnemy : Actor
     [SerializeField] private CharacterAnimator charAnimator;
     [SerializeField] private List<BasicWeapon> weapons;
     public override CharacterAnimator CharAnimator => charAnimator;
+    public override RiggedMiniAnimator RiggedMiniAnimator => null;
     [SerializeField] private Transform ModelObject;
     public override Transform ObjectTransform { get => ModelObject; }
     [SerializeField] private HeroVFX heroVFX;
@@ -297,27 +298,7 @@ public class SlimeEnemy : Actor
         DuelManager.Instance.DispatchCoroutine(new ActorStanceBreak(this).ResolveCoroutine);
     }
     
-    public class ActorStanceBreak : EventOnActor
-    {
-        private Actor actor;
-        public Actor ActionUser => actor;
-        public ActorStanceBreak(Actor a)
-        {
-            actor = a;
-        }
-        public IEnumerator ResolveCoroutine
-        {
-            get {
-                actor.VFXController.StunnedParticles.gameObject.SetActive(true);
-                yield return new WaitForSeconds(0.75f);
-                actor.ChangeActionCount(-1 * actor.ActionCount);
-                DuelManager.Instance.ExhaustPlayerImmediate(actor);
-                
-                actor.RaiseStanceBreak();
-                yield return new WaitForSeconds(0.5f);
-            }   
-        }
-    }
+    
 
     public override IResolvable DeathResovable => new SlimeDeath(this, slimeVFX);
     public class SlimeDeath : EventOnActor

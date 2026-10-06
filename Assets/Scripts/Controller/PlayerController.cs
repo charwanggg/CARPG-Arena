@@ -577,7 +577,7 @@ public class PlayerController : MonoBehaviour, Controller
         return null;
     }
 
-    public ITargetable RaycastAlly(Vector2 mousePos)
+    public ITargetable RaycastAlly(Vector2 mousePos, bool includeSelf = false)
     {
         Ray ray = PlayerCamera.main.ScreenPointToRay(mousePos);
         RaycastHit hit;
@@ -588,7 +588,8 @@ public class PlayerController : MonoBehaviour, Controller
             ITargetable t = hitObject.GetComponentInParent<ITargetable>();
             if (t is Actor c)
             {
-                if (c.TeamID == AssignedCharacter.TeamID)
+                if (c.TeamID == AssignedCharacter.TeamID &&
+                    (includeSelf || c != AssignedCharacter))
                 {
                     return c;
                 }

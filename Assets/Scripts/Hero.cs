@@ -20,6 +20,7 @@ public class Hero : Actor
     [SerializeField] private List<WeaponStance> AnimationStances;
     public AnimationClip CurrentPose { get; private set; }
     public override CharacterAnimator CharAnimator => charAnimator;
+    public override RiggedMiniAnimator RiggedMiniAnimator => riggedMiniAnimator;
     [SerializeField] private Transform ModelObject;
     public override Transform ObjectTransform { get => ModelObject; }
     [SerializeField] private Transform WeaponBag;
@@ -233,6 +234,7 @@ public class Hero : Actor
     protected override void HandleStanceBreak()
     {
         base.HandleStanceBreak();
+        RiggedMiniAnimator.PlayStanceBreak();
         DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
     }
 
@@ -679,6 +681,7 @@ public class Hero : Actor
             }   
         }
     }
+
 
 
     public static Transform FindChildRecursive(Transform parent, string targetName)

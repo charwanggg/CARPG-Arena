@@ -11,6 +11,7 @@ public enum TargetType
     Anything,
     Enemy,
     Ally,
+    AllyAndSelf,
 }
 
 public interface SingleTarget

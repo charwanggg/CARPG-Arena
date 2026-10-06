@@ -20,6 +20,7 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
         {
             global::TargetType.Enemy => "Target Enemy",
             global::TargetType.Ally => "Target Ally",
+            global::TargetType.AllyAndSelf => "Target Ally or Self",
             _ => "Target"
         };
 
@@ -97,6 +98,7 @@ public class SingleTargetInput : IInputHandler, IWorldTextProvider
         {
             global::TargetType.Enemy => pc.RaycastEnemy(pos),
             global::TargetType.Ally => pc.RaycastAlly(pos),
+            global::TargetType.AllyAndSelf => pc.RaycastAlly(pos, true),
             _ => pc.RaycastTargetable(pos),
         };
     }

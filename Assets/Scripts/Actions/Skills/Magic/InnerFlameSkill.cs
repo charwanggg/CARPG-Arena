@@ -35,7 +35,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
-        public TargetType TargetType => global::TargetType.Ally;
+        public TargetType TargetType => global::TargetType.AllyAndSelf;
         public override bool isInputComplete => Target != null;
         public override List<IActionBit> Bits => bits;
 

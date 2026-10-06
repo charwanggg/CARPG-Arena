@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d56ea45dc34924549807bc22b5e16211, type: 3}
+  m_Name: Orb Wand
+  m_EditorClassIdentifier: 
+  AttackAnimation: {fileID: 7400000, guid: 9d80f69c51511e844a7fd6999a537511, type: 2}
+  MagicBullet: {fileID: 285698082091605581, guid: 58e56e0d1a0819a4188cb0631ce5c421, type: 3}
+  StartSpeed: 3
+  MaxSpeed: 30
+  Acceleration: 15
+  windup: 0.4

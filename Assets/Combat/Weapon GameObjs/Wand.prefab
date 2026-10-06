@@ -48,7 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponData: {fileID: 11400000, guid: 8f3de5cf24122f646a4ece0ad370fab7, type: 2}
   HitVFXPrefab: {fileID: 6256488595405204359, guid: 4151db9143f22b64ebb8d5e189e30059, type: 3}
-  basicAttack: {fileID: 11400000, guid: 0c9e6f00221abb34b85ea97016876b3d, type: 2}
+  basicAttack: {fileID: 11400000, guid: bef0f856664c6404b9c70d44db5b31be, type: 2}
   primaryRenderer: {fileID: 3020139426980348147}
   objectTransform: {fileID: 4469056905534280606}
   ForceSkillList: []
