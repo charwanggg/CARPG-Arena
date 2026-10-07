@@ -42,7 +42,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 25bfb966dce848bfa18659962ea5e82b, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::StormSkill
-  animClip: {fileID: 0}
+  stormSummonAnim: {fileID: 7400000, guid: c892641333d517340829b0acffdcb276, type: 2}
+  thunderboltAnim: {fileID: 7400000, guid: 44e46d950e2a6174bad760c5c44622ea, type: 2}
   skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  ThunderBolt: {fileID: 4682278790351293644, guid: 9cb8bd2b9115b6845a6fb56e8e592f75, type: 3}

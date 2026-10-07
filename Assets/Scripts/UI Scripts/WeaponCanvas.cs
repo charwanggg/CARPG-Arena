@@ -117,9 +117,11 @@ public class WeaponCanvas : MonoBehaviour, IBagService
 
     private IEnumerator WaitThenCloseNarrative()
     {
+        int openedAtPrompt = canvasToggler.CurrOpenedIndex;
         yield return new WaitForSeconds(1.5f);
         canvasToggler.SetLocked(false);
-        canvasToggler.ToggleTo(lastCanvas);
+        if (canvasToggler.CurrOpenedIndex == openedAtPrompt)
+            canvasToggler.ToggleTo(lastCanvas);
         narrativeCanvas.Clear();
     }
     private void OnDestroy()

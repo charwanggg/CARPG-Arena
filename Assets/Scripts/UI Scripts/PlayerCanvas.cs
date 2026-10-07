@@ -106,6 +106,7 @@ public class PlayerCanvas : MonoBehaviour
         DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
         
         DuelManager.Instance.OnCharacterTakeDamage += (c, d) => Highlight(c);
+        DuelManager.Instance.OnCharacterPoiseHealed += a => Highlight(a, 1.25f);
 
         pc.OnHeroChange += (a) =>
         {

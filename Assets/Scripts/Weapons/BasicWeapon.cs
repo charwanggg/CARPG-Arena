@@ -103,38 +103,30 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             if (ContainsAttribute(Attribute.Complex))
             {
                 baseCount += 1;
-            }   
+            }
+            if (weaponData.weaponType == WeaponType.Magic)
+            {
+                baseCount += SpellSlots;
+            }
             return baseCount;
         }
     }
 
     public int SkillsKnown => _skillObjs.Count + _reactionSkillObjs.Count;
-    // public int InHand
-    // {
-    //     get
-    //     {
-    //         if (Owner == null || !Owner.Hands.TryGetValue(this, out int hands) || hands < 1)
-    //         {
-    //             return -1;
-    //         }
-
-    //         if (hands >= 2)
-    //         {
-    //             return 0;
-    //         }
-
-    //         int handIndex = 0;
-    //         foreach (KeyValuePair<IWeapon, int> weaponHands in Owner.Hands)
-    //         {
-    //             if (weaponHands.Value < 1) continue;
-    //             if (ReferenceEquals(weaponHands.Key, this)) return handIndex;
-    //             handIndex++;
-    //         }
-
-    //         return -1;
-    //     }
-    // }
-
+    public int SpellSlots {
+        get
+        {
+            int ret = 0;
+            if (weaponData.weaponType == WeaponType.Magic) {
+                ret++;
+            }
+            if (ContainsAttribute(Attribute.Arcane))
+            {
+                ret++;
+            }
+            return ret;
+        }
+    }
     public int MaxHands
     {
         get

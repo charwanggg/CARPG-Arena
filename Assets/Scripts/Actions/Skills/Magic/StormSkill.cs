@@ -1,40 +1,56 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class StormSkill : MonoBehaviour, ISkillObj
 {
-    private const int StormRadius = 3;
-    private const int StormDuration = 3;
+    public const int StormRadius = 3;
+    public const int StormDuration = 3;
 
-    [SerializeField] private AnimationClip animClip;
+    [SerializeField] private AnimationClip stormSummonAnim;
+    [SerializeField] private AnimationClip thunderboltAnim;
     [SerializeField] private GameObject skillToken;
+    [SerializeField] private GameObject ThunderBolt;
 
     private Vector2Int stormCenter;
     private int roundsRemaining;
-    private bool skipNextRoundEnd;
-    private StormSummon summoningAction;
     private DuelManager subscribedManager;
+    private IWeapon inputWeapon;
 
     public string SkillName => "The Storm";
-    private bool IsActive => roundsRemaining > 0;
+    private bool IsActive;
+    public System.Action<bool> OnStormActiveChangeDuringDeclaration;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
         return IsActive ? new Thunderbolt(weapon, this) : new StormSummon(weapon, this);
     }
 
-    private bool Contains(Vector2Int position)
+    private bool InStormRange(Vector2Int position)
     {
         return IsActive && BattleField.InRange(StormRadius, stormCenter, position);
     }
 
-    private void BeginStorm(Vector2Int center, StormSummon action)
+    public void InstantResolveSetStorm(Vector2Int center)
     {
         stormCenter = center;
+        IsActive = true;
+        OnStormActiveChangeDuringDeclaration?.Invoke(IsActive);
+    }
+
+    private void InstantResolveRemoveStorm()
+    {
+        IsActive = false;
+        OnStormActiveChangeDuringDeclaration?.Invoke(IsActive);
+    }
+
+
+    private void BeginStorm(Vector2Int center, StormSummon action)
+    {
+        IsActive = true;
+        stormCenter = center;
         roundsRemaining = StormDuration;
-        skipNextRoundEnd = true;
-        summoningAction = action;
         if (subscribedManager == null)
         {
             subscribedManager = DuelManager.Instance;
@@ -44,19 +60,13 @@ public class StormSkill : MonoBehaviour, ISkillObj
 
     private void TickDuration()
     {
-        if (skipNextRoundEnd)
-        {
-            skipNextRoundEnd = false;
-            return;
-        }
         if (--roundsRemaining <= 0) EndStorm();
     }
 
     private void EndStorm()
     {
+        IsActive = false;
         roundsRemaining = 0;
-        skipNextRoundEnd = false;
-        summoningAction = null;
         if (subscribedManager != null)
         {
             subscribedManager.OnRoundEnd -= TickDuration;
@@ -111,21 +121,24 @@ public class StormSkill : MonoBehaviour, ISkillObj
 
         public void InstantResolve()
         {
-            if (hasCenter) skillObj.BeginStorm(center, this);
+            skillObj.InstantResolveSetStorm(center);
         }
 
         public void Undo()
         {
-            if (skillObj.summoningAction == this) skillObj.EndStorm();
+            skillObj.InstantResolveRemoveStorm();
         }
 
         public override IEnumerator ResolveCoroutine
         {
             get
             {
-                if (skillObj.animClip != null) ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.CharAnimator.PlayAnim(skillObj.stormSummonAnim);
                 ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(center));
-                yield break;
+                yield return new WaitForSeconds(0.5f);
+                skillObj.BeginStorm(center, this);
+
+                yield return new WaitForSeconds(0.3f);
             }
         }
 
@@ -136,7 +149,11 @@ public class StormSkill : MonoBehaviour, ISkillObj
             return copy;
         }
 
-        public override IInputHandler GetInputHandler() => new StormSummonInput(this);
+        public override IInputHandler GetInputHandler()
+        {
+            skillObj.inputWeapon = Weapon;
+            return new StormInput(skillObj);
+        }
     }
 
     private class Thunderbolt : WeaponAction, SpaceTarget, IDamaging, IActionCandidateSource
@@ -145,7 +162,6 @@ public class StormSkill : MonoBehaviour, ISkillObj
         private Vector2Int targetSpace;
         private bool hasTarget;
         private List<IActionBit> bits;
-
         public override string ActionName => "Thunderbolt";
         public override string Description =>
             "Select a space inside the storm, regardless of range. Strike an enemy there for 135% AD damage.";
@@ -184,14 +200,10 @@ public class StormSkill : MonoBehaviour, ISkillObj
             skillObj = skill;
         }
 
-        internal Vector2Int StormCenter => skillObj.stormCenter;
-
         public bool CanTargetSpace(Vector2Int position, ActionPlanningContext context)
         {
-            if (BattleField.Instance == null || !BattleField.Instance.WithinBounds(position)
-                || !skillObj.Contains(position)) return false;
-            return BattleField.Instance.SpaceAt(position).onThisSpace is Actor enemy
-                && enemy.HP > 0 && enemy.TeamID != ActionUser.TeamID;
+            return BattleField.Instance.WithinBounds(position)
+                && skillObj.InStormRange(position);
         }
 
         public void TargetSpace(Vector2Int position)
@@ -219,16 +231,23 @@ public class StormSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                if (!hasTarget || !CanTargetSpace(targetSpace, new ActionPlanningContext(ActionUser)))
-                    yield break;
-                if (skillObj.animClip != null) ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.CharAnimator.PlayAnim(skillObj.thunderboltAnim);
+                yield return new WaitForSeconds(0.7f);
+
                 ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(targetSpace));
+                GameObject g = Instantiate(skillObj.ThunderBolt,
+                    BattleField.Instance.BoardToWorldSpace(targetSpace), Quaternion.identity);
+                g.GetComponentInChildren<VisualEffect>().Play();
+
+                yield return new WaitForSeconds(0.1f);
                 ((AOEHit)Bits[0]).HitOn(targetSpace, out string info);
                 if (info == "hit")
                 {
                     ITargetable target = BattleField.Instance.SpaceAt(targetSpace).onThisSpace as ITargetable;
                     if (target != null) Weapon.TriggerHitVFX(target.GetModelCenter());
                 }
+
+                yield return new WaitForSeconds(0.4f);
             }
         }
 
@@ -239,74 +258,147 @@ public class StormSkill : MonoBehaviour, ISkillObj
             return copy;
         }
 
-        public override IInputHandler GetInputHandler() => new ThunderboltInput(this);
-    }
-
-    private class StormSummonInput : SpaceTargetInput
-    {
-        private const string AreaIndicatorId = "AOE";
-
-        internal StormSummonInput(SpaceTarget action) : base(action) { }
-
-        public override void SetController(PlayerController controller)
+        public override IInputHandler GetInputHandler()
         {
-            base.SetController(controller);
-            if (hoveredSpace != null) ShowArea();
-        }
-
-        public override void OnMouseMove(Vector2 position)
-        {
-            base.OnMouseMove(position);
-            if (hoveredSpace != null) ShowArea();
-        }
-
-        private void ShowArea()
-        {
-            pc.Indicators.ShowAreaRadius(AreaIndicatorId, StormRadius,
-                hoveredSpace.gameObject.transform.position);
-        }
-
-        public override void HideIndicators()
-        {
-            base.HideIndicators();
-            pc?.Indicators.Hide(AreaIndicatorId);
+            skillObj.inputWeapon = Weapon;
+            return new StormInput(skillObj);
         }
     }
 
-    private class ThunderboltInput : SpaceTargetInput
+    private class StormInput : IInputHandler
     {
         private const string AreaIndicatorId = "AOE";
-        private readonly Thunderbolt thunderbolt;
+        private const string stormCenterID = "Dot";
+        private readonly StormSkill skillObj;
+        private readonly IWeapon weapon;
+        private PlayerController pc;
+        private Space hoveredSpace;
 
-        internal ThunderboltInput(Thunderbolt action) : base(action)
+        internal StormInput(StormSkill skillObj)
         {
-            thunderbolt = action;
+            this.skillObj = skillObj;
+            weapon = skillObj.inputWeapon;
+            skillObj.inputWeapon = null;
+            skillObj.OnStormActiveChangeDuringDeclaration += (_) => InitializeInput();
         }
 
-        public override void SetController(PlayerController controller)
+        public void FirstInitialize()
         {
-            base.SetController(controller);
-            pc.Indicators.ShowAreaRadius(AreaIndicatorId, StormRadius,
-                BattleField.Instance.BoardToWorldSpace(thunderbolt.StormCenter));
+            pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Select");
         }
 
-        public override void OnMouseMove(Vector2 position)
+        public void SetController(PlayerController controller)
+        {
+            pc = controller;
+            OnMouseMove(pc.mousePosAction.ReadValue<Vector2>());
+
+        }
+
+        public void OnMouseDown(Vector2 pos) { }
+
+        public void OnMouseUp(Vector2 pos)
+        {
+            OnMouseMove(pos);
+            if (hoveredSpace == null) return;
+
+            SimpleAction toAdd = skillObj.GetSkillAction(weapon);
+
+            SpaceTarget target = (SpaceTarget)toAdd;
+            ActionPlanningContext context = new ActionPlanningContext(toAdd.ActionUser);
+            if (!target.CanTargetSpace(hoveredSpace.boardPosition, context)) return;
+
+            target.TargetSpace(hoveredSpace.boardPosition);
+            if (toAdd.isInputComplete) pc.AddAction(toAdd);
+        }
+
+        public void OnMouseMove(Vector2 position)
         {
             Space space = pc.RaycastSpace(position);
-            hoveredSpace = space != null && spaceTarget.CanTargetSpace(
-                space.boardPosition, new ActionPlanningContext(action.ActionUser)) ? space : null;
-            if (hoveredSpace != null)
-                pc.Indicators.ShowPoint(SpaceIndicatorId, hoveredSpace.gameObject.transform.position);
+            if (skillObj.IsActive)
+            {
+                hoveredSpace = space != null && skillObj.InStormRange(space.boardPosition)
+                    ? space
+                    : SpaceClosestToCursorInRange(position, skillObj.stormCenter, StormRadius);
+                pc.Indicators.Hide(stormCenterID);
+                if (hoveredSpace != null)
+                    pc.Indicators.ShowAreaRadius(AreaIndicatorId, 0,
+                        hoveredSpace.gameObject.transform.position);
+                else
+                    pc.Indicators.Hide(AreaIndicatorId);
+            }
             else
-                pc.Indicators.Hide(SpaceIndicatorId);
+            {
+                StormSummon stormSummonAction = new StormSummon(weapon, skillObj);
+                hoveredSpace = space != null && stormSummonAction.CanTargetSpace(space.boardPosition,
+                    new ActionPlanningContext(stormSummonAction.ActionUser))
+                    ? space
+                    : SpaceClosestToCursorInRange(position,
+                        pc.AssignedCharacter.ghost.BoardPosition, stormSummonAction.TargetRange);
+
+                if (hoveredSpace != null)
+                {
+                    Vector3 targetPosition = hoveredSpace.gameObject.transform.position;
+                    pc.Indicators.ShowPoint(stormCenterID, targetPosition);
+                    pc.Indicators.ShowAreaRadius(AreaIndicatorId, StormRadius, targetPosition);
+                }
+                else
+                {
+                    pc.Indicators.Hide(stormCenterID);
+                    pc.Indicators.Hide(AreaIndicatorId);
+                }
+            }
         }
 
-        public override void InitializeInput() { }
-
-        public override void HideIndicators()
+        private Space SpaceClosestToCursorInRange(Vector2 position, Vector2Int center, int radius)
         {
-            base.HideIndicators();
-            pc?.Indicators.Hide(AreaIndicatorId);
+            Space closestSpace = null;
+            float closestDistance = float.PositiveInfinity;
+
+            foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(radius))
+            {
+                Space candidate = BattleField.Instance.SpaceAt(center + offset);
+                if (candidate == null) continue;
+
+                Vector3 screenPosition = pc.PlayerCamera.main.WorldToScreenPoint(candidate.transform.position);
+                if (screenPosition.z < 0f) continue;
+
+                float distance = ((Vector2)screenPosition - position).sqrMagnitude;
+                if (distance >= closestDistance) continue;
+
+                closestDistance = distance;
+                closestSpace = candidate;
+            }
+
+            return closestSpace;
         }
+
+        public void OnAltUp(Vector2 pos) { }
+        public void OnAltDown(Vector2 pos) { }
+
+        public void InitializeInput()
+        {
+            if (skillObj.IsActive)
+            {
+                pc.Indicators.ShowRadius(
+                    "Default",
+                    skillObj.stormCenter,
+                    StormSkill.StormRadius);
+                pc.Indicators.Hide(stormCenterID);
+            }
+            else
+            {
+                pc.DefaultInitializeInput(skillObj.GetSkillAction(weapon));
+            }
+        }
+
+        public void HideIndicators()
+        {
+            pc.Indicators.Hide("Default");
+            pc.Indicators.Hide(stormCenterID);
+            pc.Indicators.Hide(AreaIndicatorId);
+        }
+
+        public void Enter() { }
+        public void Exit() { }
     }
 }

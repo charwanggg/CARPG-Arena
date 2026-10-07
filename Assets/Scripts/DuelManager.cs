@@ -40,8 +40,10 @@ public class DuelManager : MonoBehaviour
     [SerializeField] protected List<SpawnPoint> spawnPoints;
     private List<Space>[] spawnPointsByTeam;
     [Header("Weapon Assignment")]
-    [SerializeField] private List<GameObject> WeaponPrefabs = new List<GameObject>();
+    [SerializeField] private WeaponRegistry weaponRegistry;
     [SerializeField] private List<GameObject> ForceWeaponList = new List<GameObject>();
+    [Tooltip("Assign ForceWeaponList in order, starting with the first player-controlled HuskHero. Remaining slots use random weapons.")]
+    [SerializeField] private bool AssignForcedWeaponsInOrder;
     [SerializeField] protected int teamCount;
     [SerializeField] protected List<PlayerInfo> PlayerInfos;
     [SerializeField] private SkillManager skillManager;
@@ -86,6 +88,7 @@ public class DuelManager : MonoBehaviour
 
     //Pop Up Events
     public event System.Action<Actor, int> OnCharacterTakeDamage; //character, damage taken
+    public event System.Action<Actor> OnCharacterPoiseHealed;
     public event System.Action<ITargetable, string, DamageFeedbackType> OnCharacterSpecialDamageFeedback;
     public event System.Action<Actor, Buff> OnCharacterReceiveStatus;
     public event System.Action<Actor, string> OnCharacterSpecialStatus;
@@ -283,14 +286,17 @@ public class DuelManager : MonoBehaviour
     protected bool TryChooseWeaponPrefabs(int weaponCount, out int[] prefabIDs)
     {
         prefabIDs = null;
-        if (WeaponPrefabs == null || WeaponPrefabs.Count == 0)
+        WeaponRegistry registry = weaponRegistry != null
+            ? weaponRegistry
+            : GeneralInfoManager.Instance?.WeaponRegistry;
+        if (registry == null || registry.Prefabs == null || registry.Prefabs.Count == 0)
         {
-            Debug.LogError("DuelManager requires at least one weapon prefab.", this);
+            Debug.LogError("DuelManager requires a WeaponRegistry with at least one weapon prefab.", this);
             return false;
         }
-        if (WeaponPrefabs.Any(prefab => prefab == null))
+        if (registry.Prefabs.Any(prefab => prefab == null))
         {
-            Debug.LogError("WeaponPrefabs contains a null entry.", this);
+            Debug.LogError("WeaponRegistry contains a null weapon prefab.", this);
             return false;
         }
 
@@ -314,13 +320,16 @@ public class DuelManager : MonoBehaviour
 
         while (selectedPrefabIDs.Count < weaponCount)
         {
-            selectedPrefabIDs.Add(Random.Range(0, WeaponPrefabs.Count));
+            selectedPrefabIDs.Add(Random.Range(0, registry.Prefabs.Count));
         }
 
-        for (int i = selectedPrefabIDs.Count - 1; i > 0; i--)
+        if (!AssignForcedWeaponsInOrder)
         {
-            int j = Random.Range(0, i + 1);
-            (selectedPrefabIDs[i], selectedPrefabIDs[j]) = (selectedPrefabIDs[j], selectedPrefabIDs[i]);
+            for (int i = selectedPrefabIDs.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (selectedPrefabIDs[i], selectedPrefabIDs[j]) = (selectedPrefabIDs[j], selectedPrefabIDs[i]);
+            }
         }
 
         prefabIDs = selectedPrefabIDs.ToArray();
@@ -329,7 +338,10 @@ public class DuelManager : MonoBehaviour
 
     private List<GameObject> BuildWeaponCatalog()
     {
-        List<GameObject> catalog = new List<GameObject>(WeaponPrefabs);
+        WeaponRegistry registry = weaponRegistry != null
+            ? weaponRegistry
+            : GeneralInfoManager.Instance?.WeaponRegistry;
+        List<GameObject> catalog = registry.Prefabs.Select(prefab => prefab.gameObject).ToList();
         foreach (GameObject forcedPrefab in ForceWeaponList)
         {
             if (forcedPrefab != null && !catalog.Contains(forcedPrefab)) catalog.Add(forcedPrefab);
@@ -386,7 +398,8 @@ public class DuelManager : MonoBehaviour
         // Instantiate the host-selected prefabs, apply skills, and initialize inventories.
         List<GameObject> weaponCatalog = BuildWeaponCatalog();
         int weaponIndex = 0;
-        List<Hero> loadoutHeroes = Actors.OfType<Hero>().ToList();
+        List<Hero> loadoutHeroes = new List<Hero>(heroes);
+        loadoutHeroes.AddRange(Actors.OfType<Hero>().Where(hero => !heroes.Contains(hero)));
         for (int i = 0; i < loadoutHeroes.Count; i++)
         {
             List<IWeapon> weapons = new List<IWeapon>();
@@ -1249,6 +1262,10 @@ public class DuelManager : MonoBehaviour
         Debug.Log("Duel manager Damage called");
         OnCharacterTakeDamage?.Invoke(character, damage);
         //OnCharacterDamagePopUp?.Invoke(character, damage.ToString(), damage);
+    }
+    public void CharacterPoiseHealed(Actor character)
+    {
+        OnCharacterPoiseHealed?.Invoke(character);
     }
 
     public void ReportDamageFeedback(

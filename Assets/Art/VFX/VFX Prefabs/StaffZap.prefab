@@ -63,13 +63,13 @@ VisualEffect:
       m_Array: []
     m_Vector4f:
       m_Array:
-      - m_Value: {x: 7.9066987, y: 0.9521156, z: 0, w: 0}
+      - m_Value: {x: 8.166012, y: 1.0455135, z: 1.438834, w: 0}
         m_Name: Orb Primary
-        m_Overridden: 0
-      - m_Value: {x: 1, y: 0, z: 0.007460594, w: 0.83}
+        m_Overridden: 1
+      - m_Value: {x: 0, y: 0.40392157, z: 1, w: 0.83137256}
         m_Name: Color Dark
         m_Overridden: 1
-      - m_Value: {x: 6.3674397, y: 1.600194, z: 2.3040836, w: 1}
+      - m_Value: {x: 1.570406, y: 2.4780731, z: 6.3674397, w: 1}
         m_Name: Color 1
         m_Overridden: 1
       - m_Value: {x: 3.0400045, y: 1.5527784, z: 1.5527784, w: 1}

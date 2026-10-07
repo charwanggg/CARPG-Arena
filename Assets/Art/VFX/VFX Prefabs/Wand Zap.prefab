@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8281670997213168887}
   - component: {fileID: 5542694886723840514}
   m_Layer: 0
-  m_Name: MagicZap
+  m_Name: Wand Zap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

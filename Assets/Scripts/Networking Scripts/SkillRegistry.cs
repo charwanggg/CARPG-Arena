@@ -18,6 +18,7 @@ public class SkillRegistry : ScriptableObject
     public IReadOnlyList<GameObject> Melee => meleeSkills;
     public IReadOnlyList<GameObject> Ranged => rangedSkills;
     public IReadOnlyList<GameObject> Magic => magicSkills;
+    public IReadOnlyList<GameObject> MagicSpells => magicSpells;
     public IReadOnlyList<SkillData> SkillData => skillData;
 
     public IReadOnlyList<GameObject> GetForWeaponType(WeaponType type)
@@ -40,6 +41,8 @@ public class SkillRegistry : ScriptableObject
         if (idx >= 0) return meleeSkills.Count + idx;
         idx = magicSkills.IndexOf(prefab);
         if (idx >= 0) return meleeSkills.Count + rangedSkills.Count + idx;
+        idx = magicSpells.IndexOf(prefab);
+        if (idx >= 0) return meleeSkills.Count + rangedSkills.Count + magicSkills.Count + idx;
         return -1;
     }
 
@@ -51,8 +54,10 @@ public class SkillRegistry : ScriptableObject
         if (id < rangedSkills.Count) return rangedSkills[id];
         id -= rangedSkills.Count;
         if (id < magicSkills.Count) return magicSkills[id];
+        id -= magicSkills.Count;
+        if (id < magicSpells.Count) return magicSpells[id];
         return null;
     }
 
-    public int TotalCount => meleeSkills.Count + rangedSkills.Count + magicSkills.Count;
+    public int TotalCount => meleeSkills.Count + rangedSkills.Count + magicSkills.Count + magicSpells.Count;
 }

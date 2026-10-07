@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008e408979883d94aa33aef14a69e3e1, type: 3}
   m_Name: WandBasic
   m_EditorClassIdentifier: CARPG.Runtime::BeamAttack
-  AttackAnimation: {fileID: 7400000, guid: e93457b3b94690a42b5a990425263942, type: 2}
+  AttackAnimation: {fileID: 7400000, guid: f7e1bf8296d25ef44b0752a06a6a96e3, type: 2}
   beamVFX: {fileID: 8281670997213168887, guid: 097ce87ce0bec1547b2d0b550fc4c987, type: 3}
   windup: 0
   TimeBeforeHit: 0.1
+  endLag: 0.4

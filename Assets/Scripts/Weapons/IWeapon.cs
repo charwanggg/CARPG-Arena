@@ -19,9 +19,11 @@ public interface IWeapon
     int MaxHands {get; }
     int RequiredHands {get;}
     int xA { get; }
+    int SpellSlots {get; }
     float BlockNegation { get; }
     int ParryReduction { get; }
     int MaxSkillsKnown { get; }
+    int SkillsKnown { get; }
     void TriggerHitVFX(Vector3 pos);
     Transform ObjectTransform {get; }
     void AssignPlayer(Actor a);

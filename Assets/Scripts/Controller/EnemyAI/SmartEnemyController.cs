@@ -661,6 +661,11 @@ public sealed class GameState
         {
             if (snapshot == null) continue;
 
+            if (snapshot.TeamId != allyTeamId && snapshot.HP <= 0)
+            {
+                evaluation += 100;
+            }
+
             int actorValue = snapshot.HP * 3
                 + EvaluateActionCount(snapshot.ActionCount)
                 + snapshot.Stamina * 0

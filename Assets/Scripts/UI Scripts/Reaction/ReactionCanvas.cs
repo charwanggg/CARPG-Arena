@@ -227,6 +227,12 @@ public class ReactionCanvas : MonoBehaviour
 
     private void RefreshProfileOpacity()
     {
+        if (pc.AssignedCharacter != null
+            && HeroToReactionPfp.TryGetValue(pc.AssignedCharacter, out ReactionProfilePic selectedProfilePic))
+        {
+            selectedProfilePic.transform.SetAsLastSibling();
+        }
+
         foreach (KeyValuePair<Hero, ReactionProfilePic> pair in HeroToReactionPfp)
         {
             pair.Value.SetOpaque(ReferenceEquals(pair.Key, pc.AssignedCharacter));

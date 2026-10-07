@@ -9685,14 +9685,7 @@ MonoBehaviour:
   - {fileID: 2070287461}
   - {fileID: 335922939}
   - {fileID: 2125876381}
-  WeaponPrefabs:
-  - {fileID: 7248608559182451358, guid: cef9870b7e0490f449b73f6bce8210e6, type: 3}
-  - {fileID: 6671498383675598283, guid: 1d628e3e3256d8f4f8d739ce6e0299a6, type: 3}
-  - {fileID: 7583522955118516391, guid: 3ad0409a777908c42a23f68f8c49b6d4, type: 3}
-  - {fileID: 8164784465872983336, guid: 996aee4ad66f88e4fafb74e223c7bbc0, type: 3}
-  - {fileID: 3003155616301657233, guid: 72d660cc4063acf4596f36530d7b7cde, type: 3}
-  - {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
-  - {fileID: 190597761974277174, guid: 908db1dd8e4ea3c48a92625ad58422a4, type: 3}
+  weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
   ForceWeaponList: []
   teamCount: 2
   skillManager: {fileID: 1011230984}

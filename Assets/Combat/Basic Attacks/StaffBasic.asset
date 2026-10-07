@@ -16,4 +16,4 @@ MonoBehaviour:
   beamVFX: {fileID: 3304840339441344804, guid: 083cf33516438be4f9e3d543faaae1b2, type: 3}
   windup: 0.8
   TimeBeforeHit: 0.15
-  endLag: 0.4
+  endLag: 0.6

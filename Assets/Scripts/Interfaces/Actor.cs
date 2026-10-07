@@ -532,7 +532,11 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public virtual void RoundStartPoiseHeal()
     {
-        RestorePoise((int) ((MaxPoise - Poise) * 0.5f));
+        int amount = (int) ((MaxPoise - Poise) * 0.5f);
+        if (amount <= 0) return;
+
+        RestorePoise(amount);
+        DuelManager.Instance.CharacterPoiseHealed(this);
         DuelManager.Instance.CharacterSpecialStatus(this, "Recovered Poise");
     }
 
