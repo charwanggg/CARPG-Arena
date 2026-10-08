@@ -140,18 +140,48 @@ public interface IHitBit : IActionBit
 
     public static int GetHitDamageOnActor(HitInfo hit, Actor target)
     {
-        float TrueDamage = hit.Damage * hit.TrueStrike;
-        float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-
-        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
-
-        float finalNegation = Mathf.Clamp01(((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + target.DMGnegation) * (1 - hit.NegationPen));
-        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
-
-        int finalDamage = Mathf.Max((int) (Mathf.Max(NormalDamage - flatReduction, 0) * DMGMult * (1 - finalNegation) + TrueDamage), 0);
-        return finalDamage;
+        return HitDamageCalculator.Calculate(hit, target.DMGnegation).HealthDamage;
     }
 
+}
+
+public readonly struct HitDamageResult
+{
+    public int HealthDamage { get; }
+    public int PoiseDamage { get; }
+
+    public HitDamageResult(int healthDamage, int poiseDamage)
+    {
+        HealthDamage = healthDamage;
+        PoiseDamage = poiseDamage;
+    }
+}
+
+public static class HitDamageCalculator
+{
+    public static HitDamageResult Calculate(HitInfo hit, float targetNegation)
+    {
+        float trueDamage = hit.Damage * hit.TrueStrike;
+        float normalDamage = hit.Damage * (1 - hit.TrueStrike);
+        float damageMultiplier = hit.Reaction?.TrueMultiplier ?? 1f;
+        float bonusNegation = hit.Reaction?.BonusNegation ?? 0f;
+        float flatReduction = hit.Reaction?.FlatReduction ?? 0f;
+
+        float finalNegation = Mathf.Clamp01(
+            (bonusNegation + targetNegation) * (1 - hit.NegationPen));
+        float afterFlatReduction = Mathf.Max(normalDamage - flatReduction, 0);
+        float afterDamageMult = afterFlatReduction * damageMultiplier;
+        int healthDamage = Mathf.Max(
+            (int)(afterDamageMult * (1 - finalNegation) + trueDamage), 0);
+        int poiseDamage = hit.Reaction != null &&
+                          hit.Reaction.ReactionType == FocusType.Parry
+            ? 0
+            : Mathf.Max(
+                (int)(afterDamageMult * (1 - finalNegation * 0.5f) + trueDamage),
+                0);
+
+        return new HitDamageResult(healthDamage, poiseDamage);
+    }
 }
 
 public struct HitInfo

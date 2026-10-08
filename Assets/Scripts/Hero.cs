@@ -246,8 +246,8 @@ public class Hero : Actor
     public override IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     public override void PromptTurn()
     {
-        base.PromptTurn();
         declaredTurn = new List<SimpleAction>();
+        base.PromptTurn();
     }
     public override void DeclareAction(SimpleAction action)
     {
@@ -626,13 +626,7 @@ public class Hero : Actor
 
     public override void Airborne()
     {
-        if (ToReact != null)
-        {
-            foreach (IHitBit hitBit in ToReact)
-            {
-                hitBit.RemoveReaction(this);
-            }
-        }
+        RemovePendingReactions();
         base.Airborne();
     }
 

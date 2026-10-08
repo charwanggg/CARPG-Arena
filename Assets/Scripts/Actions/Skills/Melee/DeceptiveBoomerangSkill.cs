@@ -26,7 +26,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         private DeceptiveBoomerangSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 5;
         public WeaponData WeaponData => Weapon.WeaponInfo;
@@ -35,7 +35,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             return ind switch
             {
                 0 => Weapon.AD * 1.25f,
-                1 => Weapon.AD * 0.5f,
+                1 => Weapon.ATK * 0.5f,
                 _ => 0f,
             };
         }

@@ -564,6 +564,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
         if (Poise <= 0 && !IsStanceBroken)
         {
             IsStanceBroken = true;
+            RemovePendingReactions();
             HandleStanceBreak();
         }
 
@@ -627,25 +628,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public virtual int GetHitDamage(HitInfo hit, out int PoiseDamage)
     {
-        float TrueDamage = hit.Damage * hit.TrueStrike;
-        float NormalDamage = hit.Damage * (1 - hit.TrueStrike);
-
-        float DMGMult = (hit.Reaction != null) ? hit.Reaction.TrueMultiplier : 1f;
-        float finalNegation = Mathf.Clamp01(((hit.Reaction != null ? hit.Reaction.BonusNegation : 0f) + DMGnegation) * (1 - hit.NegationPen));
-        float flatReduction = (hit.Reaction != null) ? hit.Reaction.FlatReduction : 0f;
-
+        HitDamageResult damage = HitDamageCalculator.Calculate(hit, DMGnegation);
         OnGetsHit?.Invoke(hit);
-
-        float afterFlatReduction = Mathf.Max(NormalDamage - flatReduction, 0);
-        float afterDamageMult = afterFlatReduction * DMGMult;
-        float afterNegation = afterDamageMult * (1 - finalNegation);
-        float poiseAfterNegation = afterDamageMult * (1 - finalNegation * 0.5f);
-        int finalDamage = Mathf.Max((int) (afterNegation + TrueDamage), 0);
-
-        PoiseDamage = hit.Reaction != null && hit.Reaction.ReactionType == FocusType.Parry ? 
-            0 : Mathf.Max((int) (poiseAfterNegation + TrueDamage), 0);
-
-        return finalDamage;
+        PoiseDamage = damage.PoiseDamage;
+        return damage.HealthDamage;
     }
 
     public virtual int HandleGetsHit(HitInfo hit)
@@ -721,8 +707,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public virtual void PromptTurn()
     {
-        OnTurnPrompt?.Invoke();
         DecisionState = DecisionState.Acting;
+        OnTurnPrompt?.Invoke();
     }
     public virtual void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)
     {
@@ -733,6 +719,16 @@ public abstract class Actor : MonoBehaviour, ITargetable
     }
 
     public abstract void EndReactionDeclaration();
+
+    protected void RemovePendingReactions()
+    {
+        if (toReact == null) return;
+
+        foreach (IHitBit hitBit in toReact)
+        {
+            hitBit.RemoveReaction(this);
+        }
+    }
 
     public abstract void SendTurnToDM();
 

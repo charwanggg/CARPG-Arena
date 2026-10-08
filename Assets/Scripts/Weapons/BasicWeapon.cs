@@ -104,15 +104,11 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             {
                 baseCount += 1;
             }
-            if (weaponData.weaponType == WeaponType.Magic)
-            {
-                baseCount += SpellSlots;
-            }
             return baseCount;
         }
     }
 
-    public int SkillsKnown => _skillObjs.Count + _reactionSkillObjs.Count;
+    public int SkillsKnown => _skillObjs.Count(skill => skill is not ISpellObj) + _reactionSkillObjs.Count;
     public int SpellSlots {
         get
         {
@@ -237,16 +233,23 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     public void AddSkill(GameObject g)
     {
-        if (SkillsKnown >= MaxSkillsKnown) return;
-        g.transform.parent = this.transform;
         ISkillObj skObj;
         IReactionSkillObj rskObj;
         if (g.TryGetComponent<ISkillObj>(out skObj))
         {
+            if (skObj is ISpellObj)
+            {
+                if (_skillObjs.Count(skill => skill is ISpellObj) >= SpellSlots) return;
+            }
+            else if (SkillsKnown >= MaxSkillsKnown) return;
+
+            g.transform.parent = this.transform;
             _skillObjs.Add(skObj);
         } 
         else if (g.TryGetComponent<IReactionSkillObj>(out rskObj))
         {
+            if (SkillsKnown >= MaxSkillsKnown) return;
+            g.transform.parent = this.transform;
             _reactionSkillObjs.Add(rskObj);
         }
     }

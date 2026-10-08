@@ -83,7 +83,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(hb);
 
-            while (location != targetSpace)
+            do
             {
                 Vector2Int starting = location;
                 location += targetDirection;
@@ -93,7 +93,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 };
                 _bits.Add(moveBit);
                 hb.AddSpace(location);
-            }
+            } while (location != targetSpace);
         }
 
         public void TargetDirection(Vector2Int dir)

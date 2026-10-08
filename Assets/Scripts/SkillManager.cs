@@ -53,7 +53,7 @@ public class SkillManager : MonoBehaviour
 
         if (w.WeaponInfo.weaponType == WeaponType.Magic)
         {
-            AddRandomSkills(w, registry.MagicSpells, w.SpellSlots, ids);
+            AddRandomSkills(w, registry.MagicSpells, w.SpellSlots, ids, true);
         }
 
         AddRandomSkills(w, GetSkillPoolFor(w.WeaponInfo.weaponType),
@@ -62,16 +62,21 @@ public class SkillManager : MonoBehaviour
     }
 
     private void AddRandomSkills(IWeapon weapon, IReadOnlyList<GameObject> pool,
-        int count, List<int> ids)
+        int count, List<int> ids, bool spells = false)
     {
         var shuffled = pool.OrderBy(_ => Random.value).ToList();
-        for (int i = 0; i < Mathf.Min(count, shuffled.Count) &&
-             weapon.SkillsKnown < weapon.MaxSkillsKnown; i++)
+        for (int i = 0; i < Mathf.Min(count, shuffled.Count); i++)
         {
+            if (spells ? weapon.SkillObjs.Count(skill => skill is ISpellObj) >= weapon.SpellSlots
+                       : weapon.SkillsKnown >= weapon.MaxSkillsKnown) break;
+
             GameObject g = Instantiate(shuffled[i]);
-            int previousCount = weapon.SkillsKnown;
+            int previousCount = spells ? weapon.SkillObjs.Count(skill => skill is ISpellObj)
+                                       : weapon.SkillsKnown;
             weapon.AddSkill(g);
-            if (weapon.SkillsKnown == previousCount) continue;
+            int currentCount = spells ? weapon.SkillObjs.Count(skill => skill is ISpellObj)
+                                      : weapon.SkillsKnown;
+            if (currentCount == previousCount) continue;
 
             int id = registry.GetID(shuffled[i]);
             if (id >= 0) ids.Add(id);

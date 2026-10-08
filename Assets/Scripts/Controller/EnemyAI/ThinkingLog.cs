@@ -31,6 +31,21 @@ public static class ThinkingLog
             Debug.LogWarning($"Could not write AI thinking log: {exception.Message}");
         }
     }
+
+    public static void LogReactionPass(Actor actor, int plansEvaluated,
+        string selectedPlan, string status)
+    {
+        string actorName = actor != null ? actor.name : "Unknown Actor";
+        int actorId = actor?.DuelID ?? -1;
+        StringBuilder entry = new StringBuilder()
+            .AppendLine("==================================================")
+            .AppendLine($"{DateTime.Now:O} | {actorName} | Duel ID {actorId} | Reactions")
+            .AppendLine($"Reaction plans evaluated: {plansEvaluated}")
+            .AppendLine($"Selected: {selectedPlan ?? "No reaction"}")
+            .AppendLine($"Thinking status: {status}")
+            .AppendLine();
+        Append(entry.ToString());
+    }
 }
 
 public sealed class ThinkingLogPass
@@ -39,6 +54,7 @@ public sealed class ThinkingLogPass
     private int candidateCount;
     private int declaredCount;
     private readonly StringBuilder declaredActions = new StringBuilder();
+    private bool finalized;
 
     internal ThinkingLogPass(Actor actor, int baselineScore)
     {
@@ -64,8 +80,12 @@ public sealed class ThinkingLogPass
             .AppendLine(branchesSearched.ToString());
     }
 
-    public void Complete(SimpleAction selectedAction, int selectedScore, int nodesSearched)
+    public void Complete(SimpleAction selectedAction, int selectedScore,
+        int nodesSearched, int reactionPlansEvaluated, string worstReactionPlan,
+        string status)
     {
+        if (finalized) return;
+        finalized = true;
         if (candidateCount == 0)
         {
             builder.AppendLine("  None");
@@ -78,10 +98,26 @@ public sealed class ThinkingLogPass
         builder.AppendLine("Declared actions:");
         if (declaredCount == 0) builder.AppendLine("  None");
         else builder.Append(declaredActions);
+        builder.Append("Reaction plan combinations evaluated for selected actions: ")
+            .AppendLine(reactionPlansEvaluated.ToString());
+        builder.Append("Worst observed reaction plan: ")
+            .AppendLine(worstReactionPlan ?? "None");
         builder.Append("Total nodes searched: ")
             .AppendLine(nodesSearched.ToString());
+        builder.Append("Thinking status: ").AppendLine(status);
         builder.AppendLine();
 
+        ThinkingLog.Append(builder.ToString());
+    }
+
+    public void Abort(string reason)
+    {
+        if (finalized) return;
+        finalized = true;
+        if (candidateCount == 0) builder.AppendLine("  None");
+        builder.Append("Thinking status: Cut off — ")
+            .AppendLine(reason)
+            .AppendLine();
         ThinkingLog.Append(builder.ToString());
     }
 

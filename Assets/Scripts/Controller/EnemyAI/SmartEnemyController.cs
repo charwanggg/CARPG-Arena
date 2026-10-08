@@ -14,11 +14,13 @@ public class SmartEnemyController : MonoBehaviour, Controller
     public Actor AssignedCharacter;
 
     [Header("Search")]
+    private const float MaxThinkingSeconds = 5f;
     private int maxSearchDepth = 2;
-    private int maxSearchNodes = 500000;
+    [SerializeField, Min(2)] private int maxTraversalDepth = 6;
+    [SerializeField, Range(0.1f, 0.9f)] private float initialSearchTimeFraction = 0.6f;
+    [SerializeField, Min(1)] private int topPlanCount = 4;
+    [SerializeField, Min(0)] private int randomContextCount = 100;
     [SerializeField, Min(0.1f)] private float searchMillisecondsPerFrame = 8f;
-    private float initialThinkingDelaySeconds = 1.5f;
-
     private CancellationTokenSource thinkingCancellation;
     
     public void InitializeController()
@@ -37,19 +39,14 @@ public class SmartEnemyController : MonoBehaviour, Controller
 
     private async Task Think(CancellationToken cancellationToken)
     {
+        ThinkingLogPass activeLog = null;
         try
         {
             Debug.Log("THINKING TURN");
 
-            int delayMilliseconds = Mathf.RoundToInt(
-                initialThinkingDelaySeconds * 1000f);
-            if (delayMilliseconds > 0)
-            {
-                await Task.Delay(delayMilliseconds, cancellationToken);
-            }
-
             SearchPlan plan =
                 await FindBestActionSequenceAsync(cancellationToken);
+            activeLog = plan.ThinkingLog;
             cancellationToken.ThrowIfCancellationRequested();
 
             foreach (SimpleAction selectedAction in plan.Actions)
@@ -88,16 +85,23 @@ public class SmartEnemyController : MonoBehaviour, Controller
             plan.ThinkingLog.Complete(
                 plan.Actions.FirstOrDefault(),
                 plan.Score,
-                plan.NodesSearched);
+                plan.NodesSearched,
+                plan.ReactionPlansEvaluated,
+                plan.WorstReactionPlan,
+                plan.WasCutOff
+                    ? "Cut off by thinking limit"
+                    : "Search complete");
             AssignedCharacter.SendTurnToDM();
         }
         catch (System.OperationCanceledException)
         {
+            activeLog?.Abort("cancelled by a newer request or disabled controller");
             // A newer turn request or this component being disabled superseded
             // the current search.
         }
         catch (System.Exception exception)
         {
+            activeLog?.Abort($"error: {exception.GetType().Name}");
             // Think is fire-and-forget from the turn event, so observe and report
             // failures here instead of leaving an unobserved task exception.
             Debug.LogException(exception, this);
@@ -109,13 +113,88 @@ public class SmartEnemyController : MonoBehaviour, Controller
         public int Score { get; }
         public IReadOnlyList<SimpleAction> Actions { get; }
         public int BranchesSearched { get; }
+        public int ReactionPlansEvaluated { get; }
+        public string WorstReactionPlan { get; }
 
-        public SearchResult(int score, IReadOnlyList<SimpleAction> actions, int branchesSearched)
+        public SearchResult(int score, IReadOnlyList<SimpleAction> actions,
+            int branchesSearched, int reactionPlansEvaluated,
+            string worstReactionPlan)
         {
             Score = score;
             Actions = actions;
             BranchesSearched = branchesSearched;
+            ReactionPlansEvaluated = reactionPlansEvaluated;
+            WorstReactionPlan = worstReactionPlan;
         }
+    }
+
+    private sealed class TopPlans
+    {
+        private readonly int capacity;
+        private readonly int startingActionCount;
+        private readonly List<(ActionPlanningContext Context, int Score,
+            int ReactionPlansEvaluated, string WorstReactionPlan)> plans = new();
+        public int Count => plans.Count;
+        public IEnumerable<ActionPlanningContext> Contexts =>
+            plans.Select(plan => plan.Context);
+
+        public TopPlans(int capacity, int startingActionCount)
+        {
+            this.capacity = System.Math.Max(1, capacity);
+            this.startingActionCount = startingActionCount;
+        }
+
+        public void Consider(ActionPlanningContext context, int score,
+            int reactionPlansEvaluated, string worstReactionPlan)
+        {
+            if (plans.Count == capacity && score <= plans[plans.Count - 1].Score)
+                return;
+
+            int index = plans.FindIndex(plan => score > plan.Score);
+            if (index < 0) index = plans.Count;
+            plans.Insert(index, (context, score, reactionPlansEvaluated, worstReactionPlan));
+            if (plans.Count > capacity) plans.RemoveAt(capacity);
+        }
+
+        public SearchResult ChooseRandom()
+        {
+            var selected = plans[Random.Range(0, plans.Count)];
+            return new SearchResult(selected.Score,
+                selected.Context.DeclaredActions.Skip(startingActionCount).ToArray(),
+                0, selected.ReactionPlansEvaluated, selected.WorstReactionPlan);
+        }
+    }
+
+    private sealed class RandomContextSample
+    {
+        private readonly int capacity;
+        private readonly List<ActionPlanningContext> contexts = new();
+        private int contextsSeen;
+
+        public RandomContextSample(int capacity)
+        {
+            this.capacity = System.Math.Max(0, capacity);
+        }
+
+        public void Consider(ActionPlanningContext context)
+        {
+            if (capacity == 0) return;
+
+            contextsSeen++;
+            if (contexts.Count < capacity)
+            {
+                contexts.Add(context);
+                return;
+            }
+
+            // Reservoir sampling gives every visited context at this depth the
+            // same chance of being retained without storing the whole frontier.
+            int replacementIndex = Random.Range(0, contextsSeen);
+            if (replacementIndex < capacity)
+                contexts[replacementIndex] = context;
+        }
+
+        public IReadOnlyList<ActionPlanningContext> Snapshot() => contexts.ToArray();
     }
 
     private readonly struct SearchPlan
@@ -124,35 +203,60 @@ public class SmartEnemyController : MonoBehaviour, Controller
         public ThinkingLogPass ThinkingLog { get; }
         public int Score { get; }
         public int NodesSearched { get; }
+        public int ReactionPlansEvaluated { get; }
+        public string WorstReactionPlan { get; }
+        public bool WasCutOff { get; }
+        public IReadOnlyList<ActionPlanningContext> RandomContexts { get; }
 
-        public SearchPlan(SearchResult result, ThinkingLogPass thinkingLog, int nodesSearched)
+        public SearchPlan(SearchResult result, ThinkingLogPass thinkingLog,
+            int nodesSearched, bool wasCutOff,
+            IReadOnlyList<ActionPlanningContext> randomContexts)
         {
             Actions = result.Actions;
             ThinkingLog = thinkingLog;
             Score = result.Score;
             NodesSearched = nodesSearched;
+            ReactionPlansEvaluated = result.ReactionPlansEvaluated;
+            WorstReactionPlan = result.WorstReactionPlan;
+            WasCutOff = wasCutOff;
+            RandomContexts = randomContexts;
         }
     }
 
     private sealed class SearchBudget
     {
-        public int RemainingNodes { get; set; }
         public int NodesSearched { get; set; }
+        public bool WasCutOff { get; set; }
+        public bool IsExpired => totalStopwatch.Elapsed.TotalSeconds >= deadlineSeconds;
+        private readonly double maxThinkingSeconds;
         private readonly double millisecondsPerFrame;
+        private readonly System.Diagnostics.Stopwatch totalStopwatch;
         private readonly System.Diagnostics.Stopwatch frameStopwatch;
+        private double deadlineSeconds;
 
-        public SearchBudget(int maxNodes, float millisecondsPerFrame)
+        public SearchBudget(float maxThinkingSeconds, float millisecondsPerFrame)
         {
-            RemainingNodes = maxNodes;
+            this.maxThinkingSeconds = System.Math.Max(0.1, maxThinkingSeconds);
             this.millisecondsPerFrame = System.Math.Max(
                 0.1,
                 millisecondsPerFrame);
+            totalStopwatch = System.Diagnostics.Stopwatch.StartNew();
             frameStopwatch = System.Diagnostics.Stopwatch.StartNew();
+            deadlineSeconds = this.maxThinkingSeconds;
+        }
+
+        public void SetDeadline(float seconds)
+        {
+            // The stopwatch keeps running when the search changes phases.
+            deadlineSeconds = System.Math.Min(maxThinkingSeconds,
+                System.Math.Max(0.1, seconds));
         }
 
         public async Task WaitForFrameBudgetAsync(
             CancellationToken cancellationToken)
         {
+            if (IsExpired) return;
+
             if (frameStopwatch.Elapsed.TotalMilliseconds >= millisecondsPerFrame)
             {
                 // Task.Yield can resume again in the same Unity frame.
@@ -166,70 +270,236 @@ public class SmartEnemyController : MonoBehaviour, Controller
     private async Task<SearchPlan> FindBestActionSequenceAsync(
         CancellationToken cancellationToken)
     {
+        SearchBudget budget = new SearchBudget(
+            MaxThinkingSeconds,
+            searchMillisecondsPerFrame);
+        if (maxTraversalDepth > maxSearchDepth)
+            budget.SetDeadline(MaxThinkingSeconds * initialSearchTimeFraction);
+
         ActionPlanningContext root =
             ActionPlanningContext.CreateSearchRoot(AssignedCharacter);
 
         int baselineScore = GameState.Evaluate(
             root.State,
             AssignedCharacter.TeamID);
+
         ThinkingLogPass thinkingLog = ThinkingLog.BeginPass(
             AssignedCharacter,
             baselineScore);
 
-        SearchBudget budget = new SearchBudget(
-            maxSearchNodes,
-            searchMillisecondsPerFrame);
+        TopPlans topPlans = new TopPlans(topPlanCount, root.DeclaredActions.Count);
+        RandomContextSample randomContexts =
+            new RandomContextSample(randomContextCount);
 
-        SearchResult result = await SearchAsync(
-            root,
-            budget,
-            cancellationToken,
-            thinkingLog,
-            0);
+        try
+        {
+            SearchResult result = await SearchAsync(
+                root,
+                budget,
+                cancellationToken,
+                topPlans,
+                randomContexts,
+                thinkingLog,
+                0,
+                root.State,
+                root.DeclaredActions.Count);
 
-        return new SearchPlan(result, thinkingLog, budget.NodesSearched);
+            budget.SetDeadline(MaxThinkingSeconds);
+            if (maxTraversalDepth > maxSearchDepth)
+            {
+                await TraverseSavedContextsAsync(root, topPlans,
+                    randomContexts.Snapshot(), budget,
+                    cancellationToken);
+            }
+
+            return new SearchPlan(topPlans.Count > 0 ? topPlans.ChooseRandom() : result,
+                thinkingLog, budget.NodesSearched,
+                budget.WasCutOff,
+                randomContexts.Snapshot());
+        }
+        catch (System.OperationCanceledException)
+        {
+            thinkingLog.Abort("cancelled by a newer request or disabled controller");
+            throw;
+        }
+        catch (System.Exception exception)
+        {
+            thinkingLog.Abort($"error: {exception.GetType().Name}");
+            throw;
+        }
+    }
+
+    private async Task TraverseSavedContextsAsync(ActionPlanningContext root,
+        TopPlans topPlans, IReadOnlyList<ActionPlanningContext> savedContexts,
+        SearchBudget budget, CancellationToken cancellationToken)
+    {
+        int startingActionCount = root.DeclaredActions.Count;
+        HashSet<GameState> expanded = new HashSet<GameState>();
+        List<ActionPlanningContext> frontier = BuildFrontier(
+            savedContexts, topPlans.Contexts, expanded, startingActionCount);
+
+        while (frontier.Count > 0 && !budget.IsExpired)
+        {
+            RandomContextSample nextSample =
+                new RandomContextSample(randomContextCount);
+
+            foreach (ActionPlanningContext context in frontier)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (budget.IsExpired)
+                {
+                    budget.WasCutOff = true;
+                    break;
+                }
+
+                expanded.Add(context.State);
+                using IEnumerator<SimpleAction> candidates =
+                    GetEligibleCandidates(context).GetEnumerator();
+                while (!budget.IsExpired && candidates.MoveNext())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    await budget.WaitForFrameBudgetAsync(cancellationToken);
+                    if (budget.IsExpired) break;
+
+                    ActionPlanningContext child;
+                    try
+                    {
+                        child = context.After(candidates.Current);
+                    }
+                    catch (System.ArgumentException)
+                    {
+                        continue;
+                    }
+
+                    budget.NodesSearched++;
+                    (int score, int plansEvaluated, string worstPlan) evaluation =
+                        await EvaluateWorstCaseReactionsAsync(root.State,
+                            child.DeclaredActions.Skip(startingActionCount).ToList(),
+                            budget, cancellationToken);
+                    if (evaluation.plansEvaluated == 0) continue;
+
+                    topPlans.Consider(child, evaluation.score,
+                        evaluation.plansEvaluated, evaluation.worstPlan);
+                    if (CanSearchDeeper(child, startingActionCount))
+                        nextSample.Consider(child);
+                }
+
+                if (budget.IsExpired)
+                {
+                    budget.WasCutOff = true;
+                    break;
+                }
+            }
+
+            frontier = BuildFrontier(nextSample.Snapshot(), topPlans.Contexts,
+                expanded, startingActionCount);
+        }
+
+        if (frontier.Count > 0 && budget.IsExpired)
+            budget.WasCutOff = true;
+    }
+
+    private List<ActionPlanningContext> BuildFrontier(
+        IEnumerable<ActionPlanningContext> randomContexts,
+        IEnumerable<ActionPlanningContext> topContexts,
+        HashSet<GameState> expanded, int startingActionCount)
+    {
+        List<ActionPlanningContext> frontier = new List<ActionPlanningContext>();
+        HashSet<GameState> added = new HashSet<GameState>();
+        foreach (ActionPlanningContext context in topContexts.Concat(randomContexts))
+        {
+            if (!CanSearchDeeper(context, startingActionCount) ||
+                expanded.Contains(context.State) || !added.Add(context.State))
+                continue;
+            frontier.Add(context);
+        }
+        return frontier;
+    }
+
+    private bool CanSearchDeeper(ActionPlanningContext context,
+        int startingActionCount)
+    {
+        return context.DeclaredActions.Count - startingActionCount < maxTraversalDepth &&
+            context.ActionCount > 0 && !LastActionEndsTurn(context);
     }
 
     private async Task<SearchResult> SearchAsync(
         ActionPlanningContext context,
         SearchBudget budget,
         CancellationToken cancellationToken,
+        TopPlans topPlans,
+        RandomContextSample randomContexts,
         ThinkingLogPass thinkingLog = null,
-        int depth = 0)
+        int depth = 0,
+        GameState turnStartState = null,
+        int startingActionCount = 0)
     {
         cancellationToken.ThrowIfCancellationRequested();
         await budget.WaitForFrameBudgetAsync(cancellationToken);
 
         budget.NodesSearched++;
-        int currentScore = GameState.Evaluate(
-            context.State,
-            AssignedCharacter.TeamID);
+        (int score, int plansEvaluated, string worstPlan) evaluation = depth == 0
+            ? (GameState.Evaluate(context.State, AssignedCharacter.TeamID),
+                0, "No selected actions")
+            : await EvaluateWorstCaseReactionsAsync(
+                turnStartState,
+                context.DeclaredActions.Skip(startingActionCount).ToList(),
+                budget,
+                cancellationToken);
+
 
         // Stopping now must always be an option.
         SearchResult best = new SearchResult(
-            currentScore,
+            evaluation.score,
             System.Array.Empty<SimpleAction>(),
-            0);
+            0,
+            evaluation.plansEvaluated,
+            evaluation.worstPlan);
 
-        if (depth >= maxSearchDepth || budget.RemainingNodes <= 0)
+        if (depth > 0 && evaluation.plansEvaluated > 0)
+            topPlans.Consider(context, evaluation.score,
+                evaluation.plansEvaluated, evaluation.worstPlan);
+
+        if (depth == 2 && evaluation.plansEvaluated > 0 &&
+            CanSearchDeeper(context, startingActionCount))
+            randomContexts.Consider(context);
+
+        if (depth >= maxSearchDepth)
         {
             return best;
         }
-
-        budget.RemainingNodes--;
 
         if (context.ActionCount <= 0 || LastActionEndsTurn(context))
         {
             return best;
         }
 
+        if (budget.IsExpired)
+        {
+            budget.WasCutOff = true;
+            return best;
+        }
+
         // Keep this lazy. Materializing the sequence here can run every path
         // search and targeting calculation in one uninterrupted frame.
         int branchesSearched = 0;
-        foreach (SimpleAction candidate in GetEligibleCandidates(context))
+        bool candidatesExhausted = false;
+        using IEnumerator<SimpleAction> candidates =
+            GetEligibleCandidates(context).GetEnumerator();
+        while (!budget.IsExpired)
         {
-            if (budget.RemainingNodes <= 0) break;
+            if (!candidates.MoveNext())
+            {
+                candidatesExhausted = true;
+                break;
+            }
+            if (budget.IsExpired)
+            {
+                budget.WasCutOff = true;
+                break;
+            }
             cancellationToken.ThrowIfCancellationRequested();
+            SimpleAction candidate = candidates.Current;
 
             ActionPlanningContext child;
 
@@ -246,7 +516,11 @@ public class SmartEnemyController : MonoBehaviour, Controller
                 child,
                 budget,
                 cancellationToken,
-                depth: depth + 1);
+                topPlans,
+                randomContexts,
+                depth: depth + 1,
+                turnStartState: turnStartState,
+                startingActionCount: startingActionCount);
             branchesSearched++;
 
             // Only the root pass is logged. Its candidate score includes the
@@ -264,10 +538,149 @@ public class SmartEnemyController : MonoBehaviour, Controller
 
             sequence.AddRange(continuation.Actions);
 
-            best = new SearchResult(continuation.Score, sequence, 0);
+            best = new SearchResult(continuation.Score, sequence, 0,
+                continuation.ReactionPlansEvaluated,
+                continuation.WorstReactionPlan);
         }
 
-        return new SearchResult(best.Score, best.Actions, branchesSearched);
+        if (!candidatesExhausted && budget.IsExpired)
+            budget.WasCutOff = true;
+
+        return new SearchResult(best.Score, best.Actions, branchesSearched,
+            best.ReactionPlansEvaluated, best.WorstReactionPlan);
+    }
+
+    private async Task<(int Score, int PlansEvaluated, string WorstPlan)>
+        EvaluateWorstCaseReactionsAsync(
+        GameState turnStartState, List<SimpleAction> actions,
+        SearchBudget budget, CancellationToken cancellationToken)
+    {
+        //Gets the threatened targets
+        Dictionary<Actor, List<IHitBit>> incoming =
+            ReactionPlanning.CollectIncomingHits(actions, AssignedCharacter,
+                DuelManager.Instance.TurnActors, turnStartState);
+
+        List<KeyValuePair<Actor, List<IHitBit>>> defenders = incoming.ToList();
+        List<(Actor Defender, IHitBit Hit, ReactionOption Option)> selected =
+            new List<(Actor Defender, IHitBit Hit, ReactionOption Option)>();
+
+        int worstScore = int.MaxValue;
+        int plansEvaluated = 0;
+        string worstPlan = "No reactions available";
+
+        //This task recursively scores all possible plans for defenders
+        async Task ScorePlans(int defenderIndex)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (budget.IsExpired && plansEvaluated > 0)
+            {
+                budget.WasCutOff = true;
+                return;
+            }
+            await budget.WaitForFrameBudgetAsync(cancellationToken);
+
+            // If all defenders have chosen reactions, evaluate game state;
+            if (defenderIndex == defenders.Count)
+            {
+                GameState result = turnStartState.Copy();
+                foreach ((Actor reactingActor, IHitBit _, ReactionOption option) in selected)
+                {
+                    if (option.Reaction is ParryReaction)
+                    {
+                        result.FindSnapshot(reactingActor.DuelID.Value).Consume(new ResourceCost(ac: -1));
+                    }
+                    result.FindSnapshot(reactingActor.DuelID.Value).Consume(option.Cost);
+                }
+
+                foreach (SimpleAction action in actions)
+                    result = GameState.FindNextGameState(result, action);
+
+                int score = GameState.Evaluate(result, AssignedCharacter.TeamID);
+                plansEvaluated++;
+                if (score < worstScore)
+                {
+                    worstScore = score;
+                    worstPlan = defenders.Count == 0
+                        ? "No reactions available"
+                        : string.Join("; ", defenders.Select(entry =>
+                        {
+                            string choices = string.Join(", ", selected
+                                .Where(choice => ReferenceEquals(choice.Defender, entry.Key))
+                                .Select(choice => $"hit {entry.Value.IndexOf(choice.Hit) + 1}: {choice.Option.Reaction.Name}"));
+                            return $"{entry.Key.name} (ID {entry.Key.DuelID}): " +
+                                (choices.Length == 0 ? "No reaction" : choices);
+                        }));
+                    worstPlan += " | Result HP: " + string.Join(", ",
+                        result.actorSnapshots.Select(actor =>
+                            $"ID {actor.DuelId}={actor.HP}"));
+                }
+                return;
+            }
+
+            Actor defender = defenders[defenderIndex].Key;
+            List<IHitBit> hits = defenders[defenderIndex].Value;
+            ActorSnapshot snapshot = defender.DuelID.HasValue
+                ? turnStartState.FindSnapshot(defender.DuelID.Value)
+                : null;
+            if (snapshot == null)
+            {
+                await ScorePlans(defenderIndex + 1);
+                return;
+            }
+
+
+            //Iterates through all reaction plans
+            foreach (IReadOnlyList<(IHitBit Hit, ReactionOption Option)> plan in
+                     ReactionPlanning.EnumerateReactions(defender, hits, actions,
+                         ReactionResources.FromSnapshot(snapshot), defender.Buffs))
+            {
+                // AOE hits can have a different reaction for each defender.
+                // Restore only this plan's attachments before trying the next one.
+                List<(IHitBit Hit, Reaction Previous)> changed =
+                    new List<(IHitBit Hit, Reaction Previous)>();
+                int selectedCountBefore = selected.Count;
+                try
+                {
+                    foreach ((IHitBit hit, ReactionOption option) in plan)
+                    {
+                        foreach (IHitBit affected in option.Reaction.GetListOfAffectedBits(
+                                     hit, actions, hits))
+                            changed.Add((affected, affected.GetReactionFor(defender)));
+
+                        option.Reaction.ApplyReactionToHits(hit, actions, hits);
+                        selected.Add((defender, hit, option));
+                    }
+
+                    //Given a plan, if it involves AOE hits:
+                    //Recurse to other defender in case of AOE bit. If not, simply evaluates
+                    await ScorePlans(defenderIndex + 1);
+                }
+                finally
+                {
+                    //Removes all declared reactions so actions are clean when declared.
+                    selected.RemoveRange(selectedCountBefore,
+                        selected.Count - selectedCountBefore);
+                    for (int i = changed.Count - 1; i >= 0; i--)
+                    {
+                        (IHitBit hit, Reaction previous) = changed[i];
+                        if (ReferenceEquals(hit.GetReactionFor(defender), previous))
+                            continue;
+                        hit.RemoveReaction(defender);
+                        if (previous != null) hit.SetReaction(previous);
+                    }
+                }
+
+                if (budget.IsExpired && plansEvaluated > 0)
+                {
+                    budget.WasCutOff = true;
+                    break;
+                }
+            }
+        }
+
+        await ScorePlans(0);
+        return (worstScore, plansEvaluated, worstPlan);
     }
 
     private static bool LastActionEndsTurn(ActionPlanningContext context)
@@ -278,16 +691,64 @@ public class SmartEnemyController : MonoBehaviour, Controller
     }
     private IEnumerable<SimpleAction> GetAllCandidates(ActionPlanningContext context)
     {
-        return AssignedCharacter
+        List<SimpleAction> actions = AssignedCharacter
             .GetAvailableActions(context)
-            .SelectMany(action =>
-                ActionCandidateGenerator.Generate(action, context));
+            .ToList();
+
+
+        // Pruning Movement so that each destination is only evaluated once.
+
+        // Sort only the basic movement templates. Keep every other action in
+        // its original slot so pruning does not reorder unrelated branches.
+        SimpleAction[] movementActions = actions
+            .Where(action => MovementPriority(action) < int.MaxValue)
+            .OrderBy(MovementPriority)
+            .ToArray();
+        int movementIndex = 0;
+
+        foreach (SimpleAction action in actions)
+        {
+            SimpleAction template = MovementPriority(action) < int.MaxValue
+                ? movementActions[movementIndex++]
+                : action;
+
+            foreach (SimpleAction candidate in
+                     ActionCandidateGenerator.Generate(template, context))
+            {
+                yield return candidate;
+            }
+        }
     }
 
     private IEnumerable<SimpleAction> GetEligibleCandidates(ActionPlanningContext context)
     {
-        return GetAllCandidates(context)
-            .Where(candidate => IsEligibleCandidate(candidate, context));
+        HashSet<Vector2Int> visitedDestinations = new HashSet<Vector2Int>();
+
+        foreach (SimpleAction candidate in GetAllCandidates(context))
+        {
+            if (!IsEligibleCandidate(candidate, context)) continue;
+
+            if (MovementPriority(candidate) < int.MaxValue &&
+                candidate is Movement movement &&
+                !visitedDestinations.Add(movement.Destination))
+            {
+                continue;
+            }
+
+            yield return candidate;
+        }
+    }
+
+    private static int MovementPriority(SimpleAction action)
+    {
+        return action switch
+        {
+            MoveAction => 0,
+            SprintAction => 1,
+            JumpMoveAction => 2,
+            JumpSprintAction => 3,
+            _ => int.MaxValue,
+        };
     }
 
     private bool IsEligibleCandidate(
@@ -342,79 +803,241 @@ public class SmartEnemyController : MonoBehaviour, Controller
 
     public void BeginThinkingReaction()
     {
-        StartCoroutine(ThinkingReactionsCoroutine());
+        thinkingCancellation?.Cancel();
+        thinkingCancellation?.Dispose();
+        thinkingCancellation = new CancellationTokenSource();
+        _ = ThinkReactions(thinkingCancellation.Token);
     }
 
-    private IEnumerator ThinkingReactionsCoroutine()
+    private async Task ThinkReactions(CancellationToken cancellationToken)
     {
-        Debug.Log("THINKING REACTION");
-        yield return new WaitForSeconds(0.5f);
-
-        if (AssignedCharacter.ToReact != null && AssignedCharacter.ToReactTurn != null)
+        int plansEvaluated = 0;
+        string selectedReaction = "No reaction";
+        SearchBudget reactionBudget = null;
+        bool logged = false;
+        try
         {
-            List<IHitBit> incomingHits = AssignedCharacter.ToReact.ToList();
-            List<SimpleAction> incomingTurn = AssignedCharacter.ToReactTurn.ToList();
+            Debug.Log("THINKING REACTION");
+            await Task.Delay(500, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
 
-            if (incomingHits.Count >= 4 && AssignedCharacter.DodgeFocus > 0)
+            if (AssignedCharacter.ToReact != null && AssignedCharacter.ToReactTurn != null &&
+                AssignedCharacter.DuelID.HasValue && AssignedCharacter.ghost != null)
             {
-                DodgeReaction dodge = new DodgeReaction(AssignedCharacter);
-                Reaction declaredDodge = AssignedCharacter.ghost.TryPerformReaction(
-                    dodge,
-                    incomingHits[0],
-                    incomingHits,
-                    incomingTurn);
-
-                if (declaredDodge is DodgeReaction successfulDodge)
+                List<IHitBit> incomingHits = AssignedCharacter.ToReact.ToList();
+                List<SimpleAction> incomingTurn = AssignedCharacter.ToReactTurn.ToList();
+                GameState startState = GameState.GetCurrentGameState(AssignedCharacter);
+                ActorSnapshot defenderSnapshot =
+                    startState.FindSnapshot(AssignedCharacter.DuelID.Value);
+                if (defenderSnapshot != null)
                 {
-                    Actor closestEnemy = AssignedCharacter.ClosestEnemy();
-                    if (closestEnemy != null)
+                    int bestScore = int.MinValue;
+                    IReadOnlyList<(IHitBit Hit, ReactionOption Option)> bestPlan = null;
+                    List<Vector2Int> bestDodgePath = null;
+                    SearchBudget budget = new SearchBudget(
+                        MaxThinkingSeconds, searchMillisecondsPerFrame);
+                    reactionBudget = budget;
+
+                    using IEnumerator<IReadOnlyList<(IHitBit Hit, ReactionOption Option)>>
+                        plans = ReactionPlanning.EnumerateReactions(
+                            AssignedCharacter, incomingHits, incomingTurn,
+                            ReactionResources.FromGhost(AssignedCharacter.ghost),
+                            AssignedCharacter.ghost.Buffs).GetEnumerator();
+                    while (true)
                     {
-                        List<Vector2Int> path = BattleField.Instance.FindPath(
-                            AssignedCharacter.ghost.BoardPosition,
-                            closestEnemy.BoardPosition,
-                            true);
-
-                        for (int i = 1; i < path.Count; i++)
+                        if (bestPlan != null && budget.IsExpired)
                         {
-                            successfulDodge.PathTo(path[i]);
+                            budget.WasCutOff = true;
+                            break;
+                        }
+                        if (!plans.MoveNext()) break;
+                        cancellationToken.ThrowIfCancellationRequested();
+                        await budget.WaitForFrameBudgetAsync(cancellationToken);
+                        IReadOnlyList<(IHitBit Hit, ReactionOption Option)> plan =
+                            plans.Current;
+
+                        List<(IHitBit Hit, Reaction Previous)> changed =
+                            new List<(IHitBit Hit, Reaction Previous)>();
+                        GameState result = startState.Copy();
+                        ActorSnapshot reactor =
+                            result.FindSnapshot(AssignedCharacter.DuelID.Value);
+                        try
+                        {
+                            foreach ((IHitBit hit, ReactionOption option) in plan)
+                            {
+                                // The simulator reads the real hit bits. Leave
+                                // reaction-specific Apply work for declaration.
+                                foreach (IHitBit affected in option.Reaction.GetListOfAffectedBits(
+                                             hit, incomingTurn, incomingHits))
+                                {
+                                    changed.Add((affected,
+                                        affected.GetReactionFor(AssignedCharacter)));
+                                    affected.SetReaction(option.Reaction);
+                                }
+
+                                reactor.Consume(option.Cost);
+                            }
+
+                            foreach (SimpleAction action in incomingTurn)
+                                result = GameState.FindNextGameState(result, action);
+                        }
+                        finally
+                        {
+                            for (int i = changed.Count - 1; i >= 0; i--)
+                            {
+                                (IHitBit hit, Reaction previous) = changed[i];
+                                if (ReferenceEquals(
+                                        hit.GetReactionFor(AssignedCharacter), previous))
+                                    continue;
+                                hit.RemoveReaction(AssignedCharacter);
+                                if (previous != null) hit.SetReaction(previous);
+                            }
                         }
 
-                        if (successfulDodge.DeclareMove())
+                        int score = GameState.Evaluate(result, AssignedCharacter.TeamID);
+                        List<Vector2Int> dodgePath = null;
+                        DodgeReaction plannedDodge = plan.Select(choice =>
+                                choice.Option.Reaction).OfType<DodgeReaction>()
+                            .FirstOrDefault();
+                        ActorSnapshot postAttack =
+                            result.FindSnapshot(AssignedCharacter.DuelID.Value);
+                        if (plannedDodge != null && postAttack.HP > 0 &&
+                            BattleField.Instance != null)
                         {
-                            AssignedCharacter.ghost.MoveTo(successfulDodge.Destination);
+                            Vector2Int origin = postAttack.Position;
+                            Queue<Vector2Int> frontier = new Queue<Vector2Int>();
+                            Dictionary<Vector2Int, Vector2Int> previous =
+                                new Dictionary<Vector2Int, Vector2Int> { [origin] = origin };
+                            Dictionary<Vector2Int, int> distance =
+                                new Dictionary<Vector2Int, int> { [origin] = 0 };
+                            frontier.Enqueue(origin);
+
+                            while (frontier.Count > 0 && !budget.IsExpired)
+                            {
+                                Vector2Int current = frontier.Dequeue();
+                                if (distance[current] >= plannedDodge.spacesLeft)
+                                    continue;
+
+                                foreach (Vector2Int direction in BattleField.AxialDirections)
+                                {
+                                    Vector2Int destination = current + direction;
+                                    if (previous.ContainsKey(destination)) continue;
+                                    Space space = BattleField.Instance.SpaceAt(destination);
+                                    if (space == null ||
+                                        (space.onThisSpace != null &&
+                                         space.onThisSpace is not Actor) ||
+                                        result.actorSnapshots.Any(actor =>
+                                            actor.HP > 0 &&
+                                            actor.DuelId != postAttack.DuelId &&
+                                            actor.Position == destination))
+                                        continue;
+
+                                    previous[destination] = current;
+                                    distance[destination] = distance[current] + 1;
+                                    frontier.Enqueue(destination);
+
+                                    postAttack.MoveTo(destination);
+                                    int destinationScore;
+                                    try
+                                    {
+                                        destinationScore = GameState.Evaluate(
+                                            result, AssignedCharacter.TeamID);
+                                    }
+                                    finally
+                                    {
+                                        postAttack.MoveTo(origin);
+                                    }
+                                    if (destinationScore > score)
+                                    {
+                                        score = destinationScore;
+                                        dodgePath = new List<Vector2Int> { destination };
+                                        Vector2Int step = destination;
+                                        while (step != origin)
+                                        {
+                                            step = previous[step];
+                                            dodgePath.Add(step);
+                                        }
+                                        dodgePath.Reverse();
+                                    }
+
+                                    await budget.WaitForFrameBudgetAsync(cancellationToken);
+                                    if (budget.IsExpired)
+                                    {
+                                        budget.WasCutOff = true;
+                                        break;
+                                    }
+                                }
+                            }
                         }
+
+                        plansEvaluated++;
+                        if (score > bestScore)
+                        {
+                            bestScore = score;
+                            bestPlan = plan.ToArray();
+                            bestDodgePath = dodgePath;
+                        }
+                    }
+
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (bestPlan != null)
+                    {
+                        List<string> declaredChoices = new List<string>();
+                        foreach ((IHitBit hit, ReactionOption option) in bestPlan)
+                        {
+                            cancellationToken.ThrowIfCancellationRequested();
+                            Reaction declared;
+                            if (AssignedCharacter is Hero hero)
+                                hero.DeclareReaction(hit, option.Reaction, out declared);
+                            else
+                                declared = AssignedCharacter.ghost.TryPerformReaction(
+                                    option.Reaction, hit, incomingHits, incomingTurn);
+                            if (declared == null) continue;
+                            declaredChoices.Add(
+                                $"hit {incomingHits.IndexOf(hit) + 1}: {declared.Name}");
+
+                            if (declared is DodgeReaction dodge)
+                            {
+                                if (bestDodgePath == null) continue;
+                                for (int i = 1; i < bestDodgePath.Count; i++)
+                                    dodge.PathTo(bestDodgePath[i]);
+
+                                if (dodge.DeclareMove())
+                                {
+                                    AssignedCharacter.ghost.MoveTo(dodge.Destination);
+                                    declaredChoices[declaredChoices.Count - 1] +=
+                                        $" to {dodge.Destination}";
+                                }
+                            }
+                        }
+                        if (declaredChoices.Count > 0)
+                            selectedReaction = string.Join(", ", declaredChoices);
                     }
                 }
             }
-            else
-            {
-                IWeapon weapon = AssignedCharacter.Hands.Keys.FirstOrDefault();
-                if (weapon != null)
-                {
-                    foreach (IHitBit hit in incomingHits)
-                    {
-                        int choice = Random.Range(0, 3);
-                        Reaction reaction = choice switch
-                        {
-                            0 => weapon.GetReaction(0),
-                            1 => weapon.GetReaction(2),
-                            _ => null,
-                        };
 
-                        if (reaction != null)
-                        {
-                            AssignedCharacter.ghost.TryPerformReaction(
-                                reaction,
-                                hit,
-                                incomingHits,
-                                incomingTurn);
-                        }
-                    }
-                }
-            }
+            cancellationToken.ThrowIfCancellationRequested();
+            DuelManager.Instance.LockInReaction(AssignedCharacter);
+            ThinkingLog.LogReactionPass(AssignedCharacter, plansEvaluated,
+                selectedReaction, reactionBudget?.WasCutOff == true
+                    ? $"Cut off — {MaxThinkingSeconds:0.#}s thinking limit"
+                    : "Complete");
+            logged = true;
         }
-
-        DuelManager.Instance.LockInReaction(AssignedCharacter);
+        catch (System.OperationCanceledException)
+        {
+            if (!logged)
+                ThinkingLog.LogReactionPass(AssignedCharacter, plansEvaluated,
+                    selectedReaction, "Cut off — cancelled by a newer request or disabled controller");
+            // A newer request or this component being disabled superseded the plan.
+        }
+        catch (System.Exception exception)
+        {
+            if (!logged)
+                ThinkingLog.LogReactionPass(AssignedCharacter, plansEvaluated,
+                    selectedReaction, $"Cut off — error: {exception.GetType().Name}");
+            Debug.LogException(exception, this);
+        }
     }
 
     public void AddAction(SimpleAction simpleAction)
@@ -582,7 +1205,8 @@ public sealed class GameState
         HitInfo hitInfo = CreateSimulationHitInfo(
             hit,
             hit.GetReactionFor(targetActor));
-        targetSnapshot.ApplyDamage(IHitBit.GetHitDamageOnActor(hitInfo, targetActor));
+        targetSnapshot.ApplyHit(
+            HitDamageCalculator.Calculate(hitInfo, targetActor.DMGnegation));
     }
 
     private static void ApplyAreaHit(GameState gameState, AOEHit hit)
@@ -606,7 +1230,8 @@ public sealed class GameState
             HitInfo hitInfo = CreateSimulationHitInfo(
                 hit,
                 hit.GetReactionFor(targetActor));
-            targetSnapshot.ApplyDamage(IHitBit.GetHitDamageOnActor(hitInfo, targetActor));
+            targetSnapshot.ApplyHit(
+                HitDamageCalculator.Calculate(hitInfo, targetActor.DMGnegation));
         }
     }
 
@@ -665,12 +1290,17 @@ public sealed class GameState
             {
                 evaluation += 100;
             }
+            if (snapshot.TeamId != allyTeamId && snapshot.Poise <= 0)
+            {
+                evaluation += 50;
+            }
 
             int actorValue = snapshot.HP * 3
                 + EvaluateActionCount(snapshot.ActionCount)
                 + snapshot.Stamina * 0
-                + snapshot.BlockFocus * 25
-                + snapshot.DodgeFocus * 50
+                + snapshot.Poise * 2
+                + snapshot.BlockFocus * 50
+                + snapshot.DodgeFocus * 100
                 + snapshot.ParryFocus * 60;
 
             foreach (KeyValuePair<IWeapon, int> heldWeapon in snapshot.Hands)
@@ -708,7 +1338,7 @@ public sealed class GameState
 
     private static int EvaluateActionCount(int actionCount)
     {
-        int result = actionCount * 5;
+        int result = actionCount * 15;
         if (actionCount >= 3) return result + 15;
         if (actionCount == 2) return result + 10;
         if (actionCount == 1) return result + 5;
@@ -725,6 +1355,9 @@ public sealed class ActorSnapshot
 
     public int HP { get; private set; }
     public int Stamina { get; private set; }
+    public int Poise { get; private set; }
+    public int MaxPoise { get; }
+    public bool IsStanceBroken { get; private set; }
     public int ActionCount { get; private set; }
     public int BlockFocus { get; private set; }
     public int DodgeFocus { get; private set; }
@@ -753,6 +1386,9 @@ public sealed class ActorSnapshot
         BlockFocus = planningGhost?.CurrentState.BlockFocus ?? actor.BlockFocus;
         DodgeFocus = planningGhost?.CurrentState.DodgeFocus ?? actor.DodgeFocus;
         ParryFocus = planningGhost?.CurrentState.ParryFocus ?? actor.ParryFocus;
+        Poise = actor.Poise;
+        MaxPoise = actor.MaxPoise;
+        IsStanceBroken = actor.IsStanceBroken;
 
         Inventory = actor.Inventory.ToArray();
         Hands = new Dictionary<IWeapon, int>(
@@ -767,6 +1403,9 @@ public sealed class ActorSnapshot
 
         HP = source.HP;
         Stamina = source.Stamina;
+        Poise = source.Poise;
+        MaxPoise = source.MaxPoise;
+        IsStanceBroken = source.IsStanceBroken;
         ActionCount = source.ActionCount;
         BlockFocus = source.BlockFocus;
         DodgeFocus = source.DodgeFocus;
@@ -776,9 +1415,11 @@ public sealed class ActorSnapshot
         Hands = source.Hands.ToDictionary(entry => entry.Key, entry => entry.Value);
     }
 
-    internal void ApplyDamage(int damage)
+    internal void ApplyHit(HitDamageResult damage)
     {
-        HP = Mathf.Max(0, HP - damage);
+        Poise = Mathf.Max(0, Poise - damage.PoiseDamage);
+        if (Poise <= 0) IsStanceBroken = true;
+        HP = Mathf.Max(0, HP - damage.HealthDamage);
     }
 
     public ActorSnapshot Copy()

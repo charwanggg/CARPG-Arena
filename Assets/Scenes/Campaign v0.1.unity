@@ -9940,8 +9940,7 @@ MonoBehaviour:
   - space: {fileID: 934964200}
     teamID: 1
   weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
-  ForceWeaponList:
-  - {fileID: 1279776841}
+  ForceWeaponList: []
   AssignForcedWeaponsInOrder: 1
   teamCount: 3
   PlayerInfos:
@@ -24040,6 +24039,73 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 646901421}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &647657652
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2840192861280225417}
+    m_Modifications:
+    - target: {fileID: 4436771189949220017, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_Name
+      value: Rogue Step
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 10.79023
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.07999998
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -193.76555
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+--- !u!1 &647657653 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4436771189949220017, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+  m_PrefabInstance: {fileID: 647657652}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &647657654 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8907158149972540352, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
+  m_PrefabInstance: {fileID: 647657652}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &647761193
 GameObject:
   m_ObjectHideFlags: 0
@@ -47031,11 +47097,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2534964839176971238, guid: 91f95e0bc816e2c4c92780ddcc4b684d, type: 3}
---- !u!1 &1279776841 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
-  m_PrefabInstance: {fileID: 7047359300392002299}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1281561766
 GameObject:
   m_ObjectHideFlags: 0
@@ -79283,12 +79344,16 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 213191958711094745, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
       propertyPath: ForceSkillList.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 213191958711094745, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
       propertyPath: 'ForceSkillList.Array.data[0]'
       value: 
       objectReference: {fileID: 1154543743}
+    - target: {fileID: 213191958711094745, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
+      propertyPath: 'ForceSkillList.Array.data[1]'
+      value: 
+      objectReference: {fileID: 647657653}
     - target: {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
       propertyPath: m_Name
       value: Staff
@@ -79339,6 +79404,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6786611431981804775, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
       insertIndex: 0
       addedObject: {fileID: 1154543742}
+    - targetCorrespondingSourceObject: {fileID: 6786611431981804775, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
+      insertIndex: 2
+      addedObject: {fileID: 647657654}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
 --- !u!1001 &7297269934032317043

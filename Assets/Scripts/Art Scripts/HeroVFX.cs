@@ -99,23 +99,17 @@ public class HeroVFX : MonoBehaviour
     public void PlayThinkingTurn()
     {
         thinkingTrail.colorGradient = TurnGradient;
-        StartCoroutine(WaitBeforePlayThinking());
+        Color hdrColor = Color.white * baseIntensity;
+        thinkingTrail.material.SetColor("_Color", hdrColor);
+        thinkingTrailAngle = 0f;
+        thinkingTrail.gameObject.SetActive(true);
+        isPlayingThinking = true;
     }
 
     public void PlayThinkingReaction()
     {
         // thinkingTrail.colorGradient = ReactionGradient;
         // StartCoroutine(WaitBeforePlayThinking());
-    }
-
-    private IEnumerator WaitBeforePlayThinking()
-    {
-        yield return new WaitForSeconds(0.01f);
-        Color hdrColor = Color.white * baseIntensity;
-        thinkingTrail.material.SetColor("_Color", hdrColor);
-        thinkingTrailAngle = 0f;
-        thinkingTrail.gameObject.SetActive(true);
-        isPlayingThinking = true;
     }
 
     public void StopThinking()

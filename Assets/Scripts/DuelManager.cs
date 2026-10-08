@@ -550,61 +550,8 @@ public class DuelManager : MonoBehaviour
             declaredActions = actions;
             _declaredActionGhostStates = ghostStates;
 
-            actorsToReact = new Dictionary<Actor, List<IHitBit>>();
-            foreach (SimpleAction a in declaredActions)
-            {
-                foreach (IActionBit bit in a.Bits)
-                {
-                    if (bit is IHitBit)
-                    {
-                        IHitBit hbit = (IHitBit)bit;
-                        List<IHitBit> toReact;
-                        if (hbit is SingleTargetHit && ((SingleTargetHit)hbit).Target is Actor c) {
-                            if (actorsToReact.TryGetValue(c, out toReact))
-                            {
-                                toReact.Add(hbit);
-                            }
-                            else 
-                            {
-                                actorsToReact.Add(c, new List<IHitBit> { hbit });
-                            }
-                        }
-
-                        if (hbit is AOEHit aoeHit)
-                        {
-                            List<ITargetable> threatened = aoeHit.GetAllThreatenedTargets();
-                            foreach (Actor actor in Actors)
-                            {
-                                if (actor.TeamID == activeChar.TeamID) continue;
-                                if (!threatened.Contains(actor)) continue;
-                                if (actorsToReact.TryGetValue(actor, out toReact))
-                                {
-                                    toReact.Add(hbit);
-                                }
-                                else 
-                                {
-                                    actorsToReact.Add(actor, new List<IHitBit> { hbit });
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            actorsToReact.Remove(activeChar);
-            List<Actor> toRemove = new List<Actor>();
-            foreach (KeyValuePair<Actor, List<IHitBit>> kv in actorsToReact)
-            {
-                Actor actor = kv.Key;
-                if (!actor.canReact || actor.Exhausted || actor.IsDead)
-                {
-                    toRemove.Add(actor);
-                }
-            }
-
-            foreach (Actor actor in toRemove)
-            {
-                actorsToReact.Remove(actor);
-            }
+            actorsToReact = ReactionPlanning.CollectIncomingHits(
+                declaredActions, activeChar, Actors);
             currState = State.TurnIntro;
             StartCoroutine(BeginEndTurnPhase());
         }
@@ -1118,10 +1065,10 @@ public class DuelManager : MonoBehaviour
         OnTurnStarted?.Invoke(activeChar);
         yield return StartCoroutine(ResolveQueue(turnStartEventQueue, 0.5f));
         //ConfigureLocalTurnController();
+        currState = State.Turn;
         OnTurnPrompted?.Invoke(activeChar);
         //yield return new WaitForSeconds(0.5f);
         t.Execute();
-        currState = State.Turn; 
     }
 
     private void ConfigureLocalTurnController()

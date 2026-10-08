@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-public class PlasmaSpell : MonoBehaviour, ISkillObj
+public class PlasmaSpell : MonoBehaviour, ISpellObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ProjectilePrefab;

@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.VFX;
 
-public class InfernoSpell : MonoBehaviour, ISkillObj
+public class InfernoSpell : MonoBehaviour, ISpellObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;

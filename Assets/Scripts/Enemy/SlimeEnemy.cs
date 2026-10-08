@@ -208,8 +208,8 @@ public class SlimeEnemy : Actor
 
     public override void PromptTurn()
     {
-        base.PromptTurn();
         declaredTurn = new List<SimpleAction>();
+        base.PromptTurn();
     }
 
     public override void PromptReaction(List<IHitBit> toR, List<SimpleAction> turn)

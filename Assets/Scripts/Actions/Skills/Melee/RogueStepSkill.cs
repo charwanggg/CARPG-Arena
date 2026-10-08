@@ -20,7 +20,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         private readonly RogueStepSkill skillObj;
         private bool moveQueued;
         private int bonusSpaces;
-        private MoveAction dodgeMove;
+        private DodgeMove dodgeMove;
         public override GameObject Token => GeneralInfoManager.Instance.GetToken("Dodge");
         public int spacesLeft => dodgeMove?.spacesLeft ?? 0;
         public Vector2Int Destination => dodgeMove?.Destination ?? Vector2Int.zero;
@@ -30,7 +30,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         {
             this.Reactor = reactor;
             this.skillObj = skillObj;
-            dodgeMove = new MoveAction(reactor);
+            dodgeMove = new DodgeMove(reactor);
             moveQueued = false;
             bonusSpaces = 0;
 
@@ -63,29 +63,23 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
                 dodgeMove.AddBonusSpaces(bonusSpaces);
             }
         }
+        private int currReact = 0;
 
         public override IEnumerator ReactionResolveCoroutine
         {
             get
             {
                 Reactor.HandleOnDodge();
-                int r = UnityEngine.Random.Range(0, 2);
-                if (r == 0)
-                {
-                    Reactor.PlayAnimationTrigger("DodgeL");
-                }
-                else
-                {
-                    Reactor.PlayAnimationTrigger("DodgeR");
-                }
-
-                if (!moveQueued)
+                Actor attacker = AffectedHitBits[currReact].ActionUser;
+                currReact++;
+                Reactor.CharAnimator.PlayDodge(attacker);
+                DuelManager.Instance.CharacterSpecialStatus(Reactor, "Dodge");
+                if (!moveQueued && dodgeMove.IsDeclared)
                 {
                     DuelManager.Instance.InsertActionEnd(dodgeMove);
                     moveQueued = true;
                 }
-
-                ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
+                //ReactionBangManager.Instance.CreateReactionBang(Reactor.ObjectTransform.position, this);
                 yield return null;
             }
         }

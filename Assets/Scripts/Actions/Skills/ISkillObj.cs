@@ -9,6 +9,10 @@ public interface ISkillObj
     SimpleAction GetSkillAction(IWeapon weapon);
 }
 
+public interface ISpellObj : ISkillObj
+{
+}
+
 public interface IReactionSkillObj
 {
     string SkillName { get; }
