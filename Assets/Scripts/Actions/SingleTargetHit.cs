@@ -31,6 +31,7 @@ public class SingleTargetHit : IHitBit
     }
     public void SetReaction(Reaction r)
     {
+        if (!ReferenceEquals(r.Reactor, Target)) return;
         OnReactionAdded?.Invoke(r);
         Reaction = r;
     }
@@ -91,6 +92,10 @@ public class SingleTargetHit : IHitBit
                 info = "hit";
                 ActionUser.HandleOnHit(this, Target);
             }
+        }
+        if (info == "hit")
+        {
+            Weapon.TriggerHitVFX(Target.GetModelCenter());
         }
     }
     public HitInfo MakeHitInfo()
@@ -177,8 +182,9 @@ public static class HitDamageCalculator
                           hit.Reaction.ReactionType == FocusType.Parry
             ? 0
             : Mathf.Max(
-                (int)(afterDamageMult * (1 - finalNegation * 0.5f) + trueDamage),
+                (int)(afterDamageMult * (1 - finalNegation * 0.5f)),
                 0);
+        poiseDamage += (int) trueDamage;
 
         return new HitDamageResult(healthDamage, poiseDamage);
     }

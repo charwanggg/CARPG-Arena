@@ -52,8 +52,8 @@ Material:
     - _DistortionAmount: -5
     - _MAIN_LIGHT_CALCULATE_SHADOWS: 1
     - _MAIN_LIGHT_SHADOWS_CASCADE: 1
-    - _MidToHigh_Threshold: 0.55
-    - _MidToShadow_Threshold: 0.754
+    - _MidToHigh_Threshold: 0.381
+    - _MidToShadow_Threshold: 0.648
     - _Midtone_Threshold: 0.022
     - _QueueControl: 0
     - _QueueOffset: 0
@@ -64,11 +64,11 @@ Material:
     - _UseNoiseShadows: 0
     m_Colors:
     - _Highlight: {r: 0.90588236, g: 0.8156863, b: 0.9843137, a: 1}
-    - _HighlightColor: {r: 0.8436657, g: 0.8436657, b: 0.8436657, a: 1}
+    - _HighlightColor: {r: 0.34770882, g: 0.3180895, b: 0.201971, a: 1}
     - _Midtone: {r: 0.22343491, g: 0.13093112, b: 0.3584904, a: 1}
-    - _MidtoneColor: {r: 0.7412399, g: 0.7412399, b: 0.7412399, a: 1}
-    - _RimColor: {r: 0.20754701, g: 0.20754701, b: 0.20754701, a: 0}
-    - _ShadowColor: {r: 0.4393531, g: 0.4393531, b: 0.4393531, a: 1}
+    - _MidtoneColor: {r: 0.30458212, g: 0.28375053, b: 0.23274669, a: 1}
+    - _RimColor: {r: 0, g: 0, b: 0, a: 0}
+    - _ShadowColor: {r: 0.083557844, g: 0.083557844, b: 0.083557844, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5397612631614283031

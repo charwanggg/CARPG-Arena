@@ -1297,7 +1297,7 @@ public sealed class GameState
 
             int actorValue = snapshot.HP * 3
                 + EvaluateActionCount(snapshot.ActionCount)
-                + snapshot.Stamina * 0
+                + snapshot.Stamina * 1
                 + snapshot.Poise * 2
                 + snapshot.BlockFocus * 50
                 + snapshot.DodgeFocus * 100
@@ -1338,7 +1338,7 @@ public sealed class GameState
 
     private static int EvaluateActionCount(int actionCount)
     {
-        int result = actionCount * 15;
+        int result = actionCount * 25;
         if (actionCount >= 3) return result + 15;
         if (actionCount == 2) return result + 10;
         if (actionCount == 1) return result + 5;

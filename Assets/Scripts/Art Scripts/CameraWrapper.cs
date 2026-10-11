@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,6 +25,7 @@ public class CameraWrapper : MonoBehaviour
     [SerializeField, Min(0f)] private float focusBottomPaddingPixels = 32f;
     [SerializeField, Min(0f)] private float focusWorldPadding = 1f;
     [SerializeField, Min(0f)] private float reactionFocusLeftPaddingPixels = 800f;
+    [SerializeField, Min(1)] private int reactionFocusMaxRecenterIterations = 6;
     // [SerializeField] private float rubberStrength = 8f;
     // [SerializeField] private float rubberDamping = 12f;
     [Header("Camera Movement")]
@@ -402,6 +404,45 @@ public class CameraWrapper : MonoBehaviour
             - cameraUp * (pose.AnchorSlopeY * distance);
     }
 
+    private bool IsInsideReactionSafeViewport(
+        Vector3 point,
+        Vector3 cameraPosition,
+        Quaternion cameraRotation,
+        Rect safeViewport)
+    {
+        Vector3 cameraSpace = Quaternion.Inverse(cameraRotation) * (point - cameraPosition);
+        if (cameraSpace.z <= mainCamera.nearClipPlane) return false;
+
+        float verticalScale = Mathf.Tan(mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        float horizontalScale = verticalScale * mainCamera.aspect;
+        float slopeX = cameraSpace.x / cameraSpace.z;
+        float slopeY = cameraSpace.y / cameraSpace.z;
+
+        return slopeX >= ViewportToSlope(safeViewport.xMin, horizontalScale)
+            && slopeX <= ViewportToSlope(safeViewport.xMax, horizontalScale)
+            && slopeY >= ViewportToSlope(safeViewport.yMin, verticalScale)
+            && slopeY <= ViewportToSlope(safeViewport.yMax, verticalScale);
+    }
+
+    private bool ReactionLocationsFit(
+        ICollection<Vector3> locations,
+        Vector3 reactorLocation,
+        Vector3 cameraPosition,
+        Quaternion cameraRotation,
+        Rect safeViewport)
+    {
+        if (!IsInsideReactionSafeViewport(
+            reactorLocation, cameraPosition, cameraRotation, safeViewport)) return false;
+
+        foreach (Vector3 location in locations)
+        {
+            if (!IsInsideReactionSafeViewport(
+                location, cameraPosition, cameraRotation, safeViewport)) return false;
+        }
+
+        return true;
+    }
+
     public void FocusCameraPan(HashSet<Vector3> locations, float timeBeforeRelease = 1f)
     {
         if (locations == null || locations.Count == 0) return;
@@ -459,22 +500,28 @@ public class CameraWrapper : MonoBehaviour
         Quaternion focusRotation,
         float timeBeforeRelease)
     {
-        yield return StartCoroutine(LerpTransform(
+        yield return LerpTransform(
             transform,
             focusPosition,
             focusRotation,
-            transitionDur));
+            transitionDur);
 
         if (timeBeforeRelease > 0f)
         {
             yield return new WaitForSeconds(timeBeforeRelease);
-            RestoreLastFreeControl();
+            yield return RestoreFreeControlCor();
         }
+
+        active = null;
     }
 
     public void RestoreLastFreeControl()
     {
-        StartCoroutine(RestoreFreeControlCor());
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+        active = StartCoroutine(RestoreFreeControlCor());
     }
 
     private IEnumerator RestoreFreeControlCor()
@@ -482,13 +529,14 @@ public class CameraWrapper : MonoBehaviour
         zoomDist = Mathf.Clamp(lastStateZoom, minZoomDistance, maxZoomDistance);
         Vector3 zoomedOutPosition = targetPos + targetDir * -zoomDist;
 
-        yield return StartCoroutine(LerpTransform(
+        yield return LerpTransform(
             transform,
             zoomedOutPosition,
             Quaternion.LookRotation(targetDir),
-            transitionDur));
+            transitionDur);
 
         currentState = CameraState.FreeControl;
+        active = null;
     }
 
     public void FocusCameraCinematic(HashSet<Vector3> locations, float releaseTimeAfterFocus = -1f)
@@ -547,20 +595,22 @@ public class CameraWrapper : MonoBehaviour
         Quaternion targetRotation,
         float releaseTimeAfterFocus)
     {
-        yield return StartCoroutine(LerpTransform(
+        yield return LerpTransform(
             transform,
             targetPosition,
             targetRotation,
-            transitionDur));
+            transitionDur);
 
         if (releaseTimeAfterFocus > 0f)
         {
             yield return new WaitForSeconds(releaseTimeAfterFocus);
             currentState = CameraState.FreeControl;
         }
+
+        active = null;
     }
 
-    public void FocusCameraOffsetForReactions(HashSet<Vector3> locations)
+    public void FocusCameraOffsetForReactions(HashSet<Vector3> locations, Vector3 reactorLocation)
     {
         if (locations == null || locations.Count == 0) return;
 
@@ -571,8 +621,39 @@ public class CameraWrapper : MonoBehaviour
             new Vector2(0.5f, 0.5f),
             reactionFocusLeftPaddingPixels);
 
-        zoomDist = pose.Distance;
+        zoomDist = Mathf.Min(pose.Distance, maxZoomDistance);
         targetPos = CalculateFocusTargetPosition(pose, zoomDist);
+        if (pose.Distance > maxZoomDistance)
+        {
+            Rect safeViewport = GetFocusSafeViewport(reactionFocusLeftPaddingPixels);
+            Vector3 center = pose.Centroid;
+            Vector3 centroidTarget = targetPos;
+            Vector3 cameraForward = pose.Rotation * Vector3.forward;
+            bool locationsFit = false;
+
+            // The bounding sphere can overestimate the needed zoom, so check the
+            // actual points before shifting the shot toward the reactor.
+            for (int i = 0; i < Mathf.Max(1, reactionFocusMaxRecenterIterations); i++)
+            {
+                Vector3 candidateTarget = centroidTarget + (center - pose.Centroid);
+                Vector3 candidatePosition = candidateTarget - cameraForward * zoomDist;
+                if (ReactionLocationsFit(
+                    locations, reactorLocation, candidatePosition, pose.Rotation, safeViewport))
+                {
+                    targetPos = candidateTarget;
+                    locationsFit = true;
+                    break;
+                }
+
+                center = Vector3.Lerp(center, reactorLocation, 0.5f);
+            }
+
+            if (!locationsFit)
+            {
+                targetPos = centroidTarget + (reactorLocation - pose.Centroid);
+            }
+        }
+        Vector3 focusPosition = targetPos - (pose.Rotation * Vector3.forward) * zoomDist;
 
         if (active != null)
         {
@@ -580,7 +661,7 @@ public class CameraWrapper : MonoBehaviour
         }
         currentState = CameraState.Focusing;
         active = StartCoroutine(PointToFocusAndReleaseCoroutine(
-            pose.Position,
+            focusPosition,
             pose.Rotation));
     }
 
@@ -589,13 +670,14 @@ public class CameraWrapper : MonoBehaviour
         Quaternion rotation,
         float transitionTime = 0.35f)
     {
-        yield return StartCoroutine(LerpTransform(
+        yield return LerpTransform(
             transform,
             position,
             rotation,
-            transitionTime));
+            transitionTime);
 
         currentState = CameraState.FreeControl;
+        active = null;
     }
     
     float lastCameraChangeTime;
@@ -664,10 +746,14 @@ public class CameraWrapper : MonoBehaviour
             }
             if (bit is AOEHit aoe)
             {
-                foreach (Vector2Int v in aoe.TargetSpaces)
+                foreach (Vector3 v in aoe.GetAllThreatenedTargets().Select(t => t.ObjectTransform.position))
                 {
-                    locations.Add(BattleField.Instance.BoardToWorldSpace(v));
+                    locations.Add(v);
                 }
+                // foreach (Vector2Int v in aoe.TargetSpaces)
+                // {
+                //     locations.Add(BattleField.Instance.BoardToWorldSpace(v));
+                // }
             }
             if (bit is MoveBit mb)
             {
@@ -717,7 +803,6 @@ public class CameraWrapper : MonoBehaviour
         // Snap exactly at the end
         moved.position = targetPos;
         moved.rotation = targetRot;
-        active = null;
     }
 
     // private bool AreAllPointsInView(List<Vector3> points, float radius = 1f)

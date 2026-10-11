@@ -184,7 +184,9 @@ public class ReactionInputCard : SelectableButton, IPointerEnterHandler, IPointe
             }
             i++;
         }
-        pc.PlayerCamera.FocusCameraOffsetForReactions(locations);
+        Vector3 reactorLocation = BattleField.Instance.BoardToWorldSpace(
+            pc.AssignedCharacter.BoardPosition);
+        pc.PlayerCamera.FocusCameraOffsetForReactions(locations, reactorLocation);
     }
 
     public override void SetSelected(bool selected)

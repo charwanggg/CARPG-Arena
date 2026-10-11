@@ -133,6 +133,8 @@ public class AOEHit : IHitBit
             if (TrueStrike > 0f)
             {
                 info = "hit"; 
+                Weapon?.TriggerHitVFX(target.GetModelCenter());
+                
                 DuelManager.Instance.DispatchCoroutine(reaction.ReactionResolveCoroutine);
                 target.HandleGetsHit(MakeHitInfo(reaction));
                 ActionUser.HandleOnHit(this, target);
@@ -150,10 +152,12 @@ public class AOEHit : IHitBit
                 else
                 {
                     info = "hit";
+                    Weapon?.TriggerHitVFX(target.GetModelCenter());
                     ActionUser.HandleOnHit(this, target);
                 }
                 return;
             }
+
         }   
         info = "no target";
     }

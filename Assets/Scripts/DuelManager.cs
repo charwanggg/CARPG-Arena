@@ -283,7 +283,7 @@ public class DuelManager : MonoBehaviour
         currDuelID++;
         return currDuelID;
     }
-    protected bool TryChooseWeaponPrefabs(int weaponCount, out int[] prefabIDs)
+    protected virtual bool TryChooseWeaponPrefabs(int weaponCount, out int[] prefabIDs)
     {
         prefabIDs = null;
         WeaponRegistry registry = weaponRegistry != null
@@ -336,7 +336,7 @@ public class DuelManager : MonoBehaviour
         return true;
     }
 
-    private List<GameObject> BuildWeaponCatalog()
+    protected virtual List<GameObject> BuildWeaponCatalog()
     {
         WeaponRegistry registry = weaponRegistry != null
             ? weaponRegistry

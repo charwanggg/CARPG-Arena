@@ -66,6 +66,7 @@ public class ReactionHitToken : MonoBehaviour,
         {
             AddToken();
         }
+        DisplayFor(currDisplayingFor);
         //AddToken();
     }
 
