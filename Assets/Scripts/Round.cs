@@ -220,6 +220,25 @@ public class Round
         return new List<TurnEvent>(turnOrder);
     }
 
+    public Actor[] QueuedActors()
+    {
+        var actors = new List<Actor>();
+        foreach (TurnEvent turn in turnOrder)
+            if (turn is CharacterTurn characterTurn) actors.Add(characterTurn.character);
+        return actors.ToArray();
+    }
+
+    public Actor[] NextRoundActors() => nextRoundOrder.ToArray();
+
+    public void ApplyNetworkState(Actor current, Actor[] queued, Actor[] nextRound)
+    {
+        CurrentTurn = current == null ? null : new CharacterTurn(current);
+        turnOrder.Clear();
+        if (queued != null)
+            foreach (Actor actor in queued) turnOrder.AddLast(new CharacterTurn(actor));
+        nextRoundOrder = nextRound == null ? new List<Actor>() : new List<Actor>(nextRound);
+    }
+
     public Actor[] GetCharacters()
     {
         return initialOrder;

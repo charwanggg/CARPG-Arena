@@ -1,3 +1,4 @@
+using System;
 using Unity.Collections;
 using Unity.Networking.Transport;
 
@@ -35,6 +36,8 @@ public class NetTurnLock : NetMessage
     {
         declaredCharID = reader.ReadInt();
         int n = reader.ReadInt();
+        if (n < 0 || n > NetworkProtocol.MaxActionsPerTurn)
+            throw new InvalidOperationException($"Invalid network action count {n}");
         actions = new ActionPayload[n];
         for (int i = 0; i < n; i++)
         {

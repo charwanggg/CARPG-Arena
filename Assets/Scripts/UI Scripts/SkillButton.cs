@@ -32,6 +32,8 @@ public class SkillButton : MonoBehaviour
         {
             playerController.OnAbilityPressed(skillAction);
         });
+        if (button is UnderlineSelectButton underline)
+            underline.OnDoubleClickEvent.AddListener(QueueSelfCastOnDoubleClick);
         isAction = true;
         button.SetInteractable(false);
     }
@@ -57,11 +59,25 @@ public class SkillButton : MonoBehaviour
         
         reactButton.OnClickEvent.AddListener(() =>
         {
-            playerController.OnReactionPressed(weapon.GetReaction(id));
+            Reaction selected = weapon.GetReaction(id);
+            selected.NetworkID = hero.GetReactionNetworkID(weapon, id);
+            playerController.OnReactionPressed(selected);
         });
         isAction = false;
         reactButton.SetInteractable(false);
     }
 
+    public bool CanQueueOnDoubleClick()
+    {
+        return isAction && skillAction != null && skillAction.isInputComplete
+            && skillAction.GetInputHandler() is ConfirmInput;
+    }
+
+    public void QueueSelfCastOnDoubleClick()
+    {
+        if (!CanQueueOnDoubleClick()) return;
+        playerController.AddAction(skillAction.Copy());
+        playerController.HandleFinishAction();
+    }
 
 }

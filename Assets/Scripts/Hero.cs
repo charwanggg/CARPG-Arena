@@ -287,32 +287,27 @@ public class Hero : Actor
         if (!DuelID.HasValue) return;
         int buffID = BuffRegistry.GetID(b);
         if (buffID < 0) return;
-        NetworkSession.Instance.BroadcastBuffEvent((int)DuelID, isApply, buffID);
+        NetworkSession.Instance.BroadcastBuffEvent((int)DuelID, isApply, buffID, b);
     }
 
     // Network-side entries: bypass the gameplay gate. Used by NetworkSession on guest
     // when a NetBuffEvent arrives. buffID is the BuffRegistry stable ID.
-    public void ApplyAuthoritativeBuffApply(int buffID)
+    private readonly Dictionary<int, Buff> networkBuffs = new Dictionary<int, Buff>();
+
+    public void ApplyAuthoritativeBuffApply(int instanceID, string name, bool isPositive,
+        bool removeable, ulong typeMask, float[] modifiers)
     {
-        var t = BuffRegistry.GetType(buffID);
-        if (t == null) return;
-        var buff = System.Activator.CreateInstance(t) as Buff;
-        if (buff != null) ApplyBuffInternal(buff);
+        if (networkBuffs.ContainsKey(instanceID)) return;
+        var buff = new NetworkBuffMirror(instanceID, name, isPositive, removeable, typeMask, modifiers);
+        networkBuffs[instanceID] = buff;
+        ApplyBuffInternal(buff);
     }
 
-    public void ApplyAuthoritativeBuffRemove(int buffID)
+    public void ApplyAuthoritativeBuffRemove(int instanceID)
     {
-        var t = BuffRegistry.GetType(buffID);
-        if (t == null) return;
-        // Remove first matching instance by runtime type.
-        for (int i = 0; i < Buffs.Count; i++)
-        {
-            if (Buffs[i].GetType() == t)
-            {
-                RemoveBuffInternal(Buffs[i]);
-                return;
-            }
-        }
+        if (!networkBuffs.TryGetValue(instanceID, out Buff buff)) return;
+        networkBuffs.Remove(instanceID);
+        RemoveBuffInternal(buff);
     }
     public void RefundAction(int i)
     {
@@ -359,10 +354,43 @@ public class Hero : Actor
 
     public Reaction GetReactionByID(int ID)
     {
+        if (ID == 1) return new DodgeReaction(this) { NetworkID = ID };
         int skillID = ID % 10;
         int wID = ID / 10 - 1;
+        if (wID < 0 || wID >= Inventory.Length || Inventory[wID] == null) return null;
         IWeapon weapon = Inventory[wID];
-        return weapon.GetReaction(skillID);
+        Reaction reaction = weapon.GetReaction(skillID);
+        reaction.NetworkID = ID;
+        return reaction;
+    }
+
+    public int GetReactionNetworkID(IWeapon weapon, int skillID)
+    {
+        for (int i = 0; i < Inventory.Length; i++)
+            if (ReferenceEquals(Inventory[i], weapon)) return (i + 1) * 10 + skillID;
+        return -1;
+    }
+
+    public IReadOnlyList<NetReactionSelection> GetDeclaredNetworkReactions()
+    {
+        var selections = new List<NetReactionSelection>();
+        if (declaredReactions == null || toReact == null) return selections;
+        foreach (Reaction reaction in declaredReactions)
+        {
+            int hitIndex = reaction.AffectedHitBits.Count > 0 ? toReact.IndexOf(reaction.AffectedHitBits[0]) : -1;
+            if (reaction.NetworkID >= 0 && hitIndex >= 0)
+                selections.Add(new NetReactionSelection { reactionID = reaction.NetworkID, hitBitIndex = hitIndex });
+        }
+        return selections;
+    }
+
+    public bool TryDeclareNetworkReaction(int reactionID, int hitBitIndex)
+    {
+        if (toReact == null || hitBitIndex < 0 || hitBitIndex >= toReact.Count) return false;
+        Reaction reaction = GetReactionByID(reactionID);
+        if (reaction == null) return false;
+        DeclareReaction(toReact[hitBitIndex], reaction, out Reaction declared);
+        return declared != null;
     }
     public override SimpleAction GetBasicAction(int ID)
     {

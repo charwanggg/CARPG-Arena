@@ -12,6 +12,7 @@ public class NetReactionLock : NetMessage
     public int reactorDuelID;
     public int reactionID;
     public int hitBitIndex;  // which incoming hit this reacts to (currReacting on Hero)
+    public bool commit;
 
     public NetReactionLock()
     {
@@ -30,6 +31,7 @@ public class NetReactionLock : NetMessage
         writer.WriteInt(reactorDuelID);
         writer.WriteInt(reactionID);
         writer.WriteInt(hitBitIndex);
+        writer.WriteByte(commit ? (byte)1 : (byte)0);
     }
 
     public override void Deserialize(DataStreamReader reader)
@@ -37,6 +39,7 @@ public class NetReactionLock : NetMessage
         reactorDuelID = reader.ReadInt();
         reactionID = reader.ReadInt();
         hitBitIndex = reader.ReadInt();
+        commit = reader.ReadByte() != 0;
     }
 
 }
@@ -45,6 +48,7 @@ public class NetReactionPrompt : NetMessage
 {
     public int reactorDuelID;
     public int timerMs;
+    public ActionPayload[] actions;
 
     public NetReactionPrompt()
     {
@@ -61,12 +65,20 @@ public class NetReactionPrompt : NetMessage
         base.Serialize(ref writer);
         writer.WriteInt(reactorDuelID);
         writer.WriteInt(timerMs);
+        int count = actions == null ? 0 : actions.Length;
+        writer.WriteInt(count);
+        for (int i = 0; i < count; i++) actions[i].Write(ref writer);
     }
 
     public override void Deserialize(DataStreamReader reader)
     {
         reactorDuelID = reader.ReadInt();
         timerMs = reader.ReadInt();
+        int count = reader.ReadInt();
+        if (count < 0 || count > NetworkProtocol.MaxActionsPerTurn)
+            throw new System.InvalidOperationException($"Invalid reaction prompt action count {count}");
+        actions = new ActionPayload[count];
+        for (int i = 0; i < count; i++) actions[i] = ActionPayload.Read(reader);
     }
 }
 
@@ -111,4 +123,10 @@ public class NetReactionIntro : NetMessage
             reactorDuelIDs[i] = reader.ReadInt();
         }
     }
+}
+
+public struct NetReactionSelection
+{
+    public int reactionID;
+    public int hitBitIndex;
 }

@@ -609,7 +609,8 @@ public class DuelManager : MonoBehaviour
             {
                 NetworkSession.Instance.BroadcastReactionPrompt(
                     (int)actor.DuelID,
-                    Mathf.RoundToInt(NetworkReactionTimeoutSeconds * 1000f));
+                    Mathf.RoundToInt(NetworkReactionTimeoutSeconds * 1000f),
+                    declaredActions);
             }
         }
 
@@ -712,6 +713,39 @@ public class DuelManager : MonoBehaviour
         {
             Debug.Log(react.Key.Name);
         }
+    }
+
+    public bool IsAwaitingReaction(int duelID)
+    {
+        return currState == State.Reaction
+            && actorsToReact != null
+            && actorsToReact.Keys.Any(actor => actor.DuelID.HasValue && (int)actor.DuelID == duelID);
+    }
+
+    public void PromptMirroredReaction(int reactorDuelID, List<SimpleAction> actions, int timerMs)
+    {
+        if (NetworkSession.Instance == null || NetworkSession.Instance.IsHost) return;
+        Hero reactor = Actors.OfType<Hero>().FirstOrDefault(hero => hero.DuelID.HasValue && (int)hero.DuelID == reactorDuelID);
+        if (reactor == null || actions == null) return;
+
+        var hits = new List<IHitBit>();
+        foreach (SimpleAction action in actions)
+        foreach (IActionBit bit in action.Bits)
+        {
+            if (bit is SingleTargetHit single && ReferenceEquals(single.Target, reactor)) hits.Add(single);
+            else if (bit is AOEHit aoe && aoe.Threatens(reactor)) hits.Add(aoe);
+        }
+        if (hits.Count == 0) return;
+        reactor.PromptReaction(hits, actions);
+        ConfigureLocalTurnController();
+        PlayerController controller = controllers.OfType<PlayerController>().FirstOrDefault(pc => ReferenceEquals(pc.AssignedCharacter, reactor));
+        controller?.StartNetworkReactionCountdown(timerMs);
+    }
+
+    public void CompleteMirroredReaction(int reactorDuelID)
+    {
+        Hero reactor = Actors.OfType<Hero>().FirstOrDefault(hero => hero.DuelID.HasValue && (int)hero.DuelID == reactorDuelID);
+        if (reactor != null && reactor.DecisionState == DecisionState.Reacting) reactor.EndReactionDeclaration();
     }
     public int CurrResolveIndex => currIndex;
     private int currIndex;
@@ -863,6 +897,7 @@ public class DuelManager : MonoBehaviour
         round.RemoveCharacterTurnFromRound(c);
         c.ObjectTransform.gameObject.SetActive(false);
         c.Die();
+        BroadcastTurnOrder();
 
         int winningTeam;
         bool endBattle = EvaluateWinCondition(out winningTeam);
@@ -908,6 +943,7 @@ public class DuelManager : MonoBehaviour
     {
         c.Exhaust();
         round.Exhaust(c);
+        BroadcastTurnOrder();
     }
     public List<Hero> PlayerList()
     {
@@ -1134,6 +1170,7 @@ public class DuelManager : MonoBehaviour
             c.StartRound(RoundNumber);
         }
         OnRoundStart?.Invoke(round);
+        BroadcastTurnOrder();
         
         ExhaustQueue = new List<Actor>();
     }
@@ -1183,17 +1220,43 @@ public class DuelManager : MonoBehaviour
         round.Rally(player);
         Debug.Log("RALLY");
         OnActionOrderChanged?.Invoke(null);
+        BroadcastTurnOrder();
     }
 
     public void Advance(Actor player, int positions)
     {
         round.Advance(player, positions);
         OnActionOrderChanged?.Invoke(null);
+        BroadcastTurnOrder();
     }   
 
     public void Delay(Actor player, int positions)
     {
         round.Delay(player, positions);
+        OnActionOrderChanged?.Invoke(null);
+        BroadcastTurnOrder();
+    }
+
+    private void BroadcastTurnOrder()
+    {
+        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost || round == null) return;
+        NetworkSession.Instance.BroadcastTurnOrder(new NetTurnOrder
+        {
+            roundNumber = RoundNumber,
+            currentDuelID = round.CurrentTurn is CharacterTurn current ? (int)current.character.DuelID : -1,
+            queuedDuelIDs = round.QueuedActors().Select(actor => (int)actor.DuelID).ToArray(),
+            nextRoundDuelIDs = round.NextRoundActors().Select(actor => (int)actor.DuelID).ToArray()
+        });
+    }
+
+    public void ApplyMirroredTurnOrder(NetTurnOrder state)
+    {
+        if (state == null || round == null) return;
+        Actor Find(int id) => id < 0 ? null : Actors.FirstOrDefault(actor => actor.DuelID.HasValue && (int)actor.DuelID == id);
+        RoundNumber = state.roundNumber;
+        round.ApplyNetworkState(Find(state.currentDuelID),
+            state.queuedDuelIDs.Select(Find).Where(actor => actor != null).ToArray(),
+            state.nextRoundDuelIDs.Select(Find).Where(actor => actor != null).ToArray());
         OnActionOrderChanged?.Invoke(null);
     }
 

@@ -15,6 +15,12 @@ public class NetBuffEvent : NetMessage
     public int duelID;
     public byte op;       // 0 = apply, 1 = remove
     public int buffID;    // BuffRegistry stable ID
+    public int instanceID;
+    public FixedString128Bytes buffName;
+    public bool isPositive;
+    public bool isRemoveable;
+    public ulong typeMask;
+    public float[] modifiers;
 
     public NetBuffEvent()
     {
@@ -33,6 +39,14 @@ public class NetBuffEvent : NetMessage
         writer.WriteInt(duelID);
         writer.WriteByte(op);
         writer.WriteInt(buffID);
+        writer.WriteInt(instanceID);
+        writer.WriteFixedString128(buffName);
+        writer.WriteByte(isPositive ? (byte)1 : (byte)0);
+        writer.WriteByte(isRemoveable ? (byte)1 : (byte)0);
+        writer.WriteULong(typeMask);
+        int count = modifiers == null ? 0 : modifiers.Length;
+        writer.WriteInt(count);
+        for (int i = 0; i < count; i++) writer.WriteFloat(modifiers[i]);
     }
 
     public override void Deserialize(DataStreamReader reader)
@@ -40,5 +54,15 @@ public class NetBuffEvent : NetMessage
         duelID = reader.ReadInt();
         op = reader.ReadByte();
         buffID = reader.ReadInt();
+        instanceID = reader.ReadInt();
+        buffName = reader.ReadFixedString128();
+        isPositive = reader.ReadByte() != 0;
+        isRemoveable = reader.ReadByte() != 0;
+        typeMask = reader.ReadULong();
+        int count = reader.ReadInt();
+        if (count < 0 || count > System.Enum.GetValues(typeof(BuffType)).Length)
+            throw new System.InvalidOperationException($"Invalid buff modifier count {count}");
+        modifiers = new float[count];
+        for (int i = 0; i < count; i++) modifiers[i] = reader.ReadFloat();
     }
 }

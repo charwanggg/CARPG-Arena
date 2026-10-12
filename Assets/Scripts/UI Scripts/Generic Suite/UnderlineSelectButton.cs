@@ -32,6 +32,7 @@ public class UnderlineSelectButton : SelectableButton,
     public Sprite selectedSprite;
     public Sprite notSelectedSprite;
     public Sprite disabledSprite;
+    public UnityEvent OnDoubleClickEvent = new UnityEvent();
 
     //public UnityEvent OnClickEvent;
 
@@ -201,6 +202,7 @@ public class UnderlineSelectButton : SelectableButton,
     {
         if (!interactable) return;
         group.Select(this);
+        if (eventData.clickCount >= 2) OnDoubleClickEvent.Invoke();
         clickRoutine = StartCoroutine(ClickAnim());
     }
 

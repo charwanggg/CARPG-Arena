@@ -23,7 +23,12 @@ public class ReactionButton : MonoBehaviour
 
         hero.OnReactionPrompt += (a) => button.SetInteractable(IsWeaponEquipped(hero));
         hero.OnCommitsReaction += (a) => button.SetInteractable(false);
-        button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
+        button.OnClickEvent.AddListener(() =>
+        {
+            Reaction selected = w.GetReaction(reactionID);
+            selected.NetworkID = hero.GetReactionNetworkID(w, reactionID);
+            pc.OnReactionPressed(selected);
+        });
         button.SetInteractable(false);
     }
 

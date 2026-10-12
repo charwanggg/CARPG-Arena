@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-15 19:58:46Z" end-time="2026-08-15 19:58:47Z" duration="0.3588619">
+  <test-suite type="TestSuite" id="1000" name="CARPG Arena" fullname="CARPG Arena" runstate="Runnable" testcasecount="46" result="Passed" start-time="2026-08-15 19:58:46Z" end-time="2026-08-15 19:58:47Z" duration="0.358862" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1055" name="CARPG.EditModeTests.dll" fullname="C:/Users/andre/CARPG-Arena/CARPG-Arena/Library/ScriptAssemblies/CARPG.EditModeTests.dll" runstate="Runnable" testcasecount="46" result="Passed" start-time="2026-08-15 19:58:46Z" end-time="2026-08-15 19:58:47Z" duration="0.354437" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22380" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1049" name="TransportLoopbackTests" fullname="TransportLoopbackTests" classname="TransportLoopbackTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-08-15 19:58:46Z" end-time="2026-08-15 19:58:47Z" duration="0.353425" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1051" name="HostAndGuest_CanConnectOnSameMachine" fullname="TransportLoopbackTests.HostAndGuest_CanConnectOnSameMachine" methodname="HostAndGuest_CanConnectOnSameMachine" classname="TransportLoopbackTests" runstate="Runnable" seed="1761848942" result="Passed" start-time="2026-08-15 19:58:46Z" end-time="2026-08-15 19:58:47Z" duration="0.134073" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 54548
+Attempting to connect to server on 127.0.0.1:54548
+Attempting to connect to server on 127.0.0.1:54548
+Connected to server
+Connected to server
+Server assigned team 0 to incoming connection
+Server assigned team 1 to incoming connection
+All 2 players welcomed; broadcasting NetStartGame
+Client assigned to team 0
+Client assigned to team 0
+Client assigned to team 1
+Client assigned to team 1
+]]></output>
+        </test-case>
+        <test-case id="1052" name="RepeatedLocalHostCycles_ReleasePortAndReconnect" fullname="TransportLoopbackTests.RepeatedLocalHostCycles_ReleasePortAndReconnect" methodname="RepeatedLocalHostCycles_ReleasePortAndReconnect" classname="TransportLoopbackTests" runstate="Runnable" seed="1612853306" result="Passed" start-time="2026-08-15 19:58:47Z" end-time="2026-08-15 19:58:47Z" duration="0.115417" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 54551
+Attempting to connect to server on 127.0.0.1:54551
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 54551
+Attempting to connect to server on 127.0.0.1:54551
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 54551
+Attempting to connect to server on 127.0.0.1:54551
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 54551
+Attempting to connect to server on 127.0.0.1:54551
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 54551
+Attempting to connect to server on 127.0.0.1:54551
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+]]></output>
+        </test-case>
+        <test-case id="1050" name="SecondServer_CannotBindSamePort_UntilFirstShutsDown" fullname="TransportLoopbackTests.SecondServer_CannotBindSamePort_UntilFirstShutsDown" methodname="SecondServer_CannotBindSamePort_UntilFirstShutsDown" classname="TransportLoopbackTests" runstate="Runnable" seed="1757835618" result="Passed" start-time="2026-08-15 19:58:47Z" end-time="2026-08-15 19:58:47Z" duration="0.034697" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 54557
+Failed to bind UDP socket because the address is already in use. Likely because there is another process using port 54557.
+Unable to bind to port 54557
+Currently listening on port 54557
+]]></output>
+        </test-case>
+        <test-case id="1053" name="Server_CanBeReinitializedOnSamePort" fullname="TransportLoopbackTests.Server_CanBeReinitializedOnSamePort" methodname="Server_CanBeReinitializedOnSamePort" classname="TransportLoopbackTests" runstate="Runnable" seed="878127" result="Passed" start-time="2026-08-15 19:58:47Z" end-time="2026-08-15 19:58:47Z" duration="0.022277" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 54558
+Currently listening on port 54558
+]]></output>
+        </test-case>
+        <test-case id="1054" name="ServerAndTwoPlayers_HandshakeAndExchangeOwnedTurnsOverUdp" fullname="TransportLoopbackTests.ServerAndTwoPlayers_HandshakeAndExchangeOwnedTurnsOverUdp" methodname="ServerAndTwoPlayers_HandshakeAndExchangeOwnedTurnsOverUdp" classname="TransportLoopbackTests" runstate="Runnable" seed="1706065463" result="Passed" start-time="2026-08-15 19:58:47Z" end-time="2026-08-15 19:58:47Z" duration="0.037724" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 54559
+Attempting to connect to server on 127.0.0.1:54559
+Attempting to connect to server on 127.0.0.1:54559
+Connected to server
+Connected to server
+Server assigned team 0 to incoming connection
+Server assigned team 1 to incoming connection
+All 2 players welcomed; broadcasting NetStartGame
+Client assigned to team 0
+Client assigned to team 0
+Client assigned to team 1
+Client assigned to team 1
+Saving results to: C:/Users/andre/AppData/LocalLow/DefaultCompany/CARPG Arena\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

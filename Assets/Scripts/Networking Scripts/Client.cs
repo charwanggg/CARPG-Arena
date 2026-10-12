@@ -36,6 +36,8 @@ public class Client : MonoBehaviour
 
     public void Init(string ip, ushort port, RelayServerData? relayData = null)
     {
+        Shutdown();
+
         if (relayData.HasValue)
         {
             var rd = relayData.Value;
@@ -61,12 +63,15 @@ public class Client : MonoBehaviour
 
     public void Shutdown()
     {
-        if (isActive) {
+        if (isActive)
+        {
             UnregisterToEvent();
-            driver.Dispose();
-            isActive = false;
-            connection = default(NetworkConnection);
         }
+
+        isActive = false;
+        if (driver.IsCreated)
+            driver.Dispose();
+        connection = default(NetworkConnection);
     }
 
     public void OnDestroy()
@@ -78,6 +83,13 @@ public class Client : MonoBehaviour
     {
         if (!isActive)
             return;
+
+        if (!driver.IsCreated)
+        {
+            Debug.LogError("Client transport became inactive unexpectedly; shutting it down instead of scheduling a disposed NetworkDriver.");
+            Shutdown();
+            return;
+        }
 
         driver.ScheduleUpdate().Complete();
         CheckAlive();

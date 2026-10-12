@@ -71,3 +71,27 @@ public static class BuffRegistry
         catch (ReflectionTypeLoadException e) { return e.Types.Where(t => t != null); }
     }
 }
+
+public sealed class NetworkBuffMirror : Buff
+{
+    private readonly float[] modifiers;
+    private readonly ulong typeMask;
+    public int InstanceID { get; }
+
+    public NetworkBuffMirror(int instanceID, string name, bool isPositive, bool removeable,
+        ulong activeTypeMask, float[] modifierSnapshot)
+    {
+        InstanceID = instanceID;
+        Name = name;
+        isRemoveable = removeable;
+        typeMask = activeTypeMask;
+        modifiers = modifierSnapshot ?? Array.Empty<float>();
+        positive = isPositive;
+    }
+
+    private readonly bool positive;
+    public override bool IsBuff => positive;
+    public override bool isType(BuffType type) => (typeMask & (1UL << (int)type)) != 0;
+    public override float getModifierOfType(BuffType type) => (int)type < modifiers.Length ? modifiers[(int)type] : 0f;
+    public override void OnApply(Actor character) { AfflictedCharacter = character; }
+}

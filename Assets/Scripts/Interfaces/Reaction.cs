@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 public abstract class Reaction
 {
+    public int NetworkID { get; internal set; } = -1;
     public string Name { get; protected set;}
     public string ResolutionInfo { get; protected set; }
     public Actor Reactor { get; protected set;}

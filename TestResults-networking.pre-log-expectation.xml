@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Failed(Child)" total="5" passed="4" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.4361534">
+  <test-suite type="TestSuite" id="1000" name="CARPG Arena" fullname="CARPG Arena" runstate="Runnable" testcasecount="46" result="Failed" site="Child" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.436153" total="5" passed="4" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1055" name="CARPG.EditModeTests.dll" fullname="C:/Users/andre/CARPG-Arena/CARPG-Arena/Library/ScriptAssemblies/CARPG.EditModeTests.dll" runstate="Runnable" testcasecount="46" result="Failed" site="Child" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.430518" total="5" passed="4" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="26044" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1049" name="TransportLoopbackTests" fullname="TransportLoopbackTests" classname="TransportLoopbackTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.428878" total="5" passed="4" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1051" name="HostAndGuest_CanConnectOnSameMachine" fullname="TransportLoopbackTests.HostAndGuest_CanConnectOnSameMachine" methodname="HostAndGuest_CanConnectOnSameMachine" classname="TransportLoopbackTests" runstate="Runnable" seed="1061751177" result="Passed" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.137295" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 50537
+Attempting to connect to server on 127.0.0.1:50537
+Attempting to connect to server on 127.0.0.1:50537
+Connected to server
+Connected to server
+Server assigned team 0 to incoming connection
+Server assigned team 1 to incoming connection
+All 2 players welcomed; broadcasting NetStartGame
+Client assigned to team 0
+Client assigned to team 0
+Client assigned to team 1
+Client assigned to team 1
+]]></output>
+        </test-case>
+        <test-case id="1052" name="RepeatedLocalHostCycles_ReleasePortAndReconnect" fullname="TransportLoopbackTests.RepeatedLocalHostCycles_ReleasePortAndReconnect" methodname="RepeatedLocalHostCycles_ReleasePortAndReconnect" classname="TransportLoopbackTests" runstate="Runnable" seed="462989233" result="Passed" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.114689" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 50540
+Attempting to connect to server on 127.0.0.1:50540
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 50540
+Attempting to connect to server on 127.0.0.1:50540
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 50540
+Attempting to connect to server on 127.0.0.1:50540
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 50540
+Attempting to connect to server on 127.0.0.1:50540
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+Currently listening on port 50540
+Attempting to connect to server on 127.0.0.1:50540
+Connected to server
+Server assigned team 0 to incoming connection
+Client assigned to team 0
+]]></output>
+        </test-case>
+        <test-case id="1050" name="SecondServer_CannotBindSamePort_UntilFirstShutsDown" fullname="TransportLoopbackTests.SecondServer_CannotBindSamePort_UntilFirstShutsDown" methodname="SecondServer_CannotBindSamePort_UntilFirstShutsDown" classname="TransportLoopbackTests" runstate="Runnable" seed="1099078559" result="Failed" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.055905" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Error] Failed to bind UDP socket because the address is already in use. Likely because there is another process using port 50546.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[Unity.Networking.Transport.UDPNetworkInterface:CreateSocket (int,int,Unity.Networking.Transport.NetworkEndpoint,Unity.Baselib.LowLevel.Binding/Baselib_RegisteredNetwork_Socket_UDP&,bool) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/UDPNetworkInterface.cs:548)
+Unity.Networking.Transport.UDPNetworkInterface:Bind (Unity.Networking.Transport.NetworkEndpoint) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/UDPNetworkInterface.cs:506)
+Unity.Networking.Transport.NetworkInterfaceLayer`1<Unity.Networking.Transport.UDPNetworkInterface>:Bind (Unity.Networking.Transport.NetworkEndpoint&) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/Layers/NetworkInterfaceLayer.cs:45)
+Unity.Networking.Transport.NetworkStack/NetworkInterfaceFunctions:BindWrapper<Unity.Networking.Transport.UDPNetworkInterface> (void*,int) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/NetworkStack.cs:72)
+Unity.Networking.Transport.ManagedCallWrapper:Method (void*,void*,int) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/Utilities/ManagedCallWrapper.cs:23)
+Unity.Networking.Transport.ManagedCallWrapper:Invoke (void*,int) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/Utilities/ManagedCallWrapper.cs:72)
+Unity.Networking.Transport.ManagedCallWrapper:Invoke<Unity.Networking.Transport.NetworkStack/NetworkInterfaceFunctions/BindArguments> (Unity.Networking.Transport.NetworkStack/NetworkInterfaceFunctions/BindArguments&) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/Utilities/ManagedCallWrapper.cs:79)
+Unity.Networking.Transport.NetworkStack/NetworkInterfaceFunctions:Bind (Unity.Networking.Transport.NetworkStack&,Unity.Networking.Transport.NetworkEndpoint&) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/NetworkStack.cs:36)
+Unity.Networking.Transport.NetworkStack:Bind (Unity.Networking.Transport.NetworkEndpoint&) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/NetworkStack.cs:319)
+Unity.Networking.Transport.NetworkDriver:Bind (Unity.Networking.Transport.NetworkEndpoint) (at ./Library/PackageCache/com.unity.transport@56cfdfbf9d44/Runtime/NetworkDriver.cs:909)
+Server:Init (uint16,System.Nullable`1<Unity.Networking.Transport.Relay.RelayServerData>,bool) (at Assets/Scripts/Networking Scripts/Server.cs:70)
+TransportLoopbackTests:SecondServer_CannotBindSamePort_UntilFirstShutsDown () (at Assets/Tests/EditMode/TransportLoopbackTests.cs:24)
+System.Reflection.MethodBase:Invoke (object,object[])
+NUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])
+NUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Currently listening on port 50546
+Failed to bind UDP socket because the address is already in use. Likely because there is another process using port 50546.
+Unable to bind to port 50546
+Currently listening on port 50546
+]]></output>
+        </test-case>
+        <test-case id="1053" name="Server_CanBeReinitializedOnSamePort" fullname="TransportLoopbackTests.Server_CanBeReinitializedOnSamePort" methodname="Server_CanBeReinitializedOnSamePort" classname="TransportLoopbackTests" runstate="Runnable" seed="2109735122" result="Passed" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.041715" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 50547
+Currently listening on port 50547
+]]></output>
+        </test-case>
+        <test-case id="1054" name="ServerAndTwoPlayers_HandshakeAndExchangeOwnedTurnsOverUdp" fullname="TransportLoopbackTests.ServerAndTwoPlayers_HandshakeAndExchangeOwnedTurnsOverUdp" methodname="ServerAndTwoPlayers_HandshakeAndExchangeOwnedTurnsOverUdp" classname="TransportLoopbackTests" runstate="Runnable" seed="914353389" result="Passed" start-time="2026-08-15 19:57:59Z" end-time="2026-08-15 19:57:59Z" duration="0.069242" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Currently listening on port 50548
+Attempting to connect to server on 127.0.0.1:50548
+Attempting to connect to server on 127.0.0.1:50548
+Connected to server
+Connected to server
+Server assigned team 0 to incoming connection
+Server assigned team 1 to incoming connection
+All 2 players welcomed; broadcasting NetStartGame
+Client assigned to team 0
+Client assigned to team 0
+Client assigned to team 1
+Client assigned to team 1
+Saving results to: C:/Users/andre/AppData/LocalLow/DefaultCompany/CARPG Arena\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

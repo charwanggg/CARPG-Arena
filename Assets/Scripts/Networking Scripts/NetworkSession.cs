@@ -26,12 +26,15 @@ public class NetworkSession : MonoBehaviour
     private List<GhostState> pendingHostGhostStates;
     private int pendingHostDuelID = -1;
     private bool relayHostWithoutLoopback;
+    private int nextBuffInstanceID = 1;
+    private readonly Dictionary<Buff, int> buffInstanceIDs = new Dictionary<Buff, int>();
     public static NetworkSession Instance { get; private set; }
 
     public bool IsHost { get; private set; }
     public int LocalTeam { get; private set; } = -1;
     public bool IsConnected { get; private set; }
     public bool MatchStarted { get; private set; }
+    public string LastDisconnectReason { get; private set; } = string.Empty;
 
     public event System.Action OnMatchReady;
     public event System.Action OnDisconnected;
@@ -81,6 +84,7 @@ public class NetworkSession : MonoBehaviour
         NetUtility.SubscribeOnClient(OpCode.REACTION_INTRO, OnReactionIntroOnClient);
         NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
         NetUtility.SubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
+        NetUtility.SubscribeOnClient(OpCode.TURN_ORDER, OnTurnOrderOnClient);
     }
 
     private void OnDisable()
@@ -103,23 +107,35 @@ public class NetworkSession : MonoBehaviour
         NetUtility.UnsubscribeOnClient(OpCode.REACTION_INTRO, OnReactionIntroOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
+        NetUtility.UnsubscribeOnClient(OpCode.TURN_ORDER, OnTurnOrderOnClient);
 
         UnhookHostBroadcasters();
     }
 
-    public void StartHost(ushort port)
+    public bool StartHost(ushort port)
     {
-        IsHost = true;
         if (server == null) server = Server.Instance;
         if (client == null) client = Client.Instance;
-        server.Init(port);
+        // A player may switch from Connect to Host while its previous connection
+        // attempt still owns a transport driver. Make the role transition explicit.
+        client?.Shutdown();
+        IsHost = true;
+        if (!server.Init(port))
+        {
+            IsHost = false;
+            return false;
+        }
         client.Init("127.0.0.1", port);
+        return true;
     }
 
     public void JoinHost(string ip, ushort port)
     {
-        IsHost = false;
+        if (server == null) server = Server.Instance;
         if (client == null) client = Client.Instance;
+        // Joining after hosting must release this process's listening socket first.
+        server?.Shutdown();
+        IsHost = false;
         client.Init(ip, port);
     }
 
@@ -143,7 +159,8 @@ public class NetworkSession : MonoBehaviour
         if (client == null) client = Client.Instance;
 
         var hostRelayData = new RelayServerData(allocation, "dtls");
-        server.Init(0, hostRelayData, hasLocalHost: true);
+        if (!server.Init(0, hostRelayData, hasLocalHost: true))
+            throw new InvalidOperationException("Unable to start the Relay host transport.");
 
         // A Relay allocation's host is already a participant. Joining the same
         // allocation again with the host identity is rejected by Relay.
@@ -166,6 +183,7 @@ public class NetworkSession : MonoBehaviour
 
     public void Leave()
     {
+        LastDisconnectReason = "You left the match.";
         if (client != null) client.Shutdown();
         if (IsHost && server != null) server.Shutdown();
         IsHost = false;
@@ -179,6 +197,7 @@ public class NetworkSession : MonoBehaviour
 
     private void HandleTransportDropped()
     {
+        LastDisconnectReason = "The other player disconnected. You can start or join a new match.";
         IsHost = false;
         LocalTeam = -1;
         IsConnected = false;
@@ -203,13 +222,14 @@ public class NetworkSession : MonoBehaviour
 
     public bool IsLocalTeam(int team) => team == LocalTeam && LocalTeam >= 0;
 
-    public static int TeamForDuelID(int duelID) => duelID < 2 ? 0 : 1;
+    public static int TeamForDuelID(int duelID) => NetworkProtocol.TeamForDuelID(duelID);
 
     private void OnWelcomeOnClient(NetMessage nm)
     {
         NetWelcome nw = (NetWelcome)nm;
         LocalTeam = nw.assignedTeam;
         IsConnected = true;
+        LastDisconnectReason = string.Empty;
         Debug.Log($"NetworkSession: assigned to team {LocalTeam} (IsHost={IsHost})");
     }
 
@@ -321,15 +341,38 @@ public class NetworkSession : MonoBehaviour
         Server.Instance.Broadcast(new NetPositionDelta { duelID = duelID, x = pos.x, y = pos.y });
     }
 
-    public void BroadcastBuffEvent(int duelID, bool isApply, int buffID)
+    public void BroadcastBuffEvent(int duelID, bool isApply, int buffID, Buff buff)
     {
         if (!IsHost || Server.Instance == null) return;
+        int instanceID;
+        if (isApply)
+        {
+            instanceID = nextBuffInstanceID++;
+            buffInstanceIDs[buff] = instanceID;
+        }
+        else if (!buffInstanceIDs.TryGetValue(buff, out instanceID)) return;
+
+        int modifierCount = System.Enum.GetValues(typeof(BuffType)).Length;
+        var modifiers = new float[modifierCount];
+        ulong typeMask = 0;
+        for (int i = 0; i < modifierCount; i++)
+        {
+            modifiers[i] = buff.getModifierOfType((BuffType)i);
+            if (buff.isType((BuffType)i)) typeMask |= 1UL << i;
+        }
         Server.Instance.Broadcast(new NetBuffEvent
         {
             duelID = duelID,
             op = isApply ? NetBuffEvent.OpApply : NetBuffEvent.OpRemove,
             buffID = buffID,
+            instanceID = instanceID,
+            buffName = buff.Name ?? string.Empty,
+            isPositive = buff.IsBuff,
+            isRemoveable = buff.isRemoveable,
+            typeMask = typeMask,
+            modifiers = modifiers,
         });
+        if (!isApply) buffInstanceIDs.Remove(buff);
     }
 
     public void BroadcastAnimationTrigger(int duelID, string triggerName)
@@ -344,10 +387,15 @@ public class NetworkSession : MonoBehaviour
         Server.Instance.Broadcast(new NetStateHash { hash = hash });
     }
 
-    public void BroadcastReactionPrompt(int reactorDuelID, int timerMs)
+    public void BroadcastReactionPrompt(int reactorDuelID, int timerMs, List<SimpleAction> actions)
     {
         if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetReactionPrompt { reactorDuelID = reactorDuelID, timerMs = timerMs });
+        Server.Instance.Broadcast(new NetReactionPrompt
+        {
+            reactorDuelID = reactorDuelID,
+            timerMs = timerMs,
+            actions = ActionSerializer.ListToPayloads(actions)
+        });
     }
 
     public void BroadcastReactionIntro(
@@ -377,6 +425,8 @@ public class NetworkSession : MonoBehaviour
         if (IsHost) return;
         var prompt = (NetReactionPrompt)nm;
         if (!IsLocalCharacter(prompt.reactorDuelID)) return;
+        DuelManager.Instance?.PromptMirroredReaction(prompt.reactorDuelID,
+            ActionSerializer.ListFromPayloads(prompt.actions), prompt.timerMs);
         OnReactionPrompt?.Invoke(prompt.reactorDuelID, prompt.timerMs);
         Debug.Log($"Reaction prompt for hero {prompt.reactorDuelID}: {prompt.timerMs}ms");
     }
@@ -427,8 +477,10 @@ public class NetworkSession : MonoBehaviour
         var d = (NetBuffEvent)nm;
         var hero = FindHero(d.duelID);
         if (hero == null) return;
-        if (d.op == NetBuffEvent.OpApply) hero.ApplyAuthoritativeBuffApply(d.buffID);
-        else hero.ApplyAuthoritativeBuffRemove(d.buffID);
+        if (d.op == NetBuffEvent.OpApply)
+            hero.ApplyAuthoritativeBuffApply(d.instanceID, d.buffName.ToString(), d.isPositive,
+                d.isRemoveable, d.typeMask, d.modifiers);
+        else hero.ApplyAuthoritativeBuffRemove(d.instanceID);
     }
 
     private void OnAnimationTriggerOnClient(NetMessage nm)
@@ -501,9 +553,14 @@ public class NetworkSession : MonoBehaviour
         NetTurnLock tl = (NetTurnLock)nm;
 
         if (!Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)
-            || TeamForDuelID(tl.declaredCharID) != senderTeam)
+            || !NetworkProtocol.TeamOwnsDuelID(senderTeam, tl.declaredCharID))
         {
             Debug.LogWarning($"Rejected turn submission for hero {tl.declaredCharID}: sender does not own that team");
+            return;
+        }
+        if (!NetworkProtocol.TryValidateTurn(tl.declaredCharID, tl.actions, out string payloadError))
+        {
+            Debug.LogWarning($"Rejected invalid turn submission for hero {tl.declaredCharID}: {payloadError}");
             return;
         }
         if (DuelManager.Instance == null
@@ -566,6 +623,16 @@ public class NetworkSession : MonoBehaviour
         DuelManager.Instance.AdvanceMirroredTurn(advanced.nextDuelID);
     }
 
+    public void BroadcastTurnOrder(NetTurnOrder order)
+    {
+        if (IsHost && Server.Instance != null && order != null) Server.Instance.Broadcast(order);
+    }
+
+    private void OnTurnOrderOnClient(NetMessage nm)
+    {
+        if (!IsHost) DuelManager.Instance?.ApplyMirroredTurnOrder((NetTurnOrder)nm);
+    }
+
     // ----------- Reaction lock submission & handling -----------
 
     public void SubmitReaction(int reactorDuelID, int reactionID, int hitBitIndex)
@@ -582,6 +649,7 @@ public class NetworkSession : MonoBehaviour
                 reactorDuelID = reactorDuelID,
                 reactionID = reactionID,
                 hitBitIndex = hitBitIndex,
+                commit = false,
             };
             Server.Instance?.Broadcast(reaction);
             OnReactionLockOnClient(reaction);
@@ -593,6 +661,21 @@ public class NetworkSession : MonoBehaviour
             reactorDuelID = reactorDuelID,
             reactionID = reactionID,
             hitBitIndex = hitBitIndex,
+            commit = false,
+        });
+    }
+
+    public void SubmitReactions(Hero reactor)
+    {
+        if (reactor == null || !reactor.DuelID.HasValue || Client.Instance == null) return;
+        foreach (NetReactionSelection selection in reactor.GetDeclaredNetworkReactions())
+            SubmitReaction((int)reactor.DuelID, selection.reactionID, selection.hitBitIndex);
+        Client.Instance.SendToServer(new NetReactionLock
+        {
+            reactorDuelID = (int)reactor.DuelID,
+            reactionID = -1,
+            hitBitIndex = -1,
+            commit = true
         });
     }
 
@@ -601,9 +684,17 @@ public class NetworkSession : MonoBehaviour
         if (!IsHost || Server.Instance == null) return;
         NetReactionLock reaction = (NetReactionLock)nm;
         if (!Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)
-            || TeamForDuelID(reaction.reactorDuelID) != senderTeam)
+            || !NetworkProtocol.TeamOwnsDuelID(senderTeam, reaction.reactorDuelID))
         {
             Debug.LogWarning($"Rejected reaction submission for hero {reaction.reactorDuelID}: sender does not own that team");
+            return;
+        }
+        if (!NetworkProtocol.TryValidateReaction(reaction.reactorDuelID, reaction.reactionID,
+                reaction.hitBitIndex, out string reactionError)
+            || DuelManager.Instance == null
+            || !DuelManager.Instance.IsAwaitingReaction(reaction.reactorDuelID))
+        {
+            Debug.LogWarning($"Rejected invalid or out-of-phase reaction for hero {reaction.reactorDuelID}: {reactionError}");
             return;
         }
         Server.Instance.Broadcast(nm);
@@ -626,13 +717,18 @@ public class NetworkSession : MonoBehaviour
 
             if (rl.reactionID >= 0)
             {
-                //reactor.DeclareReaction(rl.reactionID);
+                reactor.TryDeclareNetworkReaction(rl.reactionID, rl.hitBitIndex);
             }
-            DuelManager.Instance.LockInReaction(reactor);
+            if (rl.commit)
+            {
+                reactor.EndReactionDeclaration();
+                DuelManager.Instance.LockInReaction(reactor);
+            }
         }
         else
         {
-            Debug.Log($"NetworkSession (guest): reaction committed (char {rl.reactorDuelID}, id {rl.reactionID})");
+            if (rl.commit) DuelManager.Instance?.CompleteMirroredReaction(rl.reactorDuelID);
+            Debug.Log($"NetworkSession (guest): reaction message (char {rl.reactorDuelID}, id {rl.reactionID}, commit {rl.commit})");
         }
     }
 }
