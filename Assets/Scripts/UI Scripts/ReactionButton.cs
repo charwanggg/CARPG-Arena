@@ -23,7 +23,12 @@ public class ReactionButton : MonoBehaviour
 
         pc.AssignedCharacter.OnReactionPrompt += (a) => button.SetInteractable(true);
         pc.AssignedCharacter.OnDeclareReaction += (a) => button.SetInteractable(false);
-        button.OnClickEvent.AddListener(() => pc.OnReactionPressed(w.GetReaction(reactionID)));
+        button.OnClickEvent.AddListener(() =>
+        {
+            Reaction selected = w.GetReaction(reactionID);
+            selected.NetworkID = pc.AssignedCharacter.GetReactionNetworkID(w, reactionID);
+            pc.OnReactionPressed(selected);
+        });
         button.SetInteractable(false);
     }
 

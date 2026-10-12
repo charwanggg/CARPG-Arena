@@ -35,6 +35,7 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             //playerController.ghost.STM += skillAction.STMCost;
             playerController.OnAbilityPressed(skillAction);
         });
+        button.OnDoubleClickEvent.AddListener(QueueSelfCastOnDoubleClick);
         isAction = true;
         button.SetInteractable(false);
     }
@@ -56,13 +57,28 @@ public class SkillButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         reactButton.OnClickEvent.AddListener(() =>
         {
             usedThisHover = true;
-            playerController.OnReactionPressed(weapon.GetReaction(id));
+            Reaction selected = weapon.GetReaction(id);
+            selected.NetworkID = playerController.AssignedCharacter.GetReactionNetworkID(weapon, id);
+            playerController.OnReactionPressed(selected);
         });
         isAction = false;
         reactButton.SetInteractable(false);
     }
 
     private bool usedThisHover;
+
+    public bool CanQueueOnDoubleClick()
+    {
+        return isAction && skillAction != null && skillAction.isInputComplete
+            && skillAction.GetInputHandler() is ConfirmInput;
+    }
+
+    public void QueueSelfCastOnDoubleClick()
+    {
+        if (!CanQueueOnDoubleClick()) return;
+        playerController.AddAction(skillAction.Copy());
+        playerController.HandleFinishAction();
+    }
 
     public void OnPointerEnter(PointerEventData eventData)
     {

@@ -99,56 +99,31 @@ public Vector2Int PathTo(Vector2Int v)
     {
         get
         {
+            if (Bits.Count == 0) yield break;
+
             ActionUser.CharAnimator.PlayAnimByName("Walk");
             ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
-            //total time is 1s
+            float durationPerStep = 0.8f / Bits.Count;
 
-            float tperBit = 1f / Bits.Count;
-
-            float elapsed = 0f;
-            float duration = 0.8f;
-            
-            float nextT = tperBit;
-            int currBitInd = 0;
-            MoveBit currBit = (MoveBit) Bits[currBitInd];;
-            bool resolveNextIter = true;
-
-            Vector3 start = ActionUser.ObjectTransform.position;
-            Vector3 end = ActionUser.ObjectTransform.position;
-
-            while (elapsed < duration)
+            foreach (IActionBit bit in Bits)
             {
-                if (resolveNextIter)
+                MoveBit moveBit = (MoveBit)bit;
+                moveBit.Resolve(out string info);
+                if (info == "fail") yield break;
+
+                Vector3 start = ActionUser.ObjectTransform.position;
+                Vector3 end = BattleField.Instance.BoardToWorldSpace(moveBit.destination);
+                float elapsed = 0f;
+                while (elapsed < durationPerStep)
                 {
-                    resolveNextIter = false;
-                    string info;
-                    currBit.Resolve(out info);
-                    if (info == "fail")
-                    {
-                        //ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
-                        break;
-                    }
-                    start = ActionUser.ObjectTransform.position;
-                    end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
+                    float t = elapsed / durationPerStep;
+                    float smoothT = t * t * (3f - 2f * t);
+                    ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, smoothT);
+                    elapsed += Time.deltaTime;
+                    yield return null;
                 }
-                float t = elapsed / duration;
-                float smoothT = t * t * (3f - 2f * t);
-
-                float movementT = (smoothT - nextT + tperBit) / tperBit;
-
-                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
-
-                if (smoothT > nextT)
-                {
-                    currBitInd++;
-                    Debug.Log("currBitInd " + currBitInd);
-                    currBit = (MoveBit) Bits[currBitInd];
-                    nextT += tperBit;
-                    resolveNextIter = true;
-                }
-                elapsed += Time.deltaTime;
-                yield return null;
-            } 
+                ActionUser.ObjectTransform.position = end;
+            }
             yield return new WaitForSeconds(0.2f);
         }
         

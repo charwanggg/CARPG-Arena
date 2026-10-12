@@ -38,6 +38,9 @@ public class NetworkLobbyUI : MonoBehaviour
     public NetworkSession session;
 
     private bool _isOnlineMode;
+    private bool lastAttemptWasHost;
+    private bool lanConnectionPending;
+    private string savedLanAddress = "127.0.0.1";
 
     private void Awake()
     {
@@ -47,9 +50,13 @@ public class NetworkLobbyUI : MonoBehaviour
     void Start()
     {
         if (portInput != null)
+        {
             portInput.text = PlayerPrefs.GetInt(PortPrefKey, DefaultPort).ToString();
+            portInput.gameObject.SetActive(true);
+        }
+        savedLanAddress = PlayerPrefs.GetString(AddressPrefKey, "127.0.0.1");
         if (addressInput != null)
-            addressInput.text = PlayerPrefs.GetString(AddressPrefKey, "127.0.0.1");
+            addressInput.text = savedLanAddress;
         if (lanIpLabel != null)
             lanIpLabel.text = "Your LAN IP: " + GetLocalLanIPs();
 
@@ -73,14 +80,17 @@ public class NetworkLobbyUI : MonoBehaviour
 
     private void HandleMatchReady()
     {
+        lanConnectionPending = false;
         if (screenRoot != null) screenRoot.gameObject.SetActive(false);
     }
 
     private void HandleDisconnected()
     {
+        lanConnectionPending = false;
         if (screenRoot != null) screenRoot.gameObject.SetActive(true);
+        SetLanHostingState(false);
         SetOnlineControlsInteractable(true);
-        SetStatus(string.Empty);
+        SetStatus(session != null ? session.LastDisconnectReason : "Disconnected.");
     }
 
     // Called by a UI Toggle or two mode-select buttons.
@@ -135,6 +145,7 @@ public class NetworkLobbyUI : MonoBehaviour
 
     public async void OnHostButton()
     {
+        lastAttemptWasHost = true;
         ResolveSession();
         if (_isOnlineMode)
         {
@@ -158,13 +169,21 @@ public class NetworkLobbyUI : MonoBehaviour
         {
             ushort port = ReadPort();
             PlayerPrefs.SetInt(PortPrefKey, port);
-            session.StartHost(port);
+            if (!session.StartHost(port))
+            {
+                SetLanHostingState(false);
+                SetStatus($"Port {port} is already in use. Close the other host or choose another port.");
+                return;
+            }
+            SetLanHostingState(true, port);
+            SetStatus($"Hosting LAN game on UDP port {port} — waiting for opponent...");
             Debug.Log($"OnHostButton (LAN port {port})");
         }
     }
 
     public async void OnConnectButton()
     {
+        lastAttemptWasHost = false;
         ResolveSession();
         if (_isOnlineMode)
         {
@@ -189,10 +208,20 @@ public class NetworkLobbyUI : MonoBehaviour
         }
         else
         {
+            if (lanConnectionPending || (session != null && session.IsConnected))
+            {
+                SetStatus("Already connecting or connected.");
+                return;
+            }
+
             ushort port = ReadPort();
-            string address = addressInput != null ? addressInput.text : "127.0.0.1";
+            string address = addressInput != null ? addressInput.text.Trim() : string.Empty;
+            if (string.IsNullOrWhiteSpace(address)) address = "127.0.0.1";
             PlayerPrefs.SetInt(PortPrefKey, port);
             PlayerPrefs.SetString(AddressPrefKey, address);
+            savedLanAddress = address;
+            SetStatus($"Connecting to {address}:{port}...");
+            lanConnectionPending = true;
             session.JoinHost(address, port);
             Debug.Log($"OnConnectButton (LAN {address}:{port})");
         }
@@ -203,6 +232,14 @@ public class NetworkLobbyUI : MonoBehaviour
         ResolveSession();
         session.Leave();
         Debug.Log("OnDisconnectButton");
+    }
+
+    public void OnRematchButton()
+    {
+        ResolveSession();
+        SetStatus(lastAttemptWasHost ? "Creating rematch..." : "Rejoining rematch...");
+        if (lastAttemptWasHost) OnHostButton();
+        else OnConnectButton();
     }
 
     private void SetStatus(string msg)
@@ -221,6 +258,21 @@ public class NetworkLobbyUI : MonoBehaviour
         if (ushort.TryParse(portInput.text, out ushort parsed) && parsed > 0)
             return parsed;
         return DefaultPort;
+    }
+
+    private void SetLanHostingState(bool hosting, ushort port = DefaultPort)
+    {
+        if (addressInput != null)
+        {
+            addressInput.interactable = !hosting;
+            addressInput.text = hosting ? $"Hosting on UDP port {port}" : savedLanAddress;
+        }
+        if (portInput != null)
+        {
+            portInput.text = port.ToString();
+            portInput.interactable = !hosting;
+            portInput.gameObject.SetActive(true);
+        }
     }
 
     private static string GetLocalLanIPs()

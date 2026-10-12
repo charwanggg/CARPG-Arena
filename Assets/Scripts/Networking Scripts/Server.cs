@@ -25,7 +25,7 @@ public class Server : MonoBehaviour
     }
     #endregion
 
-    public const int MaxConnections = 4;
+    public const int MaxConnections = NetworkProtocol.PlayerCount;
     public const int RequiredPlayersForStart = 2;
 
     public NetworkDriver driver;
@@ -40,8 +40,13 @@ public class Server : MonoBehaviour
     public System.Action connectionDropped;
     public System.Action allPlayersWelcomed;
 
-    public void Init(ushort port, RelayServerData? relayData = null, bool hasLocalHost = false)
+    public bool Init(ushort port, RelayServerData? relayData = null, bool hasLocalHost = false)
     {
+        // Init may be reached again when the host button is retried. Release the
+        // previous socket before replacing the driver, otherwise its port remains
+        // bound and the replacement driver is immediately disposed on bind failure.
+        Shutdown();
+
         if (relayData.HasValue)
         {
             var rd = relayData.Value;
@@ -51,7 +56,8 @@ public class Server : MonoBehaviour
             if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0)
             {
                 Debug.LogError("Server: failed to bind to Relay endpoint");
-                return;
+                driver.Dispose();
+                return false;
             }
             driver.Listen();
             Debug.Log("Server: listening via Unity Relay");
@@ -63,8 +69,9 @@ public class Server : MonoBehaviour
             endpoint.Port = port;
             if (driver.Bind(endpoint) != 0)
             {
-                Debug.Log("Unable to bind to port " + endpoint.Port);
-                return;
+                Debug.LogError("Unable to bind to port " + endpoint.Port);
+                driver.Dispose();
+                return false;
             }
             driver.Listen();
             Debug.Log("Currently listening on port " + endpoint.Port);
@@ -77,18 +84,25 @@ public class Server : MonoBehaviour
         isActive = true;
 
         NetUtility.SubscribeOnServer(OpCode.WELCOME, OnWelcomeOnServer);
+        return true;
     }
 
     public void Shutdown()
     {
-        if (isActive) {
+        if (isActive)
+        {
             NetUtility.UnsubscribeOnServer(OpCode.WELCOME, OnWelcomeOnServer);
-            driver.Dispose();
-            connections.Dispose();
-            isActive = false;
-            welcomedCount = 0;
-            assignedTeams.Clear();
         }
+
+        // Clear the state first so Update cannot schedule a driver while teardown
+        // callbacks or scene lifecycle events are running.
+        isActive = false;
+        if (driver.IsCreated)
+            driver.Dispose();
+        if (connections.IsCreated)
+            connections.Dispose();
+        welcomedCount = 0;
+        assignedTeams.Clear();
     }
 
     public void OnDestroy()
@@ -100,6 +114,13 @@ public class Server : MonoBehaviour
     {
         if (!isActive)
             return;
+
+        if (!driver.IsCreated)
+        {
+            Debug.LogError("Server transport became inactive unexpectedly; shutting it down instead of scheduling a disposed NetworkDriver.");
+            Shutdown();
+            return;
+        }
 
         KeepAlive();
 
@@ -187,7 +208,19 @@ public class Server : MonoBehaviour
     // Convention defined in plan: team 0 = DuelIDs 0,1 ; team 1 = DuelIDs 2,3.
     private void OnWelcomeOnServer(NetMessage msg, NetworkConnection cnn)
     {
-        int team = assignedTeams.TryGetValue(cnn, out int existingTeam) ? existingTeam : welcomedCount;
+        if (assignedTeams.TryGetValue(cnn, out int existingTeam))
+        {
+            SendToClient(cnn, new NetWelcome { assignedTeam = existingTeam });
+            return;
+        }
+        if (welcomedCount >= RequiredPlayersForStart)
+        {
+            Debug.LogWarning("Server rejected an extra player: this is a two-player match");
+            cnn.Disconnect(driver);
+            return;
+        }
+
+        int team = welcomedCount;
         assignedTeams[cnn] = team;
 
         NetWelcome reply = new NetWelcome { assignedTeam = team };

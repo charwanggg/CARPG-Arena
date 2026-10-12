@@ -248,10 +248,37 @@ public class PlayerController : MonoBehaviour
     }
     public void PlayerLocksInReaction()
     {
+        if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected && !NetworkSession.Instance.IsHost)
+        {
+            NetworkSession.Instance.SubmitReactions(AssignedCharacter);
+            im.HideAll();
+            im.ResetAll();
+            return;
+        }
         DuelManager.Instance.LockInReaction(AssignedCharacter);
         AssignedCharacter.EndReactionDeclaration();
         im.HideAll();
         im.ResetAll();
+    }
+
+    public void StartNetworkReactionCountdown(int timerMs)
+    {
+        if (reactionCountdown != null) StopCoroutine(reactionCountdown);
+        reactionCountdown = StartCoroutine(NetworkReactionCountdown(timerMs));
+    }
+
+    private Coroutine reactionCountdown;
+    private IEnumerator NetworkReactionCountdown(int timerMs)
+    {
+        float remaining = timerMs / 1000f;
+        while (remaining > 0f && AssignedCharacter.CurrState == PCState.Reacting)
+        {
+            alertManager.WriteAlert($"REACTION: {Mathf.CeilToInt(remaining)}");
+            remaining -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        alertManager.ClosesAlert();
+        reactionCountdown = null;
     }
     
     public void SetEnabledDebug(bool b)

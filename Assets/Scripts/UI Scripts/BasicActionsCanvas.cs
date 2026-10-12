@@ -37,7 +37,11 @@ public class BasicActionsCanvas : MonoBehaviour
     {
         pc.AssignedCharacter.OnReactionPrompt += (a) => dodgeButton.SetInteractable(true);
         pc.AssignedCharacter.OnDeclareReaction += (a) => dodgeButton.SetInteractable(false);
-        dodgeButton.OnClickEvent.AddListener(() => pc.OnReactionPressed(new DodgeReaction(pc.AssignedCharacter)));
+        dodgeButton.OnClickEvent.AddListener(() =>
+        {
+            var dodge = new DodgeReaction(pc.AssignedCharacter) { NetworkID = 1 };
+            pc.OnReactionPressed(dodge);
+        });
         dodgeButton.SetInteractable(false);
     }
 

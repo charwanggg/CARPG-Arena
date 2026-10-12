@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.VFX;
 public class JumpMoveAction : SimpleAction, Movement, SpaceTarget
 {
+    public IReadOnlyList<Vector2Int> SelectedSpaces => new[] { Destination };
     //IACTION
     public override string Name => "Jump Move";
     public override string Description { get; }
