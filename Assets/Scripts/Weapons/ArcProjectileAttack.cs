@@ -59,10 +59,6 @@ public class ArcProjectileAttack : WeaponAttack
         string info;
         Bits[0].Resolve(out info);
        
-        if (info == "hit")
-        {
-            weapon.TriggerHitVFX(t.GetModelCenter());
-        }
 
         Destroy(arrowObj);
     }

@@ -199,10 +199,6 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                     string info = "";
                     IActionBit bit = _bits[i];
                     bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
-                    }
                 }
 
                 yield return new WaitForSeconds(1f);

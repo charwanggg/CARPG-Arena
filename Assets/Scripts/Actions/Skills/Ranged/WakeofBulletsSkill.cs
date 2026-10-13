@@ -286,10 +286,6 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             {
                 string info;
                 sth.Resolve(out info);
-                if (info == "hit")
-                {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
-                }
             }
                 
         }

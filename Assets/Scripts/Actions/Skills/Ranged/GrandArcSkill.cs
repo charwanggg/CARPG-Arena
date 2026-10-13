@@ -173,10 +173,6 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
                 Destroy(arrowObj);
                
                 
-                if (info == "hit")
-                {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
-                }
             }
         }
 

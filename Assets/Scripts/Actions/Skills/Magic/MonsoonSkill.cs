@@ -182,7 +182,6 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
                         hit.HitOn(boardPosition, out string info, false);
                         if (info == "hit" && target != null)
                         {
-                            Weapon.TriggerHitVFX(target.GetModelCenter());
                             if (target is Actor actor)
                             {
                                 actor.ReceiveBuff(new MonsoonSlow(SlowPercent, SlowDuration));

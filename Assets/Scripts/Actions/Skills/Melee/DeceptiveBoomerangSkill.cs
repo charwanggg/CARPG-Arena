@@ -140,10 +140,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             IActionBit bit = Bits.ElementAt(0);
                             // ((HitBit)bit).Damage = damage;
                             bit.Resolve(out info);
-                            if (info == "hit")
-                            {
-                                Weapon.TriggerHitVFX(Target.GetModelCenter());
-                            }
                         }
                     }
 
@@ -171,10 +167,6 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
                             IActionBit bit = Bits.ElementAt(1);
                             // ((HitBit)bit).Damage = damage;
                             bit.Resolve(out info);
-                            if (info == "hit")
-                            {
-                                Weapon.TriggerHitVFX(Target.GetModelCenter());
-                            }
                         }
                     }
 

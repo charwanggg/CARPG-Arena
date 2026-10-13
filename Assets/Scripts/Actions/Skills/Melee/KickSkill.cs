@@ -81,7 +81,6 @@ public class KickSkill : MonoBehaviour, ISkillObj
                 Bits[0].Resolve(out info);
                 if (info == "hit")
                 {   
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Actor c)
                     {
                         c.TakePoiseDamage(15);

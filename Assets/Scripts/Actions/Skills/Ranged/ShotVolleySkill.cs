@@ -179,10 +179,6 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
                 
                 string info;
                 bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    //Weapon.TriggerHitVFX(Target.GetModelCenter());
-                }
 
             }
             Destroy(bullet);

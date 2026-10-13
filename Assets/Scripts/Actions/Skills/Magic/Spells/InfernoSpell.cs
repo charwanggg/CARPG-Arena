@@ -118,7 +118,6 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
                 hb.Resolve(out info);
                 if (info == "hit")
                 {
-                    //Weapon.TriggerHitVFX(end);
                     skillObj.ExplosionVFX.transform.position = end;
                     skillObj.ExplosionVFX.Play();
                 }

@@ -118,7 +118,6 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Actor character)
                     {
                         character.ReceiveBuff(new Immobilize(1, skillObj.immobilizeVFX));

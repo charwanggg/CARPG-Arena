@@ -135,7 +135,6 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
                     if (info == "hit" && target != null)
                     {
                         hitTargets.Add(target);
-                        Weapon.TriggerHitVFX(target.GetModelCenter());
                     }
                 }
 

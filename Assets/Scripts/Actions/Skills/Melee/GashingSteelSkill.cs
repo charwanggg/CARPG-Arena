@@ -89,8 +89,6 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(b);
                     }
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
-                    
                 }
             }
         }

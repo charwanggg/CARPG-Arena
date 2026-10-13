@@ -91,10 +91,6 @@ public class WandAttack : WeaponAttack
 
         string info;
         hb.Resolve(out info);
-        if (info == "hit")
-        {
-            weapon.TriggerHitVFX(hb.Target.GetModelCenter());
-        }
         Destroy(bullet);
 
         yield return new WaitForSeconds(0.2f);

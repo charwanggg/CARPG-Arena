@@ -103,10 +103,6 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
                 string info = "";
                 hb.Resolve(out info);
-                if (info == "hit")
-                {
-                    weapon.TriggerHitVFX(enemyTarget.GetModelCenter());
-                }
                 yield return new WaitForSeconds(1f);
             }
         }

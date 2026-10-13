@@ -88,7 +88,6 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
 
                         DuelManager.Instance.Delay(a, 1);
                     }
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
 
                 yield return new WaitForSeconds(0.5f);

@@ -72,10 +72,6 @@ public class CounterParryReaction : ParryReaction
                 yield return new WaitForSeconds(1f);
                 string info = "";
                 hb.Resolve(out info);
-                if (info == "hit")
-                {
-                    primWeapon.TriggerHitVFX(enemyTarget.GetModelCenter());
-                }
             }
         }
     }

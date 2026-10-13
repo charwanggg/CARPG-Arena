@@ -231,11 +231,10 @@ public class Hero : Actor
         base.EndRound(roundNum);
     }
 
-    protected override void HandleStanceBreak()
+    public override IEnumerator StanceBreakCoroutine()
     {
-        base.HandleStanceBreak();
         RiggedMiniAnimator.PlayStanceBreak();
-        DuelManager.Instance.DispatchCoroutine(new HeroStanceBreak(this).ResolveCoroutine);
+        return base.StanceBreakCoroutine();
     }
 
     public override IResolvable DeathResovable => new ActorDeath(this);
@@ -654,30 +653,6 @@ public class Hero : Actor
 
     
     
-    public class HeroStanceBreak : EventOnActor
-    {
-        private Hero hero;
-        public Actor ActionUser => hero;
-        public HeroStanceBreak(Hero h)
-        {
-            hero = h;
-        }
-        public IEnumerator ResolveCoroutine
-        {
-            get {
-                hero.VFXController.StunnedParticles.gameObject.SetActive(true);
-                yield return new WaitForSeconds(0.75f);
-                hero.ChangeActionCount(-1 * hero.ActionCount);
-                DuelManager.Instance.ExhaustPlayerImmediate(hero);
-                
-                hero.RaiseStanceBreak();
-                yield return new WaitForSeconds(0.5f);
-            }   
-        }
-    }
-
-
-
     public static Transform FindChildRecursive(Transform parent, string targetName)
     {
         foreach (Transform child in parent)

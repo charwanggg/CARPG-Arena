@@ -92,7 +92,6 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                   Weapon.TriggerHitVFX(Target.GetModelCenter());
 
                     if (Target is Hero heroTarget) {
                         heroTarget.Airborne();

@@ -20,10 +20,6 @@ public class BashAttack : WeaponAttack
         string info;
         SingleTargetHit hb = (SingleTargetHit) Bits[0];
         hb.Resolve(out info);
-        if (info == "hit")
-        {
-            weapon.TriggerHitVFX(hb.Target.GetModelCenter());
-        }
 
         yield return new WaitForSeconds(0.25f);
         // ((BasicWeapon)weapon).weaponTrail?.gameObject.SetActive(false);

@@ -155,10 +155,6 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
                 Destroy(coldballObj);
 
                 bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
-                }
 
                 yield return new WaitForSeconds(0.2f);
             }

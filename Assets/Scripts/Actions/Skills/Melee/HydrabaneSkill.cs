@@ -113,7 +113,6 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                     {
                         c.ReceiveBuff(new HealingPrevention(1));
                     }
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
 
                 yield return new WaitForSeconds(0.3f);
@@ -125,10 +124,6 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
                 secondHit.Damage = Damage(1);
 
                 secondHit.Resolve(out info);
-                if (info == "hit")
-                {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
-                }
 
                 yield return new WaitForSeconds(0.2f);
             }

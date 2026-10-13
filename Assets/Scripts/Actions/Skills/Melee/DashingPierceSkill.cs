@@ -171,10 +171,6 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                         yield return null;
                     }
                     hb.HitOn(startLoc, out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(startLoc) + new Vector3(0, 1.4f, 0));
-                    }
                     Debug.Log(info + startLoc);
                     ActionUser.ObjectTransform.position = end;
                 }

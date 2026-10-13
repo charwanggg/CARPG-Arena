@@ -144,10 +144,6 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
                     {
                         aoeHit.DamageBonus += 0.4f;
                     }
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(BattleField.Instance.SpaceAt(currSpace).onThisSpace.GetModelCenter());
-                    }
                     currSpace += targetDirection;
                     Debug.Log(currSpace + " " + info);
                     elapsed += 0.05f;

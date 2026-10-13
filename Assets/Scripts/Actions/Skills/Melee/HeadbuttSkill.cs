@@ -84,7 +84,6 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
 
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Hero targetHero)
                     {
                         targetHero.Stun(2);

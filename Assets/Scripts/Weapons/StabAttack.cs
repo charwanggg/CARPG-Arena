@@ -29,10 +29,6 @@ public class StabAttack : WeaponAttack
         string info;
         
         hb.Resolve(out info);
-        if (info == "hit")
-        {
-            weapon.TriggerHitVFX(hb.Target.GetModelCenter());
-        }
         yield return new WaitForSeconds(endlag);
     }
     

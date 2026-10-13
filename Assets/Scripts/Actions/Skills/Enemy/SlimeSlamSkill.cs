@@ -100,10 +100,6 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
                 foreach (Vector2Int s in hb.TargetSpaces)
                 {
                     hb.HitOn(s, out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(s) + new Vector3(0, 1.4f, 0));
-                    }
                 }
 
                 yield return new WaitForSeconds(0.2f);

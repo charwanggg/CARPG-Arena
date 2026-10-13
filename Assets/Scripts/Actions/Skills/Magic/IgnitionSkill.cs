@@ -111,7 +111,6 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
 
                     if (info == "hit")
                     {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
                         if (Target is Actor targetActor)
                         {
                             targetActor.ReceiveBuff(new IgnitionBurn(

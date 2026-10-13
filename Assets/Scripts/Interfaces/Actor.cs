@@ -563,7 +563,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         if (Poise <= 0 && !IsStanceBroken)
         {
-            IsStanceBroken = true;
+            
             RemovePendingReactions();
             HandleStanceBreak();
         }
@@ -611,19 +611,51 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public abstract IResolvable DeathResovable { get; }
 
-    protected virtual void HandleStanceBreak()
+    public void StanceBreakNoVisuals()
     {
+        IsStanceBroken = true;
         RaiseStanceBreak();
+    }
+
+    public virtual void HandleStanceBreak()
+    {
+        StanceBreakNoVisuals();
         VFXController.PlayStanceBreakVFX();
         CharAnimator.NextHitNoShakeAndDelay();
         DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
         DuelManager.Instance.AddFillerTime(1f);
-        StartCoroutine(WaitStanceBreakText());
+        DuelManager.Instance.DispatchCoroutine(StanceBreakCoroutine());
     }
-    public IEnumerator WaitStanceBreakText()
+
+    public virtual IEnumerator StanceBreakCoroutine()
     {
-        yield return new WaitForSecondsRealtime(0.7f);
-        DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
+        VFXController.StunnedParticles.gameObject.SetActive(true);
+        float gameTime = 0f;
+        float realTime = 0f;
+        bool textShown = false;
+        bool actionCountRemoved = false;
+
+        while (!textShown || !actionCountRemoved)
+        {
+            yield return null;
+            gameTime += Time.deltaTime;
+            realTime += Time.unscaledDeltaTime;
+
+            if (!textShown && realTime >= 0.7f)
+            {
+                DuelManager.Instance.CharacterSpecialStatus(this, "Stance Break");
+                textShown = true;
+            }
+
+            if (!actionCountRemoved && gameTime >= 0.75f)
+            {
+                ChangeActionCount(-ActionCount);
+                DuelManager.Instance.ExhaustPlayerImmediate(this);
+                actionCountRemoved = true;
+            }
+        }
+
+        yield return new WaitForSeconds(0.5f);
     }
 
     public virtual int GetHitDamage(HitInfo hit, out int PoiseDamage)
@@ -1051,28 +1083,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
             CharAnimator.Animator.SetTrigger(triggerName);
     }
 
-    public class ActorStanceBreak : EventOnActor
-    {
-        private Actor actor;
-        public Actor ActionUser => actor;
-        public ActorStanceBreak(Actor a)
-        {
-            actor = a;
-        }
-        public IEnumerator ResolveCoroutine
-        {
-            get {
-                actor.VFXController.StunnedParticles.gameObject.SetActive(true);
-                yield return new WaitForSeconds(0.75f);
-                actor.ChangeActionCount(-1 * actor.ActionCount);
-                DuelManager.Instance.ExhaustPlayerImmediate(actor);
-                
-                actor.RaiseStanceBreak();
-                yield return new WaitForSeconds(0.5f);
-            }   
-        }
-    }
-
     public class ActorStanceBreakRecovery : EventOnActor
     {
         protected readonly Actor actor;
@@ -1082,7 +1092,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
         {
             this.actor = actor;
         }
-
         public virtual IEnumerator ResolveCoroutine
         {
             get

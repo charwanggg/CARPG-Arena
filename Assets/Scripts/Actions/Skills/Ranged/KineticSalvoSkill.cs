@@ -181,10 +181,6 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             string info;
             ((AOEHit)Bits[0]).HitOn(hitOn, out info);
             GameObject g = Instantiate(skillObj.ExplosionVFX, end - Vector3.up * 0.5f, Quaternion.identity);
-            if (info == "hit")
-            {
-                Weapon.TriggerHitVFX(BattleField.Instance.BoardToWorldSpace(hitOn) + new Vector3(0, 1.4f, 0));
-            }
 
             Destroy(arrowObj);
 }

@@ -106,7 +106,6 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
                         ((Hero)enemyTarget).ChangeActionCount(-1);
                     }
                 }
-                primWeapon.TriggerHitVFX(enemyTarget.GetModelCenter());
             }
         }
     }

@@ -88,7 +88,6 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
                     {
                         a.Airborne();
                     }
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                 }
 
                 yield return new WaitForSeconds(0.6f);

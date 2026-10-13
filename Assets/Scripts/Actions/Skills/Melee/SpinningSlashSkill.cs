@@ -112,10 +112,6 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
 
                 ((SingleTargetHit)bit).DamageBonus = 0.25f * skillObj.stacks;
                 bit.Resolve(out info);
-                if (info == "hit")
-                {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
-                }
                 //yield return new WaitForSeconds(0.25f);
             }
         }

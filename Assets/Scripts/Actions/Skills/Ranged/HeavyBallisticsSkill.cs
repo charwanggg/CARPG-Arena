@@ -132,10 +132,6 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
                 string info;
                 hb.Resolve(out info);
 
-                if (info == "hit")
-                {
-                    Weapon.TriggerHitVFX(hb.Target.GetModelCenter());
-                }
 
                 if (info != "dodge")
                 {

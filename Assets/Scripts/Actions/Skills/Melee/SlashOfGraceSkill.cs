@@ -80,10 +80,6 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
                 {
                     string info;
                     bit.Resolve(out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(Target.GetModelCenter());
-                    }
                 }
 
                 yield return new WaitForSeconds(0.7f);

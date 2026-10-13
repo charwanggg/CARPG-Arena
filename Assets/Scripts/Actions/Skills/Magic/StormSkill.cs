@@ -241,11 +241,6 @@ public class StormSkill : MonoBehaviour, ISkillObj
 
                 yield return new WaitForSeconds(0.1f);
                 ((AOEHit)Bits[0]).HitOn(targetSpace, out string info);
-                if (info == "hit")
-                {
-                    ITargetable target = BattleField.Instance.SpaceAt(targetSpace).onThisSpace as ITargetable;
-                    if (target != null) Weapon.TriggerHitVFX(target.GetModelCenter());
-                }
 
                 yield return new WaitForSeconds(0.4f);
             }

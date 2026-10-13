@@ -288,17 +288,6 @@ public class SlimeEnemy : Actor
         }
     }
 
-    protected override void HandleStanceBreak()
-    {
-        heroVFX.PlayStanceBreakVFX();
-        charAnimator.NextHitNoShakeAndDelay();
-        DuelManager.Instance.TimePulse(0.2f, 2f, 0.1f);
-        DuelManager.Instance.AddFillerTime(1f);
-        StartCoroutine(WaitStanceBreakText());
-        DuelManager.Instance.DispatchCoroutine(new ActorStanceBreak(this).ResolveCoroutine);
-    }
-    
-    
 
     public override IResolvable DeathResovable => new SlimeDeath(this, slimeVFX);
     public class SlimeDeath : EventOnActor

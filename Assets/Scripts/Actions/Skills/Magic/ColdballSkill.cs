@@ -150,7 +150,6 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
                 bit.Resolve(out info);
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(Target.GetModelCenter());
                     if (Target is Actor tc)
                     {
                         DuelManager.Instance.Delay(tc, 2);

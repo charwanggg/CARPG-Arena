@@ -413,10 +413,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -984.5714111328125,
-            "y": -150.28573608398438,
-            "width": 209.14276123046876,
-            "height": 279.4286193847656
+            "x": -951.4286499023438,
+            "y": -104.57139587402344,
+            "width": 209.142822265625,
+            "height": 279.4285583496094
         }
     },
     "m_Slots": [
@@ -1336,7 +1336,7 @@
     "m_AlembicMotionVectors": false,
     "m_SupportsLODCrossFade": false,
     "m_CustomEditorGUI": "",
-    "m_SupportVFX": false
+    "m_SupportVFX": true
 }
 
 {

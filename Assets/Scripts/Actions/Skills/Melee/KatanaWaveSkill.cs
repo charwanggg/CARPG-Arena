@@ -145,7 +145,6 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
                 hb.Resolve(out info);
                 if (info == "hit")
                 {
-                    Weapon.TriggerHitVFX(hb.Target.GetModelCenter());
                     if (isEmpowered)
                     {
                         if (Target is Actor a)

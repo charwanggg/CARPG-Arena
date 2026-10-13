@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class BuffVFX : PreviewableVFX
 {
+    public bool FaceWorldX { get; set; } = true;
     private static readonly int DistortionId = Shader.PropertyToID("_DistoritionAmount");
     private static readonly int PerlinPowerId = Shader.PropertyToID("_PerlinPower");
     private static readonly int PerlinScaleId = Shader.PropertyToID("_PerlinScale");
@@ -177,7 +178,8 @@ public class BuffVFX : PreviewableVFX
 
     void LateUpdate()
     {
-        this.transform.rotation = Quaternion.LookRotation(new Vector3(1, 0, 0), this.transform.up);
+        if (FaceWorldX)
+            transform.rotation = Quaternion.LookRotation(Vector3.right, transform.up);
     }
 
     protected override void OnVFXStop()

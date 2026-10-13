@@ -169,10 +169,6 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
 
                     bullet.transform.position = targetPosition;
                     slashHit.HitOn(targetSpace, out info);
-                    if (info == "hit")
-                    {
-                        Weapon.TriggerHitVFX(BattleField.Instance.SpaceAt(targetSpace).onThisSpace.GetModelCenter());
-                    }
                 }
 
                 skillObj.dashTrail.gameObject.SetActive(false);
