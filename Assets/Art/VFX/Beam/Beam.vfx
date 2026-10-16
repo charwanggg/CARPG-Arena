@@ -439,22 +439,6 @@ MonoBehaviour:
     max: Infinity
     enumValues: []
     descendantCount: 0
-  - name: WidthDark
-    path: WidthDark
-    tooltip: 
-    space: -1
-    spaceable: 0
-    sheetType: m_Float
-    realType: Single
-    defaultValue:
-      m_Type:
-        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
-          PublicKeyToken=b77a5c561934e089
-      m_SerializableObject: 0.94
-    min: -Infinity
-    max: Infinity
-    enumValues: []
-    descendantCount: 0
   - name: WidthOuter
     path: WidthOuter
     tooltip: 
@@ -467,6 +451,22 @@ MonoBehaviour:
         m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
           PublicKeyToken=b77a5c561934e089
       m_SerializableObject: -0.05
+    min: -Infinity
+    max: Infinity
+    enumValues: []
+    descendantCount: 0
+  - name: WidthDark
+    path: WidthDark
+    tooltip: 
+    space: -1
+    spaceable: 0
+    sheetType: m_Float
+    realType: Single
+    defaultValue:
+      m_Type:
+        m_SerializableType: System.Single, mscorlib, Version=4.0.0.0, Culture=neutral,
+          PublicKeyToken=b77a5c561934e089
+      m_SerializableObject: 0.94
     min: -Infinity
     max: Infinity
     enumValues: []
@@ -15027,7 +15027,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615644}
   m_ExposedName: WidthOuter
   m_Exposed: 1
-  m_Order: 18
+  m_Order: 17
   m_Category: 
   m_Min:
     m_Type:
@@ -15108,7 +15108,7 @@ MonoBehaviour:
   - {fileID: 8926484042661615646}
   m_ExposedName: WidthDark
   m_Exposed: 1
-  m_Order: 17
+  m_Order: 18
   m_Category: 
   m_Min:
     m_Type:

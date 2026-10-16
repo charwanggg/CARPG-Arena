@@ -23,8 +23,8 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
     {
         private const int BlazeActionCost = 3;
         private const int BlazeStaminaCost = 25;
-        private const float AttackMultiplier = 1.2f;
-        private const float FireMaxHealthDamage = 0.03f;
+        private const float AttackMultiplier = 1f;
+        private const float FireMaxHealthDamage = 0.05f;
         private const int FireDuration = 3;
 
         private readonly WildBlazeSkill skillObj;
@@ -162,18 +162,16 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
                 yield return new WaitForSeconds(0.8f);
 
                 skillObj.BlazeVFX.transform.position =
-                        ActionUser.ObjectTransform.position + Vector3.up * 0.2f;
-                    float rotation = BattleField.HexRotations.TryGetValue(targetDirection, out float value)
-                        ? value
-                        : 0f;
-                    skillObj.BlazeVFX.transform.rotation = Quaternion.Euler(0f, rotation + 60f, 0f);
-                    skillObj.BlazeVFX.Play();
-
+                    ActionUser.ObjectTransform.position + Vector3.up * 0.2f;
+                float rotation = BattleField.HexRotations.TryGetValue(targetDirection, out float value)
+                    ? value
+                    : 0f;
+                skillObj.BlazeVFX.transform.rotation = Quaternion.Euler(0f, rotation + 60f, 0f);
                 for (int i = 0; i < skillObj.BlazeVFX.transform.childCount; i++)
                 {
                     skillObj.BlazeVFX.transform.GetChild(i).localScale = Vector3.one * 0.33f * Weapon.Range;
                 }
-
+                skillObj.BlazeVFX.Play();
 
                 AOEHit blazeHit = (AOEHit)Bits[0];
                 for (int layerIndex = 0; layerIndex < hitLayers.Count; layerIndex++)
@@ -207,7 +205,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
                     }
                 }
 
-                yield return new WaitForSeconds(1.3f);
+                yield return new WaitForSeconds(0.8f);
             }
         }
 

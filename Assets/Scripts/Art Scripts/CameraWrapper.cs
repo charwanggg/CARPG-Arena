@@ -543,6 +543,22 @@ public class CameraWrapper : MonoBehaviour
     {
         if (locations == null || locations.Count == 0) return;
 
+        FocusPose pose = CalculateCinematicFocusPose(locations);
+
+        if (active != null)
+        {
+            StopCoroutine(active);
+        }
+        currentState = CameraState.Focusing;
+
+        active = StartCoroutine(FocusCameraCoroutine(
+            pose.Position,
+            pose.Rotation,
+            releaseTimeAfterFocus));
+    }
+
+    private FocusPose CalculateCinematicFocusPose(HashSet<Vector3> locations)
+    {
         Vector3 centroid = Vector3.zero;
         foreach (var p in locations)
         {
@@ -573,21 +589,10 @@ public class CameraWrapper : MonoBehaviour
 
         Vector3 lookDir = new Vector3(x, y, z).normalized;
         Quaternion cameraRotation = Quaternion.LookRotation(-lookDir, Vector3.up);
-        FocusPose pose = CalculateFocusPose(
+        return CalculateFocusPose(
             locations,
             cameraRotation,
             new Vector2(0.5f, 0.5f));
-
-        if (active != null)
-        {
-            StopCoroutine(active);
-        }
-        currentState = CameraState.Focusing;
-
-        active = StartCoroutine(FocusCameraCoroutine(
-            pose.Position,
-            pose.Rotation,
-            releaseTimeAfterFocus));
     }
 
     private IEnumerator FocusCameraCoroutine(
@@ -707,6 +712,18 @@ public class CameraWrapper : MonoBehaviour
         {
             lastCameraChange = Time.time;
             lastCriticalLocations = new HashSet<Vector3>(locations);
+            // if (Random.value < 0.5f && locations.Count > 0)
+            // {
+            //     FocusPose pose = CalculateCinematicFocusPose(locations);
+            //     if (active != null)
+            //     {
+            //         StopCoroutine(active);
+            //         active = null;
+            //     }
+            //     currentState = CameraState.Focusing;
+            //     transform.SetPositionAndRotation(pose.Position, pose.Rotation);
+            //     return;
+            // }
             FocusCameraCinematic(locations);
         }
         else

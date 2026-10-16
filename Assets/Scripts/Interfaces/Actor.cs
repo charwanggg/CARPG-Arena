@@ -563,7 +563,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         if (Poise <= 0 && !IsStanceBroken)
         {
-            
             RemovePendingReactions();
             HandleStanceBreak();
         }
@@ -1104,7 +1103,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
                 actor.IsStanceBroken = false;
                 DuelManager.Instance.CharacterSpecialStatus(actor, "Recovered Stance");
                 yield return new WaitForSeconds(1f);
-
             }
         }
     }

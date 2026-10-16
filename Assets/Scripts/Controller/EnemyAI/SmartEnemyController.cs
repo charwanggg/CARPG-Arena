@@ -1288,11 +1288,11 @@ public sealed class GameState
 
             if (snapshot.TeamId != allyTeamId && snapshot.HP <= 0)
             {
-                evaluation += 100;
+                evaluation += 250;
             }
             if (snapshot.TeamId != allyTeamId && snapshot.Poise <= 0)
             {
-                evaluation += 50;
+                evaluation += 100;
             }
 
             int actorValue = snapshot.HP * 3
