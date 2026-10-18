@@ -55,7 +55,7 @@ public class PreviewableVFXEditor : Editor
             EditorGUI.ProgressBar(progressRect, progress, $"{effect.ElapsedTime:0.00} / {effect.PreviewDuration:0.00}s");
         }
 
-        if (effect is BuffVFX buffVFX)
+        if (effect is CylinderAuraVFX buffVFX)
         {
             EditorGUILayout.Space();
 

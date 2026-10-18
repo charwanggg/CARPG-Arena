@@ -12,6 +12,7 @@ public interface IBoardEntity
     bool IsGhosted {get; }
     bool canMove {get; }
     void Spawn(Vector2Int boardLoc);
+    void VisuallySpawn();
     void MoveTo(Vector2Int boardLoc, out string info);
     void FaceTransform(Transform t);
 }

@@ -52,12 +52,12 @@ Material:
     - _QueueControl: 0
     - _QueueOffset: 0
     - _WindHeight: 2
-    - _WindIntensity: 0.2
-    - _WindNoiseSpeed: 1
+    - _WindIntensity: 0.25
+    - _WindNoiseSpeed: 1.5
     - _WindSpeed: 1
     m_Colors:
     - _Color: {r: 0.30438954, g: 0.42857128, b: 0.38146785, a: 0.9019608}
-    - _WindContrast: {r: 0, g: 1.51, b: 0, a: 0}
+    - _WindContrast: {r: 0, g: 1.5, b: 0, a: 0}
     - _WindDirection: {r: 1, g: 0, b: 1, a: 0}
     - _WindNoiseScale: {r: 100, g: 200, b: 0, a: 0}
     - _WindSpeed: {r: 0.2, g: 0, b: 0, a: 0}

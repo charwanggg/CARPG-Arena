@@ -36,6 +36,11 @@ public abstract class Summon : MonoBehaviour, ITargetable
         BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = this;
         this.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
+    public virtual void VisuallySpawn()
+    {
+        ObjectTransform.gameObject.SetActive(true);
+    }
+
     public virtual void MoveTo(Vector2Int boardLoc, out string info)
     {
         BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;

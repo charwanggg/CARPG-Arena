@@ -7,7 +7,7 @@ using UnityEngine;
 public class HuntingScentSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private BuffVFX buffVFX;
+    [SerializeField] private CylinderAuraVFX buffVFX;
     [SerializeField] private GameObject skillToken;
 
     public string SkillName => "Hunting Scent";
@@ -77,11 +77,11 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         private const float LifeStealBonus = 0.25f;
         private const float DamageBonusPerHit = 0.25f;
 
-        private readonly BuffVFX vfxPrefab;
+        private readonly CylinderAuraVFX vfxPrefab;
         private int roundsRemaining;
         private float damageBonus;
         private Actor buffedCharacter;
-        private BuffVFX activeVFX;
+        private CylinderAuraVFX activeVFX;
 
         private Action<IHitBit> beforeHitHandler;
         private Action<IHitBit, ITargetable> hitHandler;
@@ -89,7 +89,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
 
         public override bool IsBuff => true;
 
-        public HuntingScentBuff(int duration, BuffVFX prefab)
+        public HuntingScentBuff(int duration, CylinderAuraVFX prefab)
         {
             Name = "Hunting Scent";
             roundsRemaining = duration;

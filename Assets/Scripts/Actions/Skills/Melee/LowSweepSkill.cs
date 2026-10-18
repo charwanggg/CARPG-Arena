@@ -82,7 +82,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
                     {
                         a.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
                         GameObject debuff = Instantiate(VFXManager.Instance.GetVFXByName("Debuff"));
-                        debuff.GetComponent<BuffVFX>().Play();
+                        debuff.GetComponent<CylinderAuraVFX>().Play();
                         debuff.AddComponent<SelfDestruct>();
                         debuff.transform.position = Target.ObjectTransform.position;
 

@@ -13,7 +13,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper GetBuffVFX;
-    [SerializeField] public BuffVFX persistentVFX;
+    [SerializeField] public CylinderAuraVFX persistentVFX;
     [SerializeField] public GameObject OnHitVFX;
 
     [SerializeField] public GameObject SkillToken;
@@ -105,7 +105,7 @@ public override IInputHandler GetInputHandler()
         private int duration;
         private Actor buffedCharacter;
         private AngerIssuesSkill skillObj;
-        private BuffVFX buffVFX;
+        private CylinderAuraVFX buffVFX;
         private System.Action<IHitBit, ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur, AngerIssuesSkill skill)
         {

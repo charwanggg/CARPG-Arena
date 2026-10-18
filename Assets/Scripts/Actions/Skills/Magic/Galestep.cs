@@ -11,7 +11,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public BuffVFX buffVFX;
+    [SerializeField] public CylinderAuraVFX buffVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Galestep";
     void Awake()
@@ -78,6 +78,12 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             {
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.6f);
+                CylinderAuraVFX buffVFX = Instantiate(skillObj.buffVFX);
+                Quaternion rot = buffVFX.transform.rotation;
+            
+                buffVFX.transform.position = ActionUser.CharAnimator.Animator.transform.position;
+                buffVFX.transform.rotation = ActionUser.CharAnimator.Animator.transform.rotation;
+                buffVFX.transform.SetParent(ActionUser.CharAnimator.Animator.transform);
                 ActionUser.ReceiveBuff(new GalestepBuff(2, 2, skillObj.buffVFX));
                 yield return new WaitForSeconds(0.3f);
             }
@@ -119,9 +125,9 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         private int roundsRemaining;
         private int duration; //Rounds
         private Actor buffedCharacter;
-        private BuffVFX vfxPrefab;
-        private BuffVFX buffVFX;
-        public GalestepBuff(int moveSpeed, int dur, BuffVFX prefab)
+        private CylinderAuraVFX vfxPrefab;
+        private CylinderAuraVFX buffVFX;
+        public GalestepBuff(int moveSpeed, int dur, CylinderAuraVFX prefab)
         {
             Name = "Galestep";
             MoveSpeedInt = moveSpeed;
@@ -131,12 +137,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         }
         public override void OnApply(Actor c)
         {
-            buffVFX = Instantiate(vfxPrefab);
-            Quaternion rot = buffVFX.transform.rotation;
-           
-            buffVFX.transform.position = c.CharAnimator.Animator.transform.position;
-            buffVFX.transform.rotation = c.CharAnimator.Animator.transform.rotation;
-            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
+            
             buffVFX.Play();
 
             buffedCharacter = c;

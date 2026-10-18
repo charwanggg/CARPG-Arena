@@ -85,7 +85,7 @@ public Vector2Int PathTo(Vector2Int v)
         get
         {
             ActionUser.CharAnimator.PlayAnimByName("Sprint");
-            ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
+            ActionUser.FacePosition(Destination);
             //total time is 1s
 
             float tperBit = 1f / Bits.Count;

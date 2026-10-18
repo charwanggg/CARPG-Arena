@@ -13,7 +13,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper vfx;
     [SerializeField] public GameObject SkillToken;
-    [SerializeField] public BuffVFX buffVFX;
+    [SerializeField] public CylinderAuraVFX buffVFX;
     public string SkillName => "Holy Ritual";
     void Awake()
     {
@@ -124,9 +124,9 @@ public override IInputHandler GetInputHandler()
         private int roundsRemaining;
         private int duration = 2; //Rounds
         private Actor buffedCharacter;
-        private BuffVFX prefab;
-        private BuffVFX buffVFX;
-        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur, BuffVFX buffVFXprefab)
+        private CylinderAuraVFX prefab;
+        private CylinderAuraVFX buffVFX;
+        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur, CylinderAuraVFX buffVFXprefab)
         {
             Name = "Holy Ritual";
             DamagePercentModifier = damagePercent;

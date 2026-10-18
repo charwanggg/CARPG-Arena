@@ -254,6 +254,11 @@ public class PlayerController : MonoBehaviour, Controller
         }
 
         SetEnabled(b);
+        SetViewEnabled(b);
+    }
+
+    public void SetViewEnabled(bool b)
+    {
         playerCanvas.GetComponent<Canvas>().enabled = b;
         PlayerCamera.gameObject.SetActive(b);
     }

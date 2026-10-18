@@ -7,7 +7,7 @@ using UnityEngine;
 public class KillrangeSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public BuffVFX buffVFX;
+    [SerializeField] public CylinderAuraVFX buffVFX;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Killrange";
@@ -80,15 +80,15 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
         private const float TrueStrike = 0.2f;
 
         private readonly IWeapon buffedWeapon;
-        private readonly BuffVFX vfxPrefab;
+        private readonly CylinderAuraVFX vfxPrefab;
         private int roundsRemaining;
         private Actor buffedCharacter;
-        private BuffVFX activeVFX;
+        private CylinderAuraVFX activeVFX;
         private Action<IHitBit> beforeHitHandler;
 
         public override bool IsBuff => true;
 
-        public KillrangeBuff(IWeapon weapon, int duration, BuffVFX prefab)
+        public KillrangeBuff(IWeapon weapon, int duration, CylinderAuraVFX prefab)
         {
             Name = "Killrange";
             buffedWeapon = weapon;

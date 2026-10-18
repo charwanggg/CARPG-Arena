@@ -352,6 +352,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public event System.Action<int> OnRoundEnd;
     public event System.Action OnTurnStart;
     public event System.Action OnTurnEnd;
+    public event System.Action<Buff> OnBuffApplied;
+    public event System.Action<Buff> OnBuffRemoved;
     public abstract event System.Action<List<SimpleAction>> OnDeclareTurn;
     public abstract event System.Action<List<Reaction>> OnCommitsReaction;
     public event System.Action<IHitBit> OnBeforeHit;
@@ -450,9 +452,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public void ReceiveBuff(Buff b)
     {
         if (!CanModifyBuffs) return;
-
+        
         ApplyBuffInternal(b);
-        OnBuffApplied(b);
+        OnBuffApplied?.Invoke(b);
+        HandleBuffApplied(b);
     }
 
     public void RemoveBuff(Buff b)
@@ -460,7 +463,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
         if (!CanModifyBuffs || !b.isRemoveable) return;
 
         RemoveBuffInternal(b);
-        OnBuffRemoved(b);
+        OnBuffRemoved?.Invoke(b);
+        HandleBuffRemoved(b);
     }
 
     protected void ApplyBuffInternal(Buff b)
@@ -473,7 +477,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
             foreach (Buff existing in existingBuffs)
             {
                 RemoveBuffInternal(existing);
-                OnBuffRemoved(existing);
+                HandleBuffRemoved(existing);
             }
         }
 
@@ -488,8 +492,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
         b.OnRemove();
     }
 
-    protected virtual void OnBuffApplied(Buff b) { }
-    protected virtual void OnBuffRemoved(Buff b) { }
+    protected virtual void HandleBuffApplied(Buff b) { }
+    protected virtual void HandleBuffRemoved(Buff b) { }
 
     public void RemoveAllBuffs()
     {
@@ -722,6 +726,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public virtual void StartRound(int roundNum)
     {
         OnRoundStart?.Invoke(roundNum);
+        Exhausted = false;
     }
     public virtual void EndRound(int roundNum)
     {
@@ -852,6 +857,11 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         ObjectTransform.transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
+    public virtual void VisuallySpawn()
+    {
+        ObjectTransform.gameObject.SetActive(true);
+    }
+
     public virtual void MoveTo(Vector2Int boardLoc, out string info)
     {
         if (!IsAuthoritative)
@@ -959,6 +969,11 @@ public abstract class Actor : MonoBehaviour, ITargetable
         Vector3 direction = position - ObjectTransform.position;
         direction.y = 0f;
         BeginFacingDirection(direction);
+    }
+    public virtual void FacePosition(Vector2Int boardPosition)
+    {
+        Vector3 worldPosition = BattleField.Instance.BoardToWorldSpace(boardPosition);
+        FacePosition(worldPosition);
     }
 
     public virtual void FaceDirection(Vector2Int direction)

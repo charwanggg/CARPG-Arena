@@ -218,7 +218,6 @@ public class Hero : Actor
     }
     public override void StartRound(int roundNum)
     {
-        Exhausted = false;
         base.StartRound(roundNum);
         if (IsStanceBroken)
         {
@@ -277,8 +276,8 @@ public class Hero : Actor
         }
         return false;
     }
-    protected override void OnBuffApplied(Buff b) => BroadcastBuffIfHost(b, isApply: true);
-    protected override void OnBuffRemoved(Buff b) => BroadcastBuffIfHost(b, isApply: false);
+    protected override void HandleBuffApplied(Buff b) => BroadcastBuffIfHost(b, isApply: true);
+    protected override void HandleBuffRemoved(Buff b) => BroadcastBuffIfHost(b, isApply: false);
 
     private void BroadcastBuffIfHost(Buff b, bool isApply)
     {

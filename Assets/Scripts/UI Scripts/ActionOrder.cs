@@ -30,6 +30,10 @@ public class ActionOrder : MonoBehaviour
         UpdateTurnOrder();
     }
 
+    public void OnEnable()
+    {
+        UpdateTurnOrder();
+    }
     public void UpdateTurnOrder()
     {
         float y = 0;

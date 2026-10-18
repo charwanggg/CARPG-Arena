@@ -8,7 +8,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect clonkVFX;
-    [SerializeField] public BuffVFX clonkVFX2;
+    [SerializeField] public CylinderAuraVFX clonkVFX2;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Massive Clonker";
 

@@ -5,6 +5,8 @@ using UnityEngine;
 public class AccelerateSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
+    [SerializeField] private GameObject buffVFXprefab;
+    [SerializeField] private BuffVFX buffVFX;
     [SerializeField] private GameObject skillToken;
 
     public string SkillName => "Accelerate";
@@ -53,10 +55,8 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                if (skillObj.animClip != null)
-                {
-                    ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                }
+                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
+                ActionUser.FacePosition(Target.BoardPosition);
 
                 yield return new WaitForSeconds(0.5f);
 
@@ -66,7 +66,11 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
                     BattleField.InRange(TargetRange, ActionUser.BoardPosition, ally.BoardPosition))
                 {
                     DuelManager.Instance.Rally(ally);
-                    ally.ReceiveBuff(new AccelerateBuff());
+                    BuffVFX buff = Instantiate(skillObj.buffVFX, ally.CharAnimator.Animator.transform);
+                    buff.transform.localPosition = Vector3.zero;
+                    Buff b = new AccelerateBuff();
+                    buff.SubscribeToBuff(b);
+                    ally.ReceiveBuff(b);
                 }
             }
         }
@@ -122,6 +126,7 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
 
         public override void OnRemove()
         {
+            OnRemoved?.Invoke();
             if (buffedCharacter != null)
             {
                 buffedCharacter.OnAfterAction -= ConsumeOnAttack;

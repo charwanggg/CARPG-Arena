@@ -105,4 +105,13 @@ public class SlidingCanvas : BasicCanvas
         cg.blocksRaycasts = false;
         isOpen = false;
     }
+
+    public void SnapClosed()
+    {
+        EnsureInitialized();
+        isOpen = false;
+        t = 0f;
+        cg.blocksRaycasts = false;
+        ApplyVisualState();
+    }
 }

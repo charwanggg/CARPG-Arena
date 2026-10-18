@@ -12,7 +12,7 @@ public class DollsPinSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject Bullet;
-    [SerializeField] public BuffVFX immobilizeVFX;
+    [SerializeField] public CylinderAuraVFX immobilizeVFX;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "Doll's Pin";
     public SimpleAction GetSkillAction(IWeapon Weapon)

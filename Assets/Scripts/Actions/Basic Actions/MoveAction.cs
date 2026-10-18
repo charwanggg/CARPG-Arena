@@ -96,7 +96,7 @@ public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
         get
         {
             ActionUser.CharAnimator.PlayAnimByName("Walk");
-            ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
+            ActionUser.FacePosition(Destination);
             //total time is 1s
 
             float tperBit = 1f / Bits.Count;

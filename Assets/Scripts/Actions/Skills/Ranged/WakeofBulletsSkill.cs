@@ -151,7 +151,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                 //ParticleSystem continuousShots = Instantiate(skillObj.ContinuousShots);
                 // var emit = continuousShots.emission;
                 // emit.rateOverTime = (Bits.Count - 1f) * 4f;
-                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(Destination));
+                ActionUser.FacePosition(Destination);
                 //total time is 1s
 
                 float tperBit = 1f / (Bits.Count - 1);
@@ -228,7 +228,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                     WakeofBulletsBuff buff = new WakeofBulletsBuff(buffFloat, this);
                     ActionUser.ReceiveBuff(buff);
                     GameObject buffVFX = Instantiate(VFXManager.Instance.GetVFXByName("Buff"));
-                    buffVFX.GetComponent<BuffVFX>().Play();
+                    buffVFX.GetComponent<CylinderAuraVFX>().Play();
                     buffVFX.AddComponent<SelfDestruct>();
                     buffVFX.transform.position = ActionUser.ObjectTransform.position;
                 }

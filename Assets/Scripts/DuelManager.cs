@@ -32,6 +32,8 @@ public class DuelManager : MonoBehaviour
     [SerializeField] protected bool OnePlayerController;
     [SerializeField] protected Hero heroPrefab;
     [SerializeField] protected PlayerController PlayerPrefab;
+    [SerializeField] private BattleIntro battleIntro;
+    [SerializeField] private bool skipBattleIntro;
     protected List<Hero> heroes;
     protected List<Actor> Actors;
     public List<Controller> controllers;
@@ -426,7 +428,7 @@ public class DuelManager : MonoBehaviour
     {
         BattleField.Instance.CalibrateBattleField();
 
-        SpawnActorsByTeam();
+        List<SpawnEvent.Entry> spawns = SpawnActorsByTeam();
 
         if (Actors.Count == 0)
         {
@@ -434,45 +436,89 @@ public class DuelManager : MonoBehaviour
             return;
         }
 
-        RoundNumber = 1;
-        foreach (Actor actor in Actors)
-        {
-            actor.FaceClosestEnemyInstant();
-            actor.StartRound(RoundNumber);
-        }
-
-        foreach (Controller controller in controllers)
-        {
-            controller.InitializeController();
-        }
         foreach (PlayerController playerController in controllers.OfType<PlayerController>())
         {
             playerController.SetEnabledDebug(false);
         }
 
-        if (roundStartEventQueue.Count > 0)
+        currState = State.InBetweenTurns;
+        foreach (Controller controller in controllers)
         {
-            currState = State.InBetweenTurns;
-            StartCoroutine(ResolveInitialRoundStart());
+            controller.InitializeController();
         }
-        else
-        {
-            StartNextTurn();
-            ConfigureLocalTurnController();
-        }
+        StartCoroutine(BeginBattle(spawns));
     }
 
-    private IEnumerator ResolveInitialRoundStart()
+    private IEnumerator BeginBattle(List<SpawnEvent.Entry> spawns)
     {
-        yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
+        PlayerController startingPlayer = GetStartingPlayerController();
+        if (!skipBattleIntro && battleIntro != null)
+        {
+            yield return battleIntro.PlayBattleIntro(keepCameraActive: true);
+        }
+
+        // Controllers and cameras are already initialized; show the camera for spawn events.
+        if (startingPlayer != null)
+        {
+            startingPlayer.PlayerCamera.gameObject.SetActive(true);
+        }
+        if (battleIntro != null && battleIntro.cam != null)
+        {
+            battleIntro.cam.gameObject.SetActive(false);
+        }
+
+        int allyTeam = NetworkSession.Instance != null && NetworkSession.Instance.IsConnected
+            ? NetworkSession.Instance.LocalTeam
+            : startingPlayer != null ? startingPlayer.AssignedCharacter.TeamID
+            : PlayerInfos.Count > 0 ? PlayerInfos[0].TeamID : Actors[0].TeamID;
+        List<IResolvable> spawnEvents = new List<IResolvable>
+        {
+            new SpawnEvent(spawns.Where(entry => entry.Entity is Actor actor && actor.TeamID != allyTeam)),
+            new SpawnEvent(spawns.Where(entry => entry.Entity is Actor actor && actor.TeamID == allyTeam)),
+        };
+        yield return ResolveQueue(spawnEvents);
+
+        // Show the initialized HUD; input remains disabled until the first turn.
+        if (startingPlayer != null)
+        {
+            startingPlayer.SetViewEnabled(true);
+        }
+        
+        RoundNumber = 1;
+        foreach (Actor actor in Actors)
+        {
+            actor.StartRound(RoundNumber);
+        }
+        
+
+        if (roundStartEventQueue.Count > 0)
+        {
+            yield return ResolveQueue(roundStartEventQueue);
+        }
+        
+        OnRoundStart?.Invoke(round);
+
         StartNextTurn();
         ConfigureLocalTurnController();
     }
 
-    private void SpawnActorsByTeam()
+    private PlayerController GetStartingPlayerController()
+    {
+        bool isNetworked = NetworkSession.Instance != null && NetworkSession.Instance.IsConnected;
+        return controllers.OfType<PlayerController>()
+            .Where(pc => pc.AssignedCharacter != null && Actors.Contains(pc.AssignedCharacter)
+                && pc.PlayerCamera != null && pc.PlayerCamera.main != null
+                && (!isNetworked || (pc.AssignedCharacter.DuelID.HasValue
+                    && NetworkSession.Instance.IsLocalCharacter((int)pc.AssignedCharacter.DuelID))))
+            .OrderBy(pc => Actors.IndexOf(pc.AssignedCharacter))
+            .FirstOrDefault();
+    }
+
+    private List<SpawnEvent.Entry> SpawnActorsByTeam()
     {
         int[] nextSpawnIndexByTeam = new int[teamCount];
-        List<Actor> spawnedActors = new List<Actor>(Actors.Count);
+        List<Actor> preparedActors = new List<Actor>(Actors.Count);
+        List<SpawnEvent.Entry> spawns = new List<SpawnEvent.Entry>(Actors.Count);
 
         foreach (Actor actor in Actors)
         {
@@ -495,13 +541,26 @@ public class DuelManager : MonoBehaviour
 
             Space spawnSpace = spawnPointsByTeam[teamID][spawnIndex];
             nextSpawnIndexByTeam[teamID]++;
-            actor.Spawn(spawnSpace.boardPosition);
-            spawnedActors.Add(actor);
+            // Stage all positions so Spawn can face enemies at their intended locations.
+            actor.ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(spawnSpace.boardPosition);
+            spawns.Add(new SpawnEvent.Entry(actor, spawnSpace.boardPosition));
+            preparedActors.Add(actor);
         }
 
-        Actors = spawnedActors;
+        Actors = preparedActors;
         activeActors = new List<Actor>(Actors);
         round = new Round(Actors.ToArray());
+
+        foreach (SpawnEvent.Entry entry in spawns)
+        {
+            entry.Entity.Spawn(entry.BoardPosition);
+            entry.Entity.ObjectTransform.gameObject.SetActive(false);
+        }
+        foreach (Actor actor in Actors)
+        {
+            actor.FaceClosestEnemyInstant();
+        }
+        return spawns;
     }
 
     private void RemoveActorControllers(Actor actor)
@@ -1105,6 +1164,12 @@ public class DuelManager : MonoBehaviour
             }
 
             playerController.SetEnabledDebug(isActive);
+        }
+
+        // Keep a local view when the opening turn belongs to an enemy or a remote player.
+        if (!humanControllers.Any(pc => pc.PlayerCamera != null && pc.PlayerCamera.gameObject.activeSelf))
+        {
+            GetStartingPlayerController()?.SetViewEnabled(true);
         }
     }
     

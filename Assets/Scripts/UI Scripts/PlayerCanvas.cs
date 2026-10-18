@@ -27,13 +27,13 @@ public class PlayerCanvas : MonoBehaviour
     public Camera UICamera => uiCamera;
     [SerializeField] private SwapButton swapButton;
 
+    [Header("Sliding Canvases")]
+    [SerializeField] private List<SlidingCanvas> slidingCanvases = new();
+
     [Header("World Space Stuff")]
     [SerializeField] private WorldSpaceHealthBar HealthBar;
     [SerializeField] private Transform WorldSpaceHealthBarContainer;
-    [SerializeField] private DamagePopUp damagePopUp;
-    [SerializeField] private StatusPopUp statusPopUp;
-    [SerializeField] private StatusPopUp actionCountChangePopUp;
-    [SerializeField] private Transform WorldPopUpContainer;
+    [SerializeField] private WorldPopUpPresenter worldPopUpPresenter;
 
     [Header("Action Order")]
     [SerializeField] private ActionOrder actionOrder;
@@ -54,6 +54,7 @@ public class PlayerCanvas : MonoBehaviour
 
     public void InitializeCanvas(PlayerController p, List<Hero> heroes)
     {
+        
         pc = p;
         PlayerQuery.gameObject.SetActive(false);
         ReactionCanvas.Initialize(pc);
@@ -66,6 +67,9 @@ public class PlayerCanvas : MonoBehaviour
         foreach (Hero h in heroes)
         {
             HeroSpecificUI hspui = Instantiate(heroSpecificUIPrefab, transform);
+            SlidingCanvas slidingCanvas = hspui.GetComponent<SlidingCanvas>();
+            slidingCanvases.Add(slidingCanvas);
+
             HeroToUI[h] = hspui;
             hspui.Initialize(pc, h, this);
 
@@ -95,15 +99,7 @@ public class PlayerCanvas : MonoBehaviour
 
         actionReactionWaitDisplay.Initialize(pc);
 
-        //==================================================
-        // Pop Ups
-        //==================================================
-        
-        DuelManager.Instance.OnCharacterTakeDamage += (a, d) => CreateDamagePopUp(a, d.ToString(), DamageFeedbackType.Damage);
-        DuelManager.Instance.OnCharacterSpecialDamageFeedback += (a, d, t) => CreateDamagePopUp(a, d, t);
-        DuelManager.Instance.OnCharacterReceiveStatus += (a, b) => CreateStatusPopUp(a, b);
-        DuelManager.Instance.OnCharacterActionCountAffected += (a, c) => CreateActionCountChangePopUp(a, c);
-        DuelManager.Instance.OnCharacterSpecialStatus += (a, s) => CreateStatusPopUp(a, s);
+        worldPopUpPresenter.Initialize(dm, mainCamera, MainCanvas);
         
         DuelManager.Instance.OnCharacterTakeDamage += (c, d) => Highlight(c);
         DuelManager.Instance.OnCharacterPoiseHealed += a => Highlight(a, 1.25f);
@@ -155,8 +151,43 @@ public class PlayerCanvas : MonoBehaviour
             HoverInfoBox.SetLock(!HoverInfoBox.Locked);
         };
 
+
         HoverInfoBox.transform.SetAsLastSibling();
         HoverInfoBox.Close();
+
+        //Deal with open and closing the main UI Bits
+        foreach (SlidingCanvas canvas in slidingCanvases)
+        {
+            canvas.SnapClosed();
+        }
+        pc.AssignedCharacter.OnRoundStart += (a) => 
+        {
+            if (a == 1)
+            {
+                StartCoroutine(DelayedOpenSlidingCanvases(0.5f));
+            }  
+        };
+    }   
+
+    private IEnumerator DelayedOpenSlidingCanvases(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SetSlidingCanvases(true);
+    }
+
+    public void SetSlidingCanvases(bool open)
+    {
+        foreach (SlidingCanvas canvas in slidingCanvases)
+        {
+            if (open)
+            {
+                canvas.Open();
+            }
+            else
+            {
+                canvas.Close();
+            }
+        }
     }
 
     private void ToggleHeroSpecificUI(Hero h)
@@ -366,46 +397,6 @@ public class PlayerCanvas : MonoBehaviour
             
     //     }
     // }
-
-    public void CreateActionCountChangePopUp(Actor a, int change)
-    {
-        StatusPopUp spu = Instantiate(actionCountChangePopUp, WorldPopUpContainer);
-        spu.InitializeActionCountChange(a, change, this);
-    }
-    public void CreateStatusPopUp(Actor a, Buff b)
-    {
-        if (b.Name == null) return;
-        StatusPopUp spu = Instantiate(statusPopUp, WorldPopUpContainer);
-        spu.InitializeBuff(a, b, this);
-    }
-
-    public void CreateStatusPopUp(Actor a, string s)
-    {
-        StatusPopUp spu = Instantiate(statusPopUp, WorldPopUpContainer);
-        spu.InitializeBuff(a, s, this);
-    }
-    public void CreateDamagePopUp(ITargetable a, int damage)
-    {
-        DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
-        Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
-        dpu.InitializeDamagePopUp(
-            damage.ToString(),
-            1f,
-            canvasPos,
-            damage,
-            DamageFeedbackType.Damage);
-    }
-
-    public void CreateDamagePopUp(
-        ITargetable a,
-        string damageText,
-        DamageFeedbackType type)
-    {
-        DamagePopUp dpu = Instantiate(damagePopUp, WorldPopUpContainer);
-        Vector2 canvasPos = WorldToCanvasSpace(a.ObjectTransform.position + Vector3.up * 3f);
-        dpu.InitializeDamagePopUp(damageText, 1f, canvasPos, -1, type);
-    }
-
 
     public void PlayEndScreen(bool win)
     {

@@ -20,6 +20,11 @@ public class Terrain : MonoBehaviour, IBoardEntity
         transform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
     }
 
+    public void VisuallySpawn()
+    {
+        ObjectTransform.gameObject.SetActive(true);
+    }
+
     public void MoveTo(Vector2Int boardLoc, out string info)
     {
         info = "fail";

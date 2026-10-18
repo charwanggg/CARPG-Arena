@@ -117,7 +117,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(TargetedSpace));
+                ActionUser.FacePosition(TargetedSpace);
                 
                 yield return new WaitForSeconds(0.5f);
 

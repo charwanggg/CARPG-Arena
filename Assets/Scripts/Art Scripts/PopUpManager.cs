@@ -32,6 +32,7 @@ public class DamagePopUpManager : MonoBehaviour
 
     public void DisplayPopUp(string display, float dur, Vector3 position) {
         GameObject g = Instantiate(damagePopUp, this.transform);
-        g.GetComponent<DamagePopUp>().InitializeDamagePopUp(display, dur, position);
+        g.GetComponent<DamagePopUp>().InitializeDamagePopUp(
+            display, dur, position, Camera.main, GetComponentInParent<Canvas>());
     }
 }

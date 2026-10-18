@@ -14,7 +14,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BuffVFX;
-    [SerializeField] public BuffVFX persistentBuff;
+    [SerializeField] public CylinderAuraVFX persistentBuff;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "War Cry";
     void Awake()
@@ -123,9 +123,9 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         }
         private int roundsRemaining;
         private Actor buffedCharacter;
-        private BuffVFX vfxPrefab;
-        private BuffVFX buffVFX;
-        public WarCryBuff(BuffVFX prefab)
+        private CylinderAuraVFX vfxPrefab;
+        private CylinderAuraVFX buffVFX;
+        public WarCryBuff(CylinderAuraVFX prefab)
         {
             Name = "War Cry";
             vfxPrefab = prefab;

@@ -12181,6 +12181,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7527530301605220252, guid: adcce587629baed47bbc86134bbf64ef, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8560548883382670203, guid: adcce587629baed47bbc86134bbf64ef, type: 3}
       propertyPath: m_Name
       value: Spidey Sense

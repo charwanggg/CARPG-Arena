@@ -3,30 +3,33 @@ using UnityEngine;
 
 public class BattleIntro : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     public Transform cam;
     public CameraShot[] cameraShots;
     public float timeUntilCourseName;
-    void Start()
-    {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
+    public IEnumerator PlayBattleIntro(bool keepCameraActive = false)
     {
-        
-    }
+        if (cam == null)
+        {
+            Debug.LogWarning("Skipping BattleIntro because no intro camera is assigned.", this);
+            yield break;
+        }
 
-   public IEnumerator PlayBattleIntro()
-    {
         StartCoroutine(ShowCourseName());
         cam.gameObject.SetActive(true);
-        foreach (CameraShot shot in cameraShots)
+        if (cameraShots != null)
         {
-            yield return StartCoroutine(shot.PerformShot(cam));
+            foreach (CameraShot shot in cameraShots)
+            {
+                if (shot == null || shot.start == null || shot.end == null) continue;
+                yield return shot.PerformShot(cam);
+            }
         }
-        cam.gameObject.SetActive(false);
+
+        if (!keepCameraActive)
+        {
+            cam.gameObject.SetActive(false);
+        }
     }
 
     public IEnumerator ShowCourseName()
@@ -58,7 +61,7 @@ public class CameraShot
         {
             elapsedTime += Time.deltaTime;
             float t = Mathf.Clamp01(elapsedTime / duration);
-            t = animationCurve.Evaluate(t);
+            t = animationCurve != null && animationCurve.length > 0 ? animationCurve.Evaluate(t) : t;
 
             cam.SetPositionAndRotation(
                 Vector3.Lerp(startPosition, endPosition, t),

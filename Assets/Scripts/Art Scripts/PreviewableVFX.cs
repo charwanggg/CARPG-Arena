@@ -39,7 +39,7 @@ public abstract class PreviewableVFX : MonoBehaviour
     }
 
     /// <summary>Stops the effect and lets it restore any previewed state.</summary>
-    public void Stop()
+    public virtual void Stop()
     {
         if (!isPlaying)
         {

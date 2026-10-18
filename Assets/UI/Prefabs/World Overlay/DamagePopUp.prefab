@@ -147,6 +147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3719288900262778877}
   - component: {fileID: 4134727362379524541}
+  - component: {fileID: 7314608894350361452}
   - component: {fileID: 6377120059099790212}
   m_Layer: 0
   m_Name: DamagePopUp
@@ -185,6 +186,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 883857562127453027}
   m_CullTransparentMesh: 0
+--- !u!225 &7314608894350361452
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 883857562127453027}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
 --- !u!114 &6377120059099790212
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -197,6 +210,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5351404f25c69d44d883a55c976f0787, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  cg: {fileID: 7314608894350361452}
   opacityCurve:
     serializedVersion: 2
     m_Curve:
@@ -239,6 +253,30 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  yCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 1
+      outSlope: 1
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 1
+      outSlope: 1
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   scaleCurve:
     serializedVersion: 2
     m_Curve:
@@ -272,35 +310,12 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  yCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 1
-      outSlope: 1
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 1
-      outSlope: 1
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
+  animateScale: 1
+  Duration: 1
+  yScale: 60
   RedText: {fileID: 4664667861135898766}
   BlueText: {fileID: 6075255233229832114}
   GreenText: {fileID: 2408627601406483880}
-  scaleMult: 1
-  yMult: 60
 --- !u!1 &3524215745236308625
 GameObject:
   m_ObjectHideFlags: 0

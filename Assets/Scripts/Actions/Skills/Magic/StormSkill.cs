@@ -134,7 +134,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.CharAnimator.PlayAnim(skillObj.stormSummonAnim);
-                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(center));
+                ActionUser.FacePosition(center);
                 yield return new WaitForSeconds(0.5f);
                 skillObj.BeginStorm(center, this);
 
@@ -234,7 +234,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(skillObj.thunderboltAnim);
                 yield return new WaitForSeconds(0.7f);
 
-                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(targetSpace));
+                ActionUser.FacePosition(targetSpace);
                 GameObject g = Instantiate(skillObj.ThunderBolt,
                     BattleField.Instance.BoardToWorldSpace(targetSpace), Quaternion.identity);
                 g.GetComponentInChildren<VisualEffect>().Play();

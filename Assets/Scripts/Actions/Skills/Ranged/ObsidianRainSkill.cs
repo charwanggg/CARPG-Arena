@@ -85,7 +85,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(targetedSpace));
+                ActionUser.FacePosition(targetedSpace);
 
                 yield return new WaitForSeconds(0.4f);
 

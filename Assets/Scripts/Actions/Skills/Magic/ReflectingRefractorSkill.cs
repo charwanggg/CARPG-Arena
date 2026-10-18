@@ -102,7 +102,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
             get
             {
                 ActionUser.CharAnimator.PlayAnim(skillObj.castAnimClip);
-                ActionUser.FacePosition(BattleField.Instance.BoardToWorldSpace(targetCenter));
+                ActionUser.FacePosition(targetCenter);
                 yield return new WaitForSeconds(0.5f);
                 RefractorVFX refractorVFX = Instantiate(skillObj.refractorVFX);
                 refractorVFX.transform.position = BattleField.Instance.BoardToWorldSpace(targetCenter);

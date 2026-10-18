@@ -14,9 +14,9 @@ public class Immobilize : Buff
     public override bool IsBuff => false;
     private int roundsRemaining;
     private Actor appliedChar;
-    private BuffVFX vfxprefab;
-    private BuffVFX buffVFX;
-    public Immobilize(int roundDur, BuffVFX prefab)
+    private CylinderAuraVFX vfxprefab;
+    private CylinderAuraVFX buffVFX;
+    public Immobilize(int roundDur, CylinderAuraVFX prefab)
     {
         Name = "Immobilize";
         roundsRemaining = 1;

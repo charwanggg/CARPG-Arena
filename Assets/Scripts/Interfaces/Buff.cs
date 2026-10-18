@@ -8,6 +8,8 @@ public abstract class Buff
     public Actor AfflictedCharacter {get; protected set; }
     public bool isRemoveable {get; protected set;} = true;
     public virtual bool IsUnique => false;
+    public System.Action<Actor> OnApplied;
+    public System.Action OnRemoved;
     public virtual bool isType(BuffType t)
     {
         return false;
