@@ -226,11 +226,10 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
                 if (buffFloat > 0f)
                 {
                     WakeofBulletsBuff buff = new WakeofBulletsBuff(buffFloat, this);
+                    GameObject buffVFX = Instantiate(VFXManager.Instance.GetVFXByName("Buff"), ActionUser.ObjectTransform);
+                    buffVFX.transform.localPosition = Vector3.zero;
+                    buffVFX.GetComponent<BuffVFX>().SubscribeToBuff(buff);
                     ActionUser.ReceiveBuff(buff);
-                    GameObject buffVFX = Instantiate(VFXManager.Instance.GetVFXByName("Buff"));
-                    buffVFX.GetComponent<CylinderAuraVFX>().Play();
-                    buffVFX.AddComponent<SelfDestruct>();
-                    buffVFX.transform.position = ActionUser.ObjectTransform.position;
                 }
                 
                 yield return new WaitForSeconds(0.6f);
@@ -360,6 +359,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         public WakeofBulletsBuff(float modifier, SimpleAction applying)
         {
             Name = "Damage Boost";
+            Duration = BattleDuration.Rounds(1);
             applyingAction = applying;
             Debug.Log("Modifier: " + modifier);
             damageBuff = modifier;   
@@ -383,7 +383,6 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         {
             buffed = c;
             c.OnAfterAction += TryRemove;
-            c.OnRoundEnd += EndOfRoundRemove;
         }
 
 
@@ -395,15 +394,9 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             }
         } 
 
-        public void EndOfRoundRemove(int r)
-        {
-            buffed.RemoveBuff(this);
-        }
-
         public override void OnRemove()
         {
             buffed.OnAfterAction -= TryRemove;
-            buffed.OnRoundEnd -= EndOfRoundRemove;
         }
 
     }

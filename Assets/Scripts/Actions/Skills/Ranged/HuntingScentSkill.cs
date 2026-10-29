@@ -7,7 +7,7 @@ using UnityEngine;
 public class HuntingScentSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private CylinderAuraVFX buffVFX;
+    [SerializeField] private BuffVFX buffVFX;
     [SerializeField] private GameObject skillToken;
 
     public string SkillName => "Hunting Scent";
@@ -77,11 +77,9 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         private const float LifeStealBonus = 0.25f;
         private const float DamageBonusPerHit = 0.25f;
 
-        private readonly CylinderAuraVFX vfxPrefab;
-        private int roundsRemaining;
+        private readonly BuffVFX vfxPrefab;
         private float damageBonus;
         private Actor buffedCharacter;
-        private CylinderAuraVFX activeVFX;
 
         private Action<IHitBit> beforeHitHandler;
         private Action<IHitBit, ITargetable> hitHandler;
@@ -89,10 +87,10 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
 
         public override bool IsBuff => true;
 
-        public HuntingScentBuff(int duration, CylinderAuraVFX prefab)
+        public HuntingScentBuff(int duration, BuffVFX prefab)
         {
             Name = "Hunting Scent";
-            roundsRemaining = duration;
+            Duration = BattleDuration.Rounds(duration);
             vfxPrefab = prefab;
         }
 
@@ -107,12 +105,9 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
 
             if (vfxPrefab != null)
             {
-                activeVFX = Instantiate(vfxPrefab);
-                activeVFX.transform.SetPositionAndRotation(
-                    character.CharAnimator.Animator.transform.position,
-                    character.CharAnimator.Animator.transform.rotation);
-                activeVFX.transform.SetParent(character.CharAnimator.Animator.transform);
-                activeVFX.Play();
+                BuffVFX instance = Instantiate(vfxPrefab, character.CharAnimator.Animator.transform);
+                instance.transform.localPosition = Vector3.zero;
+                instance.SubscribeToBuff(this);
             }
 
             beforeHitHandler = ApplyRangedBonuses;
@@ -122,7 +117,6 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
             character.OnBeforeHit += beforeHitHandler;
             character.OnHit += hitHandler;
             character.OnTurnEnd += turnEndHandler;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
 
         private void ApplyRangedBonuses(IHitBit hit)
@@ -152,26 +146,11 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
             damageBonus = 0f;
         }
 
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                buffedCharacter.RemoveBuff(this);
-            }
-        }
-
         public override void OnRemove()
         {
-            if (activeVFX != null)
-            {
-                activeVFX.PlayReverse(true);
-            }
-
             buffedCharacter.OnBeforeHit -= beforeHitHandler;
             buffedCharacter.OnHit -= hitHandler;
             buffedCharacter.OnTurnEnd -= turnEndHandler;
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
         }
     }
 }

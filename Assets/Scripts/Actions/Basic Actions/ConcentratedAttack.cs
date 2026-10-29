@@ -90,7 +90,6 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
 
     public class ConcentrationBuff : Buff
     {
-        private int remainingTurns;
         private int stacks;
         private Actor actor;
         private IWeapon concenWeapon;
@@ -99,7 +98,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
         public ConcentrationBuff(IWeapon weapon, int stacks)
         {
             Name = "Concentration";
-            remainingTurns = 2;
+            Duration = BattleDuration.Turns(2);
             actor = weapon.Owner;
             AfflictedCharacter = weapon.Owner;
             concenWeapon = weapon;
@@ -108,23 +107,12 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
 
         Action<HitInfo> getsHitHandler;
         Action<IHitBit> buffEffectHandler;
-        Action turnDurationHandler;
         Action<Actor> concentrationLossCooldownHandler;
         public override void OnApply(Actor c)
         {
             Debug.Log("On Apply called");
             AfflictedCharacter = c;
 
-            turnDurationHandler = () =>
-            {
-                remainingTurns--;
-                if (remainingTurns <= 0)
-                {
-                    AfflictedCharacter.RemoveBuff(this);
-                }
-                Debug.Log("Turn Ticks down, remaining turns " + remainingTurns);
-            };
-            
             buffEffectHandler = (hb) =>
             {
                 if (hb.Weapon == concenWeapon) {
@@ -166,7 +154,6 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
             };
 
             actor.OnBeforeHit += buffEffectHandler;
-            actor.OnTurnEnd += turnDurationHandler;
             actor.OnGetsHit += getsHitHandler;
             DuelManager.Instance.OnEndResolution += concentrationLossCooldownHandler;
         }
@@ -175,7 +162,6 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
         {
             Debug.Log("Remove called");
             actor.OnBeforeHit -= buffEffectHandler;
-            actor.OnTurnEnd -= turnDurationHandler;
             actor.OnGetsHit -= getsHitHandler;
             DuelManager.Instance.OnEndResolution -= concentrationLossCooldownHandler;
         }

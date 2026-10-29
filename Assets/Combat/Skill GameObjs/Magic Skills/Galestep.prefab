@@ -45,5 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::GalestepSkill
   animClip: {fileID: 7400000, guid: 29905736235725c46aa8fe3f2a4120ab, type: 2}
-  buffVFX: {fileID: 6156006478844817060, guid: 636d5561c012fda4d9b8366da2451bee, type: 3}
+  galeStepBuffVFX: {fileID: 282168764984584640, guid: 636d5561c012fda4d9b8366da2451bee, type: 3}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

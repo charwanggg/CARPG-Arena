@@ -12,50 +12,21 @@ public class Immobilize : Buff
         return 0f;
     }
     public override bool IsBuff => false;
-    private int roundsRemaining;
-    private Actor appliedChar;
-    private CylinderAuraVFX vfxprefab;
-    private CylinderAuraVFX buffVFX;
-    public Immobilize(int roundDur, CylinderAuraVFX prefab)
+    private BuffVFX vfxprefab;
+    public Immobilize(int roundDur, BuffVFX prefab)
     {
         Name = "Immobilize";
-        roundsRemaining = 1;
+        Duration = BattleDuration.Rounds(roundDur);
         vfxprefab = prefab;
     }
     public override void OnApply(Actor c)
     {
-        appliedChar = c;
         if (vfxprefab != null)
         {
-            buffVFX = UnityEngine.Object.Instantiate(vfxprefab);
-            buffVFX.transform.SetParent(c.ObjectTransform);
-            buffVFX.transform.position = c.ObjectTransform.position;
-            buffVFX.Play();
+            BuffVFX instance = UnityEngine.Object.Instantiate(vfxprefab, c.ObjectTransform);
+            instance.transform.localPosition = Vector3.zero;
+            instance.SubscribeToBuff(this);
         }
             
-        DuelManager.Instance.OnRoundEnd += DurationTickDown;
-    }
-    public override void OnRemove()
-    {
-        if (buffVFX != null)
-        {
-            buffVFX.PlayReverse(true);
-        }
-        
-        DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-    }
-
-    public override void OnTrigger()
-    {
-        
-    }
-
-    private void DurationTickDown()
-    {
-        roundsRemaining--;
-        if (roundsRemaining <= 0)
-        {
-            appliedChar.RemoveBuff(this);
-        }
     }
 }

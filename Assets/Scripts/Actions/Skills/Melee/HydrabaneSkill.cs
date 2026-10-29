@@ -161,13 +161,11 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
     {
         public GameObject Icon { get; }
         public override bool IsBuff => false;
-        private int roundsRemaining;
-        private Actor afflictedCharacter;
 
         public HealingPrevention(int duration)
         {
             Name = "Antiheal";
-            roundsRemaining = duration;
+            Duration = BattleDuration.Rounds(duration);
         }
 
         public override bool isType(BuffType t)
@@ -184,29 +182,6 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
 
-        public override void OnApply(Actor c)
-        {
-            afflictedCharacter = c;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
-        }
-
-        public override void OnTrigger()
-        {
-        }
-
-        public override void OnRemove()
-        {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-        }
-
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                OnRemove();
-            }
-        }
     }
 }
 

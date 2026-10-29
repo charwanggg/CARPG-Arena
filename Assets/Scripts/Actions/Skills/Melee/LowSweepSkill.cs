@@ -80,11 +80,11 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
                 {
                     if (Target is Actor a)
                     {
-                        a.ReceiveBuff(new LowSweepSlowDebuff(-0.5f, 1));
-                        GameObject debuff = Instantiate(VFXManager.Instance.GetVFXByName("Debuff"));
-                        debuff.GetComponent<CylinderAuraVFX>().Play();
-                        debuff.AddComponent<SelfDestruct>();
-                        debuff.transform.position = Target.ObjectTransform.position;
+                        LowSweepSlowDebuff slow = new LowSweepSlowDebuff(-0.5f, 1);
+                        GameObject debuff = Instantiate(VFXManager.Instance.GetVFXByName("Debuff"), a.ObjectTransform);
+                        debuff.transform.localPosition = Vector3.zero;
+                        debuff.GetComponent<BuffVFX>().SubscribeToBuff(slow);
+                        a.ReceiveBuff(slow);
 
                         DuelManager.Instance.Delay(a, 1);
                     }
@@ -120,20 +120,12 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         public override bool IsBuff => false;
 
         private readonly float slowPercent;
-        private int roundsRemaining;
-        private Actor afflictedCharacter;
 
         public LowSweepSlowDebuff(float slowPercent, int duration)
         {
             Name = "Slow";
             this.slowPercent = slowPercent;
-            roundsRemaining = duration;
-        }
-
-        public override void OnApply(Actor c)
-        {
-            afflictedCharacter = c;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
+            Duration = BattleDuration.Rounds(duration);
         }
 
         public override bool isType(BuffType t)
@@ -146,23 +138,6 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             return t == BuffType.MoveSpeedPercent ? slowPercent : 0f;
         }
 
-        public override void OnTrigger()
-        {
-        }
-
-        public override void OnRemove()
-        {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-        }
-
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                OnRemove();
-            }
-        }
     }
 }
 

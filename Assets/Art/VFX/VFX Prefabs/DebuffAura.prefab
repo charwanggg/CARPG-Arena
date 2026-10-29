@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2218528776727829917}
   - component: {fileID: 3238026259053603871}
   - component: {fileID: 4665397885352156119}
+  - component: {fileID: 8000000000000000008}
   m_Layer: 0
   m_Name: DebuffAura
   m_TagString: Untagged
@@ -301,7 +302,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  DisappearAfter: 1
+  DisappearAfter: 0
+  reverseWhenStop: 1
   ColorOverTime:
     serializedVersion: 2
     key0: {r: 0, g: 0.22874469, b: 2.6390157, a: 1}
@@ -381,3 +383,20 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8000000000000000008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2349180085590696382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f89725eb3a5957348ba6670271bf0c90, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CARPG.Runtime::BuffVFX
+  vfx: []
+  particles: []
+  previewableVFX:
+  - {fileID: 3238026259053603871}
+  cleanupDelay: 1

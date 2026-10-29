@@ -34381,7 +34381,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1571305501}
-  - component: {fileID: 1571305502}
   m_Layer: 7
   m_Name: Character Skill
   m_TagString: Untagged
@@ -34405,20 +34404,6 @@ Transform:
   - {fileID: 1550808481}
   m_Father: {fileID: 2021256819}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1571305502
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1571305500}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0a94f87ad4d45344e8399e8aff92be79, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Token: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
-  vfx: {fileID: 1550808483}
 --- !u!1 &1590544574
 GameObject:
   m_ObjectHideFlags: 0

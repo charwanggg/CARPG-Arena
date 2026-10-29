@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: e9cf0d883d60e8b42aca3cfd48f96459, type: 2}
   GetBuffVFX: {fileID: 6775424239945088002}
-  persistentVFX: {fileID: 1551621594512192742, guid: e3eccccec3f6cb945bfa6022d170cc7e, type: 3}
+  persistentVFX: {fileID: 8000000000000000001, guid: e3eccccec3f6cb945bfa6022d170cc7e, type: 3}
   OnHitVFX: {fileID: 6282757890383377395, guid: a4d512300bef0344d969d6efedbeaf1e, type: 3}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &2648683248916860194

@@ -45,5 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::HuntingScentSkill
   animClip: {fileID: 7400000, guid: af1ff8df3d34ccc4ab2cd7bc296f4616, type: 2}
-  buffVFX: {fileID: 1050940325826475491, guid: b4e2b460df5e6674a8f2147b01d3a602, type: 3}
+  buffVFX: {fileID: 8000000000000000005, guid: b4e2b460df5e6674a8f2147b01d3a602, type: 3}
   skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}

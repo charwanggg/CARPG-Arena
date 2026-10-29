@@ -246,6 +246,7 @@ public class PlayerController : MonoBehaviour, Controller
         if (b
             && NetworkSession.Instance != null
             && NetworkSession.Instance.IsConnected
+            && (DuelManager.Instance == null || !DuelManager.Instance.LocalDebugMode)
             && (AssignedCharacter == null
                 || !AssignedCharacter.DuelID.HasValue
                 || !NetworkSession.Instance.IsLocalCharacter((int)AssignedCharacter.DuelID)))

@@ -115,15 +115,12 @@ public class Beartrap : Summon
         }
         public override bool IsBuff => false;
         private System.Action<IResolvable> OnEnd;
-        private Actor appliedChar;
         public ActionImmobilize()
         {
             Name = "Beartrap Immobilize";
         }
         public override void OnApply(Actor c)
         {
-            appliedChar = c;
-            c.OnTurnStart += OnTrigger;
             OnEnd = (r) => {
                 if (r is SimpleAction)
                 {
@@ -137,10 +134,6 @@ public class Beartrap : Summon
             DuelManager.Instance.OnResolvablePrepared -= OnEnd;
         }
 
-        public override void OnTrigger()
-        {
-            
-        }
     }
 }
 

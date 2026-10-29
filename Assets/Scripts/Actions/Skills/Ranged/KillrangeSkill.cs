@@ -7,7 +7,7 @@ using UnityEngine;
 public class KillrangeSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public CylinderAuraVFX buffVFX;
+    [SerializeField] public BuffVFX buffVFX;
     [SerializeField] public GameObject SkillToken;
 
     public string SkillName => "Killrange";
@@ -80,19 +80,17 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
         private const float TrueStrike = 0.2f;
 
         private readonly IWeapon buffedWeapon;
-        private readonly CylinderAuraVFX vfxPrefab;
-        private int roundsRemaining;
+        private readonly BuffVFX vfxPrefab;
         private Actor buffedCharacter;
-        private CylinderAuraVFX activeVFX;
         private Action<IHitBit> beforeHitHandler;
 
         public override bool IsBuff => true;
 
-        public KillrangeBuff(IWeapon weapon, int duration, CylinderAuraVFX prefab)
+        public KillrangeBuff(IWeapon weapon, int duration, BuffVFX prefab)
         {
             Name = "Killrange";
             buffedWeapon = weapon;
-            roundsRemaining = duration;
+            Duration = BattleDuration.Rounds(duration);
             vfxPrefab = prefab;
         }
 
@@ -102,16 +100,13 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
 
             if (vfxPrefab != null)
             {
-                activeVFX = Instantiate(vfxPrefab);
-                activeVFX.transform.position = character.CharAnimator.Animator.transform.position;
-                activeVFX.transform.rotation = character.CharAnimator.Animator.transform.rotation;
-                activeVFX.transform.SetParent(character.CharAnimator.Animator.transform);
-                activeVFX.Play();
+                BuffVFX instance = Instantiate(vfxPrefab, character.CharAnimator.Animator.transform);
+                instance.transform.localPosition = Vector3.zero;
+                instance.SubscribeToBuff(this);
             }
 
             beforeHitHandler = ApplyMaxRangeBonuses;
             character.OnBeforeHit += beforeHitHandler;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
 
         private void ApplyMaxRangeBonuses(IHitBit hit)
@@ -129,24 +124,9 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
             singleTargetHit.TrueStrike += TrueStrike;
         }
 
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                buffedCharacter.RemoveBuff(this);
-            }
-        }
-
         public override void OnRemove()
         {
-            if (activeVFX != null)
-            {
-                activeVFX.PlayReverse(true);
-            }
-
             buffedCharacter.OnBeforeHit -= beforeHitHandler;
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
         }
     }
 }

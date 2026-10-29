@@ -126,7 +126,6 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
 
         public override void OnRemove()
         {
-            OnRemoved?.Invoke();
             if (buffedCharacter != null)
             {
                 buffedCharacter.OnAfterAction -= ConsumeOnAttack;

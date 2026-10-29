@@ -13,7 +13,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper vfx;
     [SerializeField] public GameObject SkillToken;
-    [SerializeField] public CylinderAuraVFX buffVFX;
+    [SerializeField] public BuffVFX buffVFX;
     public string SkillName => "Holy Ritual";
     void Awake()
     {
@@ -121,46 +121,21 @@ public override IInputHandler GetInputHandler()
             };
         }
         public override bool IsBuff => true;
-        private int roundsRemaining;
-        private int duration = 2; //Rounds
-        private Actor buffedCharacter;
-        private CylinderAuraVFX prefab;
-        private CylinderAuraVFX buffVFX;
-        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur, CylinderAuraVFX buffVFXprefab)
+        private BuffVFX prefab;
+        public BattleReadyBuff(float damagePercent, float damageNegation, float moveSpeedPercent, int dur, BuffVFX buffVFXprefab)
         {
             Name = "Holy Ritual";
             DamagePercentModifier = damagePercent;
             DamageNegationModifier = damageNegation;
             MoveSpeedPercentModifier = moveSpeedPercent;
-            duration = dur;
-            roundsRemaining = dur;
+            Duration = BattleDuration.Rounds(dur);
             prefab = buffVFXprefab;
         }
         public override void OnApply(Actor c)
         {
-            buffedCharacter = c;
-            buffVFX = Instantiate(prefab);
-
-            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
-            buffVFX.transform.position = c.ObjectTransform.position;
-            buffVFX.Play();
-
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
-        }
-        public override void OnRemove()
-        {
-            buffVFX.PlayReverse(true);
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
-            buffedCharacter.OnTurnStart -= OnTrigger;
-        }
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            Debug.Log("Battle Ready Round Ticks Down");
-            if (roundsRemaining <= 0)
-            {
-                buffedCharacter.RemoveBuff(this);
-            }
+            BuffVFX instance = Instantiate(prefab, c.CharAnimator.Animator.transform);
+            instance.transform.localPosition = Vector3.zero;
+            instance.SubscribeToBuff(this);
         }
     }
 }

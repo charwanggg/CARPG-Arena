@@ -257,8 +257,6 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
     private class MonsoonSlow : Buff
     {
         private readonly float slowPercent;
-        private int roundsRemaining;
-        private Actor afflictedCharacter;
 
         public override bool IsBuff => false;
 
@@ -266,13 +264,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         {
             Name = "Slow";
             slowPercent = percent;
-            roundsRemaining = duration;
-        }
-
-        public override void OnApply(Actor actor)
-        {
-            afflictedCharacter = actor;
-            DuelManager.Instance.OnRoundEnd += TickDuration;
+            Duration = BattleDuration.Rounds(duration);
         }
 
         public override bool isType(BuffType type)
@@ -285,18 +277,5 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
             return type == BuffType.MoveSpeedPercent ? slowPercent : 0f;
         }
 
-        public override void OnRemove()
-        {
-            DuelManager.Instance.OnRoundEnd -= TickDuration;
-        }
-
-        private void TickDuration()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                afflictedCharacter.RemoveBuff(this);
-            }
-        }
     }
 }

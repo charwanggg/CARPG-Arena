@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: e9cf0d883d60e8b42aca3cfd48f96459, type: 2}
   BuffVFX: {fileID: 6775424239945088002}
-  persistentBuff: {fileID: 1551621594512192742, guid: e51efceef9b0d724b9d691ac61303bbf, type: 3}
+  persistentBuff: {fileID: 8000000000000000003, guid: e51efceef9b0d724b9d691ac61303bbf, type: 3}
   SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
 --- !u!1 &2648683248916860194
 GameObject:

@@ -39,7 +39,8 @@ public class CylinderAuraVFX : PreviewableVFX
     private bool hasOriginalPropertyBlock;
     private bool isPlayingReverse;
     private bool destroyAfter;
-    private bool reverseWhenStop;
+    [SerializeField] private bool destroyAfterReverse;
+    [SerializeField] private bool reverseWhenStop;
 
     protected override float AnimationDuration => Lifetime;
 
@@ -58,21 +59,41 @@ public class CylinderAuraVFX : PreviewableVFX
         base.Play();
     }
 
-    public void SetReverseWhenStop(bool stop, bool da = false)
-    {
-        reverseWhenStop = stop;
-        destroyAfter = da;
-    }
-
     public override void Stop()
     {
-        if (reverseWhenStop)
+        if (isPlayingReverse)
         {
-            PlayReverse();
+            base.Stop();
+        }
+        else if (reverseWhenStop)
+        {
+            PlayReverse(destroyAfterReverse);
         }
         else
         {
             base.Stop();
+        }
+    }
+
+    protected override void OnAnimationComplete()
+    {
+        if (isPlayingReverse || !reverseWhenStop || !Application.isPlaying)
+        {
+            base.Stop();
+        }
+        else
+        {
+            // Keep the final shader values visible until the owner stops the aura.
+            HoldAtEnd();
+        }
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        if (hasOriginalPropertyBlock)
+        {
+            OnVFXStop();
         }
     }
 

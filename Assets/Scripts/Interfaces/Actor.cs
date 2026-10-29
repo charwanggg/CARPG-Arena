@@ -460,11 +460,37 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public void RemoveBuff(Buff b)
     {
-        if (!CanModifyBuffs || !b.isRemoveable) return;
+        RemoveBuffCore(b, expired: false);
+    }
+
+    private void ExpireBuff(Buff b)
+    {
+        RemoveBuffCore(b, expired: true);
+    }
+
+    private void RemoveBuffCore(Buff b, bool expired)
+    {
+        if (!CanModifyBuffs || b == null || !_buffs.Contains(b)) return;
+        if (!expired && !b.isRemoveable) return;
 
         RemoveBuffInternal(b);
         OnBuffRemoved?.Invoke(b);
         HandleBuffRemoved(b);
+    }
+
+    public void TickBuffDurations(DurationType clock, IReadOnlyList<Buff> candidates = null)
+    {
+        if (!CanModifyBuffs || clock == DurationType.Permanent) return;
+
+        // End events can remove buffs or add new ones. Only tick the captured set.
+        candidates ??= _buffs.ToArray();
+        foreach (Buff buff in candidates)
+        {
+            if (!_buffs.Contains(buff) || buff.Duration.Unit != clock) continue;
+
+            buff.TickDuration(clock);
+            if (buff.Duration.IsExpired) ExpireBuff(buff);
+        }
     }
 
     protected void ApplyBuffInternal(Buff b)
@@ -483,13 +509,15 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
         _buffs.Add(b);
         b.OnApply(this);
+        if (_buffs.Contains(b)) b.OnApplied?.Invoke(this);
         DuelManager.Instance.CharacterReceivesStatus(this, b);
     }
 
     protected void RemoveBuffInternal(Buff b)
     {
-        _buffs.Remove(b);
+        if (!_buffs.Remove(b)) return;
         b.OnRemove();
+        b.OnRemoved?.Invoke();
     }
 
     protected virtual void HandleBuffApplied(Buff b) { }
@@ -503,6 +531,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
         foreach (Buff buff in removedBuffs)
         {
             buff.OnRemove();
+            buff.OnRemoved?.Invoke();
         }
     }
 
@@ -721,7 +750,9 @@ public abstract class Actor : MonoBehaviour, ITargetable
     }
     public virtual void EndTurn()
     {
+        Buff[] candidates = _buffs.ToArray();
         OnTurnEnd?.Invoke();
+        TickBuffDurations(DurationType.Turns, candidates);
     }
     public virtual void StartRound(int roundNum)
     {

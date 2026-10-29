@@ -401,10 +401,6 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             AfflictedCharacter = c;
         }
 
-        public override void OnTrigger()
-        {
-        }
-
         public override void OnRemove()
         {
         }

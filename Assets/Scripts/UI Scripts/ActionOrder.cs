@@ -36,6 +36,8 @@ public class ActionOrder : MonoBehaviour
     }
     public void UpdateTurnOrder()
     {
+        if (currentRound == null) return;
+
         float y = 0;
         List<TurnEvent> roundEvent = currentRound.asList();
         List<TurnEvent> toRemove = new List<TurnEvent>();

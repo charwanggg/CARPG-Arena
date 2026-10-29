@@ -118,24 +118,21 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             }
             return 0f;
         }
-        private int roundsRemaining;
         private Actor buffedCharacter;
         private bool isActive = false;
         public BattleScreamBuff()
         {
             Name = "Battle Scream";
-            roundsRemaining = 2;
+            Duration = BattleDuration.Rounds(2);
         }
         public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
 
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
         public override void OnRemove()
         {
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= activateBuff;
         }
 
@@ -143,15 +140,6 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         {
             // WarCryInstanceBuff instance = new WarCryInstanceBuff();
             // buffedCharacter.ghost.ReceiveBuff(instance);
-        }
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            Debug.Log("War Cry ticks down");
-            if (roundsRemaining <= 0)
-            {
-                buffedCharacter.RemoveBuff(this);
-            }
         }
     }
 

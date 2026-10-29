@@ -13,7 +13,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper GetBuffVFX;
-    [SerializeField] public CylinderAuraVFX persistentVFX;
+    [SerializeField] public BuffVFX persistentVFX;
     [SerializeField] public GameObject OnHitVFX;
 
     [SerializeField] public GameObject SkillToken;
@@ -101,30 +101,22 @@ public override IInputHandler GetInputHandler()
             return 0f;
         }
         public override bool IsBuff => true;
-        private int roundsRemaining;
-        private int duration;
         private Actor buffedCharacter;
         private AngerIssuesSkill skillObj;
-        private CylinderAuraVFX buffVFX;
         private System.Action<IHitBit, ITargetable> OnHitEffect;
         public AngerIssuesBuff(int flatDamageBonus, int dur, AngerIssuesSkill skill)
         {
             Name = "Anger Issues";
             FlatDamage = flatDamageBonus;
-            duration = dur;
-            roundsRemaining = dur;
+            Duration = BattleDuration.Rounds(dur);
             skillObj = skill;
 
         }
         public override void OnApply(Actor c)
         {
-            buffVFX = Instantiate(skillObj.persistentVFX);
-            Quaternion rot = buffVFX.transform.rotation;
-           
-            buffVFX.transform.position = c.CharAnimator.Animator.transform.position;
-            buffVFX.transform.rotation = c.CharAnimator.Animator.transform.rotation;
-            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
-            buffVFX.Play();
+            BuffVFX instance = Instantiate(skillObj.persistentVFX, c.CharAnimator.Animator.transform);
+            instance.transform.localPosition = Vector3.zero;
+            instance.SubscribeToBuff(this);
             
             buffedCharacter = c;
 
@@ -136,7 +128,6 @@ public override IInputHandler GetInputHandler()
                 }
             };
             c.OnHit += OnHitEffect;
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
         private IEnumerator OnHitCoroutine(Actor target)
         {
@@ -149,24 +140,8 @@ public override IInputHandler GetInputHandler()
         }
         public override void OnRemove()
         {
-            buffVFX.PlayReverse(true);
-
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnHit -= OnHitEffect;
             Debug.Log("Anger Issues removed.");
-        }
-
-        public override void OnTrigger()
-        {
-           
-        }
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                buffedCharacter.RemoveBuff(this);
-            }
         }
 
         public void OnTurnStart()

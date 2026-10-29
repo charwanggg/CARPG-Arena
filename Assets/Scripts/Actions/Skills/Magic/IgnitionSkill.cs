@@ -150,8 +150,6 @@ public class IgnitionBurn : Buff, EventOnActor
 {
     public override bool IsUnique => true;
     private readonly float maxHealthDamage;
-    private int roundsRemaining;
-    private Action durationHandler;
     private Action triggerHandler;
 
     public override bool IsBuff => false;
@@ -161,7 +159,7 @@ public class IgnitionBurn : Buff, EventOnActor
     {
         Name = "Burn";
         maxHealthDamage = maxHPDamage;
-        roundsRemaining = duration;
+        Duration = BattleDuration.Rounds(duration);
     }
 
     public override void OnApply(Actor character)
@@ -169,23 +167,12 @@ public class IgnitionBurn : Buff, EventOnActor
         AfflictedCharacter = character;
 
         triggerHandler = () => DuelManager.Instance.AddRoundEndResolvable(this);
-        durationHandler = () =>
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                AfflictedCharacter.RemoveBuff(this);
-            }
-        };
-
         DuelManager.Instance.OnRoundEnd += triggerHandler;
-        DuelManager.Instance.OnRoundEnd += durationHandler;
     }
 
     public override void OnRemove()
     {
         DuelManager.Instance.OnRoundEnd -= triggerHandler;
-        DuelManager.Instance.OnRoundEnd -= durationHandler;
     }
 
     public IEnumerator ResolveCoroutine

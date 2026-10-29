@@ -175,8 +175,6 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
 public class InfernoBurn : Buff, EventOnActor
 {
     public override bool IsUnique => true;
-    private int duration;
-    private int roundsRemaining;
     private float MaxHPDamage;
     private VisualEffect BurnVFX;
     public override bool IsBuff => false;
@@ -186,26 +184,15 @@ public class InfernoBurn : Buff, EventOnActor
     {
         Name = "Burn";
         MaxHPDamage = maxHP;
-        duration = rounds;
-        roundsRemaining = rounds;
+        Duration = BattleDuration.Rounds(rounds);
         BurnVFX = burn;
     }
 
-    Action durationHandler;
     Action triggerHandler;
 
     public override void OnApply(Actor c)
     {
         AfflictedCharacter = c;
-
-        durationHandler = () =>
-        {
-            roundsRemaining--;
-            if (roundsRemaining <= 0)
-            {
-                AfflictedCharacter.RemoveBuff(this);
-            }
-        };
 
         triggerHandler = () =>
         {
@@ -213,7 +200,6 @@ public class InfernoBurn : Buff, EventOnActor
         };
 
         DuelManager.Instance.OnRoundEnd += triggerHandler;
-        DuelManager.Instance.OnRoundEnd += durationHandler;
         
         Debug.Log("Burn Applied");
     }
@@ -221,7 +207,6 @@ public class InfernoBurn : Buff, EventOnActor
     public override void OnRemove()
     {
         DuelManager.Instance.OnRoundEnd -= triggerHandler;
-        DuelManager.Instance.OnRoundEnd -= durationHandler;
     }
 
     public IEnumerator ResolveCoroutine

@@ -110,10 +110,9 @@ public class InnerFlameBuff : Buff, EventOnActor
     public override bool IsUnique => true;
     private readonly float maxHealthDamage;
     private readonly float damageBonusIncrease;
-    private int roundsRemaining;
     private float damageBonus;
     private Action triggerHandler;
-    private Action durationHandler;
+    private Action bonusIncreaseHandler;
 
     public override bool IsBuff => true;
     public Actor ActionUser => AfflictedCharacter;
@@ -128,7 +127,7 @@ public class InnerFlameBuff : Buff, EventOnActor
         maxHealthDamage = maxHPDamage;
         damageBonus = initialDamageBonus;
         damageBonusIncrease = bonusIncrease;
-        roundsRemaining = duration;
+        Duration = BattleDuration.Rounds(duration);
     }
 
     public override bool isType(BuffType type)
@@ -146,27 +145,16 @@ public class InnerFlameBuff : Buff, EventOnActor
         AfflictedCharacter = character;
 
         triggerHandler = () => DuelManager.Instance.AddRoundEndResolvable(this);
-        durationHandler = AdvanceAndExpire;
+        bonusIncreaseHandler = () => damageBonus += damageBonusIncrease;
 
         DuelManager.Instance.OnRoundEnd += triggerHandler;
-        DuelManager.Instance.OnRoundEnd += durationHandler;
+        DuelManager.Instance.OnRoundEnd += bonusIncreaseHandler;
     }
 
     public override void OnRemove()
     {
         DuelManager.Instance.OnRoundEnd -= triggerHandler;
-        DuelManager.Instance.OnRoundEnd -= durationHandler;
-    }
-
-    private void AdvanceAndExpire()
-    {
-        damageBonus += damageBonusIncrease;
-        roundsRemaining--;
-
-        if (roundsRemaining <= 0)
-        {
-            AfflictedCharacter.RemoveBuff(this);
-        }
+        DuelManager.Instance.OnRoundEnd -= bonusIncreaseHandler;
     }
 
     public IEnumerator ResolveCoroutine

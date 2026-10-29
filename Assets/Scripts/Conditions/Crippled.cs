@@ -13,28 +13,9 @@ public class Crippled : Buff
         }
         return 0f;
     }
-
-    private Actor afflictedCharacter;
-
     public Crippled()
     {
         Name = "Crippled";
-    }
-
-    public override void OnApply(Actor c)
-    {
-        afflictedCharacter = c;
-        afflictedCharacter.OnTurnEnd += Remove;
-    }
-
-    public override void OnRemove()
-    {
-        afflictedCharacter.OnTurnEnd -= Remove;
-        afflictedCharacter = null;
-    }
-
-    private void Remove()
-    {
-        afflictedCharacter?.RemoveBuff(this);
+        Duration = BattleDuration.Turns(1);
     }
 }

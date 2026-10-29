@@ -123,33 +123,20 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             return 0f;
         }
         public override bool IsBuff => false;
-        private int roundsRemaining;
         private float maxHPdamage;
-        private int duration;
         public Actor ActionUser {get; private set; }
 
-        Action durationHandler;
         Action triggerHandler;
         public Bleed(float d, int dur)
         {
             Name = "Bleed";
             maxHPdamage = d;
-            duration = dur;
-            roundsRemaining = duration;
+            Duration = BattleDuration.Rounds(dur);
         }
         public override void OnApply(Actor c)
         {
             AfflictedCharacter = c;
             ActionUser = c;
-
-            durationHandler = () =>
-            {
-                roundsRemaining--;
-                if (roundsRemaining <= 0)
-                {
-                    AfflictedCharacter.RemoveBuff(this);
-                }
-            };
 
             triggerHandler = () =>
             {
@@ -157,11 +144,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             };
 
             AfflictedCharacter.OnTurnStart += triggerHandler;
-            DuelManager.Instance.OnRoundEnd += durationHandler;
         }
         public override void OnRemove()
         {
-            DuelManager.Instance.OnRoundEnd -= durationHandler;
             AfflictedCharacter.OnTurnStart -= triggerHandler;
         }
         public IEnumerator ResolveCoroutine

@@ -30,6 +30,8 @@ public class DuelManager : MonoBehaviour
         }
     }
     [SerializeField] protected bool OnePlayerController;
+    [SerializeField] private bool localDebugMode;
+    public bool LocalDebugMode => localDebugMode;
     [SerializeField] protected Hero heroPrefab;
     [SerializeField] protected PlayerController PlayerPrefab;
     [SerializeField] private BattleIntro battleIntro;
@@ -255,7 +257,6 @@ public class DuelManager : MonoBehaviour
 
     protected void SpawnPlayer(PlayerInfo pf)
     {
-        PlayerController pc = Instantiate(PlayerPrefab);
         List<Hero> thisPCsHeroes = new List<Hero>();
         foreach (ActorData hd in pf.ControlledHuskDatas) {
             Hero hero = Instantiate(heroPrefab);
@@ -274,9 +275,13 @@ public class DuelManager : MonoBehaviour
             heroes.Add(hero);
         }
 
-        pc.SetHeroes(thisPCsHeroes);
-
-        controllers.Add(pc);
+        bool isNetworked = NetworkSession.Instance != null && NetworkSession.Instance.IsConnected;
+        if (localDebugMode || pf.TeamID == NetworkSession.Instance.LocalTeam)
+        {
+            PlayerController pc = Instantiate(PlayerPrefab);
+            pc.SetHeroes(thisPCsHeroes);
+            controllers.Add(pc);
+        }
     }
 
     private int currDuelID = -1;
@@ -478,10 +483,10 @@ public class DuelManager : MonoBehaviour
         };
         yield return ResolveQueue(spawnEvents);
 
-        // Show the initialized HUD; input remains disabled until the first turn.
+        // Keep the local controller and its view enabled throughout the match.
         if (startingPlayer != null)
         {
-            startingPlayer.SetViewEnabled(true);
+            startingPlayer.SetEnabledDebug(true);
         }
         
         RoundNumber = 1;
@@ -499,7 +504,6 @@ public class DuelManager : MonoBehaviour
         OnRoundStart?.Invoke(round);
 
         StartNextTurn();
-        ConfigureLocalTurnController();
     }
 
     private PlayerController GetStartingPlayerController()
@@ -1123,62 +1127,25 @@ public class DuelManager : MonoBehaviour
     {
         OnTurnStarted?.Invoke(activeChar);
         yield return StartCoroutine(ResolveQueue(turnStartEventQueue, 0.5f));
-        //ConfigureLocalTurnController();
         currState = State.Turn;
         OnTurnPrompted?.Invoke(activeChar);
         //yield return new WaitForSeconds(0.5f);
         t.Execute();
     }
 
-    private void ConfigureLocalTurnController()
-    {
-        List<PlayerController> humanControllers = controllers.OfType<PlayerController>().ToList();
-        CameraWrapper outgoingCamera = null;
-        for (int i = 0; i < humanControllers.Count; i++)
-        {
-            CameraWrapper candidate = humanControllers[i].PlayerCamera;
-            if (candidate != null && candidate.gameObject.activeSelf)
-            {
-                outgoingCamera = candidate;
-                break;
-            }
-        }
-
-        for (int i = 0; i < humanControllers.Count; i++)
-        {
-            PlayerController playerController = humanControllers[i];
-            bool isActive = playerController.AssignedCharacter == activeChar;
-            if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
-                isActive &= playerController.AssignedCharacter.DuelID.HasValue
-                    && NetworkSession.Instance.IsLocalCharacter((int)playerController.AssignedCharacter.DuelID);
-
-            CameraWrapper incomingCamera = playerController.PlayerCamera;
-            if (isActive
-                && outgoingCamera != null
-                && incomingCamera != null
-                && incomingCamera != outgoingCamera)
-            {
-                incomingCamera.transform.SetPositionAndRotation(
-                    outgoingCamera.transform.position,
-                    outgoingCamera.transform.rotation);
-            }
-
-            playerController.SetEnabledDebug(isActive);
-        }
-
-        // Keep a local view when the opening turn belongs to an enemy or a remote player.
-        if (!humanControllers.Any(pc => pc.PlayerCamera != null && pc.PlayerCamera.gameObject.activeSelf))
-        {
-            GetStartingPlayerController()?.SetViewEnabled(true);
-        }
-    }
-    
     //==================================================
     // Round End
     //==================================================
     private void EndCurrentRound()
     {
+        Actor[] actors = round.GetCharacters();
+        Buff[][] candidates = actors.Select(actor => actor.Buffs.ToArray()).ToArray();
         OnRoundEnd?.Invoke();
+        for (int i = 0; i < actors.Length; i++)
+        {
+            actors[i].EndRound(RoundNumber);
+            actors[i].TickBuffDurations(DurationType.Rounds, candidates[i]);
+        }
         currState = State.InBetweenTurns;
         StartCoroutine(ResolveRoundEnd());
     }

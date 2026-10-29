@@ -127,28 +127,10 @@ public override IInputHandler GetInputHandler()
         public override bool isType(BuffType t) => t == BuffType.Dazed;
         public override float getModifierOfType(BuffType t) => 0f;
 
-        private Actor afflictedCharacter;
-
         public DazedBuff()
         {
             Name = "Dazed";
-        }
-
-        public override void OnApply(Actor c)
-        {
-            afflictedCharacter = c;
-            DuelManager.Instance.OnRoundEnd += OnRoundEnd;
-        }
-
-        public override void OnRemove()
-        {
-            DuelManager.Instance.OnRoundEnd -= OnRoundEnd;
-            afflictedCharacter = null;
-        }
-
-        private void OnRoundEnd()
-        {
-            afflictedCharacter?.RemoveBuff(this);
+            Duration = BattleDuration.Rounds(1);
         }
     }
 }

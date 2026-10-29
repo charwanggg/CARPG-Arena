@@ -14,7 +14,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BuffVFX;
-    [SerializeField] public CylinderAuraVFX persistentBuff;
+    [SerializeField] public BuffVFX persistentBuff;
     [SerializeField] public GameObject SkillToken;
     public string SkillName => "War Cry";
     void Awake()
@@ -121,35 +121,26 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             // }
             return 0f;
         }
-        private int roundsRemaining;
         private Actor buffedCharacter;
-        private CylinderAuraVFX vfxPrefab;
-        private CylinderAuraVFX buffVFX;
-        public WarCryBuff(CylinderAuraVFX prefab)
+        private BuffVFX vfxPrefab;
+        public WarCryBuff(BuffVFX prefab)
         {
             Name = "War Cry";
             vfxPrefab = prefab;
-            roundsRemaining = 2;
+            Duration = BattleDuration.Rounds(2);
         }
         public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             c.OnTurnStart += activateBuff;
 
-            buffVFX = Instantiate(vfxPrefab);
-            Quaternion rot = buffVFX.transform.rotation;
-           
-            buffVFX.transform.position = c.CharAnimator.Animator.transform.position;
-            buffVFX.transform.rotation = c.CharAnimator.Animator.transform.rotation;
-            buffVFX.transform.SetParent(c.CharAnimator.Animator.transform);
-            buffVFX.Play();
+            BuffVFX instance = Instantiate(vfxPrefab, c.CharAnimator.Animator.transform);
+            instance.transform.localPosition = Vector3.zero;
+            instance.SubscribeToBuff(this);
 
-            DuelManager.Instance.OnRoundEnd += DurationTickDown;
         }
         public override void OnRemove()
         {
-            buffVFX.PlayReverse(true);
-            DuelManager.Instance.OnRoundEnd -= DurationTickDown;
             buffedCharacter.OnTurnStart -= activateBuff;
         }
 
@@ -157,15 +148,6 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             WarCryInstanceBuff instance = new WarCryInstanceBuff();
             buffedCharacter.ghost.ReceiveBuff(instance);
-        }
-        private void DurationTickDown()
-        {
-            roundsRemaining--;
-            Debug.Log("War Cry ticks down");
-            if (roundsRemaining <= 0)
-            {
-                buffedCharacter.RemoveBuff(this);
-            }
         }
     }
 

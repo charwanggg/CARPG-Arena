@@ -15,6 +15,7 @@ public abstract class PreviewableVFX : MonoBehaviour
     private bool isPlaying;
 
     public float PreviewDuration => previewDuration;
+    public float PlaybackDuration => GetAnimationDuration();
     public float ElapsedTime => elapsedTime;
     public bool IsPlaying => isPlaying;
 
@@ -40,6 +41,11 @@ public abstract class PreviewableVFX : MonoBehaviour
 
     /// <summary>Stops the effect and lets it restore any previewed state.</summary>
     public virtual void Stop()
+    {
+        StopImmediately();
+    }
+
+    protected void StopImmediately()
     {
         if (!isPlaying)
         {
@@ -67,7 +73,7 @@ public abstract class PreviewableVFX : MonoBehaviour
 
         if (elapsedTime >= previewDuration)
         {
-            Stop();
+            OnAnimationComplete();
         }
     }
 
@@ -88,13 +94,23 @@ public abstract class PreviewableVFX : MonoBehaviour
 
         if (elapsedTime >= duration)
         {
-            Stop();
+            OnAnimationComplete();
         }
     }
 
     protected virtual void OnDisable()
     {
+        StopImmediately();
+    }
+
+    protected virtual void OnAnimationComplete()
+    {
         Stop();
+    }
+
+    protected void HoldAtEnd()
+    {
+        isPlaying = false;
     }
 
     protected virtual void OnValidate()

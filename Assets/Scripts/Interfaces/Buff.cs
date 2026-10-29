@@ -1,15 +1,21 @@
 using System;
 using UnityEngine;
 
-public abstract class Buff
+
+public abstract class Buff : IDuration
 {
     GameObject Icon { get; }
-    public String Name { get; protected set; } //If name is null, it will not display a popup.
+    public string Name { get; protected set; } //If name is null, it will not display a popup.
+    public BattleDuration Duration { get; protected set; } = BattleDuration.Permanent;
     public Actor AfflictedCharacter {get; protected set; }
     public bool isRemoveable {get; protected set;} = true;
     public virtual bool IsUnique => false;
     public System.Action<Actor> OnApplied;
     public System.Action OnRemoved;
+    public void TickDuration(DurationType clock)
+    {
+        Duration = Duration.Tick(clock);
+    }
     public virtual bool isType(BuffType t)
     {
         return false;
