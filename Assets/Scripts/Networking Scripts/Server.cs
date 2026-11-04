@@ -11,6 +11,11 @@ public class Server : MonoBehaviour
     public static Server Instance { get; private set; }
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            enabled = false;
+            return;
+        }
         Instance = this;
     }
 
@@ -94,6 +99,7 @@ public class Server : MonoBehaviour
     public void OnDestroy()
     {
         Shutdown();
+        if (Instance == this) Instance = null;
     }
 
     public void Update()
@@ -165,6 +171,7 @@ public class Server : MonoBehaviour
 
     public void Broadcast(NetMessage msg)
     {
+        if (!isActive || !connections.IsCreated) return;
         for (int i = 0; i < connections.Length; i++)
         {
             if (connections[i].IsCreated)

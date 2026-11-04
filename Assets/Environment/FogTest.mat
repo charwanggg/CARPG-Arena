@@ -30,7 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientContribution: 0.4
-    - _CylinderRadius: 19.4
+    - _CylinderRadius: 26.9
     - _CylinderSoftness: 4.13
     - _DensityMultiplier: 0.01
     - _DensityThreshold: 0.612
@@ -43,9 +43,9 @@ Material:
     - _OutsideDensityMult: 0.1
     - _OutsideDensityThreshold: 0.627
     - _OutsideLightScattering: -0.21
-    - _OutsideNegativeXLightScattering: 0.2
-    - _OutsidePositiveXLightScattering: 0.2
-    - _OutsideXBlendSoftness: 0
+    - _OutsideNegativeXLightScattering: -0.36
+    - _OutsidePositiveXLightScattering: 0.9
+    - _OutsideXBlendSoftness: 38.31
     - _SphereDensityMult: 0.01
     - _SphereDensityThreshold: 0.612
     - _SphereLightScattering: 0.2

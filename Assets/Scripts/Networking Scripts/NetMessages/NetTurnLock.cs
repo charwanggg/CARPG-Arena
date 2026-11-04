@@ -7,6 +7,7 @@ public class NetTurnLock : NetMessage
 {
     public int declaredCharID;
     public ActionPayload[] actions;
+    public int turnSequence;
 
     public NetTurnLock()
     {
@@ -23,6 +24,7 @@ public class NetTurnLock : NetMessage
     {
         writer.WriteByte((byte)Code);
         writer.WriteInt(declaredCharID);
+        writer.WriteInt(turnSequence);
         int n = actions == null ? 0 : actions.Length;
         writer.WriteInt(n);
         for (int i = 0; i < n; i++)
@@ -34,6 +36,7 @@ public class NetTurnLock : NetMessage
     public override void Deserialize(DataStreamReader reader)
     {
         declaredCharID = reader.ReadInt();
+        turnSequence = reader.ReadInt();
         int n = reader.ReadInt();
         actions = new ActionPayload[n];
         for (int i = 0; i < n; i++)

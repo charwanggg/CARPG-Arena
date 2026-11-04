@@ -386,7 +386,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 880884635}
-        m_TargetAssemblyTypeName: GameUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: NetworkLobbyUI, Assembly-CSharp
         m_MethodName: OnHostLanButton
         m_Mode: 1
         m_Arguments:
@@ -658,7 +658,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 880884635}
-        m_TargetAssemblyTypeName: GameUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: NetworkLobbyUI, Assembly-CSharp
         m_MethodName: OnConnectOnlineButton
         m_Mode: 1
         m_Arguments:
@@ -666,7 +666,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: ""
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &380537514
@@ -1335,7 +1335,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ""
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1369,7 +1369,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 2
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -2043,13 +2043,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 880884630}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e4437b0355c601f47883cc38412e1360, type: 3}
+  m_Script: {fileID: 11500000, guid: 271be335f9f768645a549665c117c3f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   lanPanel: {fileID: 1926005616}
   addressInput: {fileID: 826855297}
-  portInput: {fileID: 0}
-  lanIpLabel: {fileID: 0}
+  portInput: {fileID: 662457719}
+  lanIpLabel: {fileID: 686536321}
   onlinePanel: {fileID: 417781453}
   joinCodeDisplay: {fileID: 80831301}
   joinCodeInput: {fileID: 662457719}
@@ -2059,7 +2059,7 @@ MonoBehaviour:
   statusLabel: {fileID: 717610411}
   server: {fileID: 880884637}
   client: {fileID: 880884636}
-  session: {fileID: 0}
+  session: {fileID: 179258750}
 --- !u!114 &880884636
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3387,7 +3387,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 880884635}
-        m_TargetAssemblyTypeName: GameUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: NetworkLobbyUI, Assembly-CSharp
         m_MethodName: OnConnectLanButton
         m_Mode: 1
         m_Arguments:
@@ -3586,7 +3586,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 880884635}
-        m_TargetAssemblyTypeName: GameUI, Assembly-CSharp
+        m_TargetAssemblyTypeName: NetworkLobbyUI, Assembly-CSharp
         m_MethodName: OnHostOnlineButton
         m_Mode: 1
         m_Arguments:
@@ -3594,7 +3594,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: ""
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &2090907918

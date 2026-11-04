@@ -19,12 +19,9 @@ using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 //   team 1 = guest = DuelIDs 2,3
 public class NetworkSession : MonoBehaviour
 {
-    private const string ArenaSceneName = "Arena v0.6";
+    private const string ArenaSceneName = "Arena v0.7";
     private const string LobbySceneName = "Networking stuff";
     private NetSkillLoadout pendingSkillLoadout;
-    private List<SimpleAction> pendingHostActions;
-    private List<GhostState> pendingHostGhostStates;
-    private int pendingHostDuelID = -1;
     private bool relayHostWithoutLoopback;
     public static NetworkSession Instance { get; private set; }
 
@@ -243,6 +240,8 @@ public class NetworkSession : MonoBehaviour
 
     private void FinishMatchStart()
     {
+        nextTurnSequence = 1;
+        lastAppliedTurnSequence = 0;
         OnMatchReady?.Invoke();
         // Defer authority+broadcaster hookup until DuelManager has spawned the four
         // Heroes. Match-ready fires before Start completes on guest in some orderings,
@@ -451,7 +450,8 @@ public class NetworkSession : MonoBehaviour
     }
 
     // ----------- Turn lock submission & handling -----------
-
+    private int nextTurnSequence = 1;
+    private int lastAppliedTurnSequence;
     public void SubmitTurnLock(List<SimpleAction> actions, List<GhostState> ghostStates, int duelID)
     {
         if (!IsConnected)
@@ -462,95 +462,159 @@ public class NetworkSession : MonoBehaviour
             return;
         }
 
-        if (IsHost && relayHostWithoutLoopback)
-        {
-            var turn = new NetTurnLock
-            {
-                declaredCharID = duelID,
-                actions = ActionSerializer.ListToPayloads(actions)
-            };
-            Server.Instance?.Broadcast(turn);
-            DuelManager.Instance?.LockInTurn(actions, ghostStates, duelID);
-            return;
-        }
-
-        // LAN host and all guests go through Client → Server.
-        if (Client.Instance == null) return;
-        if (IsHost)
-        {
-            pendingHostActions = actions;
-            pendingHostGhostStates = ghostStates;
-            pendingHostDuelID = duelID;
-        }
-        Client.Instance.SendToServer(new NetTurnLock
+        var submission = new NetTurnLock
         {
             declaredCharID = duelID,
             actions = ActionSerializer.ListToPayloads(actions)
-        });
-    }
-
-    // Server-side: a client submitted a turn. Validate and re-broadcast.
-    // Per Plan B, host's DuelManager is authoritative. Validation is sanity-only (Decision #7):
-    //   - sender authorized for this duelID (its assigned team owns the char)
-    //   - DuelManager state allows turn submission
-    private void OnTurnLockOnServer(NetMessage nm, NetworkConnection cnn)
-    {
-        // Server-side handlers are only meaningful on the host.
-        if (!IsHost || Server.Instance == null) return;
-
-        NetTurnLock tl = (NetTurnLock)nm;
-
-        if (!Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)
-            || TeamForDuelID(tl.declaredCharID) != senderTeam)
-        {
-            Debug.LogWarning($"Rejected turn submission for hero {tl.declaredCharID}: sender does not own that team");
-            return;
-        }
-        if (DuelManager.Instance == null
-            || DuelManager.Instance.CurrentState != DuelManager.State.Turn
-            || DuelManager.Instance.CurrentActiveCharacter == null
-            || (int)DuelManager.Instance.CurrentActiveCharacter.DuelID != tl.declaredCharID)
-        {
-            Debug.LogWarning($"Rejected out-of-phase turn submission for hero {tl.declaredCharID}");
-            return;
-        }
-
-        // Re-broadcast to all clients (host's loopback + guest) so both ends see the commit.
-        // Host's DuelManager will run LockInTurn from C_TURN_LOCK below — single code path.
-        Server.Instance.Broadcast(tl);
-    }
-
-    // Client-side broadcast receipt. On host: drives host's DuelManager.LockInTurn.
-    // On guest: just acknowledges (state changes flow as deltas in Phase 6).
-    private void OnTurnLockOnClient(NetMessage nm)
-    {
-        NetTurnLock tl = (NetTurnLock)nm;
+        };
 
         if (IsHost)
         {
-            if (DuelManager.Instance == null) return;
-            List<SimpleAction> actions;
-            List<GhostState> ghostStates = null;
-            if (pendingHostDuelID == tl.declaredCharID && pendingHostActions != null)
-            {
-                actions = pendingHostActions;
-                ghostStates = pendingHostGhostStates;
-                pendingHostActions = null;
-                pendingHostGhostStates = null;
-                pendingHostDuelID = -1;
-            }
-            else
-            {
-                actions = ActionSerializer.ListFromPayloads(tl.actions);
-            }
-            DuelManager.Instance.LockInTurn(actions, ghostStates, tl.declaredCharID);
+            AcceptSubmittedTurn(submission, LocalTeam);
         }
         else
         {
-            DuelManager.Instance?.PlayMirroredEndTurnShot(tl.declaredCharID);
-            // Guest: turn was committed by host. Phase 6/8 will react to this for UI updates.
-            Debug.Log($"NetworkSession (guest): char {tl.declaredCharID} turn committed by host");
+            Client.Instance?.SendToServer(submission);
         }
+    }
+
+    private void AcceptSubmittedTurn(NetTurnLock turn, int senderTeam)
+    {
+        if (!IsHost || Server.Instance == null || !CanAcceptTurn(turn, senderTeam))
+            return;
+
+        if (!TryPrepareTurn(turn, out var prepared))
+        {
+            Debug.LogWarning("Rejected invalid turn action sequence");
+            return;
+        }
+
+        turn.turnSequence = nextTurnSequence++;
+        Server.Instance.Broadcast(turn);
+        ApplyAcceptedTurn(turn, prepared);
+    }
+
+    // Server-side: validate the submission, then broadcast and apply the accepted turn.
+    private void OnTurnLockOnServer(NetMessage nm, NetworkConnection cnn)
+    {
+        // Server-side handlers are only meaningful on the host.
+        if (!IsHost || Server.Instance == null ||
+            !Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam))
+        {
+            return;
+        }
+
+        AcceptSubmittedTurn((NetTurnLock)nm, senderTeam);
+    }
+
+    // LAN host ignores its loopback echo; guests apply the accepted broadcast.
+    private void OnTurnLockOnClient(NetMessage message)
+    {
+        if (IsHost) return;
+        ApplyAcceptedTurn((NetTurnLock)message);
+    }
+
+    private void ApplyAcceptedTurn(
+        NetTurnLock turn,
+        PreparedTurn prepared = null)
+    {
+        if (turn.turnSequence <= lastAppliedTurnSequence)
+            return;
+
+        var duel = DuelManager.Instance;
+        if (duel == null ||
+            duel.CurrentState != DuelManager.State.Turn ||
+            duel.CurrentActiveCharacter?.DuelID != turn.declaredCharID)
+            return;
+
+        // The host already prepared the payload while validating it. The guest
+        // prepares the identical payload on receipt.
+        if (prepared == null && !TryPrepareTurn(turn, out prepared))
+        {
+            Debug.LogError("Could not reconstruct accepted turn");
+            return;
+        }
+
+        lastAppliedTurnSequence = turn.turnSequence;
+        duel.LockInTurn(
+            prepared.actions,
+            prepared.ghostStates,
+            turn.declaredCharID);
+    }
+
+    private sealed class PreparedTurn
+    {
+        public List<SimpleAction> actions;
+        public List<GhostState> ghostStates;
+    }
+
+    private bool TryPrepareTurn(NetTurnLock turn, out PreparedTurn prepared)
+    {
+        prepared = null;
+
+        Hero actor = FindHero(turn.declaredCharID);
+        if (actor == null || actor.ghost == null || turn.actions == null)
+            return false;
+
+        // Start from real actor state on BOTH machines. In particular,
+        // MoveAction's constructor reads actor.ghost.BoardPosition.
+        actor.ghost.UpdateGhost(actor);
+
+        var actions = new List<SimpleAction>(turn.actions.Length);
+
+        foreach (ActionPayload payload in turn.actions)
+        {
+            if (payload.actorDuelID != turn.declaredCharID ||
+                (ActionKind)payload.kind == ActionKind.Unknown)
+                return false;
+
+            SimpleAction action = ActionSerializer.FromPayload(payload);
+            if (action == null || !MovementPathMatches(payload, action))
+                return false;
+
+            // Advances the planning ghost before constructing the next action.
+            // It also checks resources and records one snapshot per action.
+            if (!actor.ghost.TryPerformAction(action, out _))
+                return false;
+
+            actions.Add(action);
+        }
+
+        prepared = new PreparedTurn
+        {
+            actions = actions,
+            ghostStates = actor.ghost.GetGhostStates()
+        };
+        return true;
+    }
+
+    private static bool MovementPathMatches(
+        ActionPayload payload, SimpleAction action)
+    {
+        List<Vector2Int> rebuilt =
+            action is MoveAction move ? move.path :
+            action is SprintAction sprint ? sprint.path :
+            null;
+
+        if (rebuilt == null) return true;
+        if (payload.path == null || payload.path.Length != rebuilt.Count)
+            return false;
+
+        for (int i = 0; i < rebuilt.Count; i++)
+            if (payload.path[i] != rebuilt[i])
+                return false;
+
+        return true;
+    }
+
+
+    private bool CanAcceptTurn(NetTurnLock turn, int senderTeam)
+    {
+        DuelManager duel = DuelManager.Instance;
+        return duel != null &&
+            TeamForDuelID(turn.declaredCharID) == senderTeam &&
+            duel.CurrentState == DuelManager.State.Turn &&
+            duel.CurrentActiveCharacter?.DuelID == turn.declaredCharID;
     }
 
     public void BroadcastTurnAdvanced(int nextDuelID)

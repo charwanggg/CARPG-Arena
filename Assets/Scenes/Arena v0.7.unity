@@ -9960,7 +9960,7 @@ MonoBehaviour:
   localDebugMode: 0
   heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
   PlayerPrefab: {fileID: 1730951238909788183, guid: e1aba5308988a8845863d9e533992451, type: 3}
-  battleIntro: {fileID: 0}
+  battleIntro: {fileID: 1196664503}
   skipBattleIntro: 0
   spawnPoints:
   - space: {fileID: 1792517026}

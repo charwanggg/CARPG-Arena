@@ -275,8 +275,11 @@ public class DuelManager : MonoBehaviour
             heroes.Add(hero);
         }
 
-        bool isNetworked = NetworkSession.Instance != null && NetworkSession.Instance.IsConnected;
-        if (localDebugMode || pf.TeamID == NetworkSession.Instance.LocalTeam)
+        NetworkSession session = NetworkSession.Instance;
+        int controlledTeam = session != null && session.IsConnected
+            ? session.LocalTeam
+            : PlayerInfos[0].TeamID;
+        if (localDebugMode || pf.TeamID == controlledTeam)
         {
             PlayerController pc = Instantiate(PlayerPrefab);
             pc.SetHeroes(thisPCsHeroes);
@@ -459,7 +462,7 @@ public class DuelManager : MonoBehaviour
         PlayerController startingPlayer = GetStartingPlayerController();
         if (!skipBattleIntro && battleIntro != null)
         {
-            yield return battleIntro.PlayBattleIntro(keepCameraActive: true);
+            yield return battleIntro.PlayBattleIntro();
         }
 
         // Controllers and cameras are already initialized; show the camera for spawn events.

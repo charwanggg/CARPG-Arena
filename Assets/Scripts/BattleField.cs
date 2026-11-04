@@ -27,7 +27,6 @@ public class BattleField : MonoBehaviour
     public Vector2 xBounds;
     public Vector2 zBounds;
     [SerializeField] private Vector3 offset;
-
     public static Vector3 Origin => Instance.BoardToWorldSpace(new Vector2Int(0,0));
     void Awake()
     {

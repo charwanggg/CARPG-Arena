@@ -10,6 +10,11 @@ public class Client : MonoBehaviour
     public static Client Instance { get; private set; }
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            enabled = false;
+            return;
+        }
         Instance = this;
     }
 
@@ -72,6 +77,7 @@ public class Client : MonoBehaviour
     public void OnDestroy()
     {
         Shutdown();
+        if (Instance == this) Instance = null;
     }
 
     public void Update()

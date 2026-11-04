@@ -86658,3 +86658,1275 @@ Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 3: Parry; Husk Hero(C
 Total nodes searched: 3204
 Thinking status: Cut off by thinking limit
 
+==================================================
+2026-11-03T21:01:06.9979175-05:00 | Husk Hero | Duel ID 3 | Reactions
+Reaction plans evaluated: 26
+Selected: hit 1: Dodge
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:01:07.0034858-05:00 | Husk Hero | Duel ID 4 | Reactions
+Reaction plans evaluated: 26
+Selected: hit 1: Parry, hit 2: Parry
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:01:07.0217419-05:00 | Husk Hero | Duel ID 2 | Reactions
+Reaction plans evaluated: 26
+Selected: hit 1: Dodge
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:01:11.4052436-05:00 | Husk Hero | Duel ID 2
+Baseline score: 984
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 980 | Branches searched: 43
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-1, 1) | Score: 980 | Branches searched: 44
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-1, 2) | Score: 980 | Branches searched: 48
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 980 | Branches searched: 50
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-1, 4) | Score: 980 | Branches searched: 44
+  6. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 980 | Branches searched: 50
+  7. Move [MoveAction] Cost=1A/0STM Destination=(0, 3) | Score: 980 | Branches searched: 52
+  8. Move [MoveAction] Cost=1A/0STM Destination=(0, 4) | Score: 980 | Branches searched: 43
+  9. Move [MoveAction] Cost=1A/0STM Destination=(1, 0) | Score: 980 | Branches searched: 46
+  10. Move [MoveAction] Cost=1A/0STM Destination=(1, 1) | Score: 980 | Branches searched: 52
+  11. Move [MoveAction] Cost=1A/0STM Destination=(1, 2) | Score: 980 | Branches searched: 52
+  12. Move [MoveAction] Cost=1A/0STM Destination=(1, 3) | Score: 980 | Branches searched: 46
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 4) | Score: 970 | Branches searched: 32
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 1) | Score: 970 | Branches searched: 34
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 2) | Score: 970 | Branches searched: 37
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 4) | Score: 970 | Branches searched: 38
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, 1) | Score: 970 | Branches searched: 38
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -1) | Score: 970 | Branches searched: 35
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 0) | Score: 970 | Branches searched: 40
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 5) | Score: 924 | Branches searched: 37
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 6) | Score: 924 | Branches searched: 32
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 970 | Branches searched: 38
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 5) | Score: 924 | Branches searched: 37
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 6) | Score: 924 | Branches searched: 30
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -2) | Score: 950 | Branches searched: 34
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -1) | Score: 950 | Branches searched: 40
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 5) | Score: 924 | Branches searched: 33
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -1) | Score: 950 | Branches searched: 41
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 3) | Score: 970 | Branches searched: 42
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 4) | Score: 970 | Branches searched: 35
+  31. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -2) | Score: 950 | Branches searched: 35
+  32. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -1) | Score: 970 | Branches searched: 41
+  33. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 2) | Score: 970 | Branches searched: 42
+  34. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 3) | Score: 970 | Branches searched: 37
+  35. Jump [JumpAction] Cost=1A/0STM | Score: 980 | Branches searched: 57
+  36. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, 3) | Score: 940 | Branches searched: 16
+  37. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(3, 1) | Score: 940 | Branches searched: 16
+  38. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, -1) | Score: 940 | Branches searched: 16
+  39. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 0) | Score: 940 | Branches searched: 16
+  40. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 1) | Score: 940 | Branches searched: 15
+  41. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 2) | Score: 940 | Branches searched: 15
+  42. Save [SaveAction] Cost=0A/0STM | Score: 984 | Branches searched: 0
+  43. Bag [BagAction] Cost=1A/0STM | Score: 914 | Branches searched: 42
+  44. Bag [BagAction] Cost=1A/0STM | Score: 914 | Branches searched: 79
+  45. Bag [BagAction] Cost=1A/0STM | Score: 914 | Branches searched: 42
+  46. Bag [BagAction] Cost=1A/0STM | Score: 914 | Branches searched: 79
+  47. Bag [BagAction] Cost=1A/0STM | Score: 1074 | Branches searched: 730
+  48. Bag [BagAction] Cost=1A/0STM | Score: 980 | Branches searched: 45
+  49. Bag [BagAction] Cost=1A/0STM | Score: 980 | Branches searched: 82
+  50. Bag [BagAction] Cost=1A/0STM | Score: 980 | Branches searched: 45
+  51. Bag [BagAction] Cost=1A/0STM | Score: 914 | Branches searched: 42
+  52. Bag [BagAction] Cost=1A/0STM | Score: 924 | Branches searched: 79
+  53. Bag [BagAction] Cost=1A/0STM | Score: 914 | Branches searched: 42
+  54. Bag [BagAction] Cost=1A/0STM | Score: 980 | Branches searched: 45
+  55. Wild Blaze [WildBlaze] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  56. Wild Blaze [WildBlaze] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  57. Wild Blaze [WildBlaze] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  58. Wild Blaze [WildBlaze] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  59. Wild Blaze [WildBlaze] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  60. Wild Blaze [WildBlaze] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  61. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  62. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  63. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  64. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  65. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  66. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  67. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  68. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  69. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  70. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  71. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  72. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  73. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  74. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  75. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  76. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 1049 | Branches searched: 0
+  77. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  78. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  79. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  80. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  81. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  82. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  83. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 1044 | Branches searched: 0
+  84. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  85. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  86. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  87. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  88. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  89. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 1044 | Branches searched: 0
+  90. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  91. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  92. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  93. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  94. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  95. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  96. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  97. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM | Score: 869 | Branches searched: 0
+  98. Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 1036 | Branches searched: 57
+  99. Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 1036 | Branches searched: 57
+  100. Hunting Scent [HuntingScent] Cost=2A/25STM | Score: 925 | Branches searched: 50
+Selected: Bag [BagAction] Cost=1A/0STM | Score: 1074
+Declared actions:
+  1. Bag [BagAction] Cost=1A/0STM Hands=09_Handgun:0, 11_Longbow:2, 14_Ring:0, 18_Staff:0
+  2. Kinetic Salvo [KineticSalvo] Cost=2A/10STM Weapon=11_Longbow
+Reaction plan combinations evaluated for selected actions: 36
+Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 1: Parry; Husk Hero(Clone) (ID 1): hit 1: Parry | Result HP: ID 0=100, ID 2=120, ID 1=100, ID 3=120, ID 4=118
+Total nodes searched: 5771
+Thinking status: Search complete
+
+==================================================
+2026-11-03T21:01:46.5820923-05:00 | Husk Hero | Duel ID 3 | Reactions
+Reaction plans evaluated: 6
+Selected: hit 1: Parry
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:01:46.5846090-05:00 | Husk Hero | Duel ID 4 | Reactions
+Reaction plans evaluated: 4
+Selected: hit 1: Block
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:01:50.5917846-05:00 | Husk Hero | Duel ID 3
+Baseline score: 806
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-4, 3) | Score: 781 | Branches searched: 70
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-3, 1) | Score: 807 | Branches searched: 76
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-3, 2) | Score: 791 | Branches searched: 82
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-3, 4) | Score: 781 | Branches searched: 69
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 807 | Branches searched: 86
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 802 | Branches searched: 82
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-1, 0) | Score: 807 | Branches searched: 77
+  8. Move [MoveAction] Cost=1A/0STM Destination=(-1, 1) | Score: 807 | Branches searched: 89
+  9. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 802 | Branches searched: 72
+  10. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 807 | Branches searched: 76
+  11. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 3) | Score: 771 | Branches searched: 49
+  12. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 5) | Score: 791 | Branches searched: 47
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 2) | Score: 771 | Branches searched: 58
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 3) | Score: 772 | Branches searched: 59
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 4) | Score: 771 | Branches searched: 58
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 4) | Score: 771 | Branches searched: 68
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -2) | Score: 818 | Branches searched: 57
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -1) | Score: 818 | Branches searched: 69
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 4) | Score: 792 | Branches searched: 60
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 5) | Score: 812 | Branches searched: 48
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 818 | Branches searched: 67
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 2) | Score: 793 | Branches searched: 74
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 3) | Score: 793 | Branches searched: 65
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 4) | Score: 792 | Branches searched: 50
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -2) | Score: 818 | Branches searched: 56
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -1) | Score: 797 | Branches searched: 64
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 0) | Score: 797 | Branches searched: 67
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 1) | Score: 793 | Branches searched: 67
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 3) | Score: 793 | Branches searched: 53
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -1) | Score: 797 | Branches searched: 56
+  31. Jump [JumpAction] Cost=1A/0STM | Score: 802 | Branches searched: 98
+  32. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-6, 2) | Score: 741 | Branches searched: 39
+  33. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-6, 6) | Score: 761 | Branches searched: 35
+  34. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 1) | Score: 741 | Branches searched: 45
+  35. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, 0) | Score: 741 | Branches searched: 46
+  36. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-3, -1) | Score: 741 | Branches searched: 45
+  37. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-2, -2) | Score: 741 | Branches searched: 40
+  38. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(2, -2) | Score: 751 | Branches searched: 38
+  39. Save [SaveAction] Cost=0A/0STM | Score: 806 | Branches searched: 0
+  40. Bag [BagAction] Cost=1A/0STM | Score: 761 | Branches searched: 39
+  41. Bag [BagAction] Cost=1A/0STM | Score: 761 | Branches searched: 39
+  42. Bag [BagAction] Cost=1A/0STM | Score: 761 | Branches searched: 39
+  43. Bag [BagAction] Cost=1A/0STM | Score: 824 | Branches searched: 45
+  44. Bag [BagAction] Cost=1A/0STM | Score: 824 | Branches searched: 45
+  45. Bag [BagAction] Cost=1A/0STM | Score: 802 | Branches searched: 85
+  46. Bag [BagAction] Cost=1A/0STM | Score: 802 | Branches searched: 85
+  47. Bag [BagAction] Cost=1A/0STM | Score: 844 | Branches searched: 91
+  48. Bag [BagAction] Cost=1A/0STM | Score: 761 | Branches searched: 40
+  49. Bag [BagAction] Cost=1A/0STM | Score: 761 | Branches searched: 40
+  50. Bag [BagAction] Cost=1A/0STM | Score: 824 | Branches searched: 46
+  51. Bag [BagAction] Cost=1A/0STM | Score: 802 | Branches searched: 86
+  52. Anger Issues [AngerIssues] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  53. Staff Basic [BasicAttack] Cost=3A/0STM Target=Hero@(1, 2) | Score: 842 | Branches searched: 82
+  54. Concuss [Concuss] Cost=3A/15STM Target=Hero@(1, 2) | Score: 827 | Branches searched: 82
+  55. Inferno [Inferno] Cost=3A/15STM Target=Hero@(1, 2) | Score: 827 | Branches searched: 82
+  56. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  57. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  58. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  59. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  60. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  61. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  62. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  63. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  64. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  65. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  66. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  67. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  68. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  69. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  70. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  71. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  72. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  73. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  74. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  75. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  76. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  77. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  78. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  79. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  80. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  81. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  82. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  83. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  84. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  85. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  86. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  87. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  88. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  89. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  90. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  91. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  92. The Storm [StormSummon] Cost=1A/25STM | Score: 777 | Branches searched: 98
+  93. Wyrmwind [Wyrmwind] Cost=3A/25STM | Score: 817 | Branches searched: 82
+  94. Wyrmwind [Wyrmwind] Cost=3A/25STM | Score: 706 | Branches searched: 82
+  95. Wyrmwind [Wyrmwind] Cost=3A/25STM | Score: 706 | Branches searched: 82
+  96. Wyrmwind [Wyrmwind] Cost=3A/25STM | Score: 706 | Branches searched: 82
+  97. Wyrmwind [Wyrmwind] Cost=3A/25STM | Score: 706 | Branches searched: 82
+  98. Wyrmwind [Wyrmwind] Cost=3A/25STM | Score: 706 | Branches searched: 82
+Selected: Bag [BagAction] Cost=1A/0STM | Score: 844
+Declared actions:
+  1. Bag [BagAction] Cost=1A/0STM Hands=00_Blade:0, 03_Claymore:0, 15_Wand:1, 18_Staff:1
+  2. Wand Basic [BasicAttack] Cost=2A/0STM Weapon=15_Wand Target=Hero@(0, -2)
+  3. Save [SaveAction] Cost=0A/0STM
+Reaction plan combinations evaluated for selected actions: 6
+Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 1: Parry | Result HP: ID 0=84, ID 2=84, ID 1=91, ID 3=93, ID 4=111
+Total nodes searched: 18436
+Thinking status: Search complete
+
+==================================================
+2026-11-03T21:02:13.1416072-05:00 | Husk Hero | Duel ID 4
+Baseline score: 858
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-6, 2) | Score: 833 | Branches searched: 222
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-6, 3) | Score: 833 | Branches searched: 229
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-5, 1) | Score: 907 | Branches searched: 262
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-5, 2) | Score: 907 | Branches searched: 267
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-5, 3) | Score: 907 | Branches searched: 253
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-5, 4) | Score: 833 | Branches searched: 236
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-4, 3) | Score: 907 | Branches searched: 287
+  8. Move [MoveAction] Cost=1A/0STM Destination=(-4, 4) | Score: 852 | Branches searched: 262
+  9. Move [MoveAction] Cost=1A/0STM Destination=(-3, 1) | Score: 907 | Branches searched: 321
+  10. Move [MoveAction] Cost=1A/0STM Destination=(-3, 2) | Score: 907 | Branches searched: 303
+  11. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 907 | Branches searched: 310
+  12. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 2) | Score: 843 | Branches searched: 191
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 3) | Score: 843 | Branches searched: 199
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 5) | Score: 843 | Branches searched: 170
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 6) | Score: 843 | Branches searched: 161
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 5) | Score: 843 | Branches searched: 192
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 6) | Score: 843 | Branches searched: 169
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, -1) | Score: 897 | Branches searched: 220
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 0) | Score: 897 | Branches searched: 251
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, -1) | Score: 897 | Branches searched: 270
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 0) | Score: 897 | Branches searched: 281
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -1) | Score: 897 | Branches searched: 304
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 4) | Score: 842 | Branches searched: 265
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, 3) | Score: 897 | Branches searched: 279
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -1) | Score: 900 | Branches searched: 340
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 0) | Score: 897 | Branches searched: 325
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 1) | Score: 897 | Branches searched: 311
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 900 | Branches searched: 304
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 1) | Score: 897 | Branches searched: 292
+  30. Jump [JumpAction] Cost=1A/0STM | Score: 907 | Branches searched: 280
+  31. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, -2) | Score: 867 | Branches searched: 224
+  32. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-2, -2) | Score: 867 | Branches searched: 311
+  33. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-1, -2) | Score: 870 | Branches searched: 347
+  34. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-1, 3) | Score: 867 | Branches searched: 293
+  35. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(0, 2) | Score: 867 | Branches searched: 301
+  36. Save [SaveAction] Cost=0A/0STM | Score: 858 | Branches searched: 0
+  37. Bag [BagAction] Cost=1A/0STM | Score: 833 | Branches searched: 36
+  38. Bag [BagAction] Cost=1A/0STM | Score: 833 | Branches searched: 36
+  39. Bag [BagAction] Cost=1A/0STM | Score: 913 | Branches searched: 73
+  40. Bag [BagAction] Cost=1A/0STM | Score: 913 | Branches searched: 73
+  41. Bag [BagAction] Cost=1A/0STM | Score: 887 | Branches searched: 262
+  42. Bag [BagAction] Cost=1A/0STM | Score: 907 | Branches searched: 262
+  43. Bag [BagAction] Cost=1A/0STM | Score: 913 | Branches searched: 299
+  44. Bag [BagAction] Cost=1A/0STM | Score: 833 | Branches searched: 42
+  45. Bag [BagAction] Cost=1A/0STM | Score: 833 | Branches searched: 42
+  46. Bag [BagAction] Cost=1A/0STM | Score: 913 | Branches searched: 79
+  47. Bag [BagAction] Cost=1A/0STM | Score: 907 | Branches searched: 268
+  48. Bag [BagAction] Cost=1A/0STM | Score: 833 | Branches searched: 42
+  49. Cleave [Cleave] Cost=3A/20STM | Score: 827 | Branches searched: 280
+  50. Cleave [Cleave] Cost=3A/20STM | Score: 827 | Branches searched: 280
+  51. Cleave [Cleave] Cost=3A/20STM | Score: 827 | Branches searched: 280
+  52. Cleave [Cleave] Cost=3A/20STM | Score: 827 | Branches searched: 280
+  53. Cleave [Cleave] Cost=3A/20STM | Score: 827 | Branches searched: 280
+  54. Cleave [Cleave] Cost=3A/20STM | Score: 827 | Branches searched: 280
+  55. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 2) | Score: 778 | Branches searched: 191
+  56. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 2) | Score: 778 | Branches searched: 191
+  57. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 2) | Score: 778 | Branches searched: 191
+  58. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 2) | Score: 778 | Branches searched: 191
+  59. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 2) | Score: 778 | Branches searched: 191
+  60. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 2) | Score: 778 | Branches searched: 191
+  61. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 3) | Score: 778 | Branches searched: 199
+  62. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 3) | Score: 778 | Branches searched: 199
+  63. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 3) | Score: 778 | Branches searched: 199
+  64. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 3) | Score: 778 | Branches searched: 199
+  65. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 3) | Score: 778 | Branches searched: 199
+  66. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 3) | Score: 778 | Branches searched: 199
+  67. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 5) | Score: 778 | Branches searched: 170
+  68. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 5) | Score: 778 | Branches searched: 170
+  69. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 5) | Score: 778 | Branches searched: 170
+  70. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 5) | Score: 778 | Branches searched: 170
+  71. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 5) | Score: 778 | Branches searched: 170
+  72. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 5) | Score: 778 | Branches searched: 170
+  73. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 6) | Score: 778 | Branches searched: 161
+  74. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 6) | Score: 778 | Branches searched: 161
+  75. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 6) | Score: 778 | Branches searched: 161
+  76. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 6) | Score: 778 | Branches searched: 161
+  77. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 6) | Score: 778 | Branches searched: 161
+  78. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-7, 6) | Score: 778 | Branches searched: 161
+  79. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 2) | Score: 758 | Branches searched: 222
+  80. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 2) | Score: 758 | Branches searched: 222
+  81. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 2) | Score: 758 | Branches searched: 222
+  82. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 2) | Score: 758 | Branches searched: 222
+  83. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 2) | Score: 758 | Branches searched: 222
+  84. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 2) | Score: 758 | Branches searched: 222
+  85. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 3) | Score: 758 | Branches searched: 229
+  86. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 3) | Score: 758 | Branches searched: 229
+  87. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 3) | Score: 758 | Branches searched: 229
+  88. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 3) | Score: 758 | Branches searched: 229
+  89. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 3) | Score: 758 | Branches searched: 229
+  90. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 3) | Score: 758 | Branches searched: 229
+  91. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 5) | Score: 778 | Branches searched: 192
+  92. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 5) | Score: 778 | Branches searched: 192
+  93. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 5) | Score: 778 | Branches searched: 192
+  94. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 5) | Score: 778 | Branches searched: 192
+  95. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 5) | Score: 778 | Branches searched: 192
+  96. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 5) | Score: 778 | Branches searched: 192
+  97. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 6) | Score: 778 | Branches searched: 169
+  98. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 6) | Score: 778 | Branches searched: 169
+  99. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 6) | Score: 778 | Branches searched: 169
+  100. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 6) | Score: 778 | Branches searched: 169
+  101. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 6) | Score: 778 | Branches searched: 169
+  102. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-6, 6) | Score: 778 | Branches searched: 169
+  103. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, -1) | Score: 822 | Branches searched: 220
+  104. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, -1) | Score: 822 | Branches searched: 220
+  105. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, -1) | Score: 822 | Branches searched: 220
+  106. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, -1) | Score: 822 | Branches searched: 220
+  107. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, -1) | Score: 822 | Branches searched: 220
+  108. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, -1) | Score: 822 | Branches searched: 220
+  109. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, 0) | Score: 822 | Branches searched: 251
+  110. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, 0) | Score: 822 | Branches searched: 251
+  111. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, 0) | Score: 822 | Branches searched: 251
+  112. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, 0) | Score: 822 | Branches searched: 251
+  113. Leap Strike [LeapStrike] Cost=3A/25STM Destination=(-5, 0) | Score: 758 | Branches searched: 196
+Selected: Bag [BagAction] Cost=1A/0STM | Score: 913
+Declared actions:
+  1. Bag [BagAction] Cost=1A/0STM Hands=00_Blade:0, 01_Pike:1, 03_Claymore:0, 18_Staff:1
+  2. Reflecting Refractor [ReflectingRefractor] Cost=3A/25STM Weapon=18_Staff
+Reaction plan combinations evaluated for selected actions: 298
+Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 1: Dodge | Result HP: ID 0=75, ID 2=84, ID 1=91, ID 3=93, ID 4=111
+Total nodes searched: 24328
+Thinking status: Cut off by thinking limit
+
+==================================================
+2026-11-03T21:02:41.7958567-05:00 | Husk Hero | Duel ID 4 | Reactions
+Reaction plans evaluated: 10
+Selected: hit 1: Dodge
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:03:12.0781736-05:00 | Husk Hero | Duel ID 2
+Baseline score: 701
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-3, 4) | Score: 740 | Branches searched: 607
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 720 | Branches searched: 765
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 720 | Branches searched: 690
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-1, 0) | Score: 720 | Branches searched: 809
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-1, 1) | Score: 700 | Branches searched: 813
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 720 | Branches searched: 692
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-1, 4) | Score: 720 | Branches searched: 607
+  8. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 700 | Branches searched: 813
+  9. Move [MoveAction] Cost=1A/0STM Destination=(0, 2) | Score: 700 | Branches searched: 735
+  10. Move [MoveAction] Cost=1A/0STM Destination=(0, 3) | Score: 700 | Branches searched: 652
+  11. Move [MoveAction] Cost=1A/0STM Destination=(1, 0) | Score: 700 | Branches searched: 809
+  12. Move [MoveAction] Cost=1A/0STM Destination=(1, 1) | Score: 700 | Branches searched: 768
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 4) | Score: 730 | Branches searched: 519
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 3) | Score: 730 | Branches searched: 602
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 4) | Score: 730 | Branches searched: 566
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 1) | Score: 710 | Branches searched: 683
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 2) | Score: 730 | Branches searched: 685
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -2) | Score: 710 | Branches searched: 677
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -1) | Score: 710 | Branches searched: 762
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 5) | Score: 710 | Branches searched: 520
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 6) | Score: 730 | Branches searched: 437
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 710 | Branches searched: 803
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 4) | Score: 710 | Branches searched: 566
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 5) | Score: 710 | Branches searched: 482
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -2) | Score: 710 | Branches searched: 757
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -1) | Score: 690 | Branches searched: 804
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 3) | Score: 690 | Branches searched: 604
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -2) | Score: 710 | Branches searched: 720
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -1) | Score: 690 | Branches searched: 762
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 3) | Score: 710 | Branches searched: 532
+  31. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -2) | Score: 710 | Branches searched: 678
+  32. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -1) | Score: 710 | Branches searched: 681
+  33. Jump [JumpAction] Cost=1A/0STM | Score: 720 | Branches searched: 776
+  34. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 2) | Score: 700 | Branches searched: 531
+  35. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 3) | Score: 700 | Branches searched: 531
+  36. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(3, 1) | Score: 680 | Branches searched: 603
+  37. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(3, 2) | Score: 680 | Branches searched: 532
+  38. Save [SaveAction] Cost=0A/0STM | Score: 701 | Branches searched: 0
+  39. Bag [BagAction] Cost=1A/0STM | Score: 641 | Branches searched: 38
+  40. Bag [BagAction] Cost=1A/0STM | Score: 681 | Branches searched: 80
+  41. Bag [BagAction] Cost=1A/0STM | Score: 641 | Branches searched: 38
+  42. Bag [BagAction] Cost=1A/0STM | Score: 681 | Branches searched: 80
+  43. Bag [BagAction] Cost=1A/0STM | Score: 720 | Branches searched: 764
+  44. Bag [BagAction] Cost=1A/0STM | Score: 707 | Branches searched: 42
+  45. Bag [BagAction] Cost=1A/0STM | Score: 727 | Branches searched: 84
+  46. Bag [BagAction] Cost=1A/0STM | Score: 707 | Branches searched: 42
+  47. Bag [BagAction] Cost=1A/0STM | Score: 726 | Branches searched: 73
+Thinking status: Cut off — cancelled by a newer request or disabled controller
+
+==================================================
+2026-11-03T21:04:02.9036779-05:00 | Husk Hero | Duel ID 3 | Reactions
+Reaction plans evaluated: 514
+Selected: hit 1: Dodge to (-1, 1)
+Thinking status: Complete
+
+==================================================
+2026-11-03T21:04:07.6137486-05:00 | Husk Hero | Duel ID 3
+Baseline score: 1480
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-5, 3) | Score: 1430 | Branches searched: 67
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-5, 4) | Score: 1430 | Branches searched: 64
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-4, 3) | Score: 1430 | Branches searched: 73
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-4, 4) | Score: 1430 | Branches searched: 71
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-3, 1) | Score: 1450 | Branches searched: 83
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-3, 2) | Score: 1430 | Branches searched: 83
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-3, 4) | Score: 1430 | Branches searched: 75
+  8. Move [MoveAction] Cost=1A/0STM Destination=(-2, -2) | Score: 1450 | Branches searched: 66
+  9. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 1450 | Branches searched: 92
+  10. Move [MoveAction] Cost=1A/0STM Destination=(-2, 2) | Score: 1430 | Branches searched: 92
+  11. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 1430 | Branches searched: 85
+  12. Move [MoveAction] Cost=1A/0STM Destination=(-1, -3) | Score: 1450 | Branches searched: 65
+  13. Move [MoveAction] Cost=1A/0STM Destination=(-1, -2) | Score: 1470 | Branches searched: 78
+  14. Move [MoveAction] Cost=1A/0STM Destination=(-1, -1) | Score: 1470 | Branches searched: 86
+  15. Move [MoveAction] Cost=1A/0STM Destination=(-1, 0) | Score: 1470 | Branches searched: 93
+  16. Move [MoveAction] Cost=1A/0STM Destination=(-1, 2) | Score: 1430 | Branches searched: 91
+  17. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 1430 | Branches searched: 83
+  18. Move [MoveAction] Cost=1A/0STM Destination=(-1, 4) | Score: 1430 | Branches searched: 71
+  19. Move [MoveAction] Cost=1A/0STM Destination=(-1, 5) | Score: 1430 | Branches searched: 64
+  20. Move [MoveAction] Cost=1A/0STM Destination=(0, -3) | Score: 1470 | Branches searched: 71
+  21. Move [MoveAction] Cost=1A/0STM Destination=(0, -1) | Score: 1450 | Branches searched: 88
+  22. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 1470 | Branches searched: 94
+  23. Move [MoveAction] Cost=1A/0STM Destination=(0, 3) | Score: 1430 | Branches searched: 73
+  24. Move [MoveAction] Cost=1A/0STM Destination=(0, 4) | Score: 1430 | Branches searched: 64
+  25. Move [MoveAction] Cost=1A/0STM Destination=(1, -3) | Score: 1450 | Branches searched: 72
+  26. Move [MoveAction] Cost=1A/0STM Destination=(1, -2) | Score: 1450 | Branches searched: 84
+  27. Move [MoveAction] Cost=1A/0STM Destination=(1, -1) | Score: 1450 | Branches searched: 89
+  28. Move [MoveAction] Cost=1A/0STM Destination=(1, 0) | Score: 1450 | Branches searched: 85
+  29. Move [MoveAction] Cost=1A/0STM Destination=(1, 1) | Score: 1465 | Branches searched: 82
+  30. Move [MoveAction] Cost=1A/0STM Destination=(1, 2) | Score: 1430 | Branches searched: 71
+  31. Move [MoveAction] Cost=1A/0STM Destination=(1, 3) | Score: 1430 | Branches searched: 65
+  32. Move [MoveAction] Cost=1A/0STM Destination=(2, -3) | Score: 1450 | Branches searched: 71
+  33. Move [MoveAction] Cost=1A/0STM Destination=(2, -1) | Score: 1450 | Branches searched: 80
+  34. Move [MoveAction] Cost=1A/0STM Destination=(3, -2) | Score: 1450 | Branches searched: 71
+  35. Move [MoveAction] Cost=1A/0STM Destination=(3, -1) | Score: 1445 | Branches searched: 68
+  36. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 3) | Score: 1420 | Branches searched: 51
+  37. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 5) | Score: 1420 | Branches searched: 49
+  38. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 6) | Score: 1420 | Branches searched: 45
+  39. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 2) | Score: 1420 | Branches searched: 56
+  40. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 3) | Score: 1420 | Branches searched: 57
+  41. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 5) | Score: 1420 | Branches searched: 55
+  42. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 6) | Score: 1420 | Branches searched: 51
+  43. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 1) | Score: 1420 | Branches searched: 63
+  44. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 2) | Score: 1420 | Branches searched: 66
+  45. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, -1) | Score: 1420 | Branches searched: 60
+  46. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 0) | Score: 1420 | Branches searched: 64
+  47. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -3) | Score: 1420 | Branches searched: 51
+  48. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -1) | Score: 1440 | Branches searched: 68
+  49. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, -4) | Score: 1420 | Branches searched: 48
+  50. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, -3) | Score: 1440 | Branches searched: 60
+  51. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -4) | Score: 1440 | Branches searched: 56
+  52. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 6) | Score: 1420 | Branches searched: 54
+  53. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 7) | Score: 1420 | Branches searched: 44
+  54. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -5) | Score: 1440 | Branches searched: 50
+  55. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 5) | Score: 1420 | Branches searched: 58
+  56. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 6) | Score: 1420 | Branches searched: 46
+  57. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -4) | Score: 1460 | Branches searched: 62
+  58. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 5) | Score: 1420 | Branches searched: 48
+  59. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -5) | Score: 1460 | Branches searched: 54
+  60. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -4) | Score: 1440 | Branches searched: 60
+  61. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 3) | Score: 1420 | Branches searched: 59
+  62. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 4) | Score: 1420 | Branches searched: 49
+  63. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -5) | Score: 1460 | Branches searched: 53
+  64. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -3) | Score: 1440 | Branches searched: 69
+  65. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 2) | Score: 1420 | Branches searched: 56
+  66. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 3) | Score: 1420 | Branches searched: 49
+  67. Sprint [SprintAction] Cost=1A/10STM Destination=(4, -1) | Score: 1455 | Branches searched: 61
+  68. Sprint [SprintAction] Cost=1A/10STM Destination=(4, 0) | Score: 1420 | Branches searched: 57
+  69. Sprint [SprintAction] Cost=1A/10STM Destination=(5, -2) | Score: 1455 | Branches searched: 55
+  70. Jump [JumpAction] Cost=1A/0STM | Score: 1470 | Branches searched: 105
+  71. Jump Move [JumpMoveAction] Cost=2A/0STM Destination=(3, 1) | Score: 1400 | Branches searched: 13
+  72. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-7, 2) | Score: 1390 | Branches searched: 13
+  73. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-7, 7) | Score: 1390 | Branches searched: 13
+  74. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-6, 7) | Score: 1390 | Branches searched: 13
+  75. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, -1) | Score: 1390 | Branches searched: 13
+  76. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 0) | Score: 1390 | Branches searched: 13
+  77. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 7) | Score: 1390 | Branches searched: 13
+  78. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, -2) | Score: 1390 | Branches searched: 13
+  79. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, 7) | Score: 1390 | Branches searched: 13
+  80. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-3, 7) | Score: 1390 | Branches searched: 13
+  81. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, -5) | Score: 1425 | Branches searched: 15
+  82. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 1) | Score: 1390 | Branches searched: 13
+  83. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 2) | Score: 1390 | Branches searched: 13
+  84. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(5, -5) | Score: 1425 | Branches searched: 15
+  85. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(5, -3) | Score: 1425 | Branches searched: 15
+  86. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(5, 0) | Score: 1390 | Branches searched: 13
+  87. Save [SaveAction] Cost=0A/0STM | Score: 1480 | Branches searched: 0
+  88. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 87
+  89. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 87
+  90. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 88
+  91. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 88
+  92. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 87
+  93. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 87
+  94. Bag [BagAction] Cost=1A/0STM | Score: 1410 | Branches searched: 88
+  95. Bag [BagAction] Cost=1A/0STM | Score: 1470 | Branches searched: 94
+  96. Bag [BagAction] Cost=1A/0STM | Score: 1470 | Branches searched: 94
+  97. Bag [BagAction] Cost=1A/0STM | Score: 1470 | Branches searched: 95
+  98. Bag [BagAction] Cost=1A/0STM | Score: 1470 | Branches searched: 94
+  99. Ring Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 1520 | Branches searched: 105
+  100. Ring Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 1515 | Branches searched: 105
+  101. Inferno [Inferno] Cost=1A/15STM Target=Hero@(0, -2) | Score: 1505 | Branches searched: 105
+  102. Inferno [Inferno] Cost=1A/15STM Target=Hero@(2, -2) | Score: 1500 | Branches searched: 105
+  103. Nature's Light [NaturesLight] Cost=3A/25STM Target=Hero@(-4, 2) | Score: 1365 | Branches searched: 0
+  104. Nature's Light [NaturesLight] Cost=3A/25STM Target=Hero@(-1, 1) | Score: 1365 | Branches searched: 0
+  105. Nature's Light [NaturesLight] Cost=3A/25STM Target=Hero@(0, 2) | Score: 1365 | Branches searched: 0
+  106. Inner Flame [InnerFlame] Cost=2A/25STM Target=Hero@(-4, 2) | Score: 1415 | Branches searched: 86
+  107. Inner Flame [InnerFlame] Cost=2A/25STM Target=Hero@(-1, 1) | Score: 1415 | Branches searched: 86
+  108. Inner Flame [InnerFlame] Cost=2A/25STM Target=Hero@(0, 2) | Score: 1415 | Branches searched: 86
+Selected: Ring Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 1552
+Declared actions:
+  1. Ring Basic [BasicAttack] Cost=1A/0STM Weapon=14_Ring Target=Hero@(2, -2)
+  2. Ring Basic [BasicAttack] Cost=1A/0STM Weapon=14_Ring Target=Hero@(2, -2)
+  3. Ring Basic [BasicAttack] Cost=1A/0STM Weapon=14_Ring Target=Hero@(2, -2)
+Reaction plan combinations evaluated for selected actions: 73
+Worst observed reaction plan: Husk Hero(Clone) (ID 1): hit 2: Parry, hit 3: Parry | Result HP: ID 0=120, ID 2=120, ID 1=96, ID 3=120, ID 4=120
+Total nodes searched: 8680
+Thinking status: Search complete
+
+==================================================
+2026-11-03T21:04:21.8117952-05:00 | Husk Hero | Duel ID 2
+Baseline score: 1552
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-2, 2) | Score: 1542 | Branches searched: 44
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 1542 | Branches searched: 46
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-1, 2) | Score: 1542 | Branches searched: 51
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 1542 | Branches searched: 53
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-1, 4) | Score: 1542 | Branches searched: 47
+  6. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 1522 | Branches searched: 53
+  7. Move [MoveAction] Cost=1A/0STM Destination=(0, 3) | Score: 1542 | Branches searched: 55
+  8. Move [MoveAction] Cost=1A/0STM Destination=(0, 4) | Score: 1542 | Branches searched: 46
+  9. Move [MoveAction] Cost=1A/0STM Destination=(1, 0) | Score: 1502 | Branches searched: 49
+  10. Move [MoveAction] Cost=1A/0STM Destination=(1, 1) | Score: 1542 | Branches searched: 55
+  11. Move [MoveAction] Cost=1A/0STM Destination=(1, 2) | Score: 1542 | Branches searched: 55
+  12. Move [MoveAction] Cost=1A/0STM Destination=(1, 3) | Score: 1542 | Branches searched: 49
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 3) | Score: 1532 | Branches searched: 35
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 4) | Score: 1532 | Branches searched: 35
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 1) | Score: 1512 | Branches searched: 37
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 2) | Score: 1532 | Branches searched: 40
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 4) | Score: 1532 | Branches searched: 41
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, 1) | Score: 1512 | Branches searched: 41
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 0) | Score: 1512 | Branches searched: 43
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 5) | Score: 1517 | Branches searched: 42
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 6) | Score: 1517 | Branches searched: 37
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 1508 | Branches searched: 44
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 5) | Score: 1517 | Branches searched: 42
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 6) | Score: 1517 | Branches searched: 35
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -2) | Score: 1549 | Branches searched: 43
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -1) | Score: 1549 | Branches searched: 46
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 5) | Score: 1517 | Branches searched: 38
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -1) | Score: 1549 | Branches searched: 47
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 3) | Score: 1517 | Branches searched: 46
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 4) | Score: 1517 | Branches searched: 39
+  31. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -2) | Score: 1549 | Branches searched: 40
+  32. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -1) | Score: 1512 | Branches searched: 43
+  33. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 2) | Score: 1517 | Branches searched: 46
+  34. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 3) | Score: 1517 | Branches searched: 41
+  35. Jump [JumpAction] Cost=1A/0STM | Score: 1542 | Branches searched: 60
+  36. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-1, -1) | Score: 1498 | Branches searched: 41
+  37. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(3, 1) | Score: 1507 | Branches searched: 45
+  38. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, -1) | Score: 1507 | Branches searched: 39
+  39. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 0) | Score: 1507 | Branches searched: 39
+  40. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 1) | Score: 1492 | Branches searched: 40
+  41. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 2) | Score: 1492 | Branches searched: 37
+  42. Save [SaveAction] Cost=0A/0STM | Score: 1552 | Branches searched: 0
+  43. Bag [BagAction] Cost=1A/0STM | Score: 1527 | Branches searched: 42
+  44. Bag [BagAction] Cost=1A/0STM | Score: 1602 | Branches searched: 80
+  45. Bag [BagAction] Cost=1A/0STM | Score: 1614 | Branches searched: 46
+  46. Bag [BagAction] Cost=1A/0STM | Score: 1614 | Branches searched: 84
+  47. Bag [BagAction] Cost=1A/0STM | Score: 1527 | Branches searched: 48
+  48. Bag [BagAction] Cost=1A/0STM | Score: 1602 | Branches searched: 86
+  49. Bag [BagAction] Cost=1A/0STM | Score: 1614 | Branches searched: 52
+  50. Bag [BagAction] Cost=1A/0STM | Score: 1527 | Branches searched: 42
+  51. Bag [BagAction] Cost=1A/0STM | Score: 1602 | Branches searched: 80
+  52. Bag [BagAction] Cost=1A/0STM | Score: 1614 | Branches searched: 46
+  53. Bag [BagAction] Cost=1A/0STM | Score: 1527 | Branches searched: 48
+  54. Bag [BagAction] Cost=1A/0STM | Score: 1727 | Branches searched: 159
+  55. Cleave [Cleave] Cost=2A/20STM | Score: 1497 | Branches searched: 60
+  56. Cleave [Cleave] Cost=2A/20STM | Score: 1497 | Branches searched: 60
+  57. Cleave [Cleave] Cost=2A/20STM | Score: 1497 | Branches searched: 60
+  58. Cleave [Cleave] Cost=2A/20STM | Score: 1497 | Branches searched: 60
+  59. Cleave [Cleave] Cost=2A/20STM | Score: 1497 | Branches searched: 60
+  60. Cleave [Cleave] Cost=2A/20STM | Score: 1497 | Branches searched: 60
+Selected: Bag [BagAction] Cost=1A/0STM | Score: 1662
+Declared actions:
+  1. Bag [BagAction] Cost=1A/0STM Hands=00_Blade:0, 04_Rapier:0, 12_Crossbow:2, 14_Ring:0
+  2. TheMissile [TheMissileAction] Cost=5A/20STM Weapon=12_Crossbow
+Reaction plan combinations evaluated for selected actions: 60
+Worst observed reaction plan: Husk Hero(Clone) (ID 1): hit 1: Dodge; Husk Hero(Clone) (ID 0): hit 1: Parry | Result HP: ID 0=110, ID 2=120, ID 1=96, ID 3=120, ID 4=120
+Total nodes searched: 12698
+Thinking status: Cut off by thinking limit
+
+==================================================
+2026-11-03T21:04:44.3315623-05:00 | Husk Hero | Duel ID 4
+Baseline score: 1698
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-6, 2) | Score: 1684 | Branches searched: 112
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-6, 3) | Score: 1684 | Branches searched: 113
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-5, 1) | Score: 1684 | Branches searched: 119
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-5, 2) | Score: 1684 | Branches searched: 130
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-5, 3) | Score: 1684 | Branches searched: 128
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-5, 4) | Score: 1684 | Branches searched: 118
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-4, 3) | Score: 1757 | Branches searched: 137
+  8. Move [MoveAction] Cost=1A/0STM Destination=(-4, 4) | Score: 1757 | Branches searched: 121
+  9. Move [MoveAction] Cost=1A/0STM Destination=(-3, 1) | Score: 1737 | Branches searched: 145
+  10. Move [MoveAction] Cost=1A/0STM Destination=(-3, 2) | Score: 1757 | Branches searched: 145
+  11. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 1737 | Branches searched: 140
+  12. Move [MoveAction] Cost=1A/0STM Destination=(-2, 2) | Score: 1757 | Branches searched: 134
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 2) | Score: 1623 | Branches searched: 93
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 3) | Score: 1623 | Branches searched: 96
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 5) | Score: 1623 | Branches searched: 90
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 6) | Score: 1623 | Branches searched: 82
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 5) | Score: 1623 | Branches searched: 99
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 6) | Score: 1623 | Branches searched: 87
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, -1) | Score: 1674 | Branches searched: 92
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 0) | Score: 1674 | Branches searched: 106
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, -1) | Score: 1747 | Branches searched: 109
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 0) | Score: 1747 | Branches searched: 122
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -1) | Score: 1727 | Branches searched: 116
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 4) | Score: 1747 | Branches searched: 113
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, 3) | Score: 1747 | Branches searched: 118
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -1) | Score: 1727 | Branches searched: 126
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 0) | Score: 1727 | Branches searched: 132
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 2) | Score: 1747 | Branches searched: 120
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 3) | Score: 1747 | Branches searched: 108
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 1707 | Branches searched: 114
+  31. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 1) | Score: 1727 | Branches searched: 111
+  32. Jump [JumpAction] Cost=1A/0STM | Score: 1757 | Branches searched: 148
+  33. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, -2) | Score: 1722 | Branches searched: 91
+  34. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-2, -2) | Score: 1702 | Branches searched: 106
+  35. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-1, -2) | Score: 1702 | Branches searched: 112
+  36. Save [SaveAction] Cost=0A/0STM | Score: 1698 | Branches searched: 0
+  37. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 36
+  38. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 37
+  39. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 37
+  40. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 36
+  41. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 37
+  42. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 36
+  43. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 37
+  44. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 36
+  45. Bag [BagAction] Cost=1A/0STM | Score: 1633 | Branches searched: 36
+  46. Bag [BagAction] Cost=1A/0STM | Score: 1757 | Branches searched: 135
+  47. Bag [BagAction] Cost=1A/0STM | Score: 1757 | Branches searched: 136
+  48. Bag [BagAction] Cost=1A/0STM | Score: 1757 | Branches searched: 135
+  49. Bag [BagAction] Cost=1A/0STM | Score: 1757 | Branches searched: 135
+  50. Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 1813 | Branches searched: 148
+  51. Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 1838 | Branches searched: 148
+  52. Wild Barrage [WildBarrage] Cost=2A/10STM Target=Hero@(0, -2) | Score: 1792 | Branches searched: 148
+  53. Wild Barrage [WildBarrage] Cost=2A/10STM Target=Hero@(2, -2) | Score: 1803 | Branches searched: 148
+  54. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  55. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  56. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  57. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  58. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  59. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  60. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  61. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  62. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  63. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  64. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  65. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  66. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  67. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  68. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  69. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  70. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  71. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  72. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  73. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  74. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  75. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  76. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  77. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  78. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  79. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  80. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  81. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  82. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  83. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  84. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  85. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  86. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  87. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  88. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  89. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  90. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  91. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  92. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  93. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  94. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  95. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  96. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  97. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  98. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  99. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  100. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  101. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  102. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  103. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  104. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  105. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  106. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  107. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  108. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  109. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  110. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  111. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  112. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  113. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  114. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  115. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  116. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  117. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  118. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  119. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  120. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  121. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  122. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  123. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  124. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  125. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  126. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  127. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  128. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  129. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  130. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  131. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  132. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  133. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  134. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  135. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  136. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  137. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  138. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  139. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  140. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  141. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  142. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  143. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  144. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  145. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  146. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  147. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+  148. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1623 | Branches searched: 0
+Selected: Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 1869
+Declared actions:
+  1. Handgun Basic [BasicAttack] Cost=1A/0STM Weapon=09_Handgun Target=Hero@(2, -2)
+  2. Handgun Basic [BasicAttack] Cost=1A/0STM Weapon=09_Handgun Target=Hero@(2, -2)
+  3. Handgun Basic [BasicAttack] Cost=1A/0STM Weapon=09_Handgun Target=Hero@(0, -2)
+Reaction plan combinations evaluated for selected actions: 60
+Worst observed reaction plan: Husk Hero(Clone) (ID 1): hit 1: Dodge; Husk Hero(Clone) (ID 0): hit 1: Parry | Result HP: ID 0=94, ID 2=120, ID 1=58, ID 3=120, ID 4=120
+Total nodes searched: 13824
+Thinking status: Cut off by thinking limit
+
+==================================================
+2026-11-03T21:05:41.3160009-05:00 | Husk Hero | Duel ID 4
+Baseline score: 1906
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-6, 2) | Score: 1877 | Branches searched: 112
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-6, 3) | Score: 1877 | Branches searched: 113
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-5, 1) | Score: 1877 | Branches searched: 119
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-5, 2) | Score: 1877 | Branches searched: 130
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-5, 3) | Score: 1877 | Branches searched: 128
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-5, 4) | Score: 1877 | Branches searched: 118
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-4, 3) | Score: 1897 | Branches searched: 137
+  8. Move [MoveAction] Cost=1A/0STM Destination=(-4, 4) | Score: 1897 | Branches searched: 121
+  9. Move [MoveAction] Cost=1A/0STM Destination=(-3, 1) | Score: 1877 | Branches searched: 145
+  10. Move [MoveAction] Cost=1A/0STM Destination=(-3, 2) | Score: 1897 | Branches searched: 145
+  11. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 1877 | Branches searched: 140
+  12. Move [MoveAction] Cost=1A/0STM Destination=(-2, 2) | Score: 1897 | Branches searched: 134
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 2) | Score: 1826 | Branches searched: 93
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 3) | Score: 1826 | Branches searched: 96
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 5) | Score: 1826 | Branches searched: 90
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 6) | Score: 1826 | Branches searched: 82
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 5) | Score: 1826 | Branches searched: 99
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 6) | Score: 1826 | Branches searched: 87
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, -1) | Score: 1867 | Branches searched: 92
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 0) | Score: 1867 | Branches searched: 106
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, -1) | Score: 1887 | Branches searched: 109
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 0) | Score: 1887 | Branches searched: 122
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -1) | Score: 1867 | Branches searched: 116
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 4) | Score: 1887 | Branches searched: 113
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, 3) | Score: 1887 | Branches searched: 118
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -1) | Score: 1867 | Branches searched: 125
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 0) | Score: 1867 | Branches searched: 132
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 2) | Score: 1887 | Branches searched: 120
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 3) | Score: 1887 | Branches searched: 108
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 1847 | Branches searched: 113
+  31. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 1) | Score: 1867 | Branches searched: 111
+  32. Jump [JumpAction] Cost=1A/0STM | Score: 1897 | Branches searched: 148
+  33. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, -2) | Score: 1857 | Branches searched: 17
+  34. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-2, -2) | Score: 1837 | Branches searched: 17
+  35. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-1, -2) | Score: 1837 | Branches searched: 17
+  36. Save [SaveAction] Cost=0A/0STM | Score: 1906 | Branches searched: 0
+  37. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 36
+  38. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 37
+  39. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 37
+  40. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 36
+  41. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 37
+  42. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 36
+  43. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 37
+  44. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 36
+  45. Bag [BagAction] Cost=1A/0STM | Score: 1836 | Branches searched: 36
+  46. Bag [BagAction] Cost=1A/0STM | Score: 1897 | Branches searched: 135
+  47. Bag [BagAction] Cost=1A/0STM | Score: 1897 | Branches searched: 136
+  48. Bag [BagAction] Cost=1A/0STM | Score: 1897 | Branches searched: 135
+  49. Bag [BagAction] Cost=1A/0STM | Score: 1897 | Branches searched: 135
+  50. Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 1979 | Branches searched: 148
+  51. Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 2114 | Branches searched: 148
+  52. Wild Barrage [WildBarrage] Cost=2A/10STM Target=Hero@(0, -2) | Score: 1927 | Branches searched: 48
+  53. Wild Barrage [WildBarrage] Cost=2A/10STM Target=Hero@(2, -2) | Score: 2074 | Branches searched: 48
+  54. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  55. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  56. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  57. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  58. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  59. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  60. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  61. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  62. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  63. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  64. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  65. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  66. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  67. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  68. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  69. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  70. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  71. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  72. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  73. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  74. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  75. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  76. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  77. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  78. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  79. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  80. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  81. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  82. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  83. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  84. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  85. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  86. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  87. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  88. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  89. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  90. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  91. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  92. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  93. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  94. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  95. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  96. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  97. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  98. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  99. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  100. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  101. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  102. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  103. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  104. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  105. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  106. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  107. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  108. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  109. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  110. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  111. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  112. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  113. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  114. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  115. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  116. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  117. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  118. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  119. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  120. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  121. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  122. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  123. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  124. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  125. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  126. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  127. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  128. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  129. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  130. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  131. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  132. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  133. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  134. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  135. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  136. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  137. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  138. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  139. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  140. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  141. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  142. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  143. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  144. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  145. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  146. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  147. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+  148. Obsidian Rain [ObsidianRain] Cost=2A/25STM | Score: 1821 | Branches searched: 0
+Selected: Handgun Basic [BasicAttack] Cost=1A/0STM Target=Hero@(2, -2) | Score: 2135
+Declared actions:
+  1. Handgun Basic [BasicAttack] Cost=1A/0STM Weapon=09_Handgun Target=Hero@(2, -2)
+  2. Handgun Basic [BasicAttack] Cost=1A/0STM Weapon=09_Handgun Target=Hero@(2, -2)
+  3. Handgun Basic [BasicAttack] Cost=1A/0STM Weapon=09_Handgun Target=Hero@(0, -2)
+Reaction plan combinations evaluated for selected actions: 5
+Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 1: Parry | Result HP: ID 0=87, ID 2=120, ID 1=0, ID 3=84, ID 4=120
+Total nodes searched: 6712
+Thinking status: Search complete
+
+==================================================
+2026-11-03T21:08:41.0863111-05:00 | Husk Hero | Duel ID 3
+Baseline score: 2474
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-5, 3) | Score: 2449 | Branches searched: 68
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-5, 4) | Score: 2449 | Branches searched: 65
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-4, 3) | Score: 2449 | Branches searched: 76
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-4, 4) | Score: 2449 | Branches searched: 74
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-3, 1) | Score: 2474 | Branches searched: 86
+  6. Move [MoveAction] Cost=1A/0STM Destination=(-3, 2) | Score: 2449 | Branches searched: 87
+  7. Move [MoveAction] Cost=1A/0STM Destination=(-3, 4) | Score: 2449 | Branches searched: 79
+  8. Move [MoveAction] Cost=1A/0STM Destination=(-2, -2) | Score: 2474 | Branches searched: 67
+  9. Move [MoveAction] Cost=1A/0STM Destination=(-2, 1) | Score: 2474 | Branches searched: 96
+  10. Move [MoveAction] Cost=1A/0STM Destination=(-2, 2) | Score: 2449 | Branches searched: 96
+  11. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 2449 | Branches searched: 89
+  12. Move [MoveAction] Cost=1A/0STM Destination=(-1, -3) | Score: 2474 | Branches searched: 66
+  13. Move [MoveAction] Cost=1A/0STM Destination=(-1, -2) | Score: 2474 | Branches searched: 78
+  14. Move [MoveAction] Cost=1A/0STM Destination=(-1, -1) | Score: 2474 | Branches searched: 87
+  15. Move [MoveAction] Cost=1A/0STM Destination=(-1, 0) | Score: 2474 | Branches searched: 95
+  16. Move [MoveAction] Cost=1A/0STM Destination=(-1, 2) | Score: 2449 | Branches searched: 95
+  17. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 2449 | Branches searched: 86
+  18. Move [MoveAction] Cost=1A/0STM Destination=(-1, 4) | Score: 2449 | Branches searched: 74
+  19. Move [MoveAction] Cost=1A/0STM Destination=(-1, 5) | Score: 2449 | Branches searched: 65
+  20. Move [MoveAction] Cost=1A/0STM Destination=(0, -3) | Score: 2474 | Branches searched: 70
+  21. Move [MoveAction] Cost=1A/0STM Destination=(0, -1) | Score: 2474 | Branches searched: 89
+  22. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 2474 | Branches searched: 95
+  23. Move [MoveAction] Cost=1A/0STM Destination=(0, 3) | Score: 2449 | Branches searched: 76
+  24. Move [MoveAction] Cost=1A/0STM Destination=(0, 4) | Score: 2449 | Branches searched: 66
+  25. Move [MoveAction] Cost=1A/0STM Destination=(1, -3) | Score: 2474 | Branches searched: 71
+  26. Move [MoveAction] Cost=1A/0STM Destination=(1, -2) | Score: 2474 | Branches searched: 82
+  27. Move [MoveAction] Cost=1A/0STM Destination=(1, -1) | Score: 2474 | Branches searched: 88
+  28. Move [MoveAction] Cost=1A/0STM Destination=(1, 0) | Score: 2474 | Branches searched: 86
+  29. Move [MoveAction] Cost=1A/0STM Destination=(1, 1) | Score: 2449 | Branches searched: 83
+  30. Move [MoveAction] Cost=1A/0STM Destination=(1, 2) | Score: 2449 | Branches searched: 74
+  31. Move [MoveAction] Cost=1A/0STM Destination=(1, 3) | Score: 2449 | Branches searched: 67
+  32. Move [MoveAction] Cost=1A/0STM Destination=(2, -3) | Score: 2474 | Branches searched: 68
+  33. Move [MoveAction] Cost=1A/0STM Destination=(2, -2) | Score: 2474 | Branches searched: 77
+  34. Move [MoveAction] Cost=1A/0STM Destination=(2, -1) | Score: 2474 | Branches searched: 79
+  35. Move [MoveAction] Cost=1A/0STM Destination=(3, -2) | Score: 2474 | Branches searched: 68
+  36. Move [MoveAction] Cost=1A/0STM Destination=(3, -1) | Score: 2449 | Branches searched: 68
+  37. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 3) | Score: 2439 | Branches searched: 52
+  38. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 5) | Score: 2439 | Branches searched: 50
+  39. Sprint [SprintAction] Cost=1A/10STM Destination=(-7, 6) | Score: 2439 | Branches searched: 45
+  40. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 2) | Score: 2439 | Branches searched: 57
+  41. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 3) | Score: 2439 | Branches searched: 58
+  42. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 5) | Score: 2439 | Branches searched: 56
+  43. Sprint [SprintAction] Cost=1A/10STM Destination=(-6, 6) | Score: 2439 | Branches searched: 51
+  44. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 1) | Score: 2439 | Branches searched: 64
+  45. Sprint [SprintAction] Cost=1A/10STM Destination=(-5, 2) | Score: 2439 | Branches searched: 67
+  46. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, -1) | Score: 2439 | Branches searched: 62
+  47. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 0) | Score: 2439 | Branches searched: 66
+  48. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -3) | Score: 2439 | Branches searched: 52
+  49. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, -1) | Score: 2464 | Branches searched: 70
+  50. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, -4) | Score: 2439 | Branches searched: 49
+  51. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, -3) | Score: 2464 | Branches searched: 61
+  52. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, -4) | Score: 2464 | Branches searched: 57
+  53. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 6) | Score: 2439 | Branches searched: 54
+  54. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 7) | Score: 2439 | Branches searched: 44
+  55. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -5) | Score: 2464 | Branches searched: 51
+  56. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 5) | Score: 2439 | Branches searched: 59
+  57. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 6) | Score: 2439 | Branches searched: 46
+  58. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -4) | Score: 2464 | Branches searched: 61
+  59. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 5) | Score: 2439 | Branches searched: 48
+  60. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -5) | Score: 2464 | Branches searched: 53
+  61. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -4) | Score: 2464 | Branches searched: 59
+  62. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 3) | Score: 2439 | Branches searched: 61
+  63. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 4) | Score: 2439 | Branches searched: 50
+  64. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -5) | Score: 2464 | Branches searched: 52
+  65. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -3) | Score: 2464 | Branches searched: 66
+  66. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 2) | Score: 2439 | Branches searched: 58
+  67. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 3) | Score: 2439 | Branches searched: 50
+  68. Sprint [SprintAction] Cost=1A/10STM Destination=(4, -1) | Score: 2439 | Branches searched: 60
+  69. Sprint [SprintAction] Cost=1A/10STM Destination=(4, 0) | Score: 2439 | Branches searched: 58
+  70. Sprint [SprintAction] Cost=1A/10STM Destination=(5, -2) | Score: 2439 | Branches searched: 54
+  71. Jump [JumpAction] Cost=1A/0STM | Score: 2474 | Branches searched: 107
+  72. Jump Move [JumpMoveAction] Cost=2A/0STM Destination=(3, 1) | Score: 2424 | Branches searched: 65
+  73. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-7, 2) | Score: 2414 | Branches searched: 52
+  74. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-7, 7) | Score: 2414 | Branches searched: 43
+  75. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-6, 7) | Score: 2414 | Branches searched: 48
+  76. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, -1) | Score: 2414 | Branches searched: 50
+  77. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 0) | Score: 2414 | Branches searched: 59
+  78. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-5, 7) | Score: 2414 | Branches searched: 51
+  79. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, -2) | Score: 2414 | Branches searched: 52
+  80. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-4, 7) | Score: 2414 | Branches searched: 50
+  81. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-3, 7) | Score: 2414 | Branches searched: 51
+  82. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, -5) | Score: 2414 | Branches searched: 49
+  83. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 1) | Score: 2414 | Branches searched: 55
+  84. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 2) | Score: 2414 | Branches searched: 48
+  85. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(5, -5) | Score: 2414 | Branches searched: 45
+  86. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(5, -3) | Score: 2414 | Branches searched: 52
+  87. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(5, 0) | Score: 2414 | Branches searched: 51
+  88. Save [SaveAction] Cost=0A/0STM | Score: 2474 | Branches searched: 0
+  89. Bag [BagAction] Cost=1A/0STM | Score: 2429 | Branches searched: 88
+  90. Bag [BagAction] Cost=1A/0STM | Score: 2429 | Branches searched: 88
+  91. Bag [BagAction] Cost=1A/0STM | Score: 2439 | Branches searched: 90
+  92. Bag [BagAction] Cost=1A/0STM | Score: 2439 | Branches searched: 90
+  93. Bag [BagAction] Cost=1A/0STM | Score: 2429 | Branches searched: 88
+  94. Bag [BagAction] Cost=1A/0STM | Score: 2429 | Branches searched: 88
+  95. Bag [BagAction] Cost=1A/0STM | Score: 2439 | Branches searched: 90
+  96. Bag [BagAction] Cost=1A/0STM | Score: 2474 | Branches searched: 96
+  97. Bag [BagAction] Cost=1A/0STM | Score: 2474 | Branches searched: 96
+  98. Bag [BagAction] Cost=1A/0STM | Score: 2474 | Branches searched: 98
+  99. Bag [BagAction] Cost=1A/0STM | Score: 2474 | Branches searched: 96
+  100. Ring Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 2546 | Branches searched: 107
+  101. Inferno [Inferno] Cost=1A/15STM Target=Hero@(0, -2) | Score: 2531 | Branches searched: 107
+  102. Nature's Light [NaturesLight] Cost=3A/25STM Target=Hero@(-4, 2) | Score: 2394 | Branches searched: 107
+  103. Nature's Light [NaturesLight] Cost=3A/25STM Target=Hero@(-1, 1) | Score: 2394 | Branches searched: 107
+  104. Nature's Light [NaturesLight] Cost=3A/25STM Target=Hero@(0, 2) | Score: 2394 | Branches searched: 107
+  105. Inner Flame [InnerFlame] Cost=2A/25STM Target=Hero@(-4, 2) | Score: 2424 | Branches searched: 107
+  106. Inner Flame [InnerFlame] Cost=2A/25STM Target=Hero@(-1, 1) | Score: 2424 | Branches searched: 107
+  107. Inner Flame [InnerFlame] Cost=2A/25STM Target=Hero@(0, 2) | Score: 2424 | Branches searched: 107
+Selected: Ring Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 2574
+Declared actions:
+  1. Ring Basic [BasicAttack] Cost=1A/0STM Weapon=14_Ring Target=Hero@(0, -2)
+  2. Ring Basic [BasicAttack] Cost=1A/0STM Weapon=14_Ring Target=Hero@(0, -2)
+  3. Ring Basic [BasicAttack] Cost=1A/0STM Weapon=14_Ring Target=Hero@(0, -2)
+Reaction plan combinations evaluated for selected actions: 82
+Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 1: Dodge | Result HP: ID 0=78, ID 2=120, ID 1=0, ID 3=35, ID 4=120
+Total nodes searched: 14667
+Thinking status: Cut off by thinking limit
+
+==================================================
+2026-11-03T21:09:31.7563160-05:00 | Husk Hero | Duel ID 2
+Baseline score: 2593
+Candidates:
+  1. Move [MoveAction] Cost=1A/0STM Destination=(-2, 2) | Score: 2658 | Branches searched: 137
+  2. Move [MoveAction] Cost=1A/0STM Destination=(-2, 3) | Score: 2658 | Branches searched: 138
+  3. Move [MoveAction] Cost=1A/0STM Destination=(-1, 2) | Score: 2658 | Branches searched: 156
+  4. Move [MoveAction] Cost=1A/0STM Destination=(-1, 3) | Score: 2658 | Branches searched: 151
+  5. Move [MoveAction] Cost=1A/0STM Destination=(-1, 4) | Score: 2658 | Branches searched: 133
+  6. Move [MoveAction] Cost=1A/0STM Destination=(0, 1) | Score: 2638 | Branches searched: 165
+  7. Move [MoveAction] Cost=1A/0STM Destination=(0, 3) | Score: 2658 | Branches searched: 152
+  8. Move [MoveAction] Cost=1A/0STM Destination=(0, 4) | Score: 2658 | Branches searched: 130
+  9. Move [MoveAction] Cost=1A/0STM Destination=(1, 0) | Score: 2638 | Branches searched: 149
+  10. Move [MoveAction] Cost=1A/0STM Destination=(1, 1) | Score: 2658 | Branches searched: 160
+  11. Move [MoveAction] Cost=1A/0STM Destination=(1, 2) | Score: 2658 | Branches searched: 154
+  12. Move [MoveAction] Cost=1A/0STM Destination=(1, 3) | Score: 2658 | Branches searched: 135
+  13. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 3) | Score: 2648 | Branches searched: 105
+  14. Sprint [SprintAction] Cost=1A/10STM Destination=(-4, 4) | Score: 2648 | Branches searched: 105
+  15. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 1) | Score: 2628 | Branches searched: 112
+  16. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 2) | Score: 2648 | Branches searched: 120
+  17. Sprint [SprintAction] Cost=1A/10STM Destination=(-3, 4) | Score: 2648 | Branches searched: 121
+  18. Sprint [SprintAction] Cost=1A/10STM Destination=(-2, 1) | Score: 2628 | Branches searched: 129
+  19. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 0) | Score: 2628 | Branches searched: 131
+  20. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 5) | Score: 2553 | Branches searched: 115
+  21. Sprint [SprintAction] Cost=1A/10STM Destination=(-1, 6) | Score: 2538 | Branches searched: 98
+  22. Sprint [SprintAction] Cost=1A/10STM Destination=(0, -1) | Score: 2608 | Branches searched: 127
+  23. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 5) | Score: 2553 | Branches searched: 112
+  24. Sprint [SprintAction] Cost=1A/10STM Destination=(0, 6) | Score: 2538 | Branches searched: 92
+  25. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -2) | Score: 2608 | Branches searched: 113
+  26. Sprint [SprintAction] Cost=1A/10STM Destination=(1, -1) | Score: 2628 | Branches searched: 131
+  27. Sprint [SprintAction] Cost=1A/10STM Destination=(1, 5) | Score: 2538 | Branches searched: 99
+  28. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -2) | Score: 2628 | Branches searched: 114
+  29. Sprint [SprintAction] Cost=1A/10STM Destination=(2, -1) | Score: 2628 | Branches searched: 132
+  30. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 3) | Score: 2553 | Branches searched: 120
+  31. Sprint [SprintAction] Cost=1A/10STM Destination=(2, 4) | Score: 2538 | Branches searched: 102
+  32. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -2) | Score: 2628 | Branches searched: 113
+  33. Sprint [SprintAction] Cost=1A/10STM Destination=(3, -1) | Score: 2648 | Branches searched: 124
+  34. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 2) | Score: 2553 | Branches searched: 119
+  35. Sprint [SprintAction] Cost=1A/10STM Destination=(3, 3) | Score: 2538 | Branches searched: 104
+  36. Jump [JumpAction] Cost=1A/0STM | Score: 2658 | Branches searched: 171
+  37. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(-1, -1) | Score: 2583 | Branches searched: 36
+  38. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(3, 1) | Score: 2623 | Branches searched: 42
+  39. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, -1) | Score: 2623 | Branches searched: 36
+  40. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 0) | Score: 2623 | Branches searched: 36
+  41. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 1) | Score: 2513 | Branches searched: 35
+  42. Jump Move [JumpSprintAction] Cost=2A/10STM Destination=(4, 2) | Score: 2513 | Branches searched: 32
+  43. Save [SaveAction] Cost=0A/0STM | Score: 2593 | Branches searched: 0
+  44. Bag [BagAction] Cost=1A/0STM | Score: 2548 | Branches searched: 43
+  45. Bag [BagAction] Cost=1A/0STM | Score: 2618 | Branches searched: 81
+  46. Bag [BagAction] Cost=1A/0STM | Score: 2721 | Branches searched: 45
+  47. Bag [BagAction] Cost=1A/0STM | Score: 2721 | Branches searched: 83
+  48. Bag [BagAction] Cost=1A/0STM | Score: 2548 | Branches searched: 49
+  49. Bag [BagAction] Cost=1A/0STM | Score: 2618 | Branches searched: 87
+  50. Bag [BagAction] Cost=1A/0STM | Score: 2721 | Branches searched: 51
+  51. Bag [BagAction] Cost=1A/0STM | Score: 2548 | Branches searched: 43
+  52. Bag [BagAction] Cost=1A/0STM | Score: 2618 | Branches searched: 81
+  53. Bag [BagAction] Cost=1A/0STM | Score: 2721 | Branches searched: 45
+  54. Bag [BagAction] Cost=1A/0STM | Score: 2548 | Branches searched: 49
+  55. Bag [BagAction] Cost=1A/0STM | Score: 2658 | Branches searched: 159
+  56. Crossbow Basic [BasicAttack] Cost=1A/0STM Target=Hero@(0, -2) | Score: 2718 | Branches searched: 171
+  57. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  58. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  59. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  60. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  61. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  62. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  63. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  64. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  65. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  66. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  67. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  68. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  69. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  70. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  71. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  72. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  73. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  74. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  75. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  76. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  77. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  78. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  79. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  80. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  81. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  82. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  83. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  84. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  85. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  86. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  87. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  88. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  89. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  90. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  91. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  92. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  93. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  94. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  95. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  96. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  97. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  98. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  99. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  100. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  101. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  102. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  103. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  104. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  105. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  106. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  107. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  108. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  109. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  110. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  111. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  112. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  113. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  114. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  115. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  116. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  117. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  118. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  119. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  120. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  121. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  122. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2613 | Branches searched: 50
+  123. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  124. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  125. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  126. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  127. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  128. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  129. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  130. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  131. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  132. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  133. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2583 | Branches searched: 50
+  134. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  135. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  136. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  137. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  138. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  139. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  140. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  141. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  142. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  143. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  144. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  145. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  146. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  147. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  148. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  149. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  150. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  151. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  152. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  153. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  154. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  155. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  156. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  157. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  158. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  159. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  160. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  161. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  162. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  163. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  164. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  165. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  166. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  167. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  168. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  169. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  170. TheMissile [TheMissileAction] Cost=5A/20STM | Score: 2523 | Branches searched: 50
+  171. Killrange [Killrange] Cost=2A/25STM | Score: 2608 | Branches searched: 57
+Selected: Bag [BagAction] Cost=1A/0STM | Score: 2818
+Declared actions:
+  1. Bag [BagAction] Cost=1A/0STM Hands=00_Blade:0, 04_Rapier:1, 12_Crossbow:0, 14_Ring:0
+  2. Deceptive Boomerang [DeceptiveBoomerang] Cost=1A/25STM Weapon=04_Rapier Target=Hero@(0, -2)
+  3. Deceptive Boomerang [DeceptiveBoomerang] Cost=1A/25STM Weapon=04_Rapier Target=Hero@(0, -2)
+  4. Deceptive Boomerang [DeceptiveBoomerang] Cost=1A/25STM Weapon=04_Rapier Target=Hero@(0, -2)
+Reaction plan combinations evaluated for selected actions: 474
+Worst observed reaction plan: Husk Hero(Clone) (ID 0): hit 1: Dodge | Result HP: ID 0=9, ID 2=120, ID 1=0, ID 3=35, ID 4=120
+Total nodes searched: 16064
+Thinking status: Cut off by thinking limit
+
