@@ -84,9 +84,9 @@ public class SlimeEnemy : Actor
         int maxSTM = 50;
         int maxPoise = 60 + 3 * RES;    
 
-        HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = ResourceAuthorityGate };
-        StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = ResourceAuthorityGate };
-        PoiseField = new ResourceField(maxPoise, 0, maxPoise) { IsAuthoritative = ResourceAuthorityGate };
+        HpField = new ResourceField(maxHP, 0, maxHP);
+        StmField = new ResourceField(maxSTM, 0, maxSTM);
+        PoiseField = new ResourceField(maxPoise, 0, maxPoise);
         // Adapt the unified ResourceField.OnChanged surface back to the existing
         // per-stat events so subscribers (UI, ghost, network listeners) keep their
         // current contracts. The deepening is internal; the external event API
@@ -103,9 +103,9 @@ public class SlimeEnemy : Actor
 
     protected override void SetInitialFocus()
     {
-        DodgeFocusField = new ResourceField(1) { IsAuthoritative = ResourceAuthorityGate };
-        BlockFocusField = new ResourceField(2) { IsAuthoritative = ResourceAuthorityGate };
-        ParryFocusField = new ResourceField(1) { IsAuthoritative = ResourceAuthorityGate };
+        DodgeFocusField = new ResourceField(1);
+        BlockFocusField = new ResourceField(2);
+        ParryFocusField = new ResourceField(1);
     }
     public override void StartTurn()
     {

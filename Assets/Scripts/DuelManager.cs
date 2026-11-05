@@ -4,6 +4,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering.Universal;
 
 public class DuelManager : MonoBehaviour
 {
@@ -29,6 +30,7 @@ public class DuelManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    [SerializeField] private ScriptableRendererData sceneRenderer;
     [SerializeField] protected bool OnePlayerController;
     [SerializeField] private bool localDebugMode;
     public bool LocalDebugMode => localDebugMode;
@@ -282,6 +284,10 @@ public class DuelManager : MonoBehaviour
         if (localDebugMode || pf.TeamID == controlledTeam)
         {
             PlayerController pc = Instantiate(PlayerPrefab);
+            if (sceneRenderer != null)
+            {
+                pc.ApplySceneRenderer(sceneRenderer);
+            }
             pc.SetHeroes(thisPCsHeroes);
             controllers.Add(pc);
         }
@@ -639,18 +645,6 @@ public class DuelManager : MonoBehaviour
 
         currState = State.ReactionIntro;
 
-        int[] reactorDuelIDs = actorsToReact.Keys
-            .Where(actor => actor.DuelID.HasValue)
-            .Select(actor => (int)actor.DuelID)
-            .ToArray();
-
-        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
-        {
-            NetworkSession.Instance.BroadcastReactionIntro(
-                reactorDuelIDs,
-                Mathf.RoundToInt(ReactionIntroFocusSeconds * 1000f));
-        }
-
         StartCoroutine(BeginReactionPhase());
     }
 
@@ -699,13 +693,6 @@ public class DuelManager : MonoBehaviour
         });
     }
 
-    public void PlayMirroredEndTurnShot(int turnActorDuelID)
-    {
-        Actor turnActor = Actors?.FirstOrDefault(actor =>
-            actor != null && actor.DuelID.HasValue && (int)actor.DuelID == turnActorDuelID);
-        PlayEndTurnShot(turnActor);
-    }
-
     private IEnumerator PlayReactionIntroPresentation(
         IReadOnlyCollection<Actor> reactors,
         float reactorsFocusSeconds)
@@ -728,28 +715,6 @@ public class DuelManager : MonoBehaviour
         }
 
         yield return new WaitForSecondsRealtime(reactorsFocusSeconds);
-    }
-
-    public void PlayMirroredReactionIntro(
-        IReadOnlyList<int> reactorDuelIDs,
-        float reactorsFocusSeconds)
-    {
-        if (reactorDuelIDs == null || Actors == null) return;
-
-        List<Actor> reactors = new List<Actor>();
-        foreach (int duelID in reactorDuelIDs)
-        {
-            Actor reactor = Actors.FirstOrDefault(actor =>
-                actor != null && actor.DuelID.HasValue && (int)actor.DuelID == duelID);
-            if (reactor != null) reactors.Add(reactor);
-        }
-
-        if (reactors.Count > 0)
-        {
-            StartCoroutine(PlayReactionIntroPresentation(
-                reactors,
-                reactorsFocusSeconds));
-        }
     }
 
     private IEnumerator NetworkReactionTimeout()
@@ -844,47 +809,7 @@ public class DuelManager : MonoBehaviour
         OnEndResolution?.Invoke(activeChar);
         
 
-        // End-of-resolve hash (Phase 6e). Host computes and broadcasts; guest compares
-        // in its NetStateHash handler. Mismatch is logged loudly but is not fatal.
-        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && NetworkSession.Instance.IsConnected)
-        {
-            NetworkSession.Instance.BroadcastStateHash(ComputeStateHash());
-        }
-
         EndCurrentTurn();
-    }
-
-    // Snapshot fingerprint of all live Hero state. Includes HP, STM, Poise, AC, and
-    // board position for every Hero in DuelID order. Buffs are not yet included —
-    // their wire format (Phase 6.1) needs per-buff param serialization first.
-    public long ComputeStateHash()
-    {
-        unchecked
-        {
-            long h = 1469598103934665603L; // FNV-1a 64-bit offset basis
-            const long prime = 1099511628211L;
-
-            // Sort by DuelID for deterministic ordering independent of array layout.
-            var sorted = new List<Actor>(Actors);
-            sorted.Sort((a, b) =>
-            {
-                int ai = a != null && a.DuelID.HasValue ? (int)a.DuelID : int.MaxValue;
-                int bi = b != null && b.DuelID.HasValue ? (int)b.DuelID : int.MaxValue;
-                return ai.CompareTo(bi);
-            });
-
-            foreach (Actor actor in sorted)
-            {
-                if (actor == null) { h = (h ^ -1L) * prime; continue; }
-                h = (h ^ actor.HP) * prime;
-                h = (h ^ actor.STM) * prime;
-                h = (h ^ actor.Poise) * prime;
-                h = (h ^ actor.ActionCount) * prime;
-                h = (h ^ actor.BoardPosition.x) * prime;
-                h = (h ^ actor.BoardPosition.y) * prime;
-            }
-            return h;
-        }
     }
 
     public void InsertActionFront(IResolvable a)
@@ -1080,33 +1005,8 @@ public class DuelManager : MonoBehaviour
         else
         {
             StartNextTurn();
-            if (NetworkSession.Instance != null
-                && NetworkSession.Instance.IsHost
-                && NetworkSession.Instance.IsConnected
-                && activeChar != null)
-            {
-                NetworkSession.Instance.BroadcastTurnAdvanced((int)activeChar.DuelID);
-            }
         }
     }
-
-    public void AdvanceMirroredTurn(int expectedNextDuelID)
-    {
-        if (NetworkSession.Instance == null || NetworkSession.Instance.IsHost) return;
-        if (activeChar == null) return;
-
-        activeChar.EndTurn();
-        round.Requeue();
-        ExhaustQueue = new List<Actor>();
-        OnActionOrderChanged?.Invoke(null);
-        StartNextTurn();
-
-        if (activeChar == null || (int)activeChar.DuelID != expectedNextDuelID)
-        {
-            Debug.LogError($"Turn queue desync: host advanced to {expectedNextDuelID}, guest advanced to {(activeChar == null ? -1 : (int)activeChar.DuelID)}");
-        }
-    }
-
 
     private void StartNextTurn()
     {

@@ -2,6 +2,7 @@ using System;
 using Unity.Collections;
 using Unity.Networking.Transport;
 using Unity.Networking.Transport.Relay;
+using Unity.Networking.Transport.Utilities;
 using UnityEngine;
 
 public class Client : MonoBehaviour
@@ -30,6 +31,7 @@ public class Client : MonoBehaviour
     #endregion
 
     public NetworkDriver driver;
+    private NetworkPipeline gameplayPipeline;
     private NetworkConnection connection;
 
     private bool isActive = false;
@@ -47,6 +49,7 @@ public class Client : MonoBehaviour
             var settings = new NetworkSettings();
             settings.WithRelayParameters(ref rd);
             driver = NetworkDriver.Create(settings);
+            gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
             driver.Bind(NetworkEndpoint.AnyIpv4);
             connection = driver.Connect(rd.Endpoint);
             Debug.Log("Client: connecting via Unity Relay");
@@ -54,6 +57,7 @@ public class Client : MonoBehaviour
         else
         {
             driver = NetworkDriver.Create();
+            gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
             NetworkEndpoint endpoint = NetworkEndpoint.Parse(ip, port);
             connection = driver.Connect(endpoint);
             Debug.Log("Attempting to connect to server on " + endpoint.Address);
@@ -87,6 +91,7 @@ public class Client : MonoBehaviour
 
         driver.ScheduleUpdate().Complete();
         CheckAlive();
+        if (!isActive) return;
 
         UpdateMessagePump();
     }
@@ -117,20 +122,33 @@ public class Client : MonoBehaviour
             } 
             else if (cmd == NetworkEvent.Type.Disconnect)
             {
-                Debug.Log("Disconnected from server");
+                Debug.LogWarning($"Disconnected from server (reason byte: {(stream.Length > 0 ? stream.ReadByte() : -1)})");
                 connection = default(NetworkConnection);
-                connectionDropped?.Invoke();
                 Shutdown();
+                connectionDropped?.Invoke();
+                return;
             }
         }
     }
 
     public void SendToServer(NetMessage msg)
     {
-        DataStreamWriter writer;
-        driver.BeginSend(connection, out writer);
+        if (!isActive || !driver.IsCreated || !connection.IsCreated)
+        {
+            Debug.LogError("Client: cannot send " + msg.Code + ": transport is not connected");
+            return;
+        }
+        // Heartbeats do not need to occupy the reliable gameplay window.
+        var pipeline = msg.Code == OpCode.KEEP_ALIVE ? NetworkPipeline.Null : gameplayPipeline;
+        int status = driver.BeginSend(pipeline, connection, out var writer);
+        if (status != 0)
+        {
+            Debug.LogError($"Client: BeginSend {msg.Code} failed ({status})");
+            return;
+        }
         msg.Serialize(ref writer);
-        driver.EndSend(writer);
+        status = driver.EndSend(writer);
+        if (status < 0) Debug.LogError($"Client: EndSend {msg.Code} failed ({status})");
     }
     
     private void RegisterToEvent()

@@ -41,7 +41,7 @@ public class NetTurnLock : NetMessage
         actions = new ActionPayload[n];
         for (int i = 0; i < n; i++)
         {
-            actions[i] = ActionPayload.Read(reader);
+            actions[i] = ActionPayload.Read(ref reader);
         }
     }
 

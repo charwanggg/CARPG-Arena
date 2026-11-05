@@ -93,6 +93,21 @@ public class Ghost : MonoBehaviour
         return ret;
     }
 
+    // Snapshots are chronological: initial state, then one state per action.
+    public void RestorePlanningStates(IReadOnlyList<GhostState> states)
+    {
+        if (states == null || states.Count == 0)
+            throw new System.ArgumentException("At least one planning state is required", nameof(states));
+
+        stateStack = new Stack<GhostState>();
+        for (int i = 0; i < states.Count - 1; i++)
+            stateStack.Push(Copy(states[i]));
+        CurrentState = Copy(states[states.Count - 1]);
+        character = CurrentState.Actor;
+        transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
+        UpdateGhostObjectVisibility();
+    }
+
     public bool TryPerformAction(SimpleAction hovered, out ActionFailure failure)
     {
         failure = ActionFailure.None;

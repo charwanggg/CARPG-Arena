@@ -7,6 +7,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
 
 public class PlayerController : MonoBehaviour, Controller
 {
@@ -179,6 +182,23 @@ public class PlayerController : MonoBehaviour, Controller
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
             PlayerCamera.HandleZoom(zoomAmount.y);
         };
+    }
+
+    public void ApplySceneRenderer(ScriptableRendererData sceneRenderer)
+    {
+        var pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        if (pipeline == null || sceneRenderer == null) return;
+
+        var renderers = pipeline.rendererDataList;
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] != sceneRenderer) continue;
+
+            PlayerCamera.main.GetUniversalAdditionalCameraData().SetRenderer(i);
+            return;
+        }
+
+        Debug.LogError($"{sceneRenderer.name} is not in the active URP asset.", this);
     }
 
     public System.Action<Hero> OnHeroChange;

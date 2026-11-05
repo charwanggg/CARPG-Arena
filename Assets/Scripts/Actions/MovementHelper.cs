@@ -66,5 +66,40 @@ public class MovementHelper
         SpacesLeft = MaxSpaces;
         Destination = Starting;
     }
+
+    public IEnumerator ResolvePath(float duration)
+    {
+        if (moves.Count == 0) yield break;
+
+        float elapsed = 0f;
+        for (int i = 0; i < moves.Count; i++)
+        {
+            MoveBit step = moves[i];
+            step.Resolve(out string info);
+            if (info == "fail") yield break;
+
+            Vector3 start = ActionUser.ObjectTransform.position;
+            Vector3 end = BattleField.Instance.BoardToWorldSpace(step.destination);
+            while (true)
+            {
+                // Ease once over the entire path, then locate that progress
+                // within this tile segment. Do not restart easing per tile.
+                float t = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
+                float smoothT = t * t * (3f - 2f * t);
+                float pathProgress = smoothT * moves.Count;
+                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end,
+                    Mathf.Clamp01(pathProgress - i));
+                if (pathProgress >= i + 1) break;
+
+                yield return null;
+                elapsed += Time.deltaTime;
+            }
+
+            // Finish every successful step, even when one frame spans several
+            // tiles. Keeping the same elapsed time lets subsequent steps catch
+            // up in this frame without dropping their gameplay effects.
+            ActionUser.ObjectTransform.position = end;
+        }
+    }
 }
 

@@ -7,6 +7,23 @@ using UnityEngine;
 using UnityEngine.VFX;
 public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
 {
+    public override ActionPayload? ToPayload()
+    {
+        if (ActionUser?.DuelID == null) return null;
+        var codec = new MoveActionCodec();
+        // Subtypes such as DodgeMove need their own encoding and reconstruction.
+        if (GetType() != codec.ActionType) return null;
+        using var stream = new System.IO.MemoryStream();
+        using var writer = new System.IO.BinaryWriter(stream);
+        codec.Write(this, writer);
+        return new ActionPayload
+        {
+            kind = codec.TypeID,
+            actorDuelID = ActionUser.DuelID.Value,
+            data = stream.ToArray()
+        };
+    }
+
     public override string ActionName => "Move";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);
@@ -97,54 +114,7 @@ public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
         {
             ActionUser.CharAnimator.PlayAnimByName("Walk");
             ActionUser.FacePosition(Destination);
-            //total time is 1s
-
-            float tperBit = 1f / Bits.Count;
-
-            float elapsed = 0f;
-            float duration = 0.8f;
-            
-            float nextT = tperBit;
-            int currBitInd = 0;
-            MoveBit currBit = (MoveBit) Bits[currBitInd];;
-            bool resolveNextIter = true;
-
-            Vector3 start = ActionUser.ObjectTransform.position;
-            Vector3 end = ActionUser.ObjectTransform.position;
-
-            while (elapsed < duration)
-            {
-                if (resolveNextIter)
-                {
-                    resolveNextIter = false;
-                    string info;
-                    currBit.Resolve(out info);
-                    if (info == "fail")
-                    {
-                        //ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
-                        break;
-                    }
-                    start = ActionUser.ObjectTransform.position;
-                    end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
-                }
-                float t = elapsed / duration;
-                float smoothT = t * t * (3f - 2f * t);
-
-                float movementT = (smoothT - nextT + tperBit) / tperBit;
-
-                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
-
-                if (smoothT > nextT)
-                {
-                    currBitInd++;
-                    Debug.Log("currBitInd " + currBitInd);
-                    currBit = (MoveBit) Bits[currBitInd];
-                    nextT += tperBit;
-                    resolveNextIter = true;
-                }
-                elapsed += Time.deltaTime;
-                yield return null;
-            } 
+            yield return mhelper.ResolvePath(0.8f);
             yield return new WaitForSeconds(0.1f);
         }
         

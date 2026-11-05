@@ -45,6 +45,8 @@ public class NetworkSession : MonoBehaviour
             return;
         }
         Instance = this;
+        // A network peer must keep pumping transport and combat when unfocused.
+        Application.runInBackground = true;
         if (server != null) server.ActivateAsSessionTransport();
         if (client != null) client.ActivateAsSessionTransport();
         PreserveTransport(server);
@@ -69,15 +71,8 @@ public class NetworkSession : MonoBehaviour
         NetUtility.SubscribeOnServer(OpCode.TURN_LOCK, OnTurnLockOnServer);
         NetUtility.SubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
         NetUtility.SubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
-        NetUtility.SubscribeOnClient(OpCode.STATE_DELTA, OnStateDeltaOnClient);
-        NetUtility.SubscribeOnClient(OpCode.POSITION_DELTA, OnPositionDeltaOnClient);
-        NetUtility.SubscribeOnClient(OpCode.BUFF_EVENT, OnBuffEventOnClient);
-        NetUtility.SubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
-        NetUtility.SubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
         NetUtility.SubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
-        NetUtility.SubscribeOnClient(OpCode.REACTION_INTRO, OnReactionIntroOnClient);
         NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
-        NetUtility.SubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
     }
 
     private void OnDisable()
@@ -91,17 +86,9 @@ public class NetworkSession : MonoBehaviour
         NetUtility.UnsubscribeOnServer(OpCode.TURN_LOCK, OnTurnLockOnServer);
         NetUtility.UnsubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
         NetUtility.UnsubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
-        NetUtility.UnsubscribeOnClient(OpCode.STATE_DELTA, OnStateDeltaOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.POSITION_DELTA, OnPositionDeltaOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.BUFF_EVENT, OnBuffEventOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.STATE_HASH, OnStateHashOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.ANIMATION_TRIGGER, OnAnimationTriggerOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.REACTION_INTRO, OnReactionIntroOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.TURN_ADVANCED, OnTurnAdvancedOnClient);
 
-        UnhookHostBroadcasters();
     }
 
     public void StartHost(ushort port)
@@ -242,133 +229,15 @@ public class NetworkSession : MonoBehaviour
     {
         nextTurnSequence = 1;
         lastAppliedTurnSequence = 0;
+        pendingSubmission = null;
+        pendingAcceptedTurns.Clear();
         OnMatchReady?.Invoke();
-        // Defer authority+broadcaster hookup until DuelManager has spawned the four
-        // Heroes. Match-ready fires before Start completes on guest in some orderings,
-        // so we'll re-attempt on the next frame if Heroes aren't ready yet.
-        StartCoroutine(WaitForHeroesThenHook());
-    }
-
-    private System.Collections.IEnumerator WaitForHeroesThenHook()
-    {
-        for (int i = 0; i < 600 && (DuelManager.Instance == null || DuelManager.Instance.Heroes == null); i++)
-            yield return null;
-        if (DuelManager.Instance == null) yield break;
-        ConfigureAuthorityAndHooks(DuelManager.Instance.Heroes);
-    }
-
-    // ----------- Phase 6: authority + state delta wiring -----------
-
-    private readonly List<Hero> hookedHeroes = new List<Hero>();
-
-    private void ConfigureAuthorityAndHooks(IReadOnlyList<Hero> heroes)
-    {
-        UnhookHostBroadcasters();
-        foreach (var h in heroes)
-        {
-            if (h == null) continue;
-            h.IsAuthoritative = IsHost;        // Decision #10: host owns all four; guest owns none.
-        }
-
-        if (!IsHost) return;
-        foreach (var h in heroes)
-        {
-            if (h == null) continue;
-            HookHostBroadcaster(h);
-            hookedHeroes.Add(h);
-        }
-    }
-
-    private void HookHostBroadcaster(Hero h)
-    {
-        int duelID = (int)(h.DuelID ?? -1);
-        if (duelID < 0) return;
-
-        // Resource field deltas — subscribe directly on the ResourceField (cleaner than
-        // adapting through the legacy typed events, which lose the pre-clamp `prev` info).
-        h.HpField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.HP, curr);
-        h.StmField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.STM, curr);
-        h.PoiseField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.Poise, curr);
-        h.AcField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.ActionCount, curr);
-        h.BlockFocusField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.BlockFocus, curr);
-        h.DodgeFocusField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.DodgeFocus, curr);
-        h.ParryFocusField.OnChanged += (prev, curr) => BroadcastStateDelta(duelID, StatKind.ParryFocus, curr);
-
-        // Position / buffs / animation triggers do not have unified event surfaces yet —
-        // the call sites (Hero.MoveTo, Hero.ReceiveBuff, CharacterAnimator.SetTrigger)
-        // call NetworkSession.Broadcast* helpers directly. See BroadcastPosition,
-        // BroadcastBuffEvent, BroadcastAnimationTrigger below.
-    }
-
-    private void UnhookHostBroadcasters()
-    {
-        // ResourceField.OnChanged uses C# events; subscribers added with lambdas can't
-        // be unhooked individually. The Heroes themselves are destroyed at match end /
-        // rematch, which releases the subscriptions. We clear our tracking list here.
-        hookedHeroes.Clear();
-    }
-
-    public void BroadcastStateDelta(int duelID, StatKind kind, int value)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetStateDelta { duelID = duelID, kind = (byte)kind, value = value });
-    }
-
-    public void BroadcastPosition(int duelID, Vector2Int pos)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetPositionDelta { duelID = duelID, x = pos.x, y = pos.y });
-    }
-
-    public void BroadcastBuffEvent(int duelID, bool isApply, int buffID)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetBuffEvent
-        {
-            duelID = duelID,
-            op = isApply ? NetBuffEvent.OpApply : NetBuffEvent.OpRemove,
-            buffID = buffID,
-        });
-    }
-
-    public void BroadcastAnimationTrigger(int duelID, string triggerName)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetAnimationTrigger { duelID = duelID, triggerName = triggerName });
-    }
-
-    public void BroadcastStateHash(long hash)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetStateHash { hash = hash });
     }
 
     public void BroadcastReactionPrompt(int reactorDuelID, int timerMs)
     {
         if (!IsHost || Server.Instance == null) return;
         Server.Instance.Broadcast(new NetReactionPrompt { reactorDuelID = reactorDuelID, timerMs = timerMs });
-    }
-
-    public void BroadcastReactionIntro(
-        int[] reactorDuelIDs,
-        int reactorsFocusMs)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetReactionIntro
-        {
-            reactorDuelIDs = reactorDuelIDs,
-            reactorsFocusMs = reactorsFocusMs,
-        });
-    }
-
-    private void OnReactionIntroOnClient(NetMessage nm)
-    {
-        if (IsHost) return;
-
-        NetReactionIntro intro = (NetReactionIntro)nm;
-        DuelManager.Instance?.PlayMirroredReactionIntro(
-            intro.reactorDuelIDs,
-            intro.reactorsFocusMs / 1000f);
     }
 
     private void OnReactionPromptOnClient(NetMessage nm)
@@ -392,8 +261,6 @@ public class NetworkSession : MonoBehaviour
         return loadout != null;
     }
 
-    // Guest-side delta handlers.
-
     private Hero FindHero(int duelID)
     {
         if (DuelManager.Instance == null) return null;
@@ -404,68 +271,53 @@ public class NetworkSession : MonoBehaviour
         return null;
     }
 
-    private void OnStateDeltaOnClient(NetMessage nm)
-    {
-        if (IsHost) return;  // Host's state is authoritative; loopback echo is a no-op.
-        var d = (NetStateDelta)nm;
-        var hero = FindHero(d.duelID);
-        if (hero != null) hero.ApplyAuthoritativeDelta((StatKind)d.kind, d.value);
-    }
-
-    private void OnPositionDeltaOnClient(NetMessage nm)
-    {
-        if (IsHost) return;
-        var d = (NetPositionDelta)nm;
-        var hero = FindHero(d.duelID);
-        if (hero != null) hero.ApplyAuthoritativePosition(new Vector2Int(d.x, d.y));
-    }
-
-    private void OnBuffEventOnClient(NetMessage nm)
-    {
-        if (IsHost) return;
-        var d = (NetBuffEvent)nm;
-        var hero = FindHero(d.duelID);
-        if (hero == null) return;
-        if (d.op == NetBuffEvent.OpApply) hero.ApplyAuthoritativeBuffApply(d.buffID);
-        else hero.ApplyAuthoritativeBuffRemove(d.buffID);
-    }
-
-    private void OnAnimationTriggerOnClient(NetMessage nm)
-    {
-        if (IsHost) return;
-        var d = (NetAnimationTrigger)nm;
-        var hero = FindHero(d.duelID);
-        if (hero != null) hero.ApplyAuthoritativeAnimationTrigger(d.triggerName);
-    }
-
-    private void OnStateHashOnClient(NetMessage nm)
-    {
-        if (IsHost) return;
-        var d = (NetStateHash)nm;
-        long localHash = DuelManager.Instance != null ? DuelManager.Instance.ComputeStateHash() : 0;
-        if (localHash != d.hash)
-        {
-            Debug.LogError($"DESYNC: host hash {d.hash:X16} != guest hash {localHash:X16}. Inspect last resolve for state-mutating code that bypasses the delta path.");
-        }
-    }
-
     // ----------- Turn lock submission & handling -----------
     private int nextTurnSequence = 1;
     private int lastAppliedTurnSequence;
-    public void SubmitTurnLock(List<SimpleAction> actions, List<GhostState> ghostStates, int duelID)
+    private NetTurnLock pendingSubmission;
+    private int pendingSubmissionTeam;
+    private readonly Queue<NetTurnLock> pendingAcceptedTurns = new Queue<NetTurnLock>();
+
+    private void Update()
+    {
+        if (!IsConnected || !MatchStarted) return;
+        var duel = DuelManager.Instance;
+        if (duel == null || duel.CurrentState != DuelManager.State.Turn) return;
+
+        if (IsHost && pendingSubmission != null)
+        {
+            var submission = pendingSubmission;
+            pendingSubmission = null;
+            AcceptSubmittedTurn(submission, pendingSubmissionTeam);
+        }
+        else if (!IsHost && pendingAcceptedTurns.Count > 0)
+        {
+            ApplyAcceptedTurn(pendingAcceptedTurns.Dequeue());
+        }
+    }
+    public bool SubmitTurnLock(List<SimpleAction> actions, List<GhostState> ghostStates, int duelID)
     {
         if (!IsConnected)
         {
             // Offline: direct call into DuelManager.
             if (DuelManager.Instance != null)
                 DuelManager.Instance.LockInTurn(actions, ghostStates, duelID);
-            return;
+            return true;
+        }
+
+        if (!ActionSerializer.TryListToPayloads(actions, out var payloads, out string error))
+        {
+            Debug.LogWarning(error);
+            FindHero(duelID)?.HandleOnMessage(error);
+            return false;
         }
 
         var submission = new NetTurnLock
         {
             declaredCharID = duelID,
-            actions = ActionSerializer.ListToPayloads(actions)
+            // For submissions this is the expected next accepted sequence.
+            turnSequence = lastAppliedTurnSequence + 1,
+            actions = payloads
         };
 
         if (IsHost)
@@ -474,14 +326,43 @@ public class NetworkSession : MonoBehaviour
         }
         else
         {
-            Client.Instance?.SendToServer(submission);
+            if (Client.Instance == null) return false;
+            Client.Instance.SendToServer(submission);
         }
+        return true;
     }
 
     private void AcceptSubmittedTurn(NetTurnLock turn, int senderTeam)
     {
-        if (!IsHost || Server.Instance == null || !CanAcceptTurn(turn, senderTeam))
+        if (!IsHost || Server.Instance == null)
             return;
+
+        if (turn.declaredCharID < 0 || turn.declaredCharID > 3 ||
+            TeamForDuelID(turn.declaredCharID) != senderTeam ||
+            turn.turnSequence != nextTurnSequence)
+        {
+            Debug.LogWarning($"Rejected turn: hero={turn.declaredCharID}, team={senderTeam}, sequence={turn.turnSequence}, expected={nextTurnSequence}");
+            return;
+        }
+
+        var duel = DuelManager.Instance;
+        if (duel == null || duel.CurrentState != DuelManager.State.Turn)
+        {
+            // The guest can finish its animation before the host does.
+            if (pendingSubmission == null)
+            {
+                pendingSubmission = turn;
+                pendingSubmissionTeam = senderTeam;
+                Debug.Log($"Queued turn submission {turn.turnSequence} until host is ready");
+            }
+            return;
+        }
+
+        if (!CanAcceptTurn(turn, senderTeam))
+        {
+            Debug.LogWarning($"Rejected turn for hero {turn.declaredCharID}: host active hero={duel.CurrentActiveCharacter?.DuelID}, state={duel.CurrentState}");
+            return;
+        }
 
         if (!TryPrepareTurn(turn, out var prepared))
         {
@@ -511,7 +392,9 @@ public class NetworkSession : MonoBehaviour
     private void OnTurnLockOnClient(NetMessage message)
     {
         if (IsHost) return;
-        ApplyAcceptedTurn((NetTurnLock)message);
+        var turn = (NetTurnLock)message;
+        if (turn.turnSequence <= lastAppliedTurnSequence) return;
+        pendingAcceptedTurns.Enqueue(turn);
     }
 
     private void ApplyAcceptedTurn(
@@ -525,7 +408,10 @@ public class NetworkSession : MonoBehaviour
         if (duel == null ||
             duel.CurrentState != DuelManager.State.Turn ||
             duel.CurrentActiveCharacter?.DuelID != turn.declaredCharID)
+        {
+            Debug.LogError($"Cannot apply turn {turn.turnSequence} for hero {turn.declaredCharID}: local active hero={duel?.CurrentActiveCharacter?.DuelID}, state={duel?.CurrentState}");
             return;
+        }
 
         // The host already prepared the payload while validating it. The guest
         // prepares the identical payload on receipt.
@@ -536,6 +422,9 @@ public class NetworkSession : MonoBehaviour
         }
 
         lastAppliedTurnSequence = turn.turnSequence;
+        Hero actor = FindHero(turn.declaredCharID);
+        actor.EndDeclaration(prepared.actions);
+        actor.ghost.SetGhostActive(false);
         duel.LockInTurn(
             prepared.actions,
             prepared.ghostStates,
@@ -553,60 +442,17 @@ public class NetworkSession : MonoBehaviour
         prepared = null;
 
         Hero actor = FindHero(turn.declaredCharID);
-        if (actor == null || actor.ghost == null || turn.actions == null)
+        if (actor == null || !actor.TryRebuildNetworkTurn(turn.actions,
+            out var actions, out var ghostStates))
             return false;
-
-        // Start from real actor state on BOTH machines. In particular,
-        // MoveAction's constructor reads actor.ghost.BoardPosition.
-        actor.ghost.UpdateGhost(actor);
-
-        var actions = new List<SimpleAction>(turn.actions.Length);
-
-        foreach (ActionPayload payload in turn.actions)
-        {
-            if (payload.actorDuelID != turn.declaredCharID ||
-                (ActionKind)payload.kind == ActionKind.Unknown)
-                return false;
-
-            SimpleAction action = ActionSerializer.FromPayload(payload);
-            if (action == null || !MovementPathMatches(payload, action))
-                return false;
-
-            // Advances the planning ghost before constructing the next action.
-            // It also checks resources and records one snapshot per action.
-            if (!actor.ghost.TryPerformAction(action, out _))
-                return false;
-
-            actions.Add(action);
-        }
 
         prepared = new PreparedTurn
         {
             actions = actions,
-            ghostStates = actor.ghost.GetGhostStates()
+            ghostStates = ghostStates
         };
         return true;
     }
-
-    private static bool MovementPathMatches(
-        ActionPayload payload, SimpleAction action)
-    {
-        List<Vector2Int> rebuilt =
-            action is MoveAction move ? move.path :
-            action is SprintAction sprint ? sprint.path :
-            null;
-
-        if (rebuilt == null) return true;
-        if (payload.path == null || payload.path.Length != rebuilt.Count)
-            return false;
-
-        for (int i = 0; i < rebuilt.Count; i++)
-            if (payload.path[i] != rebuilt[i])
-                return false;
-
-        return true;
-    }
-
 
     private bool CanAcceptTurn(NetTurnLock turn, int senderTeam)
     {
@@ -615,19 +461,6 @@ public class NetworkSession : MonoBehaviour
             TeamForDuelID(turn.declaredCharID) == senderTeam &&
             duel.CurrentState == DuelManager.State.Turn &&
             duel.CurrentActiveCharacter?.DuelID == turn.declaredCharID;
-    }
-
-    public void BroadcastTurnAdvanced(int nextDuelID)
-    {
-        if (!IsHost || Server.Instance == null) return;
-        Server.Instance.Broadcast(new NetTurnAdvanced { nextDuelID = nextDuelID });
-    }
-
-    private void OnTurnAdvancedOnClient(NetMessage nm)
-    {
-        if (IsHost || DuelManager.Instance == null) return;
-        var advanced = (NetTurnAdvanced)nm;
-        DuelManager.Instance.AdvanceMirroredTurn(advanced.nextDuelID);
     }
 
     // ----------- Reaction lock submission & handling -----------

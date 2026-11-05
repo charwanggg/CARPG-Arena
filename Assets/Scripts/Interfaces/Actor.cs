@@ -328,12 +328,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public IReadOnlyList<Buff> Buffs => _buffs;
     private readonly List<Buff> _buffs = new List<Buff>();
 
-    // The host owns canonical state for networked actors. Offline actors remain
-    // authoritative by default.
-    public bool IsAuthoritative { get; set; } = true;
-    protected System.Func<bool> ResourceAuthorityGate => () => IsAuthoritative;
-    protected virtual bool CanModifyBuffs => IsAuthoritative;
-
     //==================================================
     // Events
     //==================================================
@@ -375,7 +369,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     protected virtual void Awake()
     {
-        AcField = new ResourceField(0, 0, 9) { IsAuthoritative = ResourceAuthorityGate };
+        AcField = new ResourceField(0, 0, 9);
         
         SetInitialFocus();
         AcField.OnChanged += (previous, current) =>
@@ -396,18 +390,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     protected virtual void SetInitialFocus()
     {
-        DodgeFocusField = new ResourceField(SPD / 5) { IsAuthoritative = ResourceAuthorityGate };
-        BlockFocusField = new ResourceField(2 * (DFS / 5)) { IsAuthoritative = ResourceAuthorityGate };
-        ParryFocusField = new ResourceField(RES / 5) { IsAuthoritative = ResourceAuthorityGate };
+        DodgeFocusField = new ResourceField(SPD / 5);
+        BlockFocusField = new ResourceField(2 * (DFS / 5));
+        ParryFocusField = new ResourceField(RES / 5);
     }
-    // Network state writes carry canonical host values, so they bypass the local
-    // gameplay authority gate.
-    public void ApplyAuthoritativeDelta(StatKind kind, int newValue)
-    {
-        ResourceField field = FieldFor(kind);
-        if (field != null) field.ApplyAuthoritativeDelta(newValue);
-    }
-
     public virtual ResourceField FieldFor(StatKind kind)
     {
         switch (kind)
@@ -451,7 +437,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public void ReceiveBuff(Buff b)
     {
-        if (!CanModifyBuffs) return;
         
         ApplyBuffInternal(b);
         OnBuffApplied?.Invoke(b);
@@ -470,7 +455,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     private void RemoveBuffCore(Buff b, bool expired)
     {
-        if (!CanModifyBuffs || b == null || !_buffs.Contains(b)) return;
+        if (b == null || !_buffs.Contains(b)) return;
         if (!expired && !b.isRemoveable) return;
 
         RemoveBuffInternal(b);
@@ -480,7 +465,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public void TickBuffDurations(DurationType clock, IReadOnlyList<Buff> candidates = null)
     {
-        if (!CanModifyBuffs || clock == DurationType.Permanent) return;
+        if (clock == DurationType.Permanent) return;
 
         // End events can remove buffs or add new ones. Only tick the captured set.
         candidates ??= _buffs.ToArray();
@@ -895,11 +880,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public virtual void MoveTo(Vector2Int boardLoc, out string info)
     {
-        if (!IsAuthoritative)
-        {
-            info = "skip";
-            return;
-        }
         if (!canMove || !BattleField.Instance.WithinBounds(boardLoc))
         {
             info = "fail";
@@ -907,7 +887,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
         }
 
         WritePosition(boardLoc);
-        BroadcastPositionIfHost(boardLoc);
         info = "success";
     }
 
@@ -921,19 +900,6 @@ public abstract class Actor : MonoBehaviour, ITargetable
             BattleField.Instance.SpaceAt(boardLoc).onThisSpace = this;
     }
 
-    public void ApplyAuthoritativePosition(Vector2Int boardLoc)
-    {
-        if (!BattleField.Instance.WithinBounds(boardLoc)) return;
-        WritePosition(boardLoc);
-        ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(boardLoc);
-    }
-
-    private void BroadcastPositionIfHost(Vector2Int boardLoc)
-    {
-        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost) return;
-        if (!DuelID.HasValue) return;
-        NetworkSession.Instance.BroadcastPosition((int)DuelID, boardLoc);
-    }
     public virtual void HandleOnBeforeHit(IHitBit hb)
     {
         OnBeforeHit?.Invoke(hb);

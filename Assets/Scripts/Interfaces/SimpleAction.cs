@@ -19,6 +19,8 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
     public abstract bool isInputComplete { get; }
     public abstract Actor ActionUser { get; }
     public abstract IEnumerator ResolveCoroutine { get; }
+    // Null means this action has no network encoding yet.
+    public virtual ActionPayload? ToPayload() => null;
     private ResourceCost? modifiedCost;
 
     public void ModifyActionCount(int amt)

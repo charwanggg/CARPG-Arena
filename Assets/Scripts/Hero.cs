@@ -100,9 +100,9 @@ public class Hero : Actor
         int maxSTM = 75 + 5 * END;
         int maxPoise = 50 + 2 * RES;
 
-        HpField = new ResourceField(maxHP, 0, maxHP) { IsAuthoritative = ResourceAuthorityGate };
-        StmField = new ResourceField(maxSTM, 0, maxSTM) { IsAuthoritative = ResourceAuthorityGate };
-        PoiseField = new ResourceField(maxPoise, 0, maxPoise) { IsAuthoritative = ResourceAuthorityGate };
+        HpField = new ResourceField(maxHP, 0, maxHP);
+        StmField = new ResourceField(maxSTM, 0, maxSTM);
+        PoiseField = new ResourceField(maxPoise, 0, maxPoise);
         // Adapt the unified ResourceField.OnChanged surface back to the existing
         // per-stat events so subscribers (UI, ghost, network listeners) keep their
         // current contracts. The deepening is internal; the external event API
@@ -239,14 +239,71 @@ public class Hero : Actor
     public override IResolvable DeathResovable => new ActorDeath(this);
     /*ACTIONS*/
     private List<SimpleAction> declaredTurn = new List<SimpleAction>();
+    private GhostState turnStartPlanningState;
+    private bool hasTurnStartPlanningState;
     public override IReadOnlyList<SimpleAction> DeclaredActions => declaredTurn;
     private List<Reaction> declaredReactions = new List<Reaction>();
     public override IReadOnlyList<Reaction> DeclaredReactions => declaredReactions;
     public override void PromptTurn()
     {
         declaredTurn = new List<SimpleAction>();
+        // StartTurn has already applied ghost-only buffs. Preserve them before
+        // the local controller previews actions and consumes those buffs.
+        turnStartPlanningState = Ghost.Copy(ghost.CurrentState);
+        hasTurnStartPlanningState = true;
         base.PromptTurn();
     }
+
+    public bool TryRebuildNetworkTurn(ActionPayload[] payloads,
+        out List<SimpleAction> actions, out List<GhostState> ghostStates)
+    {
+        actions = null;
+        ghostStates = null;
+        if (!hasTurnStartPlanningState || payloads == null || ghost == null)
+            return false;
+
+        var previousStates = ghost.GetGhostStates();
+        var previousDecision = DecisionState;
+        bool succeeded = false;
+        try
+        {
+            ghost.RestorePlanningStates(new[] { turnStartPlanningState });
+            // Constructors such as MoveAction must read planning buffs even
+            // when the submitting player is already waiting for acceptance.
+            DecisionState = DecisionState.Acting;
+            var rebuilt = new List<SimpleAction>(payloads.Length);
+            for (int i = 0; i < payloads.Length; i++)
+            {
+                var payload = payloads[i];
+                if (payload.actorDuelID != DuelID)
+                    return false;
+
+                SimpleAction action = ActionSerializer.FromPayload(payload);
+                if (action == null || action.ActionUser != this || !action.isInputComplete ||
+                    action is InstantResolution ||
+                    (action is EndsTurn && i != payloads.Length - 1))
+                    return false;
+
+                // Only preview resources are consumed here. DuelManager still
+                // owns consumption of the real actor's resources.
+                if (!ghost.TryPerformAction(action, out _))
+                    return false;
+                rebuilt.Add(action);
+            }
+
+            actions = rebuilt;
+            ghostStates = ghost.GetGhostStates();
+            succeeded = true;
+            return true;
+        }
+        finally
+        {
+            DecisionState = previousDecision;
+            if (!succeeded)
+                ghost.RestorePlanningStates(previousStates);
+        }
+    }
+
     public override void DeclareAction(SimpleAction action)
     {
         TryDeclareAction(action, out _);
@@ -275,42 +332,6 @@ public class Hero : Actor
             return success;
         }
         return false;
-    }
-    protected override void HandleBuffApplied(Buff b) => BroadcastBuffIfHost(b, isApply: true);
-    protected override void HandleBuffRemoved(Buff b) => BroadcastBuffIfHost(b, isApply: false);
-
-    private void BroadcastBuffIfHost(Buff b, bool isApply)
-    {
-        if (NetworkSession.Instance == null || !NetworkSession.Instance.IsHost) return;
-        if (!DuelID.HasValue) return;
-        int buffID = BuffRegistry.GetID(b);
-        if (buffID < 0) return;
-        NetworkSession.Instance.BroadcastBuffEvent((int)DuelID, isApply, buffID);
-    }
-
-    // Network-side entries: bypass the gameplay gate. Used by NetworkSession on guest
-    // when a NetBuffEvent arrives. buffID is the BuffRegistry stable ID.
-    public void ApplyAuthoritativeBuffApply(int buffID)
-    {
-        var t = BuffRegistry.GetType(buffID);
-        if (t == null) return;
-        var buff = System.Activator.CreateInstance(t) as Buff;
-        if (buff != null) ApplyBuffInternal(buff);
-    }
-
-    public void ApplyAuthoritativeBuffRemove(int buffID)
-    {
-        var t = BuffRegistry.GetType(buffID);
-        if (t == null) return;
-        // Remove first matching instance by runtime type.
-        for (int i = 0; i < Buffs.Count; i++)
-        {
-            if (Buffs[i].GetType() == t)
-            {
-                RemoveBuffInternal(Buffs[i]);
-                return;
-            }
-        }
     }
     public void RefundAction(int i)
     {
@@ -453,14 +474,23 @@ public class Hero : Actor
         }
         List<GhostState> sentGhostStates = ghost.GetGhostStates();
         declaredTurn = new List<SimpleAction>();
-        EndDeclaration(sentTurn);
         // Route through NetworkSession when networked. Offline call falls through to DuelManager directly.
         if (NetworkSession.Instance != null && NetworkSession.Instance.IsConnected)
         {
-            NetworkSession.Instance.SubmitTurnLock(sentTurn, sentGhostStates, (int)DuelID);
+            DecisionState = DecisionState.Waiting;
+            ghost.SetGhostActive(false);
+            if (!NetworkSession.Instance.SubmitTurnLock(sentTurn, sentGhostStates, (int)DuelID))
+            {
+                // Unsupported actions must leave the turn editable for undo.
+                declaredTurn = sentTurn;
+                DecisionState = DecisionState.Acting;
+                ghost.SetGhostActive(true);
+                return;
+            }
         }
         else
         {
+            EndDeclaration(sentTurn);
             DuelManager.Instance.LockInTurn(sentTurn, ghost.GetGhostStates(), (int)DuelID);
         }
         ghost.SetGhostActive(false);
@@ -628,26 +658,11 @@ public class Hero : Actor
         base.Airborne();
     }
 
-    // Network-side entry: invoked on guest when a NetAnimationTrigger arrives, so the
-    // guest's animator plays the same trigger host did in its resolve coroutine.
-    public void ApplyAuthoritativeAnimationTrigger(string triggerName)
-    {
-        if (string.IsNullOrEmpty(triggerName)) return;
-        if (charAnimator != null && charAnimator.Animator != null)
-            charAnimator.Animator.SetTrigger(triggerName);
-    }
-
-    // Resolve-coroutine helper: fire an Animator trigger locally AND broadcast it to
-    // guest. Use this in place of charAnimator.Animator.SetTrigger(name) in any
-    // resolve-phase animation call that the guest needs to see (attacks, blocks,
-    // hit reactions, etc.).
     public override void PlayAnimationTrigger(string triggerName)
     {
         if (string.IsNullOrEmpty(triggerName)) return;
         if (charAnimator != null && charAnimator.Animator != null)
             charAnimator.Animator.SetTrigger(triggerName);
-        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && DuelID.HasValue)
-            NetworkSession.Instance.BroadcastAnimationTrigger((int)DuelID, triggerName);
     }
 
     

@@ -8331,7 +8331,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &251690607
 Transform:
   m_ObjectHideFlags: 0
@@ -8346,7 +8346,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1075967678}
-  - {fileID: 1011230983}
   - {fileID: 1832465720}
   - {fileID: 2840192861280225417}
   - {fileID: 1886743962}
@@ -8364,6 +8363,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab44f03399642954691678773ecd6b2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::CampaignDuelManager
+  sceneRenderer: {fileID: 11400000, guid: 13addca6a09da3f4a9e173a833425571, type: 2}
   OnePlayerController: 0
   localDebugMode: 0
   heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
@@ -18899,6 +18899,90 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 561022975}
   m_Mesh: {fileID: 2534964839176971238, guid: c6fcbbe7e5eadc7449306cf1888579d1, type: 3}
+--- !u!1 &561153977
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 561153979}
+  - component: {fileID: 561153978}
+  m_Layer: 0
+  m_Name: DuelManager (1)
+  m_TagString: DuelManager
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &561153978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561153977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c8334d1bae04ff409aa689832cb11ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneRenderer: {fileID: 11400000, guid: f288ae1f4751b564a96ac7587541f7a2, type: 2}
+  OnePlayerController: 0
+  localDebugMode: 0
+  heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+  PlayerPrefab: {fileID: 1730951238909788183, guid: e1aba5308988a8845863d9e533992451, type: 3}
+  battleIntro: {fileID: 996917703}
+  skipBattleIntro: 1
+  spawnPoints:
+  - space: {fileID: 1612656687}
+    teamID: 0
+  - space: {fileID: 1423875940}
+    teamID: 0
+  - space: {fileID: 1827054845}
+    teamID: 1
+  - space: {fileID: 1375007219}
+    teamID: 1
+  - space: {fileID: 1235043759}
+    teamID: 1
+  - space: {fileID: 1999515001}
+    teamID: 1
+  weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
+  ForceWeaponList: []
+  AssignForcedWeaponsInOrder: 0
+  teamCount: 2
+  PlayerInfos:
+  - ControlledHuskDatas:
+    - {fileID: 11400000, guid: 3688bfc459d13d344b3a3e751a795354, type: 2}
+    - {fileID: 11400000, guid: 41df84ef39925e4468614d1d30c6d916, type: 2}
+    TeamID: 0
+  - ControlledHuskDatas:
+    - {fileID: 11400000, guid: a0bc8e5909cee1341925b70a0168bd4a, type: 2}
+    - {fileID: 11400000, guid: c11a5440dbc965740a9e0304a6dbb36e, type: 2}
+    TeamID: 1
+  skillManager: {fileID: 1011230984}
+  Targetable:
+    serializedVersion: 2
+    m_Bits: 256
+  Ground:
+    serializedVersion: 2
+    m_Bits: 64
+--- !u!4 &561153979
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561153977}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &561645900
 GameObject:
   m_ObjectHideFlags: 0
@@ -36424,12 +36508,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1011230982}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 251690607}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1011230984
 MonoBehaviour:
@@ -94544,6 +94628,8 @@ SceneRoots:
   - {fileID: 8451216274676061739}
   - {fileID: 1994780059832047318}
   - {fileID: 1860296260}
+  - {fileID: 561153979}
+  - {fileID: 1011230983}
   - {fileID: 251690607}
   - {fileID: 996917702}
   - {fileID: 708647189}

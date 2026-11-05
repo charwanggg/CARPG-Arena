@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Networking.Transport;
 using Unity.Networking.Transport.Relay;
+using Unity.Networking.Transport.Utilities;
 using UnityEngine;
 
 public class Server : MonoBehaviour
@@ -34,10 +35,11 @@ public class Server : MonoBehaviour
     public const int RequiredPlayersForStart = 2;
 
     public NetworkDriver driver;
+    private NetworkPipeline gameplayPipeline;
     private NativeList<NetworkConnection> connections;
 
     private bool isActive = false;
-    private const float keepAliveTickRate = 20.0f;
+    private const float keepAliveIntervalSeconds = 1.0f;
     private float lastKeepAlive;
     private int welcomedCount = 0;
     private readonly Dictionary<NetworkConnection, int> assignedTeams = new Dictionary<NetworkConnection, int>();
@@ -53,6 +55,7 @@ public class Server : MonoBehaviour
             var settings = new NetworkSettings();
             settings.WithRelayParameters(ref rd);
             driver = NetworkDriver.Create(settings);
+            gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
             if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0)
             {
                 Debug.LogError("Server: failed to bind to Relay endpoint");
@@ -64,6 +67,7 @@ public class Server : MonoBehaviour
         else
         {
             driver = NetworkDriver.Create();
+            gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
             NetworkEndpoint endpoint = NetworkEndpoint.AnyIpv4;
             endpoint.Port = port;
             if (driver.Bind(endpoint) != 0)
@@ -118,9 +122,9 @@ public class Server : MonoBehaviour
 
     private void KeepAlive()
     {
-        if (Time.time - lastKeepAlive > 1.0f / keepAliveTickRate)
+        if (Time.realtimeSinceStartup - lastKeepAlive > keepAliveIntervalSeconds)
         {
-            lastKeepAlive = Time.time;
+            lastKeepAlive = Time.realtimeSinceStartup;
             Broadcast(new NetKeepAlive());
         }
     }
@@ -160,10 +164,11 @@ public class Server : MonoBehaviour
                 }
                 else if (cmd == NetworkEvent.Type.Disconnect)
                 {
-                    Debug.Log($"Client disconnected from server (slot {i})");
+                    Debug.LogWarning($"Client disconnected from server (slot {i}, reason byte: {(stream.Length > 0 ? stream.ReadByte() : -1)})");
                     assignedTeams.Remove(connections[i]);
                     connections[i] = default(NetworkConnection);
                     connectionDropped?.Invoke();
+                    return;
                 }
             }
         }
@@ -184,23 +189,37 @@ public class Server : MonoBehaviour
 
     public void SendToClient(NetworkConnection connection, NetMessage msg)
     {
-        DataStreamWriter writer;
-        driver.BeginSend(connection, out writer);
+        if (!isActive || !driver.IsCreated || !connection.IsCreated)
+        {
+            Debug.LogError("Server: cannot send " + msg.Code + ": transport is not connected");
+            return;
+        }
+        // Heartbeats do not need to occupy the reliable gameplay window.
+        var pipeline = msg.Code == OpCode.KEEP_ALIVE ? NetworkPipeline.Null : gameplayPipeline;
+        int status = driver.BeginSend(pipeline, connection, out var writer);
+        if (status != 0)
+        {
+            Debug.LogError($"Server: BeginSend {msg.Code} failed ({status})");
+            return;
+        }
         msg.Serialize(ref writer);
-        driver.EndSend(writer);
+        status = driver.EndSend(writer);
+        if (status < 0) Debug.LogError($"Server: EndSend {msg.Code} failed ({status})");
     }
 
     // Slot 0 = host's own loopback client (first to connect), slot 1 = guest.
     // Convention defined in plan: team 0 = DuelIDs 0,1 ; team 1 = DuelIDs 2,3.
     private void OnWelcomeOnServer(NetMessage msg, NetworkConnection cnn)
     {
-        int team = assignedTeams.TryGetValue(cnn, out int existingTeam) ? existingTeam : welcomedCount;
+        bool alreadyWelcomed = assignedTeams.TryGetValue(cnn, out int existingTeam);
+        int team = alreadyWelcomed ? existingTeam : welcomedCount;
         assignedTeams[cnn] = team;
 
         NetWelcome reply = new NetWelcome { assignedTeam = team };
         SendToClient(cnn, reply);
         Debug.Log($"Server assigned team {team} to incoming connection");
 
+        if (alreadyWelcomed) return;
         welcomedCount++;
         if (welcomedCount == RequiredPlayersForStart)
         {

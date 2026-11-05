@@ -86,53 +86,7 @@ public Vector2Int PathTo(Vector2Int v)
         {
             ActionUser.CharAnimator.PlayAnimByName("Sprint");
             ActionUser.FacePosition(Destination);
-            //total time is 1s
-
-            float tperBit = 1f / Bits.Count;
-
-            float elapsed = 0f;
-            float duration = 0.8f;
-            
-            float nextT = tperBit;
-            int currBitInd = 0;
-            MoveBit currBit = (MoveBit) Bits[currBitInd];;
-            bool resolveNextIter = true;
-
-            Vector3 start = ActionUser.ObjectTransform.position;
-            Vector3 end = ActionUser.ObjectTransform.position;
-
-            while (elapsed < duration)
-            {
-                if (resolveNextIter)
-                {
-                    resolveNextIter = false;
-                    string info;
-                    currBit.Resolve(out info);
-                    if (info == "fail")
-                    {
-                        //ActionUser.CharAnimator.Animator.SetBool("isSprinting", false);
-                        break;
-                    }
-                    start = ActionUser.ObjectTransform.position;
-                    end = BattleField.Instance.BoardToWorldSpace(currBit.destination);
-                }
-                float t = elapsed / duration;
-                float smoothT = t * t * (3f - 2f * t);
-
-                float movementT = (smoothT - nextT + tperBit) / tperBit;
-
-                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, movementT);
-
-                if (smoothT > nextT)
-                {
-                    currBitInd++;
-                    currBit = (MoveBit) Bits[currBitInd];
-                    nextT += tperBit;
-                    resolveNextIter = true;
-                }
-                elapsed += Time.deltaTime;
-                yield return null;
-            } 
+            yield return mhelper.ResolvePath(0.8f);
             yield return new WaitForSeconds(0.2f);
         }
     }

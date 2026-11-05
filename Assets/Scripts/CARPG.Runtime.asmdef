@@ -16,7 +16,8 @@
         "Unity.Timeline",
         "Unity.VisualEffectGraph.Runtime",
         "Unity.AI.Navigation",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
