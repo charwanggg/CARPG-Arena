@@ -30,20 +30,22 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientContribution: 0.4
-    - _CylinderRadius: 26.9
-    - _CylinderSoftness: 4.13
-    - _DensityMultiplier: 0.01
+    - _ConeEndRadius: 97.2
+    - _CylinderRadius: 14.88
+    - _CylinderSoftness: 3.72
+    - _DensityMultiplier: 0.015
     - _DensityThreshold: 0.612
-    - _ExtinctionStrength: 0.39
+    - _ExtinctionStrength: 1.33
     - _LightScattering: 0.2
     - _MaxDistance: 100
-    - _NoiseOffset: 3
+    - _NoiseOffset: 5
     - _NoisePower: 0.97
     - _NoiseTiling: 1.5
-    - _OutsideDensityMult: 0.1
-    - _OutsideDensityThreshold: 0.627
+    - _OutsideDensityThreshold: 0.567
     - _OutsideLightScattering: -0.21
-    - _OutsideNegativeXLightScattering: -0.36
+    - _OutsideNegativeXDensityMult: 0.05
+    - _OutsideNegativeXLightScattering: 0.99
+    - _OutsidePositiveXDensityMult: 2.5
     - _OutsidePositiveXLightScattering: 0.9
     - _OutsideXBlendSoftness: 38.31
     - _SphereDensityMult: 0.01
@@ -53,7 +55,8 @@ Material:
     - _StepSize: 3
     - _SunScatteringStrength: 1.63
     m_Colors:
-    - _Color: {r: 0.3341118, g: 0.71127874, b: 0.8760108, a: 1}
+    - _Color: {r: 0.68867916, g: 0.9052502, b: 1, a: 1}
+    - _ConeEndPosition: {r: 3.94, g: 73.89, b: 6.15, a: 0}
     - _CylinderPosition: {r: 3.94, g: 0, b: 6.15, a: 0}
     - _LightContribution: {r: 13.671159, g: 13.447986, b: 9.709838, a: 1}
     - _SpherePosition: {r: 0, g: 0, b: 0, a: 0}

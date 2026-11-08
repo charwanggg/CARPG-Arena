@@ -14,10 +14,13 @@ Shader "Hidden/VolumetricFog"
         _FogNoise("Fog Noise", 3D) = "white" {}
         _NoiseTiling("Noise Tiling", Float) = 1
         _DensityThreshold("Density Threshold", Range(0, 1)) = 0.1
-        _CylinderPosition("Cylinder Position", Vector) = (0, 0, 0, 0)
-        _CylinderRadius("Cylinder Radius", Float) = 0
-        _CylinderSoftness("Cylinder Softness", Float) = 0
-        _OutsideDensityMult("Outside Density Mult", Float) = 1
+        _CylinderPosition("Cone First Circle Position", Vector) = (0, 0, 0, 0)
+        _CylinderRadius("Cone First Circle Radius", Float) = 0
+        _ConeEndPosition("Cone Second Circle Position", Vector) = (0, 20, 0, 0)
+        _ConeEndRadius("Cone Second Circle Radius", Float) = 10
+        _CylinderSoftness("Cone Softness", Float) = 0
+        _OutsideNegativeXDensityMult("Outside Negative X Density", Float) = 1
+        _OutsidePositiveXDensityMult("Outside Positive X Density", Float) = 1
         _OutsideDensityThreshold("Outside Density Threshold", Range(0, 1)) = 0.1
         _OutsideNegativeXLightScattering("Outside Negative X Light Scattering", Float) = 0.2
         _OutsidePositiveXLightScattering("Outside Positive X Light Scattering", Float) = 0.2
@@ -67,8 +70,11 @@ Shader "Hidden/VolumetricFog"
             float _LightScattering;
             float4 _CylinderPosition;
             float _CylinderRadius;
+            float4 _ConeEndPosition;
+            float _ConeEndRadius;
             float _CylinderSoftness;
-            float _OutsideDensityMult;
+            float _OutsideNegativeXDensityMult;
+            float _OutsidePositiveXDensityMult;
             float _OutsideDensityThreshold;
             float _OutsideNegativeXLightScattering;
             float _OutsidePositiveXLightScattering;
@@ -97,9 +103,9 @@ Shader "Hidden/VolumetricFog"
                 float depth = SampleSceneDepth(input.texcoord);
 
                 #if UNITY_REVERSED_Z
-                    if (depth < 0.0001) return col;
+                    if (depth <= 0.0) return col;
                 #else
-                    if (depth > 0.9999) return col;
+                    if (depth >= 1.0) return col;
                     depth = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, depth);
                 #endif
 
@@ -116,21 +122,38 @@ Shader "Hidden/VolumetricFog"
                 float distTraveled = InterleavedGradientNoise(pixelCoords, (int) (_Time.y / max(HALF_EPS, unity_DeltaTime.x)) * _NoiseOffset) * stepSize;
                 float transmittance = 1.0;
                 float3 fogScattering = 0.0;
+                float3 coneAxis = _ConeEndPosition.xyz - _CylinderPosition.xyz;
+                float coneLength = length(coneAxis);
+                float3 axisDirection = coneAxis / max(coneLength, 0.0001);
+                float coneSoftness = max(_CylinderSoftness, 0.0);
+                float xBlendSoftness = max(_OutsideXBlendSoftness, 0.0);
 
                 while(distTraveled < distLimit)
                 {
                     float3 samplePos = entryPos + rayDir * distTraveled;
-                    float cylinderSdf = length(samplePos.xz - _CylinderPosition.xz) - _CylinderRadius;
-                    float outsideWeight = 0.0;
-                    if (_CylinderRadius > 0.0)
+                    float outsideWeight = 1.0;
+                    if (coneLength > 0.0001 && (_CylinderRadius > 0.0 || _ConeEndRadius > 0.0))
                     {
-                        float softness = max(_CylinderSoftness, 0.0);
-                        if (softness > 0.0)
-                            outsideWeight = smoothstep(-0.5 * softness, 0.5 * softness, cylinderSdf);
+                        float3 fromFirstCircle = samplePos - _CylinderPosition.xyz;
+                        float axialDistance = dot(fromFirstCircle, axisDirection);
+                        float clampedAxialDistance = clamp(axialDistance, 0.0, coneLength);
+                        float coneRadius = lerp(max(_CylinderRadius, 0.0), max(_ConeEndRadius, 0.0),
+                            clampedAxialDistance / coneLength);
+                        float radialDistance = length(fromFirstCircle - axisDirection * axialDistance);
+                        float coneSdf = max(radialDistance - coneRadius,
+                            max(-axialDistance, axialDistance - coneLength));
+                        if (coneSoftness > 0.0)
+                            outsideWeight = smoothstep(-0.5 * coneSoftness, 0.5 * coneSoftness, coneSdf);
                         else
-                            outsideWeight = step(0.0, cylinderSdf);
+                            outsideWeight = step(0.0, coneSdf);
                     }
-                    float densityMultiplier = lerp(_DensityMultiplier, _OutsideDensityMult, outsideWeight);
+                    float relativeX = samplePos.x - _CylinderPosition.x;
+                    float positiveXWeight = xBlendSoftness > 0.0
+                        ? smoothstep(-0.5 * xBlendSoftness, 0.5 * xBlendSoftness, relativeX)
+                        : step(0.0, relativeX);
+                    float outsideDensityMultiplier = lerp(_OutsideNegativeXDensityMult,
+                        _OutsidePositiveXDensityMult, positiveXWeight);
+                    float densityMultiplier = lerp(_DensityMultiplier, outsideDensityMultiplier, outsideWeight);
                     float densityThreshold = lerp(_DensityThreshold, _OutsideDensityThreshold, outsideWeight);
                     float density = GetDensity(samplePos, densityMultiplier, densityThreshold);
                     if (density > 0)
@@ -145,13 +168,6 @@ Shader "Hidden/VolumetricFog"
                             : segmentLength;
 
                         float cosTheta = dot(rayDir, mainLight.direction);
-                        float relativeX = samplePos.x - _CylinderPosition.x;
-                        float xBlendSoftness = max(_OutsideXBlendSoftness, 0.0);
-                        float positiveXWeight;
-                        if (xBlendSoftness > 0.0)
-                            positiveXWeight = smoothstep(-0.5 * xBlendSoftness, 0.5 * xBlendSoftness, relativeX);
-                        else
-                            positiveXWeight = step(0.0, relativeX);
                         float outsideLightScattering = lerp(_OutsideNegativeXLightScattering,
                             _OutsidePositiveXLightScattering, positiveXWeight);
                         float lightScattering = lerp(_LightScattering, outsideLightScattering, outsideWeight);

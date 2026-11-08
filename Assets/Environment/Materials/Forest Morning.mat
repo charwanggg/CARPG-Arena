@@ -47,7 +47,7 @@ Material:
     - _CloudCutoff: 0.3
     - _DistortScale: 0.06
     - _Distortion: 0.1
-    - _Exponent: 0.82
+    - _Exponent: 1.43
     - _Exposure: 1.5
     - _FUZZY: 1
     - _Fuzziness: 0.04
@@ -58,7 +58,7 @@ Material:
     - _OffsetHorizon: 0
     - _SecNoiseScale: 0.05
     - _Speed: 1.4
-    - _SplitRotation: 161
+    - _SplitRotation: 158
     - _StarsCutoff: 0.08
     - _StarsSpeed: 0.3
     - _SunGlow: 0.000001

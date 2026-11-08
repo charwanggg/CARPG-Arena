@@ -11,7 +11,6 @@ public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
     {
         if (ActionUser?.DuelID == null) return null;
         var codec = new MoveActionCodec();
-        // Subtypes such as DodgeMove need their own encoding and reconstruction.
         if (GetType() != codec.ActionType) return null;
         using var stream = new System.IO.MemoryStream();
         using var writer = new System.IO.BinaryWriter(stream);

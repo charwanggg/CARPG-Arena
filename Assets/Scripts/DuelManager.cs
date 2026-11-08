@@ -36,6 +36,7 @@ public class DuelManager : MonoBehaviour
     public bool LocalDebugMode => localDebugMode;
     [SerializeField] protected Hero heroPrefab;
     [SerializeField] protected PlayerController PlayerPrefab;
+    [SerializeField] private FlyingCamera flyingCamera;
     [SerializeField] private BattleIntro battleIntro;
     [SerializeField] private bool skipBattleIntro;
     protected List<Hero> heroes;
@@ -583,6 +584,21 @@ public class DuelManager : MonoBehaviour
 
     void Update()
     {
+        if (Input.GetKeyDown(KeyCode.P) && flyingCamera != null)
+        {
+            if (controllers != null)
+            {
+                foreach (PlayerController playerController in controllers.OfType<PlayerController>())
+                {
+                    playerController.SetEnabledDebug(false);
+                    playerController.gameObject.SetActive(false);
+                }
+            }
+
+            flyingCamera.enabled = true;
+            flyingCamera.gameObject.SetActive(true);
+        }
+
         fpsSampleElapsed += Time.unscaledDeltaTime;
         fpsSampleFrames++;
         if (fpsSampleElapsed >= FpsUpdateInterval)
