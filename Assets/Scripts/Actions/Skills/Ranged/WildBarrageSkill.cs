@@ -54,7 +54,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         return new WildBarrage(Weapon, this, b);
     }
 
-    private class WildBarrage : WeaponAction, SingleTarget, InstantResolution, DisplayableNumber, IDamaging
+    private class WildBarrage : SkillAction, SingleTarget, InstantResolution, DisplayableNumber, IDamaging
     {
         private readonly WildBarrageSkill skillObj;
         public bool isEmpowered; 
@@ -121,6 +121,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
             isEmpowered = empowered;
         }
         public void InstantResolve()

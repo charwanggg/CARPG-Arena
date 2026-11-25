@@ -15,8 +15,9 @@ public class BouncingJoltSkill : MonoBehaviour, ISkillObj
         return new BouncingJolt(weapon, this);
     }
 
-    private class BouncingJolt : WeaponAction, SingleTarget, IDamaging
+    private class BouncingJolt : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private const int BounceRange = 2;
         private const float LightningBallSpeed = 16f;
         private readonly BouncingJoltSkill skillObj;
@@ -58,6 +59,7 @@ public class BouncingJoltSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             this.skillObj = skillObj;
+            SourceSkill = skillObj;
         }
 
         private void CreateBits()

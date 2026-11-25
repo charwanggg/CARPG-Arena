@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Terrain : MonoBehaviour, IBoardEntity
 {
+    public int? DuelID { get; private set; }
+    public void AssignDuelID(int id) => DuelID = id;
     public Vector2Int BoardPosition { get; private set; }
     public Transform ObjectTransform => transform;
     public Vector3 GetModelCenter()

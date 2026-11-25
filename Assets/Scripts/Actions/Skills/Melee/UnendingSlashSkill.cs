@@ -94,8 +94,9 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             }
         }
     }
-    private class UnendingSlash : WeaponAction, SingleTarget, IDamaging
+    private class UnendingSlash : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private UnendingSlashSkill skillObj;
         private int stage;
         public override string ActionName => skillObj.SkillName;
@@ -193,6 +194,7 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
             stage = lockedStage;
         }
 

@@ -16,8 +16,9 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         return new Wyrmwind(weapon, this);
     }
 
-    private class Wyrmwind : WeaponAction, AxialAiming, IDamaging
+    private class Wyrmwind : SkillAction, AxialAiming, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => AxialDirectionCodec.Instance;
         private const int StaminaCost = 25;
         private const int PushDistance = 2;
         private const float PushStepDuration = 0.12f;
@@ -25,6 +26,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         private readonly WyrmwindSkill skillObj;
         private List<IActionBit> bits;
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         public Vector2Int origin;
         private Vector2Int? originOverride;
 
@@ -70,6 +72,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public void CreateBits()

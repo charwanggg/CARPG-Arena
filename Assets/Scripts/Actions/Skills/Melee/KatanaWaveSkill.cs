@@ -28,8 +28,9 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
         return new KatanaWave(weapon, this);
     }
 
-    private class KatanaWave : WeaponAction, SingleTarget, IDamaging
+    private class KatanaWave : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private KatanaWaveSkill skillObj;
         public bool IsFromSkill(KatanaWaveSkill sk)
         {
@@ -90,6 +91,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public override IEnumerator ResolveCoroutine

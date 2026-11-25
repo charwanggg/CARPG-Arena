@@ -17,8 +17,9 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
         return new UpwardSwing(weapon, this);
     }
 
-    public class UpwardSwing : WeaponAction, SingleTarget, IDamaging
+    public class UpwardSwing : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private UpwardSwingSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -66,6 +67,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public override IEnumerator ResolveCoroutine

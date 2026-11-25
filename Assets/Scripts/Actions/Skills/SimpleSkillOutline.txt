@@ -16,7 +16,7 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
         return new NewSkillName(weapon, this);
     }
 
-    private class NewSkillName : WeaponAction, SingleTarget
+    private class NewSkillName : SkillAction, SingleTarget
     {
         private NewSkillNameSkill skillObj;
 

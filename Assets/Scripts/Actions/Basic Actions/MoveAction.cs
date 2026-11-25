@@ -5,20 +5,21 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class MoveAction : SimpleAction, Movement, MovementAim, DisplayableNumber
+public class MoveAction : SimpleAction, MovementAim, DisplayableNumber
 {
+    public override IChoiceCodec ChoiceCodec => MoveActionCodec.Instance;
     public override ActionPayload? ToPayload()
     {
         if (ActionUser?.DuelID == null) return null;
-        var codec = new MoveActionCodec();
-        if (GetType() != codec.ActionType) return null;
+        if (GetType() != typeof(MoveAction)) return null;
         using var stream = new System.IO.MemoryStream();
         using var writer = new System.IO.BinaryWriter(stream);
-        codec.Write(this, writer);
+        ChoiceCodec.Write(this, writer);
         return new ActionPayload
         {
-            kind = codec.TypeID,
             actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = -1,
+            actionIndex = 0,
             data = stream.ToArray()
         };
     }

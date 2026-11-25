@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -25,6 +26,16 @@ public class StormSkill : MonoBehaviour, ISkillObj
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
         return IsActive ? new Thunderbolt(weapon, this) : new StormSummon(weapon, this);
+    }
+
+    public SimpleAction CreateNetworkAction(IWeapon weapon, byte phase)
+    {
+        return phase switch
+        {
+            0 => new StormSummon(weapon, this),
+            1 => new Thunderbolt(weapon, this),
+            _ => null
+        };
     }
 
     private bool InStormRange(Vector2Int position)
@@ -79,10 +90,12 @@ public class StormSkill : MonoBehaviour, ISkillObj
         EndStorm();
     }
 
-    private class StormSummon : WeaponAction, SpaceTarget, InstantResolution
+    private class StormSummon : SkillAction, SpaceTarget, InstantResolution
     {
+        public override IChoiceCodec ChoiceCodec => StormSpaceCodec.Summon;
         private readonly StormSkill skillObj;
         private Vector2Int center;
+        public Vector2Int TargetedSpace => center;
         private bool hasCenter;
 
         public override string ActionName => skillObj.SkillName;
@@ -102,6 +115,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public bool CanTargetSpace(Vector2Int position, ActionPlanningContext context)
@@ -156,10 +170,12 @@ public class StormSkill : MonoBehaviour, ISkillObj
         }
     }
 
-    private class Thunderbolt : WeaponAction, SpaceTarget, IDamaging, IActionCandidateSource
+    private class Thunderbolt : SkillAction, SpaceTarget, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => StormSpaceCodec.Thunderbolt;
         private readonly StormSkill skillObj;
         private Vector2Int targetSpace;
+        public Vector2Int TargetedSpace => targetSpace;
         private bool hasTarget;
         private List<IActionBit> bits;
         public override string ActionName => "Thunderbolt";
@@ -198,6 +214,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public bool CanTargetSpace(Vector2Int position, ActionPlanningContext context)
@@ -395,5 +412,42 @@ public class StormSkill : MonoBehaviour, ISkillObj
 
         public void Enter() { }
         public void Exit() { }
+    }
+
+    private sealed class StormSpaceCodec : IChoiceCodec
+    {
+        public static readonly StormSpaceCodec Summon = new StormSpaceCodec(0);
+        public static readonly StormSpaceCodec Thunderbolt = new StormSpaceCodec(1);
+
+        private readonly byte phase;
+
+        private StormSpaceCodec(byte phase)
+        {
+            this.phase = phase;
+        }
+
+        // Body: action phase followed by target space x and y.
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (!MatchesPhase(action) || !action.isInputComplete)
+                throw new InvalidDataException("Storm choice has the wrong action phase or is incomplete");
+
+            writer.Write(phase);
+            SpaceTargetCodec.WriteSpace(action, writer);
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (!MatchesPhase(action) || reader.BaseStream.Length - reader.BaseStream.Position != 9 ||
+                reader.ReadByte() != phase)
+                throw new InvalidDataException("Invalid Storm action phase or choice length");
+
+            SpaceTargetCodec.ReadSpace(action, reader, 8);
+            if (!action.isInputComplete)
+                throw new InvalidDataException("Storm action is incomplete after decoding");
+        }
+
+        private bool MatchesPhase(SimpleAction action) =>
+            phase == 0 ? action is StormSummon : action is Thunderbolt;
     }
 }

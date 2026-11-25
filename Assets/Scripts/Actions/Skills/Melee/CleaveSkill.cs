@@ -17,8 +17,9 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
     {
         return new Cleave(Weapon, this);
     }
-    private class Cleave : WeaponAction, AxialAiming, IDamaging
+    private class Cleave : SkillAction, AxialAiming, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => AxialDirectionCodec.Instance;
         public override ResourceCost BaseCost => new ResourceCost(
             ac: Weapon.xA,
             stm: 20);
@@ -31,6 +32,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.15f : 0f;
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         internal Vector2Int origin;
         private Vector2Int? originOverride;
         private bool hasTargetDirection;
@@ -79,6 +81,7 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

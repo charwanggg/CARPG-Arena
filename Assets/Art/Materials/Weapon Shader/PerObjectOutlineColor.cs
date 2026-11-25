@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Add this to an outlined object (or its parent) to color all child renderers.
+// Add this to an outlined object (or its parent) to color child renderers and terrains.
 [ExecuteAlways]
 public sealed class PerObjectOutlineColor : MonoBehaviour
 {
@@ -34,6 +34,15 @@ public sealed class PerObjectOutlineColor : MonoBehaviour
             target.GetPropertyBlock(block);
             block.SetColor(OutlineColorId, outlineColor);
             target.SetPropertyBlock(block);
+            block.Clear();
+        }
+
+        // Unity Terrain is not a Renderer and has its own property block API.
+        foreach (UnityEngine.Terrain target in GetComponentsInChildren<UnityEngine.Terrain>(true))
+        {
+            target.GetSplatMaterialPropertyBlock(block);
+            block.SetColor(OutlineColorId, outlineColor);
+            target.SetSplatMaterialPropertyBlock(block);
             block.Clear();
         }
     }

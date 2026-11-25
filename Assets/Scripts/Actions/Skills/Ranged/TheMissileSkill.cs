@@ -24,8 +24,9 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         return new TheMissileAction(Weapon, this);
     }
 
-    private class TheMissileAction : WeaponAction, SpaceTarget, IDamaging
+    private class TheMissileAction : SkillAction, SpaceTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private TheMissileSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -112,6 +113,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
         public override IEnumerator ResolveCoroutine
         {
@@ -180,7 +182,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             return ret;
         }
 
-        private Vector2Int TargetedSpace;
+        public Vector2Int TargetedSpace { get; private set; }
         private bool hasTargetSpace;
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
         {

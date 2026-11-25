@@ -16,8 +16,9 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         return new Monsoon(weapon, this);
     }
 
-    private class Monsoon : WeaponAction, AxialAiming, IDamaging, SpecialCameraRule
+    private class Monsoon : SkillAction, AxialAiming, IDamaging, SpecialCameraRule
     {
+        public override IChoiceCodec ChoiceCodec => AxialDirectionCodec.Instance;
         private const int MonsoonActionCost = 4;
         private const int MonsoonStaminaCost = 20;
         private const float AttackMultiplier = 1.8f;
@@ -28,6 +29,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> bits;
         private List<List<Vector2Int>> hitLayers;
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         private Vector2Int origin;
         private Vector2Int? originOverride;
 
@@ -97,6 +99,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         private void CreateBits()

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-
-
 public interface IBoardEntity
 {
+    int? DuelID { get; }
+    void AssignDuelID(int id);
     Vector2Int BoardPosition { get; }
     Transform ObjectTransform { get; }
     Vector3 GetModelCenter();

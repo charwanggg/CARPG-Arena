@@ -15,14 +15,16 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         return new ObsidianRain(weapon, this);
     }
 
-    private class ObsidianRain : WeaponAction, SpaceTarget, SpecialCameraRule, EndsTurn, IDamaging
+    private class ObsidianRain : SkillAction, SpaceTarget, SpecialCameraRule, EndsTurn, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private const int RainRadius = 1;
         private const int RainDuration = 3;
 
         private readonly ObsidianRainSkill skillObj;
         private readonly List<IActionBit> bits = new List<IActionBit>();
         private Vector2Int targetedSpace;
+        public Vector2Int TargetedSpace => targetedSpace;
         private bool hasTarget;
 
         public List<Vector3> CriticalLocations
@@ -63,6 +65,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             this.skillObj = skillObj;
+            SourceSkill = skillObj;
         }
 
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)

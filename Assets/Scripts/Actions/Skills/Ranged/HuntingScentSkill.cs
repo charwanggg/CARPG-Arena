@@ -17,8 +17,9 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         return new HuntingScent(weapon, this);
     }
 
-    private class HuntingScent : WeaponAction
+    private class HuntingScent : SkillAction
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private readonly HuntingScentSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -47,6 +48,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             this.skillObj = skillObj;
+            SourceSkill = skillObj;
         }
 
         public override IEnumerator ResolveCoroutine

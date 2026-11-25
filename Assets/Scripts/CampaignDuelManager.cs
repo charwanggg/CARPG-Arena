@@ -5,7 +5,6 @@ public class CampaignDuelManager : DuelManager
 {
     [SerializeField] private GameObject slimePrefab;
     [SerializeField] private GameObject huskEnemyPrefab;
-    [SerializeField] private DumbEnemyController DumbEnemyController;
     [SerializeField] private int NumOfEnemies;
     [SerializeField] private bool UseHuskEnemies;
     [Tooltip("Assign these weapons to husk enemy inventory slots in order, starting with the first enemy. Remaining slots use random weapons.")]
@@ -84,7 +83,7 @@ public class CampaignDuelManager : DuelManager
     protected Actor SpawnSlime()
     {
         Actor actor = Instantiate(slimePrefab).GetComponent<Actor>();
-        actor.AssignDuelID(GetNextDuelID());
+        RegisterBoardEntity(actor);
         actor.AssignTeamID(1);
         
         Controller dec = actor.GetComponentInChildren<Controller>();
@@ -100,16 +99,7 @@ public class CampaignDuelManager : DuelManager
         Controller controller = enemy.GetComponentInChildren<Controller>();
         actor.AssignActorData(actor.ActorData);
 
-        if (spawningWeaponOrder != null)
-        {
-            GiveWeaponsAndSkills(
-                actor,
-                spawningWeaponOrder,
-                spawningSkillIDs,
-                ref spawningWeaponIndex);
-        }
-
-        actor.AssignDuelID(GetNextDuelID());
+        RegisterBoardEntity(actor);
         actor.AssignTeamID(1);
 
         controllers.Add(controller);

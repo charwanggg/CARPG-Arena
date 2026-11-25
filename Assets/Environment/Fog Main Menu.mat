@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Fog Main Menu
+  m_Shader: {fileID: 4800000, guid: 7f58d503134be104a872a4f80d516be4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FogNoise:
+        m_Texture: {fileID: 11700000, guid: cb24d6acb2e9f5f4196c6e8e996008de, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AmbientContribution: 0.4
+    - _ConeBlendBias: 0
+    - _ConeEndRadius: 454.4
+    - _CylinderRadius: 2030
+    - _CylinderSoftness: 17
+    - _DensityMultiplier: 0.005
+    - _DensityThreshold: 0.648
+    - _ExtinctionStrength: 1.369
+    - _FogCeiling: 134.01
+    - _InsideDensityMult: -0.8
+    - _LightScattering: 0.2
+    - _MaxDistance: 500
+    - _NoiseOffset: 5
+    - _NoisePower: 0.97
+    - _NoiseSpeed: 1.5
+    - _NoiseTiling: 0.37
+    - _OutsideLightScattering: -0.21
+    - _OutsideNegativeXDensityMult: 7.93
+    - _OutsideNegativeXDensityThreshold: 0.492
+    - _OutsideNegativeXLightScattering: 0.7
+    - _OutsidePositiveXDensityMult: 6.37
+    - _OutsidePositiveXDensityThreshold: 0.461
+    - _OutsidePositiveXLightScattering: 0.99
+    - _OutsideXBlendSoftness: 66.5
+    - _SphereDensityMult: 0.01
+    - _SphereDensityThreshold: 0.612
+    - _SphereLightScattering: 0.2
+    - _SphereRadius: 35.33
+    - _StepSize: 3
+    - _SunScatteringStrength: 0.88
+    m_Colors:
+    - _Color: {r: 0.88195765, g: 0.8666667, b: 1, a: 1}
+    - _ConeEndPosition: {r: 150, g: 611.5, b: 150, a: 0}
+    - _CylinderPosition: {r: 150, g: 0, b: 150, a: 0}
+    - _LightContribution: {r: 24.867401, g: 25.681486, b: 33.008255, a: 1}
+    - _NoiseDirection: {r: 1, g: 1, b: 0, a: 0}
+    - _SpherePosition: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

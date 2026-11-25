@@ -21,8 +21,9 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
         return new Hydrabane(Weapon, this);
     }
 
-    private class Hydrabane : WeaponAction, SingleTarget, IDamaging
+    private class Hydrabane : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private HydrabaneSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -83,6 +84,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -16,8 +16,9 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         return new InnerFlame(weapon, this);
     }
 
-    private class InnerFlame : WeaponAction, SingleTarget
+    private class InnerFlame : SkillAction, SingleTarget
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private const int ActionCost = 2;
         private const int StaminaCost = 25;
         private const int Duration = 3;
@@ -56,6 +57,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public void TargetTargetable(ITargetable target)

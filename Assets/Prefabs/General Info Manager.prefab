@@ -63,4 +63,6 @@ MonoBehaviour:
     TokenPrefab: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
   - TokenName: Brace
     TokenPrefab: {fileID: 1891229755161343952, guid: 32ff33aa17b806d458097b1c722cee87, type: 3}
+  - TokenName: Bag
+    TokenPrefab: {fileID: 6247683529309258771, guid: da77b877d62cbcc44a6cdacb29c152e3, type: 3}
   ghost: {fileID: 5337562567531182871, guid: 816868bb9e900ff49a3e1a7b6f3853c8, type: 3}

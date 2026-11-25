@@ -41,8 +41,9 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class NaturesLight : WeaponAction, SingleTarget
+    private class NaturesLight : SkillAction, SingleTarget
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private NaturesLightSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -83,6 +84,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

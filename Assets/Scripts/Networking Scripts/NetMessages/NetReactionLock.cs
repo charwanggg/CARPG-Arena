@@ -1,17 +1,14 @@
 using Unity.Collections;
 using Unity.Networking.Transport;
 
-// Sent by guest → host when guest's character chooses a reaction (Block/Dodge/Parry/Pass).
-// Re-broadcast by host → guest after host commits the reaction.
-//
-// reactionID semantics match Hero.GetReactionByID convention:
-//   0 = Block, 1 = Dodge, 2 = Parry, 3+ = reaction skills (Riposte, etc.)
-//   -1 = Pass (no reaction)
+// Client -> host: complete ordered reaction plan for one defender.
+// Host -> clients: accepted plan; an empty array means pass or timeout.
 public class NetReactionLock : NetMessage
 {
     public int reactorDuelID;
-    public int reactionID;
-    public int hitBitIndex;  // which incoming hit this reacts to (currReacting on Hero)
+    public int turnSequence;
+    public bool accepted;
+    public ReactionPayload[] reactions;
 
     public NetReactionLock()
     {
@@ -28,15 +25,23 @@ public class NetReactionLock : NetMessage
     {
         writer.WriteByte((byte)Code);
         writer.WriteInt(reactorDuelID);
-        writer.WriteInt(reactionID);
-        writer.WriteInt(hitBitIndex);
+        writer.WriteInt(turnSequence);
+        writer.WriteByte(accepted ? (byte)1 : (byte)0);
+        int count = reactions?.Length ?? 0;
+        writer.WriteInt(count);
+        for (int i = 0; i < count; i++) reactions[i].Write(ref writer);
     }
 
     public override void Deserialize(DataStreamReader reader)
     {
         reactorDuelID = reader.ReadInt();
-        reactionID = reader.ReadInt();
-        hitBitIndex = reader.ReadInt();
+        turnSequence = reader.ReadInt();
+        accepted = reader.ReadByte() != 0;
+        int count = reader.ReadInt();
+        if (count < 0 || count > 256)
+            throw new System.IO.InvalidDataException("Invalid reaction count");
+        reactions = new ReactionPayload[count];
+        for (int i = 0; i < count; i++) reactions[i] = ReactionPayload.Read(ref reader);
     }
 
 }

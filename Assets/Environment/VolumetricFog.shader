@@ -4,6 +4,7 @@ Shader "Hidden/VolumetricFog"
         _Color("Color", Color) = (1, 1, 1, 1)
         _AmbientContribution("Ambient Contribution", Float) = 1.0
         _MaxDistance("Max Distance", Float) = 100
+        _FogCeiling("Fog Ceiling (World Y)", Float) = 100
         _StepSize("Step Size", Range(0, 20)) = 0.1
         _DensityMultiplier("Density", Float) = 1
         _ExtinctionStrength("Extinction Strength", Range(0, 2)) = 1
@@ -13,7 +14,9 @@ Shader "Hidden/VolumetricFog"
 
         _FogNoise("Fog Noise", 3D) = "white" {}
         _NoiseTiling("Noise Tiling", Float) = 1
-        _DensityThreshold("Density Threshold", Range(0, 1)) = 0.1
+        _NoiseSpeed("Noise Speed (World Units/Second)", Float) = 0
+        _NoiseDirection("Noise Direction", Vector) = (1, 0, 0, 0)
+        _DensityThreshold("Inside Density Threshold", Range(0, 1)) = 0.1
         _CylinderPosition("Cone First Circle Position", Vector) = (0, 0, 0, 0)
         _CylinderRadius("Cone First Circle Radius", Float) = 0
         _ConeEndPosition("Cone Second Circle Position", Vector) = (0, 20, 0, 0)
@@ -21,7 +24,8 @@ Shader "Hidden/VolumetricFog"
         _CylinderSoftness("Cone Softness", Float) = 0
         _OutsideNegativeXDensityMult("Outside Negative X Density", Float) = 1
         _OutsidePositiveXDensityMult("Outside Positive X Density", Float) = 1
-        _OutsideDensityThreshold("Outside Density Threshold", Range(0, 1)) = 0.1
+        _OutsideNegativeXDensityThreshold("Outside Negative X Density Threshold", Range(0, 1)) = 0.1
+        _OutsidePositiveXDensityThreshold("Outside Positive X Density Threshold", Range(0, 1)) = 0.1
         _OutsideNegativeXLightScattering("Outside Negative X Light Scattering", Float) = 0.2
         _OutsidePositiveXLightScattering("Outside Positive X Light Scattering", Float) = 0.2
         _OutsideXBlendSoftness("Outside X Blend Softness", Float) = 0
@@ -55,6 +59,7 @@ Shader "Hidden/VolumetricFog"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             
             float _MaxDistance;
+            float _FogCeiling;
             float _StepSize;
             float _DensityMultiplier;
             float _ExtinctionStrength;
@@ -66,6 +71,8 @@ Shader "Hidden/VolumetricFog"
             TEXTURE3D(_FogNoise);
             float _DensityThreshold;
             float _NoiseTiling;
+            float _NoiseSpeed;
+            float4 _NoiseDirection;
             float4 _LightContribution;
             float _LightScattering;
             float4 _CylinderPosition;
@@ -75,14 +82,16 @@ Shader "Hidden/VolumetricFog"
             float _CylinderSoftness;
             float _OutsideNegativeXDensityMult;
             float _OutsidePositiveXDensityMult;
-            float _OutsideDensityThreshold;
+            float _OutsideNegativeXDensityThreshold;
+            float _OutsidePositiveXDensityThreshold;
             float _OutsideNegativeXLightScattering;
             float _OutsidePositiveXLightScattering;
             float _OutsideXBlendSoftness;
 
-            float GetDensity(float3 worldPos, float densityMultiplier, float densityThreshold)
+            float GetDensity(float3 worldPos, float3 noiseOffset, float densityMultiplier, float densityThreshold)
             {
-                float4 noise = _FogNoise.SampleLevel(sampler_TrilinearRepeat, worldPos * 0.01 * _NoiseTiling, 0);
+                float3 noisePos = (worldPos - noiseOffset) * 0.01 * _NoiseTiling;
+                float4 noise = _FogNoise.SampleLevel(sampler_TrilinearRepeat, noisePos, 0);
                 float density = noise.r * _NoisePower;
                 density = saturate(density - densityThreshold) * densityMultiplier;
                 // density += sin(worldPos.x * 0.1) ;
@@ -118,8 +127,20 @@ Shader "Hidden/VolumetricFog"
                 
                 float2 pixelCoords = input.positionCS.xy;
                 float distLimit = min(viewDist, _MaxDistance);
+                float distStart = 0.0;
+                // Clip the ray to the half-space at or below the ceiling.
+                if (rayDir.y > 0.0)
+                    distLimit = min(distLimit, (_FogCeiling - entryPos.y) / rayDir.y);
+                else if (rayDir.y < 0.0)
+                    distStart = max(0.0, (_FogCeiling - entryPos.y) / rayDir.y);
+                else if (entryPos.y > _FogCeiling)
+                    return col;
+
+                if (distStart >= distLimit)
+                    return col;
+
                 float stepSize = max(_StepSize, 0.01);
-                float distTraveled = InterleavedGradientNoise(pixelCoords, (int) (_Time.y / max(HALF_EPS, unity_DeltaTime.x)) * _NoiseOffset) * stepSize;
+                float distTraveled = distStart + InterleavedGradientNoise(pixelCoords, (int) (_Time.y / max(HALF_EPS, unity_DeltaTime.x)) * _NoiseOffset) * stepSize;
                 float transmittance = 1.0;
                 float3 fogScattering = 0.0;
                 float3 coneAxis = _ConeEndPosition.xyz - _CylinderPosition.xyz;
@@ -127,6 +148,9 @@ Shader "Hidden/VolumetricFog"
                 float3 axisDirection = coneAxis / max(coneLength, 0.0001);
                 float coneSoftness = max(_CylinderSoftness, 0.0);
                 float xBlendSoftness = max(_OutsideXBlendSoftness, 0.0);
+                float3 noiseDirection = _NoiseDirection.xyz;
+                float3 noiseOffset = noiseDirection / max(length(noiseDirection), 0.0001)
+                    * _NoiseSpeed * _Time.y;
 
                 while(distTraveled < distLimit)
                 {
@@ -154,8 +178,10 @@ Shader "Hidden/VolumetricFog"
                     float outsideDensityMultiplier = lerp(_OutsideNegativeXDensityMult,
                         _OutsidePositiveXDensityMult, positiveXWeight);
                     float densityMultiplier = lerp(_DensityMultiplier, outsideDensityMultiplier, outsideWeight);
-                    float densityThreshold = lerp(_DensityThreshold, _OutsideDensityThreshold, outsideWeight);
-                    float density = GetDensity(samplePos, densityMultiplier, densityThreshold);
+                    float outsideDensityThreshold = lerp(_OutsideNegativeXDensityThreshold,
+                        _OutsidePositiveXDensityThreshold, positiveXWeight);
+                    float densityThreshold = lerp(_DensityThreshold, outsideDensityThreshold, outsideWeight);
+                    float density = GetDensity(samplePos, noiseOffset, densityMultiplier, densityThreshold);
                     if (density > 0)
                     {
                         Light mainLight = GetMainLight(TransformWorldToShadowCoord(samplePos));

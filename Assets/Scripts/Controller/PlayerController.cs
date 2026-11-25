@@ -255,8 +255,18 @@ public class PlayerController : MonoBehaviour, Controller
     }
     public void CommitReactions()
     {
-        DuelManager.Instance.LockInReaction(AssignedCharacter);
-        AssignedCharacter.EndReactionDeclaration();
+        if (AssignedCharacter == null || AssignedCharacter.DecisionState != DecisionState.Reacting)
+            return;
+        NetworkSession session = NetworkSession.Instance;
+        if (session != null && session.IsConnected)
+        {
+            if (!session.SubmitReactionLock(AssignedCharacter)) return;
+            if (!session.IsHost) AssignedCharacter.WaitForReactionAcceptance();
+        }
+        else
+        {
+            DuelManager.Instance.LockInReaction(AssignedCharacter);
+        }
         im.HideAll();
         im.ResetAll();
     }
@@ -349,6 +359,7 @@ public class PlayerController : MonoBehaviour, Controller
 
     public void OnReactionPressed(Reaction reaction)
     {
+        if (AssignedCharacter.DecisionState != DecisionState.Reacting) return;
         AddReaction(reaction);
         playerCanvas.ReactionCanvas.SelectNextNotReacted();
     }

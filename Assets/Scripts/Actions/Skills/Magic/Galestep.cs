@@ -23,8 +23,9 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         return new Galestep(Weapon, this);
     }
 
-    private class Galestep : WeaponAction, InstantResolution
+    private class Galestep : SkillAction, InstantResolution
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private GalestepSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -56,6 +57,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
         private Buff InstantResolveBuff;
         public void InstantResolve()

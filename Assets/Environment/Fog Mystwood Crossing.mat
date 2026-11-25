@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FogTest
+  m_Name: Fog Mystwood Crossing
   m_Shader: {fileID: 4800000, guid: 7f58d503134be104a872a4f80d516be4, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -36,16 +36,20 @@ Material:
     - _DensityMultiplier: 0.015
     - _DensityThreshold: 0.612
     - _ExtinctionStrength: 1.33
+    - _FogCeiling: 100
+    - _InsideDensityMult: 1
     - _LightScattering: 0.2
     - _MaxDistance: 100
     - _NoiseOffset: 5
     - _NoisePower: 0.97
+    - _NoiseSpeed: 0
     - _NoiseTiling: 1.5
-    - _OutsideDensityThreshold: 0.567
     - _OutsideLightScattering: -0.21
     - _OutsideNegativeXDensityMult: 0.05
+    - _OutsideNegativeXDensityThreshold: 0.567
     - _OutsideNegativeXLightScattering: 0.99
     - _OutsidePositiveXDensityMult: 2.5
+    - _OutsidePositiveXDensityThreshold: 0.567
     - _OutsidePositiveXLightScattering: 0.9
     - _OutsideXBlendSoftness: 38.31
     - _SphereDensityMult: 0.01
@@ -59,6 +63,7 @@ Material:
     - _ConeEndPosition: {r: 3.94, g: 73.89, b: 6.15, a: 0}
     - _CylinderPosition: {r: 3.94, g: 0, b: 6.15, a: 0}
     - _LightContribution: {r: 13.671159, g: 13.447986, b: 9.709838, a: 1}
+    - _NoiseDirection: {r: 1, g: 0, b: 0, a: 0}
     - _SpherePosition: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

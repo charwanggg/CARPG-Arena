@@ -258,11 +258,13 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     {
         if (i == 0)
         {
-            return new BasicAttack(this, basicAttack, weaponData.basicAttackToken);
+            WeaponAction ret = new BasicAttack(this, basicAttack);
+            return ret;
         }
         else
         {
-            return SkillObjs[i-1].GetSkillAction(this);
+            WeaponAction ret = SkillObjs[i-1].GetSkillAction(this) as WeaponAction;
+            return ret;
         }
     }
 
@@ -281,30 +283,37 @@ public class BasicWeapon : MonoBehaviour, IWeapon
 
     public Reaction GetReaction(int i)
     {
+        Reaction reaction;
         if (i == 0)
         {
-            return new BlockReaction(Owner, this);
+            reaction = new BlockReaction(Owner, this);
         }
         else if (i == 1)
         {
-            return new DodgeReaction(Owner);
+            reaction = new DodgeReaction(Owner);
         }
         else if (i == 2)
         {
             if (ContainsAttribute(Attribute.Counter))
             {
                 Debug.Log("Counter Parry Gotten");
-                return new CounterParryReaction(Owner, this);
+                reaction = new CounterParryReaction(Owner, this);
             } 
             else
             {
-                return new ParryReaction(Owner, this);
+                reaction = new ParryReaction(Owner, this);
             }
         }
         else
         {
-            return ReactionSkillObjs.ElementAt(i - 3).GetSkillReaction(this);
+            reaction = ReactionSkillObjs.ElementAt(i - 3).GetSkillReaction(this);
         }
+        if (reaction != null)
+        {
+            reaction.SourceWeapon = this;
+            reaction.SourceActionIndex = i;
+        }
+        return reaction;
     }
     
     public void TriggerHitVFX(Vector3 pos)

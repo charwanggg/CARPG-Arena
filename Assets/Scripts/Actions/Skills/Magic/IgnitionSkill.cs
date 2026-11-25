@@ -17,8 +17,9 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         return new Ignition(weapon, this);
     }
 
-    private class Ignition : WeaponAction, SingleTarget, IDamaging
+    private class Ignition : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private const int IgnitionActionCost = 4;
         private const int IgnitionStaminaCost = 25;
         private const int HitCount = 4;
@@ -68,6 +69,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         private void CreateBits()

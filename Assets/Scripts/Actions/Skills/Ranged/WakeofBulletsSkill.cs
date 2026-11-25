@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -21,8 +22,9 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         return new WakeofBullets(weapon, this);
     }
 
-    private class WakeofBullets : WeaponAction, AxialAiming, SpaceTarget, Movement, SingleTarget, IDamaging, IActionCandidateSource
+    private class WakeofBullets : SkillAction, AxialSpaceAiming, Movement, SingleTarget, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => WakeOfBulletsCodec.Instance;
         private WakeofBulletsSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -34,7 +36,9 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         public ITargetable Target { get; private set; }
         private int dashRange;
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         private Vector2Int targetSpace;
+        public Vector2Int TargetedSpace => targetSpace;
         private Vector2Int? originOverride;
         private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
         public int DashRange => dashRange;
@@ -106,6 +110,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             dashRange = 1 + weapon.Owner.MoveSpeed;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public void TargetDirection(Vector2Int dir)
@@ -668,5 +673,42 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         public void OnAltDown(Vector2 pos) { }
         public void Enter() { }
         public void Exit() { }
+    }
+
+    private sealed class WakeOfBulletsCodec : IChoiceCodec
+    {
+        public static readonly WakeOfBulletsCodec Instance = new WakeOfBulletsCodec();
+
+        // Body: direction byte, destination x/y, target DuelID.
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (action is not WakeofBullets || !action.isInputComplete)
+                throw new InvalidDataException("Wake of Bullets choice is incomplete");
+
+            AxialSpaceCodec.WriteFields(action, writer);
+            SingleTargetCodec.Instance.Write(action, writer);
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (action is not WakeofBullets wake)
+                throw new InvalidDataException("Wake of Bullets choice requires its skill action");
+
+            AxialSpaceCodec.ReadFields(action, reader, true, 13);
+            SingleTargetCodec.Instance.ReadInto(action, reader);
+
+            bool legalTarget = false;
+            foreach (ITargetable candidate in ActionCandidateGenerator.EnumerateTargets(
+                         action.ActionUser, wake.TargetedSpace, action.TargetRange, ((SingleTarget)wake).TargetType))
+            {
+                if (!ReferenceEquals(candidate, wake.Target)) continue;
+                legalTarget = true;
+                break;
+            }
+            if (!legalTarget)
+                throw new InvalidDataException("Wake of Bullets target is outside the legal target area");
+            if (!action.isInputComplete)
+                throw new InvalidDataException("Wake of Bullets action is incomplete after decoding");
+        }
     }
 }

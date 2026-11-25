@@ -1,60 +1,75 @@
+using System.IO;
 using Unity.Collections;
 using Unity.Networking.Transport;
 
-// Host-authoritative match-init bundle. Carries:
-//   - weaponOrder: combined weapon-catalog index for each inventory slot, in hero order.
-//   - skillIDsPerWeapon: skill registry IDs for the weapon in the matching slot.
-//
-// Sent by host once at match start; guest applies before completing DuelManager match init.
+public struct WeaponLoadout
+{
+    public int prefabIndex;
+    public int[] skillIDs;
+}
+
+public struct ActorLoadout
+{
+    public int duelID;
+    public WeaponLoadout[] weapons;
+}
+
+// Host-selected inventories, addressed by stable actor IDs rather than turn order.
 public class NetSkillLoadout : NetMessage
 {
-    public int[] weaponOrder;
-    public int[][] skillIDsPerWeapon;
+    public ActorLoadout[] actors;
 
     public NetSkillLoadout()
     {
         Code = OpCode.SKILL_LOADOUT;
     }
 
-    public NetSkillLoadout(DataStreamReader reader)
+    public NetSkillLoadout(DataStreamReader reader) : this()
     {
-        Code = OpCode.SKILL_LOADOUT;
         Deserialize(reader);
     }
 
     public override void Serialize(ref DataStreamWriter writer)
     {
         writer.WriteByte((byte)Code);
-
-        int n = weaponOrder == null ? 0 : weaponOrder.Length;
-        writer.WriteInt(n);
-        for (int i = 0; i < n; i++) writer.WriteInt(weaponOrder[i]);
-
-        int m = skillIDsPerWeapon == null ? 0 : skillIDsPerWeapon.Length;
-        writer.WriteInt(m);
-        for (int i = 0; i < m; i++)
+        writer.WriteInt(actors.Length);
+        foreach (ActorLoadout actor in actors)
         {
-            int[] row = skillIDsPerWeapon[i];
-            int rn = row == null ? 0 : row.Length;
-            writer.WriteInt(rn);
-            for (int j = 0; j < rn; j++) writer.WriteInt(row[j]);
+            writer.WriteInt(actor.duelID);
+            writer.WriteInt(actor.weapons.Length);
+            foreach (WeaponLoadout weapon in actor.weapons)
+            {
+                writer.WriteInt(weapon.prefabIndex);
+                writer.WriteInt(weapon.skillIDs.Length);
+                foreach (int skillID in weapon.skillIDs) writer.WriteInt(skillID);
+            }
         }
     }
 
     public override void Deserialize(DataStreamReader reader)
     {
-        int n = reader.ReadInt();
-        weaponOrder = new int[n];
-        for (int i = 0; i < n; i++) weaponOrder[i] = reader.ReadInt();
-
-        int m = reader.ReadInt();
-        skillIDsPerWeapon = new int[m][];
-        for (int i = 0; i < m; i++)
+        actors = new ActorLoadout[ReadCount(ref reader)];
+        for (int i = 0; i < actors.Length; i++)
         {
-            int rn = reader.ReadInt();
-            skillIDsPerWeapon[i] = new int[rn];
-            for (int j = 0; j < rn; j++) skillIDsPerWeapon[i][j] = reader.ReadInt();
+            int duelID = reader.ReadInt();
+            var weapons = new WeaponLoadout[ReadCount(ref reader)];
+            for (int j = 0; j < weapons.Length; j++)
+            {
+                int prefabIndex = reader.ReadInt();
+                var skills = new int[ReadCount(ref reader)];
+                for (int k = 0; k < skills.Length; k++) skills[k] = reader.ReadInt();
+                weapons[j] = new WeaponLoadout { prefabIndex = prefabIndex, skillIDs = skills };
+            }
+            actors[i] = new ActorLoadout { duelID = duelID, weapons = weapons };
         }
+        if (reader.HasFailedReads) throw new InvalidDataException("Truncated actor loadout");
     }
 
+    private static int ReadCount(ref DataStreamReader reader)
+    {
+        int count = reader.ReadInt();
+        if (reader.HasFailedReads || count < 0 || count > (reader.Length - reader.GetBytesRead()) / sizeof(int))
+            throw new InvalidDataException("Invalid actor loadout count");
+        return count;
+    }
 }

@@ -19,8 +19,9 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         return new WildBlaze(weapon, this);
     }
 
-    private class WildBlaze : WeaponAction, AxialAiming, IDamaging
+    private class WildBlaze : SkillAction, AxialAiming, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => AxialDirectionCodec.Instance;
         private const int BlazeActionCost = 3;
         private const int BlazeStaminaCost = 25;
         private const float AttackMultiplier = 1f;
@@ -31,6 +32,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> bits;
         private List<List<Vector2Int>> hitLayers;
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         private Vector2Int origin;
         private Vector2Int? originOverride;
         private bool hasTargetDirection;
@@ -72,6 +74,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
         private Vector2Int counterClockwiseDir;
         public void CreateBits()

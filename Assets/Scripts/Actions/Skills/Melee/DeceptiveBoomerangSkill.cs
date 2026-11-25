@@ -21,7 +21,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
         return new DeceptiveBoomerang(Weapon, this);
     }
     
-    private class DeceptiveBoomerang : WeaponAction, SingleTarget, IDamaging, IActionCandidateSource
+    private class DeceptiveBoomerang : SkillAction, SingleTarget, IDamaging, IActionCandidateSource
     {
         private DeceptiveBoomerangSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -93,6 +93,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

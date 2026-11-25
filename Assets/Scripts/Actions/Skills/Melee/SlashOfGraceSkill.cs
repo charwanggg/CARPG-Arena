@@ -17,8 +17,9 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
         return new SlashOfGrace(Weapon, this);
     }
 
-    private class SlashOfGrace : WeaponAction, SingleTarget, IDamaging
+    private class SlashOfGrace : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private SlashOfGraceSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -61,6 +62,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

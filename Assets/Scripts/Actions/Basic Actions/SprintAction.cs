@@ -5,8 +5,25 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
-public class SprintAction : SimpleAction, Movement, MovementAim, DisplayableNumber
+public class SprintAction : SimpleAction, MovementAim, DisplayableNumber
 {
+    public override IChoiceCodec ChoiceCodec => MoveActionCodec.Instance;
+
+    public override ActionPayload? ToPayload()
+    {
+        if (ActionUser?.DuelID == null || GetType() != typeof(SprintAction)) return null;
+        using var stream = new System.IO.MemoryStream();
+        using var writer = new System.IO.BinaryWriter(stream);
+        ChoiceCodec.Write(this, writer);
+        return new ActionPayload
+        {
+            actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = -1,
+            actionIndex = 1,
+            data = stream.ToArray()
+        };
+    }
+
     //IACTION
     public override string ActionName => "Sprint";
     public override string Description { get; }

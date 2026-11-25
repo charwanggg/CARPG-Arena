@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
@@ -22,8 +23,9 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         return new BeartrapAction(Weapon, SkillToken, this);
     }
 
-    private class BeartrapAction : WeaponAction, SpaceTarget, IDamaging, IActionCandidateSource
+    private class BeartrapAction : SkillAction, SpaceTarget, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => BeartrapCodec.Instance;
         private BeartrapSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -33,6 +35,8 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         private int health => 1;
         public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
+
+        public Vector2Int TargetedSpace => spawnLocations.LastOrDefault();
         public override string Description
         {
             get
@@ -57,6 +61,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
             spawnLocations = new List<Vector2Int>();
         }
         public override IEnumerator ResolveCoroutine
@@ -92,6 +97,7 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         }
 
         private List<Vector2Int> spawnLocations;
+        public IReadOnlyList<Vector2Int> TargetedSpaces => spawnLocations;
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
         {
             Actor actor = context.Actor ?? ActionUser;
@@ -145,7 +151,45 @@ public class BeartrapSkill : MonoBehaviour, ISkillObj
         {
             return null;
         }
-} 
+}
+
+    private sealed class BeartrapCodec : IChoiceCodec
+    {
+        public static readonly BeartrapCodec Instance = new BeartrapCodec();
+
+        // Body: two selected spaces in order, each as signed x and y coordinates.
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (action is not BeartrapAction trap || !action.isInputComplete ||
+                trap.TargetedSpaces.Count != 2)
+                throw new InvalidDataException("Beartrap requires two selected spaces");
+
+            foreach (Vector2Int space in trap.TargetedSpaces)
+            {
+                writer.Write(space.x);
+                writer.Write(space.y);
+            }
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (action is not BeartrapAction trap || action.ActionUser == null ||
+                reader.BaseStream.Length - reader.BaseStream.Position != 16)
+                throw new InvalidDataException("Invalid Beartrap choice");
+
+            for (int i = 0; i < 2; i++)
+            {
+                Vector2Int space = new Vector2Int(reader.ReadInt32(), reader.ReadInt32());
+                if (!trap.CanTargetSpace(space, new ActionPlanningContext(action.ActionUser)))
+                    throw new InvalidDataException("Beartrap space is outside the legal target area");
+                trap.TargetSpace(space);
+                if (trap.TargetedSpaces.Count != i + 1 || trap.TargetedSpace != space)
+                    throw new InvalidDataException("Beartrap rejected a selected space");
+            }
+            if (!action.isInputComplete)
+                throw new InvalidDataException("Beartrap is incomplete after decoding");
+        }
+    }
 }
 
 

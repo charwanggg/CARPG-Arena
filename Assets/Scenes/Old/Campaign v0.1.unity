@@ -7880,6 +7880,7 @@ MonoBehaviour:
   localDebugMode: 0
   heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
   PlayerPrefab: {fileID: 1730951238909788183, guid: e1aba5308988a8845863d9e533992451, type: 3}
+  flyingCamera: {fileID: 0}
   battleIntro: {fileID: 996917703}
   skipBattleIntro: 1
   spawnPoints:
@@ -7896,8 +7897,7 @@ MonoBehaviour:
   - space: {fileID: 1716211790}
     teamID: 1
   weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
-  ForceWeaponList:
-  - {fileID: 1243181196}
+  ForceWeaponList: []
   AssignForcedWeaponsInOrder: 1
   teamCount: 3
   PlayerInfos:
@@ -7914,7 +7914,6 @@ MonoBehaviour:
     m_Bits: 64
   slimePrefab: {fileID: 780016161138007714, guid: a7d2204d892ae654681e47b247909a38, type: 3}
   huskEnemyPrefab: {fileID: 6159492935506346274, guid: 028770d0c0c6c5d46adb468bb427c313, type: 3}
-  DumbEnemyController: {fileID: 0}
   NumOfEnemies: 2
   UseHuskEnemies: 0
   ForceEnemyWeaponList: []
@@ -43616,11 +43615,6 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   Occupied: 0
---- !u!1 &1243181196 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 413513746847399095, guid: ba771f99fbecde748956c4dff21b9650, type: 3}
-  m_PrefabInstance: {fileID: 7047359300392002299}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1243755034
 GameObject:
   m_ObjectHideFlags: 0

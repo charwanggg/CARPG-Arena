@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 public abstract class Summon : MonoBehaviour, ITargetable
 {
+    public int? DuelID { get; private set; }
+    public void AssignDuelID(int id) => DuelID = id;
     public Actor Owner {get; protected set;}
     public int HP {get; protected set; }
     public int MaxHP {get; protected set; }
@@ -17,6 +19,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
         Owner = o;
         HP = health;
         MaxHP = health;
+        DuelManager.Instance?.RegisterBoardEntity(this);
     }
 
     public virtual bool IsObstacleTo(IBoardEntity entity)
@@ -69,6 +72,7 @@ public abstract class Summon : MonoBehaviour, ITargetable
     } 
     public void Destroy()
     {
+        DuelManager.Instance?.UnregisterBoardEntity(this);
         BattleField.Instance.SpaceAt(BoardPosition).onThisSpace = null;
         StartCoroutine(WaitBeforeDestroy());
     }
@@ -78,6 +82,11 @@ public abstract class Summon : MonoBehaviour, ITargetable
         this.gameObject.SetActive(false);
         yield return new WaitForSeconds(1f);
         Destroy(this.gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        DuelManager.Instance?.UnregisterBoardEntity(this);
     }
     
     private Coroutine currRotation;

@@ -7,6 +7,7 @@ using System.Linq;
 
 public class ParryReaction : Reaction
 {
+    public override ReactionPayload? ToPayload() => BuildPayload(Array.Empty<byte>());
     protected IWeapon weapon;    
     public IWeapon Weapon => weapon;
     public override GameObject Token => GeneralInfoManager.Instance.GetToken("Parry");

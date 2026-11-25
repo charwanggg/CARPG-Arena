@@ -18,8 +18,9 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         return new Coldball(Weapon, SkillToken, this);
     }
 
-    private class Coldball : WeaponAction, SingleTarget, IDamaging
+    private class Coldball : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private ColdballSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -69,6 +70,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

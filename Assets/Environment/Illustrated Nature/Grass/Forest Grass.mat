@@ -57,7 +57,7 @@ Material:
     - _QueueOffset: 0
     - _TerrainSize: 25
     - _UseTerrainColor: 1
-    - _WindHeight: 0.92
+    - _WindHeight: 0.5
     - _WindIntensity: 0.1
     - _WindNoiseSpeed: 1
     m_Colors:
@@ -68,7 +68,7 @@ Material:
     - _ShadowBottomColor: {r: 0.13693221, g: 0.2830187, b: 0.19271071, a: 1}
     - _ShadowColor: {r: 0.28111127, g: 0.4339623, b: 0.16083506, a: 1}
     - _TerrainOffset: {r: 0, g: 0, b: 0, a: 0}
-    - _WindContrast: {r: 0, g: 1, b: 0, a: 0}
+    - _WindContrast: {r: 0, g: 0.5, b: 0, a: 0}
     - _WindNoiseScale: {r: 100, g: 200, b: 0, a: 0}
     - _WindSpeed: {r: 0.1, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

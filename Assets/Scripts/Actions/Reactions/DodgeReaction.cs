@@ -3,8 +3,9 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
-public class DodgeReaction : Reaction, IHandlesInput, Movement
+public class DodgeReaction : Reaction, IHandlesInput, IReactionMovementChoice
 {
+    public override ReactionPayload? ToPayload() => BuildMovementPayload(this);
     public override GameObject Token => GeneralInfoManager.Instance.GetToken("Dodge");
     private DodgeMove dodgeMove;
     public int spacesLeft => dodgeMove.spacesLeft;
@@ -83,7 +84,7 @@ public class DodgeReaction : Reaction, IHandlesInput, Movement
 
 public class DodgeMoveInput : MovementInput
 {
-    public DodgeMoveInput(Movement m) : base (m)
+    public DodgeMoveInput(MovementAim m) : base (m)
     {
     }
 
@@ -101,7 +102,7 @@ public class DodgeMoveInput : MovementInput
         Space s = pc.RaycastSpace(pos);
         if (s != null && !(s.onThisSpace is Terrain))
         {
-            ((MovementAim)movementaction).PathTo(s.boardPosition);
+            movementaction.PathTo(s.boardPosition);
         }
 
         if (movementaction.path.Count > 1)

@@ -17,8 +17,9 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
         return new Impale(weapon, this);
     }
 
-    private class Impale : WeaponAction, SingleTarget, EndsTurn, IDamaging
+    private class Impale : SkillAction, SingleTarget, EndsTurn, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private ImpaleSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -64,6 +65,7 @@ public class ImpaleSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public override IEnumerator ResolveCoroutine

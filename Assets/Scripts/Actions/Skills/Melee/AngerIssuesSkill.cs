@@ -27,8 +27,9 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         return new AngerIssues(Weapon, this);
     }
 
-    private class AngerIssues : WeaponAction
+    private class AngerIssues : SkillAction
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private AngerIssuesSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -60,6 +61,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

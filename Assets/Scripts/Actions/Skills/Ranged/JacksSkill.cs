@@ -21,8 +21,9 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         return new Jacks(Weapon, this);
     }
 
-    private class Jacks : WeaponAction, Movement, MovementAim, IDamaging
+    private class Jacks : SkillAction, MovementAim, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => MoveActionCodec.Instance;
         private JacksSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -87,6 +88,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
             mhelper = new MovementHelper(ActionUser, ((Hero)ActionUser).MoveSpeed);
             AmimationMoveSpeed = (((Hero)ActionUser).MoveSpeed) * 5f / 3f;
         }

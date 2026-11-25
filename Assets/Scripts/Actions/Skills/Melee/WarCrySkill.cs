@@ -26,8 +26,9 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         return new WarCry(Weapon, this);
     }
 
-    private class WarCry : WeaponAction, InstantResolution
+    private class WarCry : SkillAction, InstantResolution
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private WarCrySkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -59,6 +60,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -10,3 +10,19 @@ public interface IActionCodec
     void Write(SimpleAction action, BinaryWriter writer);
     SimpleAction Read(Actor actor, BinaryReader reader);
 }
+
+public interface IChoiceCodec
+{
+    void Write(SimpleAction action, BinaryWriter writer);
+    void ReadInto(SimpleAction action, BinaryReader reader);
+}
+
+// Actions with no player-selected fields still need an explicit choice format.
+public sealed class NoChoiceCodec : IChoiceCodec
+{
+    public static readonly NoChoiceCodec Instance = new NoChoiceCodec();
+
+    public void Write(SimpleAction action, BinaryWriter writer) { }
+
+    public void ReadInto(SimpleAction action, BinaryReader reader) { }
+}

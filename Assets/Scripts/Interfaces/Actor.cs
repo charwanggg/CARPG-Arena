@@ -311,18 +311,14 @@ public abstract class Actor : MonoBehaviour, ITargetable
         }
     }
     public virtual DecisionState DecisionState { get; protected set; }
-
     public virtual IWeapon[] Inventory { get; protected set; }
     public virtual int HandSize {get;}
     public virtual Dictionary<IWeapon, int> Hands {get; } = new Dictionary<IWeapon, int>();
     public virtual int BagSize {get; }
-
     public int GetHandsOnWeapon(IWeapon weapon)
     {
         return weapon != null && Hands.TryGetValue(weapon, out int hands) ? hands : 0;
     }
-
-
     public abstract IReadOnlyList<SimpleAction> DeclaredActions { get; }
     public abstract IReadOnlyList<Reaction> DeclaredReactions { get; }
     public IReadOnlyList<Buff> Buffs => _buffs;
@@ -1071,6 +1067,17 @@ public abstract class Actor : MonoBehaviour, ITargetable
             case 3: ret = new JumpMoveAction(this); break;
             case 5: ret = new SaveAction(this); break;
             default: ret = new SaveAction(this); break;
+        }
+        return ret;
+    }
+
+    public virtual Reaction GetBasicReaction(int ID)
+    {
+        Reaction ret;
+        switch (ID)
+        {
+            case 1: ret = new DodgeReaction(this); break;
+            default: ret = new DodgeReaction(this); break;
         }
         return ret;
     }

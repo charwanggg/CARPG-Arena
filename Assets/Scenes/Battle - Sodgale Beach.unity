@@ -9937,6 +9937,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2006288700}
   - {fileID: 1075967678}
   - {fileID: 1011230983}
   - {fileID: 1886743962}
@@ -9959,6 +9960,7 @@ MonoBehaviour:
   localDebugMode: 0
   heroPrefab: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
   PlayerPrefab: {fileID: 1730951238909788183, guid: e1aba5308988a8845863d9e533992451, type: 3}
+  flyingCamera: {fileID: 0}
   battleIntro: {fileID: 1196664503}
   skipBattleIntro: 0
   spawnPoints:
@@ -9976,12 +9978,12 @@ MonoBehaviour:
   teamCount: 2
   PlayerInfos:
   - ControlledHuskDatas:
-    - {fileID: 11400000, guid: 3688bfc459d13d344b3a3e751a795354, type: 2}
-    - {fileID: 11400000, guid: 41df84ef39925e4468614d1d30c6d916, type: 2}
+    - {fileID: 11400000, guid: 7153cf8eba2cdfd45b978498952fae60, type: 2}
+    - {fileID: 11400000, guid: 96e697ff665d9a249abc6c6c9229f705, type: 2}
     TeamID: 0
   - ControlledHuskDatas:
-    - {fileID: 11400000, guid: a0bc8e5909cee1341925b70a0168bd4a, type: 2}
-    - {fileID: 11400000, guid: c11a5440dbc965740a9e0304a6dbb36e, type: 2}
+    - {fileID: 11400000, guid: 23f71f7915e408a4c9ade0f181b94342, type: 2}
+    - {fileID: 11400000, guid: b8d40b24d82feff44b4407247ada8275, type: 2}
     TeamID: 1
   skillManager: {fileID: 1011230984}
   Targetable:
@@ -10948,9 +10950,9 @@ RectTransform:
   - {fileID: 1885099887}
   m_Father: {fileID: 1117753502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40, y: -252.45}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &279938301
@@ -29820,9 +29822,9 @@ RectTransform:
   - {fileID: 1557165842}
   m_Father: {fileID: 1117753502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40, y: -40}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &808757294
@@ -47589,9 +47591,9 @@ RectTransform:
   - {fileID: 1298655185}
   m_Father: {fileID: 1117753502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40, y: -146.225}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1311096478
@@ -53142,9 +53144,9 @@ RectTransform:
   - {fileID: 1681335371}
   m_Father: {fileID: 1117753502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40, y: -358.675}
   m_SizeDelta: {x: 80, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1468696931
@@ -68023,7 +68025,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1860296257
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73801,6 +73803,61 @@ Transform:
   - {fileID: 1317905530}
   m_Father: {fileID: 2070176877}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2006288699
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2006288700}
+  - component: {fileID: 2006288701}
+  m_Layer: 0
+  m_Name: Battle Context
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2006288700
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2006288699}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 251690607}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2006288701
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2006288699}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 111bafe76a144484788f3f482a7a7785, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CARPG.Runtime::BattleSetUp
+  spawnContexts:
+  - name: PvP
+    spawnGroups:
+    - spaces:
+      - {fileID: 0}
+      - {fileID: 0}
+    - spaces:
+      - {fileID: 0}
+      - {fileID: 0}
+  - name: Sodgale
+    spawnGroups: []
 --- !u!1 &2010189244
 GameObject:
   m_ObjectHideFlags: 0

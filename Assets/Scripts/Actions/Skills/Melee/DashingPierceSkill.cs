@@ -19,8 +19,9 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         return new DashingPierce(Weapon, this);
     }
 
-    private class DashingPierce : WeaponAction, AxialAiming, SpaceTarget, Movement, IDamaging, IActionCandidateSource
+    private class DashingPierce : SkillAction, AxialSpaceAiming, Movement, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => AxialSpaceCodec.DirectionFirst;
         private readonly DashingPierceSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -31,7 +32,9 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         private int dashRange;
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         private Vector2Int targetSpace;
+        public Vector2Int TargetedSpace => targetSpace;
         private Vector2Int? originOverride;
         private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
         private bool hasTargetSpace;
@@ -66,6 +69,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
             dashRange = ((Hero)ActionUser).MoveSpeed * 2;
             _path = new List<Vector2Int> { ActionUser.BoardPosition };
         }

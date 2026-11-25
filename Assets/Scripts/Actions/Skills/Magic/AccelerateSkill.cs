@@ -16,8 +16,9 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
         return new Accelerate(weapon, this);
     }
 
-    private class Accelerate : WeaponAction, SingleTarget, EndsTurn
+    private class Accelerate : SkillAction, SingleTarget, EndsTurn
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private readonly AccelerateSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -40,6 +41,7 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             this.skillObj = skillObj;
+            SourceSkill = skillObj;
         }
 
         public void TargetTargetable(ITargetable target)

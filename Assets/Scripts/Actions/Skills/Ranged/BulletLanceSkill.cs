@@ -21,8 +21,9 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     {
         return new BulletLance(Weapon, SkillToken, this);
     }
-    private class BulletLance : WeaponAction, AxialAiming, IDamaging, SpecialCameraRule
+    private class BulletLance : SkillAction, AxialAiming, IDamaging, SpecialCameraRule
     {
+        public override IChoiceCodec ChoiceCodec => AxialDirectionCodec.Instance;
         private BulletLanceSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -33,6 +34,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.2f : 0f;
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         internal Vector2Int origin;
         private Vector2Int? originOverride;
         private List<IActionBit> _bits;
@@ -107,6 +109,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public void TargetDirection(Vector2Int dir)

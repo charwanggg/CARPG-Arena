@@ -23,8 +23,9 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
         return new GashingSteel(Weapon, this);
     }
 
-    private class GashingSteel : WeaponAction, SingleTarget, IDamaging
+    private class GashingSteel : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private GashingSteelSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -66,6 +67,7 @@ public class GashingSteelSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 
 public class CounterParryReaction : ParryReaction
 {
+    public override ReactionPayload? ToPayload() => BuildPayload(System.Array.Empty<byte>());
     private CounterAttack ca;
     private IWeapon otherWeapon;
     public CounterParryReaction(Actor p, IWeapon w) : base(p, w) {}

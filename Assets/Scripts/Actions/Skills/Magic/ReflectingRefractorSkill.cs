@@ -17,8 +17,9 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
         return new ReflectingRefractor(weapon, this);
     }
 
-    private class ReflectingRefractor : WeaponAction, SpaceTarget, IDamaging
+    private class ReflectingRefractor : SkillAction, SpaceTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private const int Radius = 1;
         private const int HitCount = 4;
         private const float DamagePerHit = 0.4f;
@@ -26,6 +27,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
         private readonly ReflectingRefractorSkill skillObj;
         private List<IActionBit> bits;
         private Vector2Int targetCenter;
+        public Vector2Int TargetedSpace => targetCenter;
         private bool hasTarget;
 
         public override string ActionName => skillObj.SkillName;
@@ -54,6 +56,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             ActionUser = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public bool CanTargetSpace(Vector2Int position, ActionPlanningContext context)

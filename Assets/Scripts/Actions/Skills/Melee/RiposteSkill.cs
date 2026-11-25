@@ -21,6 +21,7 @@ public class RiposteSkill : MonoBehaviour, IReactionSkillObj
 
     private class RiposteReaction : Reaction, IDamaging
     {
+        public override ReactionPayload? ToPayload() => BuildPayload(System.Array.Empty<byte>());
         private IWeapon weapon;
         private RiposteSkill skillObj;
         private float absorbedDamage;

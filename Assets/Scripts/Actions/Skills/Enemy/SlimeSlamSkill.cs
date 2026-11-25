@@ -19,8 +19,9 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
         return new SlimeSlam(weapon, this);
     }
 
-    private class SlimeSlam : WeaponAction, SingleTarget, IDamaging
+    private class SlimeSlam : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private SlimeSlamSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -81,6 +82,7 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public override IEnumerator ResolveCoroutine

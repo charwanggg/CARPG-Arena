@@ -20,6 +20,7 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
 
     private class BluntEndStrike : Reaction
     {
+        public override ReactionPayload? ToPayload() => BuildPayload(System.Array.Empty<byte>());
         private BluntEndStrikeSkill skillObj;
         public override GameObject Token => GeneralInfoManager.Instance.GetToken("Parry");
         public string description

@@ -23,6 +23,7 @@ public class ConcussSpell : MonoBehaviour, ISpellObj
 
     private class Concuss : SpellAction, SingleTarget
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private ConcussSpell skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -72,6 +73,7 @@ public class ConcussSpell : MonoBehaviour, ISpellObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         private float BulletSpeed = 20f;

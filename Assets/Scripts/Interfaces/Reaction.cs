@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 public abstract class Reaction
@@ -16,7 +17,62 @@ public abstract class Reaction
     public int FlatReduction { get; protected set; } = 0;
     public FocusType ReactionType { get; protected set; }
     public abstract GameObject Token { get; }
+    public int SelectedHitBitIndex { get; internal set; } = -1;
+    public IWeapon SourceWeapon { get; internal set; }
+    public int SourceActionIndex { get; internal set; } = -1;
     public List<IHitBit> AffectedHitBits = new List<IHitBit>();
+    public abstract ReactionPayload? ToPayload();
+
+    protected ReactionPayload? BuildPayload(byte[] data)
+    {
+        if (Reactor is not Hero hero || !hero.DuelID.HasValue || data == null ||
+            hero.ToReact == null || SelectedHitBitIndex < 0 ||
+            SelectedHitBitIndex >= hero.ToReact.Count)
+            return null;
+
+        int sourceIndex = -1;
+        int actionIndex = 1; // Basic Dodge.
+        if (SourceWeapon == null)
+        {
+            if (this is not DodgeReaction) return null;
+        }
+        else
+        {
+            if (hero.Inventory == null) return null;
+            sourceIndex = Array.FindIndex(hero.Inventory,
+                weapon => ReferenceEquals(weapon, SourceWeapon));
+            actionIndex = SourceActionIndex;
+            if (sourceIndex < 0 || actionIndex < 0 ||
+                (actionIndex > 2 && actionIndex - 3 >= SourceWeapon.ReactionSkillObjs.Count))
+                return null;
+        }
+
+        return new ReactionPayload
+        {
+            actorDuelID = hero.DuelID.Value,
+            sourceIndex = sourceIndex,
+            actionIndex = actionIndex,
+            hitbitIndex = SelectedHitBitIndex,
+            data = data
+        };
+    }
+
+    protected ReactionPayload? BuildMovementPayload(IReactionMovementChoice move)
+    {
+        var path = move.path;
+        if (path == null || path.Count < 1) return null;
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        writer.Write(path.Count);
+        foreach (Vector2Int tile in path)
+        {
+            writer.Write(tile.x);
+            writer.Write(tile.y);
+        }
+        writer.Flush();
+        return BuildPayload(stream.ToArray());
+    }
+
     public abstract List<IHitBit> GetListOfAffectedBits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits);
     public virtual void ApplyReactionToHits(IHitBit currHB, List<SimpleAction> actions, List<IHitBit> bits)
     {
@@ -34,6 +90,12 @@ public abstract class Reaction
         }
     }
     public abstract IEnumerator ReactionResolveCoroutine { get; }
+}
+
+public interface IReactionMovementChoice : Movement
+{
+    Vector2Int PathTo(Vector2Int destination);
+    bool DeclareMove();
 }
 
 public readonly struct ReactionResources

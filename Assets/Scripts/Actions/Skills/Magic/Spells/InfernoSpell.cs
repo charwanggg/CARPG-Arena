@@ -24,6 +24,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
 
     private class Inferno : SpellAction, SingleTarget
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private InfernoSpell skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -73,6 +74,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         private float BulletSpeed = 30f;

@@ -17,8 +17,9 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
         return new LowSweep(Weapon, this);
     }
 
-    private class LowSweep : WeaponAction, SingleTarget, IDamaging
+    private class LowSweep : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private LowSweepSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -60,6 +61,7 @@ public class LowSweepSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

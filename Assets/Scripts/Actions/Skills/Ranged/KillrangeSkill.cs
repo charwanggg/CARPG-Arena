@@ -17,8 +17,9 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
         return new Killrange(weapon, this);
     }
 
-    private class Killrange : WeaponAction
+    private class Killrange : SkillAction
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private readonly KillrangeSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -46,6 +47,7 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             this.skillObj = skillObj;
+            SourceSkill = skillObj;
         }
 
         public override IEnumerator ResolveCoroutine

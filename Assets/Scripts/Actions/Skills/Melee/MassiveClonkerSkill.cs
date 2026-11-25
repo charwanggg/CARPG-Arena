@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -17,8 +18,9 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         return new MassiveClonker(Weapon, this);
     }
 
-    private class MassiveClonker : WeaponAction, SpaceTarget, Movement, SingleTarget, IDamaging, IActionCandidateSource
+    private class MassiveClonker : SkillAction, SpaceTarget, Movement, SingleTarget, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => MassiveClonkerCodec.Instance;
         private MassiveClonkerSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -35,6 +37,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         private bool hasDestination;
         public Vector2Int Destination => destination;
         public int spacesLeft => 1;
+        public Vector2Int TargetedSpace => hasDestination ? destination : Origin;
         public List<Vector2Int> path => hasDestination
             ? new List<Vector2Int> { starting, destination }
             : new List<Vector2Int> { Origin };
@@ -82,6 +85,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
@@ -299,6 +303,32 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         public void OnAltDown(Vector2 pos) { }
         public void Enter() { }
         public void Exit() { }
+    }
+
+    private sealed class MassiveClonkerCodec : IChoiceCodec
+    {
+        public static readonly MassiveClonkerCodec Instance = new MassiveClonkerCodec();
+
+        // Body: destination x/y followed by target DuelID.
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (action is not MassiveClonker || !action.isInputComplete)
+                throw new InvalidDataException("Massive Clonker choice is incomplete");
+
+            SpaceTargetCodec.WriteSpace(action, writer);
+            SingleTargetCodec.Instance.Write(action, writer);
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (action is not MassiveClonker)
+                throw new InvalidDataException("Massive Clonker choice requires its skill action");
+
+            SpaceTargetCodec.ReadSpace(action, reader, 12);
+            SingleTargetCodec.Instance.ReadInto(action, reader);
+            if (!action.isInputComplete)
+                throw new InvalidDataException("Massive Clonker is incomplete after decoding");
+        }
     }
 }
 

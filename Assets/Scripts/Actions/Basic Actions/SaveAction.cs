@@ -6,6 +6,19 @@ using System.Linq;
 
 public class SaveAction : SimpleAction, EndsTurn
 {
+    public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
+    public override ActionPayload? ToPayload()
+    {
+        if (ActionUser?.DuelID == null) return null;
+        return new ActionPayload
+        {
+            actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = -1,
+            actionIndex = 5,
+            data = System.Array.Empty<byte>()
+        };
+    }
+
     public override string ActionName => "Save";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 0, stm: 0);

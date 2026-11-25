@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 public class JumpAction : SimpleAction
 {
+    public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
     public override string ActionName => "Jump";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);

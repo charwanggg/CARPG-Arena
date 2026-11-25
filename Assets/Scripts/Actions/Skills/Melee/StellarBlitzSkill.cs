@@ -91,8 +91,9 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
                 }
             }
         }
-    private class StellarBlitz : WeaponAction, SingleTarget, IDamaging
+    private class StellarBlitz : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private StellarBlitzSkill skillObj;
         private int stage;
         public override string ActionName => skillObj.SkillName;
@@ -174,6 +175,7 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
             stage = lockedStage;
         }
 

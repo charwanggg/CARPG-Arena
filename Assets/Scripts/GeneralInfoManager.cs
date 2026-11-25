@@ -62,7 +62,6 @@ public class GeneralInfoManager : MonoBehaviour
                 return token.TokenPrefab;
             }
         }
-
         return null;
     }
 }

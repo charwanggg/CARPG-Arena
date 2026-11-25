@@ -17,8 +17,9 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         return new StunningStrike(Weapon, SkillToken, this);
     }
 
-    private class StunningStrike : WeaponAction, EndsTurn
+    private class StunningStrike : SkillAction, EndsTurn
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private StunningStrikeSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -58,6 +59,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

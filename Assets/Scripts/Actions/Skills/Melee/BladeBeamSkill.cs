@@ -22,8 +22,9 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
         return new BladeBeam(Weapon, this);
     }
 
-    private class BladeBeam : WeaponAction, SingleTarget, IDamaging
+    private class BladeBeam : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private BladeBeamSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -67,6 +68,7 @@ public class BladeBeamSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

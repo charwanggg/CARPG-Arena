@@ -21,8 +21,9 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         return new BattleScream(Weapon, SkillToken, this);
     }
 
-    private class BattleScream : WeaponAction, InstantResolution
+    private class BattleScream : SkillAction, InstantResolution
     {
+        public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private BattleScreamSKill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -55,6 +56,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
         public override IEnumerator ResolveCoroutine
         {

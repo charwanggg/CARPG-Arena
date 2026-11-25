@@ -18,8 +18,9 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         return new KineticSalvo(weapon, this);
     }
 
-    private class KineticSalvo : WeaponAction, SpaceTarget, AxialAiming, IDamaging, IActionCandidateSource
+    private class KineticSalvo : SkillAction, AxialSpaceAiming, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => AxialSpaceCodec.SpaceFirst;
         private readonly KineticSalvoSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -32,7 +33,9 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
 
         public Vector2Int StartSpace { get; private set; }
+        public Vector2Int TargetedSpace => StartSpace;
         public Vector2Int Direction { get; private set; }
+        public Vector2Int SelectedDirection => Direction;
 
         private bool hasStartSpace;
         private Vector2Int? originOverride;
@@ -69,6 +72,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         private void CreateBits()

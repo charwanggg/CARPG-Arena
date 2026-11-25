@@ -18,8 +18,9 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         return new LeapStrike(weapon, this);
     }
 
-    public class LeapStrike : WeaponAction, Movement, SpaceTarget, AxialAiming, IDamaging, IActionCandidateSource
+    public class LeapStrike : SkillAction, Movement, AxialSpaceAiming, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => AxialSpaceCodec.SpaceFirst;
         private LeapStrikeSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -34,6 +35,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
         public int spacesLeft {get; private set; }
         public Vector2Int Starting {get; private set; }
         public Vector2Int Destination {get; private set; }
+        public Vector2Int TargetedSpace => Destination;
         private bool hasDestination;
         private Vector2Int? originOverride;
         private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
@@ -74,6 +76,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             Owner = weapon.Owner;
             spacesLeft = TargetRange;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public void CreateBits()
@@ -217,6 +220,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
             _bits = null;
         }
         private Vector2Int targetDirection;
+        public Vector2Int SelectedDirection => targetDirection;
         private bool hasTargetDirection;
         public void TargetDirection(Vector2Int dir)
         {

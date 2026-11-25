@@ -8,6 +8,8 @@ public class SinglePlayerCampaignManager : MonoBehaviour
     [SerializeField] private PlayerInventoryData startingInventory = new();
     [SerializeField] private bool persistAcrossScenes = true;
 
+    //[SerializeField] private List<
+
     public PlayerInventory Inventory { get; private set; }
 
     public ItemDefinition GetItemDefinition(string itemID)
@@ -76,4 +78,19 @@ public class SinglePlayerCampaignManager : MonoBehaviour
 
         return clone;
     }
+
+    public void GoToLevel(int actIndex, int levelIndex)
+    {
+        
+    }
+
+    public void StartNewCampaign()
+    {
+        
+    }
+
+    //Start new Campaign
+    //Open next Level
+    //Query Campaign: what enemies should I spawn?
+    
 }

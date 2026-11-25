@@ -19,7 +19,7 @@ using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 //   team 1 = guest = DuelIDs 2,3
 public class NetworkSession : MonoBehaviour
 {
-    private const string ArenaSceneName = "Arena v0.7";
+    private const string ArenaSceneName = "Battle - Sodgale Beach";
     private const string LobbySceneName = "Networking stuff";
     private NetSkillLoadout pendingSkillLoadout;
     private bool relayHostWithoutLoopback;
@@ -231,6 +231,7 @@ public class NetworkSession : MonoBehaviour
         lastAppliedTurnSequence = 0;
         pendingSubmission = null;
         pendingAcceptedTurns.Clear();
+        pendingAcceptedReactions.Clear();
         OnMatchReady?.Invoke();
     }
 
@@ -263,12 +264,7 @@ public class NetworkSession : MonoBehaviour
 
     private Hero FindHero(int duelID)
     {
-        if (DuelManager.Instance == null) return null;
-        foreach (var h in DuelManager.Instance.Heroes)
-        {
-            if (h != null && h.DuelID.HasValue && (int)h.DuelID == duelID) return h;
-        }
-        return null;
+        return DuelManager.Instance?.GetBoardEntityByDuelID(duelID) as Hero;
     }
 
     // ----------- Turn lock submission & handling -----------
@@ -277,12 +273,25 @@ public class NetworkSession : MonoBehaviour
     private NetTurnLock pendingSubmission;
     private int pendingSubmissionTeam;
     private readonly Queue<NetTurnLock> pendingAcceptedTurns = new Queue<NetTurnLock>();
+    private readonly Queue<NetReactionLock> pendingAcceptedReactions = new Queue<NetReactionLock>();
 
     private void Update()
     {
         if (!IsConnected || !MatchStarted) return;
         var duel = DuelManager.Instance;
-        if (duel == null || duel.CurrentState != DuelManager.State.Turn) return;
+        if (duel == null) return;
+
+        if (!IsHost && pendingAcceptedReactions.Count > 0)
+        {
+            NetReactionLock accepted = pendingAcceptedReactions.Peek();
+            if (accepted.turnSequence < lastAppliedTurnSequence)
+                pendingAcceptedReactions.Dequeue();
+            else if (accepted.turnSequence == lastAppliedTurnSequence &&
+                     duel.CurrentState == DuelManager.State.Reaction)
+                ApplyAcceptedReaction(pendingAcceptedReactions.Dequeue());
+        }
+
+        if (duel.CurrentState != DuelManager.State.Turn) return;
 
         if (IsHost && pendingSubmission != null)
         {
@@ -463,73 +472,167 @@ public class NetworkSession : MonoBehaviour
             duel.CurrentActiveCharacter?.DuelID == turn.declaredCharID;
     }
 
+    private bool CanAcceptReaction(int reactorDuelID, int senderTeam,
+        Reaction reaction, int hitBitIndex)
+    {
+        Hero reactor = FindHero(reactorDuelID);
+        if (reactor == null || reaction == null || reaction.Reactor != reactor ||
+            TeamForDuelID(reactorDuelID) != senderTeam || reactor.ghost == null ||
+            reactor.ToReact == null || reactor.ToReactTurn == null ||
+            hitBitIndex < 0 || hitBitIndex >= reactor.ToReact.Count)
+            return false;
+
+        var hits = new List<IHitBit>(reactor.ToReact);
+        var turn = new List<SimpleAction>(reactor.ToReactTurn);
+        return ReactionPlanning.TryGetOption(reaction, hits[hitBitIndex], hits, turn,
+            ReactionResources.FromGhost(reactor.ghost), reactor.ghost.Buffs, out _);
+    }
+
     // ----------- Reaction lock submission & handling -----------
 
-    public void SubmitReaction(int reactorDuelID, int reactionID, int hitBitIndex)
+    public bool SubmitReactionLock(Hero reactor)
     {
-        if (!IsConnected)
+        if (!IsConnected || reactor == null || !reactor.DuelID.HasValue ||
+            !IsLocalCharacter(reactor.DuelID.Value) ||
+            DuelManager.Instance == null || !DuelManager.Instance.IsAwaitingReaction(reactor))
+            return false;
+
+        if (!ReactionSerializer.TryListToPayloads(reactor.DeclaredReactions,
+                out ReactionPayload[] payloads, out string error))
         {
-            // Offline: caller should invoke Hero.DeclareReaction directly. Nothing to do here.
-            return;
+            Debug.LogWarning(error);
+            reactor.HandleOnMessage(error);
+            return false;
         }
-        if (IsHost && relayHostWithoutLoopback)
+
+        var submission = new NetReactionLock
         {
-            var reaction = new NetReactionLock
+            reactorDuelID = reactor.DuelID.Value,
+            turnSequence = lastAppliedTurnSequence,
+            reactions = payloads
+        };
+        if (IsHost) return AcceptSubmittedReaction(submission, LocalTeam);
+        if (Client.Instance == null) return false;
+        Client.Instance.SendToServer(submission);
+        return true;
+    }
+
+    private bool AcceptSubmittedReaction(NetReactionLock submission, int senderTeam)
+    {
+        if (!IsHost || Server.Instance == null || submission == null ||
+            submission.accepted || submission.turnSequence != lastAppliedTurnSequence ||
+            submission.reactorDuelID < 0 || submission.reactorDuelID > 3 ||
+            TeamForDuelID(submission.reactorDuelID) != senderTeam)
+            return false;
+
+        Hero reactor = FindHero(submission.reactorDuelID);
+        DuelManager duel = DuelManager.Instance;
+        if (reactor == null || duel == null || !duel.IsAwaitingReaction(reactor))
+            return false;
+
+        if (!TryReplayReactionPlan(reactor, senderTeam, submission.reactions,
+                out string error))
+        {
+            Debug.LogWarning($"Rejected reaction plan for hero {submission.reactorDuelID}: {error}");
+            return false;
+        }
+
+        submission.accepted = true;
+        Server.Instance.Broadcast(submission);
+        duel.LockInReaction(reactor);
+        return true;
+    }
+
+    private bool TryReplayReactionPlan(Hero reactor, int senderTeam,
+        ReactionPayload[] payloads, out string error)
+    {
+        error = null;
+        if (payloads == null || payloads.Length > 256)
+        {
+            error = "Reaction list is missing or too long";
+            return false;
+        }
+
+        ClearReactionPreview(reactor);
+        for (int i = 0; i < payloads.Length; i++)
+        {
+            ReactionPayload payload = payloads[i];
+            Reaction reaction = payload.actorDuelID == reactor.DuelID
+                ? ReactionSerializer.FromPayload(payload) : null;
+            if (reaction == null || !CanAcceptReaction(payload.actorDuelID,
+                    senderTeam, reaction, payload.hitbitIndex))
             {
-                reactorDuelID = reactorDuelID,
-                reactionID = reactionID,
-                hitBitIndex = hitBitIndex,
-            };
-            Server.Instance?.Broadcast(reaction);
-            OnReactionLockOnClient(reaction);
-            return;
+                error = $"Reaction {i + 1} is unavailable or costs too many resources";
+                ClearReactionPreview(reactor);
+                return false;
+            }
+
+            reactor.DeclareReaction(reactor.ToReact[payload.hitbitIndex], reaction,
+                out Reaction declared);
+            if (declared == null ||
+                !ReactionSerializer.TryApplyChoice(declared, payload.data, out error))
+            {
+                if (error == null) error = $"Reaction {i + 1} could not be declared";
+                ClearReactionPreview(reactor);
+                return false;
+            }
         }
-        if (Client.Instance == null) return;
-        Client.Instance.SendToServer(new NetReactionLock
+        return true;
+    }
+
+    private static void ClearReactionPreview(Hero reactor)
+    {
+        while (reactor.DeclaredReactions.Count > 0)
+            reactor.RefundReaction();
+    }
+
+    public void AutoPassReaction(Hero reactor)
+    {
+        DuelManager duel = DuelManager.Instance;
+        if (!IsHost || !IsConnected || Server.Instance == null || reactor == null ||
+            !reactor.DuelID.HasValue || duel == null || !duel.IsAwaitingReaction(reactor))
+            return;
+
+        ClearReactionPreview(reactor);
+        Server.Instance.Broadcast(new NetReactionLock
         {
-            reactorDuelID = reactorDuelID,
-            reactionID = reactionID,
-            hitBitIndex = hitBitIndex,
+            reactorDuelID = reactor.DuelID.Value,
+            turnSequence = lastAppliedTurnSequence,
+            accepted = true,
+            reactions = Array.Empty<ReactionPayload>()
         });
+        duel.LockInReaction(reactor);
     }
 
     private void OnReactionLockOnServer(NetMessage nm, NetworkConnection cnn)
     {
-        if (!IsHost || Server.Instance == null) return;
-        NetReactionLock reaction = (NetReactionLock)nm;
-        if (!Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)
-            || TeamForDuelID(reaction.reactorDuelID) != senderTeam)
-        {
-            Debug.LogWarning($"Rejected reaction submission for hero {reaction.reactorDuelID}: sender does not own that team");
-            return;
-        }
-        Server.Instance.Broadcast(nm);
+        if (!IsHost || Server.Instance == null ||
+            !Server.Instance.TryGetAssignedTeam(cnn, out int senderTeam)) return;
+        AcceptSubmittedReaction((NetReactionLock)nm, senderTeam);
     }
 
     private void OnReactionLockOnClient(NetMessage nm)
     {
-        NetReactionLock rl = (NetReactionLock)nm;
+        if (IsHost) return; // LAN host already applied the plan before its loopback echo.
+        NetReactionLock accepted = (NetReactionLock)nm;
+        if (!accepted.accepted) return;
+        pendingAcceptedReactions.Enqueue(accepted);
+    }
 
-        if (IsHost)
+    private void ApplyAcceptedReaction(NetReactionLock accepted)
+    {
+        Hero reactor = FindHero(accepted.reactorDuelID);
+        DuelManager duel = DuelManager.Instance;
+        if (reactor == null || duel == null || !duel.IsAwaitingReaction(reactor))
         {
-            // Host: apply the reaction on local DuelManager.
-            if (DuelManager.Instance == null) return;
-            Hero reactor = null;
-            foreach (var h in DuelManager.Instance.Heroes)
-            {
-                if ((int)h.DuelID == rl.reactorDuelID) { reactor = h; break; }
-            }
-            if (reactor == null) return;
+            Debug.LogWarning($"Ignored reaction result for hero {accepted.reactorDuelID}: no matching reaction window");
+            return;
+        }
 
-            if (rl.reactionID >= 0)
-            {
-                //reactor.DeclareReaction(rl.reactionID);
-            }
-            DuelManager.Instance.LockInReaction(reactor);
-        }
-        else
-        {
-            Debug.Log($"NetworkSession (guest): reaction committed (char {rl.reactorDuelID}, id {rl.reactionID})");
-        }
+        if (!TryReplayReactionPlan(reactor, TeamForDuelID(accepted.reactorDuelID),
+                accepted.reactions, out string error))
+            Debug.LogError($"Could not replay accepted reactions for hero {accepted.reactorDuelID}: {error}");
+
+        duel.LockInReaction(reactor);
     }
 }

@@ -14,8 +14,9 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         return new RogueStepReaction(weaponObj.Owner, this);
     }
 
-    private class RogueStepReaction : Reaction, IHandlesInput, Movement
+    private class RogueStepReaction : Reaction, IHandlesInput, IReactionMovementChoice
     {
+        public override ReactionPayload? ToPayload() => BuildMovementPayload(this);
 
         private readonly RogueStepSkill skillObj;
         private bool moveQueued;
@@ -88,6 +89,18 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         public IInputHandler GetInputHandler()
         {
             return new DodgeMoveInput(dodgeMove);
+        }
+
+        public Vector2Int PathTo(Vector2Int destination)
+        {
+            return dodgeMove.PathTo(destination);
+        }
+
+        public bool DeclareMove()
+        {
+            if (dodgeMove.path.Count <= 1) return false;
+            dodgeMove.Declare();
+            return true;
         }
 }
 }

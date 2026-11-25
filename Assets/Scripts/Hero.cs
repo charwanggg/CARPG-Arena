@@ -165,8 +165,11 @@ public class Hero : Actor
     public override void AssignActorData(ActorData actorData)
     {
         this.actorData = actorData;
-        ModelRenderer.material = actorData.material;
-        riggedMiniAnimator.SetMaterial(actorData.material);
+        if (actorData is HuskData huskData)
+        {
+            ModelRenderer.material = huskData.material;
+            riggedMiniAnimator.SetMaterial(huskData.material);
+        }
         UpdateWeaponStance();
     }
 
@@ -213,6 +216,12 @@ public class Hero : Actor
         ParryFocus = ghost.CurrentState.ParryFocus;
 
         OnCommitsReaction?.Invoke(null);
+        DecisionState = DecisionState.Waiting;
+        ghost.SetGhostActive(false);
+    }
+
+    public void WaitForReactionAcceptance()
+    {
         DecisionState = DecisionState.Waiting;
         ghost.SetGhostActive(false);
     }
@@ -264,9 +273,17 @@ public class Hero : Actor
 
         var previousStates = ghost.GetGhostStates();
         var previousDecision = DecisionState;
+        var previousPreviewEffects = declaredTurn.OfType<InstantResolution>().ToList();
+        var replayedPreviewEffects = new List<InstantResolution>();
+        bool previousPreviewsUndone = false;
         bool succeeded = false;
         try
         {
+            // The submitting player has already previewed these effects. Undo
+            // them before replay so shared skill state is not applied twice.
+            for (int i = previousPreviewEffects.Count - 1; i >= 0; i--)
+                previousPreviewEffects[i].Undo();
+            previousPreviewsUndone = true;
             ghost.RestorePlanningStates(new[] { turnStartPlanningState });
             // Constructors such as MoveAction must read planning buffs even
             // when the submitting player is already waiting for acceptance.
@@ -280,7 +297,6 @@ public class Hero : Actor
 
                 SimpleAction action = ActionSerializer.FromPayload(payload);
                 if (action == null || action.ActionUser != this || !action.isInputComplete ||
-                    action is InstantResolution ||
                     (action is EndsTurn && i != payloads.Length - 1))
                     return false;
 
@@ -288,6 +304,8 @@ public class Hero : Actor
                 // owns consumption of the real actor's resources.
                 if (!ghost.TryPerformAction(action, out _))
                     return false;
+                if (action is InstantResolution applied)
+                    replayedPreviewEffects.Add(applied);
                 rebuilt.Add(action);
             }
 
@@ -300,7 +318,17 @@ public class Hero : Actor
         {
             DecisionState = previousDecision;
             if (!succeeded)
+            {
+                for (int i = replayedPreviewEffects.Count - 1; i >= 0; i--)
+                    replayedPreviewEffects[i].Undo();
+                if (previousPreviewsUndone)
+                {
+                    ghost.RestorePlanningStates(new[] { turnStartPlanningState });
+                    foreach (InstantResolution effect in previousPreviewEffects)
+                        effect.InstantResolve();
+                }
                 ghost.RestorePlanningStates(previousStates);
+            }
         }
     }
 
@@ -314,6 +342,7 @@ public class Hero : Actor
         failure = ActionFailure.NotActing;
         if (DecisionState == DecisionState.Acting)
         {
+            if (action == null || !action.isInputComplete) return false;
             int i = DeclaredActions.Count - 1;
             if (i >= 0 && DeclaredActions[DeclaredActions.Count - 1] is EndsTurn)
             {
@@ -341,12 +370,11 @@ public class Hero : Actor
             SimpleAction action = declaredTurn.ElementAt(i);
             declaredTurn.RemoveAt(i);
             OnRemoveAction.Invoke(action);
-            ghost.RestoreToLast();
-
             if (action is InstantResolution ir)
             {
                 ir.Undo();
             }
+            ghost.RestoreToLast();
 
             Debug.Log("REFUND CALLED " + declaredTurn.Count + " actions remain.");
 
@@ -517,6 +545,7 @@ public class Hero : Actor
         declared = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
         if (declared != null)
         {
+            declared.SelectedHitBitIndex = toReact.IndexOf(currHB);
             declaredReactions.Add(declared);
         }
     }

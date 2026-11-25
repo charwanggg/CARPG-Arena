@@ -46,8 +46,9 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
         }
         isUsedThisRound = false;
     }
-    private class SpinningSlash : WeaponAction, SingleTarget, IDamaging
+    private class SpinningSlash : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private SpinningSlashSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -89,6 +90,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -3,7 +3,12 @@ using System.Collections.Generic;
 
 public interface AxialAiming : Originate
 {
+    Vector2Int SelectedDirection { get; }
     void TargetDirection(Vector2Int dir);
+}
+
+public interface AxialSpaceAiming : AxialAiming, SpaceTarget
+{
 }
 
 public enum TargetType
@@ -30,11 +35,12 @@ public interface Originate
 
 public interface SpaceTarget
 {
+    Vector2Int TargetedSpace { get; }
     bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context);
     void TargetSpace(Vector2Int coords);
 }
 
-public interface MovementAim
+public interface MovementAim : Movement
 {
     Vector2Int PathTo(Vector2Int coords);
     Vector2Int Clear();
@@ -45,10 +51,6 @@ public interface Movement
     List<Vector2Int> path {get; }
     int spacesLeft { get; }
     Vector2Int Destination { get; }
-}
-public interface FrontBackAim
-{
-    void TargetFrontBack(int dir);
 }
 
 public interface EndsTurn

@@ -17,8 +17,9 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
         return new Headbutt(Weapon, this);
     }
 
-    private class Headbutt : WeaponAction, SingleTarget, IDamaging
+    private class Headbutt : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private HeadbuttSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -68,6 +69,7 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -8,6 +8,7 @@ using System.Linq;
 public class BlockReaction : Reaction
 {
     public override GameObject Token => GeneralInfoManager.Instance.GetToken("Block");
+    public override ReactionPayload? ToPayload() => BuildPayload(Array.Empty<byte>());
     public IWeapon Weapon => weapon;
     private IWeapon weapon;
     public BlockReaction(Actor p, IWeapon w)

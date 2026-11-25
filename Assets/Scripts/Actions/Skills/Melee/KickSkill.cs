@@ -19,8 +19,9 @@ public class KickSkill : MonoBehaviour, ISkillObj
         return new Kick(Weapon, this);
     }
 
-    private class Kick : WeaponAction, SingleTarget, IDamaging
+    private class Kick : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private KickSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -63,6 +64,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

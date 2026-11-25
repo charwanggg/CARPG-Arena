@@ -6,6 +6,21 @@ using UnityEngine;
 using UnityEngine.VFX;
 public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
 {
+    public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
+    public override ActionPayload? ToPayload()
+    {
+        if (ActionUser?.DuelID == null || !isInputComplete) return null;
+        using var stream = new System.IO.MemoryStream();
+        using var writer = new System.IO.BinaryWriter(stream);
+        ChoiceCodec.Write(this, writer);
+        return new ActionPayload
+        {
+            actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = -1,
+            actionIndex = 4,
+            data = stream.ToArray()
+        };
+    }
     //IACTION
     public override string ActionName => "Jump Move";
     public override string Description { get; }
@@ -18,6 +33,7 @@ public class JumpSprintAction : SimpleAction, Movement, SpaceTarget
     public int spacesLeft {get; private set; }    
     public Vector2Int Starting {get; private set; }
     public Vector2Int Destination {get; private set; }
+    public Vector2Int TargetedSpace => Destination;
     private bool hasDestination;
     public List<Vector2Int> path
     {

@@ -19,6 +19,7 @@ public class PlasmaSpell : MonoBehaviour, ISpellObj
 
     private class Plasma : SpellAction, SingleTarget
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private const float BulletSpeed = 20f;
         private readonly PlasmaSpell skillObj;
         private List<IActionBit> bits;
@@ -61,6 +62,7 @@ public class PlasmaSpell : MonoBehaviour, ISpellObj
             Weapon = weapon;
             Owner = weapon.Owner;
             this.skillObj = skillObj;
+            SourceSkill = skillObj;
         }
 
         public override float Damage(int ind = 0)

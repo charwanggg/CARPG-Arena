@@ -6,22 +6,25 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Networking stuff.unity
+    path: Assets/Scenes/Main Menu.unity
+    guid: 64c020689f107584c94fe9c469e270b8
+  - enabled: 1
+    path: Assets/Scenes/PVP.unity
     guid: 85d0045d61bd82c4bbedb6c04c35355f
   - enabled: 0
-    path: Assets/Scenes/Arena v0.6.unity
+    path: Assets/Scenes/Old/Arena v0.6.unity
     guid: 3de04f52d155fbc449ddc0104d83503b
   - enabled: 1
     path: Assets/Scenes/Reward.unity
     guid: ecb9baa67a8367044a8ee39089320c7b
   - enabled: 0
-    path: Assets/Scenes/Campaign v0.1.unity
+    path: Assets/Scenes/Old/Campaign v0.1.unity
     guid: f979e2aa33ce41841995646cff459c7d
   - enabled: 1
     path: Assets/Scenes/Rest Scene.unity
     guid: 827ecb58d9357bc4b9bb5ab47aafd0aa
   - enabled: 1
-    path: Assets/Scenes/Arena v0.7.unity
+    path: Assets/Scenes/Battle - Sodgale Beach.unity
     guid: beb3a8e0c348f2b449d3746dadbb2dca
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

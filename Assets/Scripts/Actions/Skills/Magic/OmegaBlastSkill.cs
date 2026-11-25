@@ -19,8 +19,9 @@ public class OmegaBlastSkill : MonoBehaviour, ISkillObj
         return new OmegaBlast(weapon, this);
     }
 
-    private class OmegaBlast : WeaponAction, SingleTarget, EndsTurn, IDamaging
+    private class OmegaBlast : SkillAction, SingleTarget, EndsTurn, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private OmegaBlastSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
@@ -78,6 +79,7 @@ public class OmegaBlastSkill : MonoBehaviour, ISkillObj
             Weapon = weapon;
             Owner = weapon.Owner;
             skillObj = skill;
+            SourceSkill = skill;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -1,17 +1,33 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 
 
 public class BagAction : SimpleAction, InstantResolution, NoRepeat, IActionCandidateSource
 {
+    public override IChoiceCodec ChoiceCodec => BagActionCodec.Instance;
+    public override ActionPayload? ToPayload()
+    {
+        if (ActionUser?.DuelID == null || !isInputComplete) return null;
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        ChoiceCodec.Write(this, writer);
+        return new ActionPayload
+        {
+            actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = -1,
+            actionIndex = 6,
+            data = stream.ToArray()
+        };
+    }
     public override string ActionName => "Bag";
     public override string Description { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 0);
     public override int TargetRange => 0;
     public override bool IsAttack => false;
     public override Actor ActionUser { get; }
-    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Bag");
 
     public BagAction(Actor a)
     {
@@ -39,6 +55,7 @@ public class BagAction : SimpleAction, InstantResolution, NoRepeat, IActionCandi
     }
 
     private Dictionary<IWeapon, int> WeaponHandDictionary;
+    private Dictionary<IWeapon, int> previousHands;
     public IReadOnlyDictionary<IWeapon, int> WeaponHands => WeaponHandDictionary;
 
     public void SetFinalBagSetUp(Dictionary<IWeapon, int> weaponHandDict)
@@ -107,7 +124,18 @@ public class BagAction : SimpleAction, InstantResolution, NoRepeat, IActionCandi
         }
     }
 
-    public override bool isInputComplete => true;
+    public override bool isInputComplete
+    {
+        get
+        {
+            if (ActionUser is not Hero hero ||
+                !hero.IsLegalBagRearrangement(WeaponHandDictionary))
+                return false;
+            foreach (var entry in WeaponHandDictionary)
+                if (entry.Value > entry.Key.MaxHands) return false;
+            return true;
+        }
+    }
 
     public override IInputHandler GetInputHandler()
     {
@@ -115,11 +143,15 @@ public class BagAction : SimpleAction, InstantResolution, NoRepeat, IActionCandi
     }
     public void InstantResolve()
     {
+        if (!isInputComplete) return;
+        previousHands = new Dictionary<IWeapon, int>(ActionUser.ghost.CurrentState.Hands);
         ActionUser.ghost.RearrangeBag(WeaponHandDictionary);
     }
     public void Undo()
     {
-        
+        if (previousHands == null) return;
+        ActionUser.ghost.RearrangeBag(previousHands);
+        previousHands = null;
     }
     public override IEnumerator ResolveCoroutine
     {

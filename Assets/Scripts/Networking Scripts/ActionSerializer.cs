@@ -2,8 +2,7 @@ using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Encodes through SimpleAction.ToPayload and reconstructs through registered codecs.
-// Currently only MoveAction has network support.
+// Encodes through SimpleAction.ToPayload and reconstructs from source and action indices.
 public static class ActionSerializer
 {
     public static SimpleAction FromPayload(ActionPayload p)
@@ -15,28 +14,61 @@ public static class ActionSerializer
             return null;
         }
 
-        if (ActionCodecRegistry.TryGet(p.kind, out var codec))
+        if (p.data == null || p.sourceIndex < -1) return null;
+        try
         {
-            if (p.data == null) return null;
-            try
-            {
-                using var stream = new MemoryStream(p.data, false);
-                using var reader = new BinaryReader(stream);
-                SimpleAction action = codec.Read(actor, reader);
-                if (stream.Position != stream.Length)
-                    throw new InvalidDataException("Codec left unread action bytes");
-                return action;
-            }
-            catch (System.Exception error) when (error is IOException || error is InvalidDataException)
-            {
-                Debug.LogWarning($"Rejected action codec {p.kind}: {error.Message}");
-                return null;
-            }
-        }
+            SimpleAction action = p.sourceIndex == -1
+                ? CreateSimpleAction(actor, p.actionIndex)
+                : CreateWeaponAction(actor, p.sourceIndex, p.actionIndex, p.data);
+            if (action?.ChoiceCodec == null) return null;
 
-        Debug.LogWarning($"ActionSerializer.FromPayload: unknown action codec {p.kind}");
-        return null;
+            using var stream = new MemoryStream(p.data, false);
+            using var reader = new BinaryReader(stream);
+            action.ChoiceCodec.ReadInto(action, reader);
+            if (stream.Position != stream.Length)
+                throw new InvalidDataException("Codec left unread choice bytes");
+            return action;
+        }
+        catch (IOException error)
+        {
+            Debug.LogWarning($"Rejected action payload: {error.Message}");
+            return null;
+        }
     }
+
+    private static SimpleAction CreateSimpleAction(Actor actor, int index)
+    {
+        if (index < 0 || index > 6)
+        {
+            Debug.LogWarning($"ActionSerializer.CreateSimpleAction: invalid action index {index}");
+            return null;
+        }
+        return actor.GetBasicAction(index);
+    }
+
+    private static SimpleAction CreateWeaponAction(Actor actor, int weaponIndex, int actionIndex, byte[] data)
+    {
+        if (actionIndex < 0 || weaponIndex < 0)
+        {
+            Debug.LogWarning($"ActionSerializer.CreateWeaponAction: invalid action index {actionIndex} or weapon index {weaponIndex}");
+            return null;
+        }
+        if (actor.Inventory == null || weaponIndex >= actor.Inventory.Length)
+        {
+            Debug.LogWarning($"ActionSerializer.CreateWeaponAction: invalid weapon index {weaponIndex}");
+            return null;
+        }
+        IWeapon weapon = actor.Inventory[weaponIndex];
+        if (weapon == null || actionIndex > weapon.SkillObjs.Count)
+        {
+            Debug.LogWarning($"ActionSerializer.CreateWeaponAction: invalid action index {actionIndex} for weapon slot {weaponIndex}");
+            return null;
+        }
+        if (actionIndex > 0 && weapon.SkillObjs[actionIndex - 1] is StormSkill storm)
+            return data.Length > 0 ? storm.CreateNetworkAction(weapon, data[0]) : null;
+        return weapon.GetAction(actionIndex);
+    }
+
 
     public static bool TryListToPayloads(IReadOnlyList<SimpleAction> actions,
         out ActionPayload[] payloads, out string error)
@@ -65,12 +97,7 @@ public static class ActionSerializer
 
     private static Hero HeroByDuelID(int duelID)
     {
-        if (DuelManager.Instance == null) return null;
-        foreach (var h in DuelManager.Instance.Heroes)
-        {
-            if ((int)h.DuelID == duelID) return h;
-        }
-        return null;
+        return DuelManager.Instance?.GetBoardEntityByDuelID(duelID) as Hero;
     }
 
 }

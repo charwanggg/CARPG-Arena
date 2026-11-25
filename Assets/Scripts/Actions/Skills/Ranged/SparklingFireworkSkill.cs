@@ -23,8 +23,9 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         return new SparklingFirework(Weapon, SkillToken, this);
     }
 
-    private class SparklingFirework : WeaponAction, SingleTarget, IDamaging
+    private class SparklingFirework : SkillAction, SingleTarget, IDamaging
     {
+        public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private SparklingFireworkSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => skillObj.SkillToken;
@@ -75,6 +76,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine

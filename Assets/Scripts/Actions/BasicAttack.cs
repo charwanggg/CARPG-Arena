@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -8,6 +9,31 @@ using UnityEngine.VFX;
 
 public class BasicAttack : WeaponAction, SingleTarget
 {
+    public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
+
+    public override ActionPayload? ToPayload()
+    {
+        if (ActionUser?.DuelID == null || ActionUser.Inventory == null || !isInputComplete)
+            return null;
+
+        int sourceIndex = Array.FindIndex(ActionUser.Inventory,
+            weapon => ReferenceEquals(weapon, Weapon));
+        if (sourceIndex < 0) return null;
+
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        ChoiceCodec.Write(this, writer);
+        writer.Flush();
+
+        return new ActionPayload
+        {
+            actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = sourceIndex,
+            actionIndex = 0, // The weapon's basic attack is GetAction(0).
+            data = stream.ToArray()
+        };
+    }
+
     public override string ActionName => $"{weaponData.DisplayName} Basic";
     public override GameObject Token { get; }
     public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount, stm: 0);
@@ -37,14 +63,14 @@ public class BasicAttack : WeaponAction, SingleTarget
             return _bits;
         }
     }
-    public BasicAttack(IWeapon weapon, WeaponAttack wa, GameObject t)
+    public BasicAttack(IWeapon weapon, WeaponAttack wa)
     {
         ActionUser = weapon.Owner;
         Owner = weapon.Owner;
         Weapon = weapon;
         weaponData = weapon.WeaponInfo;
         AD = weapon.AD;
-        Token = t;
+        Token = weapon.WeaponInfo.basicAttackToken;
         weaponAttack = wa;
     }
     private void CreateBits()
@@ -69,7 +95,7 @@ public class BasicAttack : WeaponAction, SingleTarget
 
     public override SimpleAction Copy()
     {
-        BasicAttack baCopy = new BasicAttack(Weapon, weaponAttack, Token);
+        BasicAttack baCopy = new BasicAttack(Weapon, weaponAttack);
         return baCopy;
     }
 

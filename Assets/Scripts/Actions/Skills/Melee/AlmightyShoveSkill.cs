@@ -19,7 +19,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         return new AlmightyShove(Weapon, this);
     }
 
-    public class AlmightyShove : WeaponAction, SingleTarget, IDamaging, IActionCandidateSource
+    public class AlmightyShove : SkillAction, SingleTarget, IDamaging, IActionCandidateSource
     {
         private AlmightyShoveSkill skillObj;
         public override string ActionName => skillObj.SkillName;
@@ -82,6 +82,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
             Weapon = wObj;
             Owner = wObj.Owner;
             skillObj = skObj;
+            SourceSkill = skObj;
         }
 
         public override IEnumerator ResolveCoroutine
