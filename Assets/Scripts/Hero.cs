@@ -542,6 +542,11 @@ public class Hero : Actor
         {
             return;
         }
+
+        if (currHB is SingleTargetHit sth && !ReferenceEquals(sth.Target, this))
+        {
+            return;
+        }
         declared = ghost.TryPerformReaction(reaction, currHB, toReact, toReactTurn);
         if (declared != null)
         {

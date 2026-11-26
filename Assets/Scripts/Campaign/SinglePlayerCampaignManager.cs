@@ -1,12 +1,17 @@
+using System.Collections.Generic;
+using log4net.Core;
 using UnityEngine;
 
 public class SinglePlayerCampaignManager : MonoBehaviour
 {
     public static SinglePlayerCampaignManager Instance { get; private set; }
 
+    [SerializeField] private LevelData[] levels;
     [SerializeField] private ItemRegistry itemRegistry;
     [SerializeField] private PlayerInventoryData startingInventory = new();
     [SerializeField] private bool persistAcrossScenes = true;
+    [SerializeField] private TeamInfo huskTeamTemp;
+    private int currLevel;
 
     //[SerializeField] private List<
 
@@ -79,14 +84,59 @@ public class SinglePlayerCampaignManager : MonoBehaviour
         return clone;
     }
 
-    public void GoToLevel(int actIndex, int levelIndex)
+    public void GoToLevel(int levelIndex)
     {
-        
+        BattleSession.Instance.PrepareBattle(BuildBattleRequest(levels[levelIndex]));
+        SceneTransitionManager.Instance.TransitionToScene("Battle - " + levels[levelIndex].LevelName);
+    }
+
+    public void MarkCurrentLevelComplete()
+    {
+        currLevel++;
     }
 
     public void StartNewCampaign()
     {
-        
+        Inventory = new PlayerInventory(CloneInventoryData(startingInventory), itemRegistry);
+        currLevel = 0;
+        GoToLevel(currLevel);   
+    }
+
+    public BattleRequest BuildBattleRequest(LevelData levelData)
+    {
+        if (levelData == null)
+        {
+            throw new System.ArgumentNullException(nameof(levelData));
+        }
+
+        TeamInfo playerTeam = huskTeamTemp;
+        playerTeam.isPlayer = true;
+        playerTeam.TeamActorDatas = huskTeamTemp.TeamActorDatas == null
+            ? new List<ActorData>()
+            : new List<ActorData>(huskTeamTemp.TeamActorDatas);
+
+        TeamInfo enemyTeam = new TeamInfo
+        {
+            isPlayer = false,
+            TeamID = 1,
+            TeamActorDatas = new List<ActorData>()
+        };
+
+        if (levelData.Enemies != null)
+        {
+            foreach (ActorData enemy in levelData.Enemies)
+            {
+                enemyTeam.TeamActorDatas.Add(enemy);
+            }
+        }
+
+        return new BattleRequest
+        {
+            MapName = levelData.LevelName,
+            SpawnSetName = levelData.SpawnSetName,
+            BattleType = BattleType.Pve,
+            TeamInfo = new List<TeamInfo> { playerTeam, enemyTeam }
+        };
     }
 
     //Start new Campaign

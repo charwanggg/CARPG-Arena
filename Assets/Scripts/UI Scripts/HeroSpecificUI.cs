@@ -104,6 +104,10 @@ public class HeroSpecificUI : MonoBehaviour
         CurrentMenusButtonGroup?.Select(null);
     }
 
+    public void RemoveButtonClick() {
+        playerController.UndoRemoveAction();
+    }
+
     public void HideActionCanvas()
     {
         actionCanvas.gameObject.SetActive(false);

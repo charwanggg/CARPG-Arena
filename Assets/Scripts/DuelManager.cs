@@ -43,14 +43,16 @@ public class DuelManager : MonoBehaviour
     public List<Controller> controllers;
     public IReadOnlyList<Actor> TurnActors => Actors;
     [SerializeField] protected List<SpawnPoint> spawnPoints;
-    private List<Space>[] spawnPointsByTeam;
     [Header("Weapon Assignment")]
     [SerializeField] private WeaponRegistry weaponRegistry;
     [SerializeField] private List<GameObject> ForceWeaponList = new List<GameObject>();
     [Tooltip("Assign ForceWeaponList in order, starting with the first player-controlled HuskHero. Remaining slots use random weapons.")]
     [SerializeField] private bool AssignForcedWeaponsInOrder;
     [SerializeField] protected int teamCount;
-    [SerializeField] protected List<TeamInfo> PlayerInfos;
+
+    
+    private BattleRequest battleRequest;    
+    private int offlinePlayerTeam;
     [SerializeField] private SkillManager skillManager;
     protected virtual int AdditionalRandomWeaponSlots => 0;
     public LayerMask Targetable;
@@ -126,31 +128,34 @@ public class DuelManager : MonoBehaviour
         OnStart();
     }
 
-    protected void MakeSpawnPointsByTeam()
-    {
-        spawnPointsByTeam = new List<Space>[teamCount];
-        for (int i = 0; i < teamCount; i++)
-        {
-            spawnPointsByTeam[i] = new List<Space>();
-        }
-        foreach (SpawnPoint sp in spawnPoints)
-        {
-            if (sp.teamID < 0 || sp.teamID >= spawnPointsByTeam.Length)
-            {
-                Debug.LogWarning($"Ignoring spawn point with invalid team ID {sp.teamID}.", this);
-                continue;
-            }
-            if (sp.space == null)
-            {
-                Debug.LogWarning($"Ignoring null spawn point for team {sp.teamID}.", this);
-                continue;
-            }
-            spawnPointsByTeam[sp.teamID].Add(sp.space);
-        }
-    }
     public virtual void OnStart()
     {
-        MakeSpawnPointsByTeam();
+        if (BattleSession.Instance == null)
+        {
+            Debug.LogError("Cannot start battle: BattleSession is missing.", this);
+            return;
+        }
+        battleRequest = BattleSession.Instance.GetBattleRequest();
+        if (battleRequest.TeamInfo == null || battleRequest.TeamInfo.Count == 0)
+        {
+            Debug.LogError("Cannot start battle: call BattleSession.PrepareBattle with team rosters before loading the battle scene.", this);
+            return;
+        }
+        var teamIDs = new HashSet<int>();
+        foreach (TeamInfo team in battleRequest.TeamInfo)
+        {
+            if (team.TeamID < 0 || !teamIDs.Add(team.TeamID) ||
+                team.TeamActorDatas == null || team.TeamActorDatas.Count == 0 ||
+                team.TeamActorDatas.Any(data => data == null || (!team.isPlayer && data.Prefab == null)))
+            {
+                Debug.LogError($"Cannot start battle: invalid roster or duplicate/negative ID for team {team.TeamID}.", this);
+                return;
+            }
+        }
+        offlinePlayerTeam = battleRequest.TeamInfo.FirstOrDefault(team => team.isPlayer).TeamID;
+        if (!battleRequest.TeamInfo.Any(team => team.isPlayer))
+            offlinePlayerTeam = battleRequest.TeamInfo[0].TeamID;
+        teamCount = Mathf.Max(teamCount, teamIDs.Max() + 1);
 
         controllers = new List<Controller>();
 
@@ -201,20 +206,20 @@ public class DuelManager : MonoBehaviour
     public void GoToNextScene(bool isVictory) {
         if (isVictory)
         {
-            SceneManager.LoadScene("Reward");
+            SceneTransitionManager.Instance.TransitionToScene("Reward");
         }
         else
         {
-            Debug.Log("I would go back to a main menu... IF THERE WAS ONE!");
+            SceneTransitionManager.Instance.TransitionToScene("Main Menu");
         }
     }
 
     protected virtual List<Actor> CreateActors()
     {
         var actors = new List<Actor>();
-        foreach (TeamInfo playerInfo in PlayerInfos)
+        foreach (TeamInfo team in battleRequest.TeamInfo)
         {
-            SpawnTeam(playerInfo, actors);
+            SpawnTeam(team, actors);
         }
         return actors;
     }
@@ -253,7 +258,7 @@ public class DuelManager : MonoBehaviour
         if (pf.isPlayer)
         {
             List<Hero> thisPCsHeroes = new List<Hero>();
-            foreach (ActorData hd in pf.ControlledHuskDatas) {
+            foreach (ActorData hd in pf.TeamActorDatas) {
                 Hero hero = Instantiate(heroPrefab);
                 RegisterBoardEntity(hero);
                 hero.AssignTeamID(pf.TeamID);
@@ -265,7 +270,7 @@ public class DuelManager : MonoBehaviour
             NetworkSession session = NetworkSession.Instance;
             int controlledTeam = session != null && session.IsConnected
                 ? session.LocalTeam
-                : PlayerInfos[0].TeamID;
+                : offlinePlayerTeam;
             if (localDebugMode || pf.TeamID == controlledTeam)
             {
                 PlayerController pc = Instantiate(PlayerPrefab);
@@ -279,7 +284,7 @@ public class DuelManager : MonoBehaviour
         }
         else
         {
-            foreach (ActorData hd in pf.ControlledHuskDatas) {
+            foreach (ActorData hd in pf.TeamActorDatas) {
                 GameObject enemy = Instantiate(hd.Prefab);
                 Actor actor = enemy.GetComponentInChildren<Actor>();
                 Controller controller = enemy.GetComponentInChildren<Controller>();
@@ -290,7 +295,6 @@ public class DuelManager : MonoBehaviour
                 actor.AssignActorData(hd);
 
                 actors.Add(actor);
-                
             }
         }
 
@@ -532,7 +536,7 @@ public class DuelManager : MonoBehaviour
         int allyTeam = NetworkSession.Instance != null && NetworkSession.Instance.IsConnected
             ? NetworkSession.Instance.LocalTeam
             : startingPlayer != null ? startingPlayer.AssignedCharacter.TeamID
-            : PlayerInfos.Count > 0 ? PlayerInfos[0].TeamID : Actors[0].TeamID;
+            : offlinePlayerTeam;
         List<IResolvable> spawnEvents = new List<IResolvable>
         {
             new SpawnEvent(spawns.Where(entry => entry.Entity is Actor actor && actor.TeamID != allyTeam)),
@@ -580,14 +584,16 @@ public class DuelManager : MonoBehaviour
         int[] nextSpawnIndexByTeam = new int[teamCount];
         List<Actor> preparedActors = new List<Actor>(Actors.Count);
         List<SpawnEvent.Entry> spawns = new List<SpawnEvent.Entry>(Actors.Count);
-
+        BattleRequest brq = BattleSession.Instance.GetBattleRequest();
+        SpawnContext spawnContext = MapSpawns.Instance.GetSpawnContext(brq.SpawnSetName);
+    
         foreach (Actor actor in Actors)
         {
             int teamID = actor.TeamID;
-            bool hasTeamSpawnList = teamID >= 0 && teamID < spawnPointsByTeam.Length;
-            int spawnIndex = hasTeamSpawnList ? nextSpawnIndexByTeam[teamID] : 0;
-            bool hasSpawnPoint = hasTeamSpawnList
-                                 && spawnIndex < spawnPointsByTeam[teamID].Count;
+            SpawnGroup spawnGroup = spawnContext.SpawnGroups[teamID];
+            
+            int spawnIndex = nextSpawnIndexByTeam[teamID];
+            bool hasSpawnPoint = spawnIndex < spawnGroup.spaces.Count;
 
             if (!hasSpawnPoint)
             {
@@ -595,11 +601,11 @@ public class DuelManager : MonoBehaviour
                     $"No spawn point is available for actor {actor.name} on team {teamID}. Destroying the actor.",
                     actor);
                 RemoveActorControllers(actor);
-                Destroy(actor.gameObject);
+                Destroy(actor.gameObject);  
                 continue;
             }
 
-            Space spawnSpace = spawnPointsByTeam[teamID][spawnIndex];
+            Space spawnSpace = spawnGroup.spaces[spawnIndex];
             nextSpawnIndexByTeam[teamID]++;
             // Stage all positions so Spawn can face enemies at their intended locations.
             actor.ObjectTransform.position = BattleField.Instance.BoardToWorldSpace(spawnSpace.boardPosition);

@@ -5,7 +5,8 @@ public class BattleSession : MonoBehaviour
 {
     public static BattleSession Instance { get; private set; }
 
-    private BattleRequest _currBattleRequest;
+    [SerializeField] private BattleRequest _currBattleRequest;
+    [SerializeField] private BattleRequest startUpBattleRequest;
     public BattleRequest GetBattleRequest()
     {
         return _currBattleRequest;
@@ -18,24 +19,16 @@ public class BattleSession : MonoBehaviour
             return;
         }
         Instance = this;
+        _currBattleRequest = startUpBattleRequest;
         DontDestroyOnLoad(this.gameObject);
-    }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     public void PrepareBattle(BattleRequest request)
     {
         _currBattleRequest = request;
     }
+
+
 }
 
 public enum BattleType
@@ -44,15 +37,18 @@ public enum BattleType
     Pve
 }
 
+[System.Serializable]
 public struct BattleRequest {
     public string MapName;
+    public string SpawnSetName;
     public BattleType BattleType;
     public List<TeamInfo> TeamInfo;
 }
 
+[System.Serializable]
 public struct TeamInfo
 {
     public bool isPlayer;
-    public List<ActorData> ControlledHuskDatas;
+    public List<ActorData> TeamActorDatas;
     public int TeamID;
 }

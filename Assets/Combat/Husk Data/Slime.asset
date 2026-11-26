@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::ActorData
   Name: Slime
   Icon: {fileID: 21300000, guid: b5258b598a7e87740b795efa225ba6f6, type: 3}
-  material: {fileID: 0}
   ModelPrefab: {fileID: 2394441070379411293, guid: b2846971d82af2446ac923c5925e4c0e, type: 3}
+  Prefab: {fileID: 780016161138007714, guid: a7d2204d892ae654681e47b247909a38, type: 3}

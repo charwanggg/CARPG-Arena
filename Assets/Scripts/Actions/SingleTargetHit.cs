@@ -178,12 +178,14 @@ public static class HitDamageCalculator
         float afterDamageMult = afterFlatReduction * damageMultiplier;
         int healthDamage = Mathf.Max(
             (int)(afterDamageMult * (1 - finalNegation) + trueDamage), 0);
-        int poiseDamage = hit.Reaction != null &&
-                          hit.Reaction.ReactionType == FocusType.Parry
-            ? 0
-            : Mathf.Max(
-                (int)(afterDamageMult * (1 - finalNegation * 0.5f)),
-                0);
+        // int poiseDamage = hit.Reaction != null &&
+        //                   hit.Reaction.ReactionType == FocusType.Parry
+        //     ? 0
+        //     : Mathf.Max(
+        //         (int)(afterDamageMult * (1 - finalNegation * 0.5f)),
+        //         0);
+
+        int poiseDamage = Mathf.Max((int)(afterDamageMult * (1 - finalNegation * 0.5f)), 0);
         poiseDamage += (int) trueDamage;
 
         return new HitDamageResult(healthDamage, poiseDamage);

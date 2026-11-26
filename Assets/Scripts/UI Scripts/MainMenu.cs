@@ -18,4 +18,9 @@ public class MainMenu : MonoBehaviour
     {
         SceneTransitionManager.Instance.TransitionToScene("PVP");
     }
+
+    public void OnCampaignButtonClicked()
+    {
+        SinglePlayerCampaignManager.Instance.StartNewCampaign();   
+    }
 }

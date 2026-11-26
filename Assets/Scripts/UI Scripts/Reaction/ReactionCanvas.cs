@@ -53,6 +53,7 @@ public class ReactionCanvas : MonoBehaviour
             {
                 TogglePfpToHero(a);
             }
+            Select(FindFirstThreateningHitBit(a));
         };
     }
 
@@ -286,6 +287,34 @@ public class ReactionCanvas : MonoBehaviour
         } while (checkInd != startInd);
     }
 
+    private IHitBit FindFirstThreateningHitBit(Hero hero)
+    {
+        if (hero == null || reactionInputCards == null)
+        {
+            return null;
+        }
+
+        foreach (ReactionInputCard card in reactionInputCards)
+        {
+            foreach (ReactionHitToken token in card.reactHitTokens)
+            {
+                IHitBit hitBit = token.HitBit;
+                if (hitBit is SingleTargetHit singleTargetHit
+                    && ReferenceEquals(singleTargetHit.Target, hero))
+                {
+                    return hitBit;
+                }
+
+                if (hitBit is AOEHit aoeHit && aoeHit.Threatens(hero))
+                {
+                    return hitBit;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public void Select(int ind)
     {
         int upTo = 0;
@@ -319,6 +348,7 @@ public class ReactionCanvas : MonoBehaviour
 
     public void Select(IHitBit bit)
     {
+        if (bit == null) return;
         int id = 0;
         foreach (ReactionInputCard ric in reactionInputCards)
         {
@@ -430,6 +460,8 @@ public class ReactionCanvas : MonoBehaviour
                 }
             }
         }
+
+        Select(FindFirstThreateningHitBit(pc.AssignedCharacter));
         
     }
 

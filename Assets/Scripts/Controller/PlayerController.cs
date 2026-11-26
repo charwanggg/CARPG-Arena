@@ -105,30 +105,7 @@ public class PlayerController : MonoBehaviour, Controller
 
         _input.Player.X.started += _ =>
         {
-            if (currActionInput != null && currActionInput is IUndoableInput undo && undo.canUndo)
-            {
-                Debug.Log("UNDO");
-                undo.Undo(); 
-            } 
-            else
-            {
-                if (AssignedCharacter.DecisionState == DecisionState.Acting)
-                {
-                    Debug.Log("Action Refunded");
-                    if (AssignedCharacter.DeclaredActions.Count == 0) return;
-                    AssignedCharacter.RefundAction(AssignedCharacter.DeclaredActions.Count - 1);
-                    im.HideAll();
-                    SetUpInput();    
-                } 
-                else if (AssignedCharacter.DecisionState == DecisionState.Reacting)
-                {
-                    if (AssignedCharacter.DeclaredReactions.Count == 0) return;
-                    Reaction removed = AssignedCharacter.RefundReaction();
-                    playerCanvas.ReactionCanvas.Select(removed.AffectedHitBits[0]);
-                    currActionInput?.HideIndicators();
-                    currActionInput = null;
-                }
-            }
+            UndoRemoveAction();
         };
 
         _input.Player.MidClick.performed += ctx =>
@@ -182,6 +159,34 @@ public class PlayerController : MonoBehaviour, Controller
             Vector2 zoomAmount = ctx.ReadValue<Vector2>();
             PlayerCamera.HandleZoom(zoomAmount.y);
         };
+    }
+
+    public void UndoRemoveAction()
+    {
+        if (currActionInput != null && currActionInput is IUndoableInput undo && undo.canUndo)
+        {
+            Debug.Log("UNDO");
+            undo.Undo(); 
+        } 
+        else
+        {
+            if (AssignedCharacter.DecisionState == DecisionState.Acting)
+            {
+                Debug.Log("Action Refunded");
+                if (AssignedCharacter.DeclaredActions.Count == 0) return;
+                AssignedCharacter.RefundAction(AssignedCharacter.DeclaredActions.Count - 1);
+                im.HideAll();
+                SetUpInput();    
+            } 
+            else if (AssignedCharacter.DecisionState == DecisionState.Reacting)
+            {
+                if (AssignedCharacter.DeclaredReactions.Count == 0) return;
+                Reaction removed = AssignedCharacter.RefundReaction();
+                playerCanvas.ReactionCanvas.Select(removed.AffectedHitBits[0]);
+                currActionInput?.HideIndicators();
+                currActionInput = null;
+            }
+        }
     }
 
     public void ApplySceneRenderer(ScriptableRendererData sceneRenderer)
@@ -418,20 +423,20 @@ public class PlayerController : MonoBehaviour, Controller
         if (action is WeaponAction weaponAction &&
             (failure == ActionFailure.WeaponNotEquipped || failure == ActionFailure.InsufficientHands))
         {
-            ShowWeaponSwapQuery(hero, weaponAction.Weapon);
+            ShowWeaponSwapQuery(hero, weaponAction.Weapon, action);
         }
     }
 
-    private void ShowWeaponSwapQuery(Hero hero, IWeapon weapon)
+    private void ShowWeaponSwapQuery(Hero hero, IWeapon weapon, SimpleAction actionAfter)
     {
         QueryOptionHandler.SetPrompt("Weapon not equipped. Swap to this weapon with Bag Action?");
         QueryOptionHandler.SetQueryOptions(
-            new QueryOption { Name = "Yes", action = () => AddWeaponSwap(hero, weapon) },
+            new QueryOption { Name = "Yes", action = () => AddWeaponSwap(hero, weapon, actionAfter) },
             new QueryOption { Name = "No" });
         QueryOptionHandler.OpenQuery();
     }
 
-    private void AddWeaponSwap(Hero hero, IWeapon weapon)
+    private void AddWeaponSwap(Hero hero, IWeapon weapon, SimpleAction actionAfter)
     {
         if (!ReferenceEquals(hero, AssignedCharacter) ||
             hero.DecisionState != DecisionState.Acting ||
@@ -468,7 +473,13 @@ public class PlayerController : MonoBehaviour, Controller
 
         BagAction bagAction = new BagAction(hero);
         bagAction.SetFinalBagSetUp(hands);
-        hero.TryDeclareAction(bagAction, out _);
+        ActionFailure af;
+        hero.TryDeclareAction(bagAction, out af);
+        if (af == ActionFailure.None)
+        {
+            hero.TryDeclareAction(actionAfter, out _);
+        }
+        
     }
 
     public Vector2Int RayCastCardinalDirection(Vector2 pos, Vector3 center)

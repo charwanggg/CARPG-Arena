@@ -44,7 +44,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2761537fd8b54cb3bdb029e555640804, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::SinglePlayerCampaignManager
+  levels:
+  - {fileID: 11400000, guid: e0696a0ef21fcb14c8b76a638d8cfca2, type: 2}
   itemRegistry: {fileID: 11400000, guid: 4fa58bf6bdb453147bffa5db45fbcf28, type: 2}
   startingInventory:
     items: []
   persistAcrossScenes: 1
+  huskTeamTemp:
+    isPlayer: 1
+    TeamActorDatas:
+    - {fileID: 11400000, guid: 96e697ff665d9a249abc6c6c9229f705, type: 2}
+    - {fileID: 11400000, guid: 23f71f7915e408a4c9ade0f181b94342, type: 2}
+    TeamID: 0

@@ -15,5 +15,5 @@ MonoBehaviour:
   Name: Quinscen Knight
   Icon: {fileID: 21300000, guid: 90c18c7f123202346a5d6e27475f04af, type: 3}
   ModelPrefab: {fileID: 2419255714747771304, guid: c0688df97a078ad4288ffc5503b110b3, type: 3}
-  Prefab: {fileID: 304480807096413779, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+  Prefab: {fileID: 6159492935506346274, guid: 028770d0c0c6c5d46adb468bb427c313, type: 3}
   material: {fileID: 2100000, guid: 5d7583132a81bfa40ad3606d46eb6288, type: 2}

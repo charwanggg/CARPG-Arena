@@ -17,13 +17,18 @@ public class MapSpawns : MonoBehaviour
         }
         Instance = this;
     } 
+
+    public SpawnContext GetSpawnContext(string spawnSetName)
+    {
+        return SpawnContexts.Find(x => x.Name == spawnSetName);
+    }
 }
 
 [System.Serializable]
 public struct SpawnContext
 {
-    public string name;
-    public List<SpawnGroup> spawnGroups;
+    public string Name;
+    public List<SpawnGroup> SpawnGroups;
 }
 
 [System.Serializable]

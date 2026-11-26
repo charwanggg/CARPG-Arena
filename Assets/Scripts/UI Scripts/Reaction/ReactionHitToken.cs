@@ -12,7 +12,6 @@ public class ReactionHitToken : MonoBehaviour,
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public bool isPhantom;
-    public float speed;
     public Transform container;
     public IHitBit HitBit => hb;
     private IHitBit hb;
@@ -138,11 +137,6 @@ public class ReactionHitToken : MonoBehaviour,
     // Update is called once per frame
     void Update()
     {
-        if (isPhantom)
-        {
-            float t = Mathf.Clamp(Mathf.Sin(Time.time * speed) * 0.8f + 1f, 0f, 1f); // 0 → 1
-            cg.alpha = Mathf.Lerp(0.1f, 0.7f, t);
-        }
         transform.localScale = Vector3.Lerp(
             transform.localScale,
             targetScale,
@@ -175,10 +169,7 @@ public class ReactionHitToken : MonoBehaviour,
             isPhantom = h == null || !aoeHit.Threatens(h);
         }
 
-        if (!isPhantom)
-        {
-            cg.alpha = 1f;
-        }
+        cg.alpha = isPhantom ? 0.2f : 1f;
 
         foreach (KeyValuePair<Hero, GameObject> pair in HeroToToken)
         {
