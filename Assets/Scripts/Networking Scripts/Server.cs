@@ -49,12 +49,17 @@ public class Server : MonoBehaviour
 
     public void Init(ushort port, RelayServerData? relayData = null, bool hasLocalHost = false)
     {
+        var settings = new NetworkSettings();
+        settings.WithFragmentationStageParameters(NetSkillLoadout.PacketCapacity);
         if (relayData.HasValue)
         {
             var rd = relayData.Value;
-            var settings = new NetworkSettings();
             settings.WithRelayParameters(ref rd);
-            driver = NetworkDriver.Create(settings);
+        }
+        driver = NetworkDriver.Create(settings);
+        settings.Dispose();
+        if (relayData.HasValue)
+        {
             gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
             if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0)
             {
@@ -66,7 +71,6 @@ public class Server : MonoBehaviour
         }
         else
         {
-            driver = NetworkDriver.Create();
             gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
             NetworkEndpoint endpoint = NetworkEndpoint.AnyIpv4;
             endpoint.Port = port;

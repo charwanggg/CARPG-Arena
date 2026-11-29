@@ -25,10 +25,12 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     [SerializeField] private Transform objectTransform;
     [SerializeField] private List<GameObject> ForceSkillList;
     private WeaponFollow weaponFollow;
+    internal bool UsesBuildSkills { private get; set; }
 
     void Awake()
     {
         weaponFollow = GetComponentInChildren<WeaponFollow>();
+        if (UsesBuildSkills) return;
         foreach (GameObject g in ForceSkillList)
         {
             AddSkill(Instantiate(g));

@@ -10,7 +10,7 @@ public class SinglePlayerCampaignManager : MonoBehaviour
     [SerializeField] private ItemRegistry itemRegistry;
     [SerializeField] private PlayerInventoryData startingInventory = new();
     [SerializeField] private bool persistAcrossScenes = true;
-    [SerializeField] private TeamInfo huskTeamTemp;
+    [SerializeField] private List<SerializedActorDataAndBuild> playerRoster;
     private int currLevel;
 
     //[SerializeField] private List<
@@ -86,8 +86,20 @@ public class SinglePlayerCampaignManager : MonoBehaviour
 
     public void GoToLevel(int levelIndex)
     {
-        BattleSession.Instance.PrepareBattle(BuildBattleRequest(levels[levelIndex]));
+        try
+        {
+            BattleSession.Instance.PrepareBattle(BuildBattleRequest(levels[levelIndex]));
+        }
+        catch (System.ArgumentException e)
+        {
+            Debug.LogError($"Cannot prepare campaign battle: {e.Message}", this);
+            return;
+        }
         SceneTransitionManager.Instance.TransitionToScene("Battle - " + levels[levelIndex].LevelName);
+    }
+
+    public void GoToNextLevel() {
+        GoToLevel(currLevel);
     }
 
     public void MarkCurrentLevelComplete()
@@ -109,24 +121,20 @@ public class SinglePlayerCampaignManager : MonoBehaviour
             throw new System.ArgumentNullException(nameof(levelData));
         }
 
-        TeamInfo playerTeam = huskTeamTemp;
-        playerTeam.isPlayer = true;
-        playerTeam.TeamActorDatas = huskTeamTemp.TeamActorDatas == null
-            ? new List<ActorData>()
-            : new List<ActorData>(huskTeamTemp.TeamActorDatas);
+        TeamInfo playerTeam = SerializedActorDataAndBuild.BuildTeam(playerRoster, 0, true);
 
         TeamInfo enemyTeam = new TeamInfo
         {
             isPlayer = false,
             TeamID = 1,
-            TeamActorDatas = new List<ActorData>()
+            Members = new List<ActorDataAndBuild>()
         };
 
         if (levelData.Enemies != null)
         {
             foreach (ActorData enemy in levelData.Enemies)
             {
-                enemyTeam.TeamActorDatas.Add(enemy);
+                enemyTeam.Members.Add(new ActorDataAndBuild { Data = enemy });
             }
         }
 
@@ -134,6 +142,7 @@ public class SinglePlayerCampaignManager : MonoBehaviour
         {
             MapName = levelData.LevelName,
             SpawnSetName = levelData.SpawnSetName,
+            SkipBattleIntro = levelData.skipIntro,
             BattleType = BattleType.Pve,
             TeamInfo = new List<TeamInfo> { playerTeam, enemyTeam }
         };

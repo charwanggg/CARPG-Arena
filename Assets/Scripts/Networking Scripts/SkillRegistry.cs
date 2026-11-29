@@ -21,6 +21,34 @@ public class SkillRegistry : ScriptableObject
     public IReadOnlyList<GameObject> MagicSpells => magicSpells;
     public IReadOnlyList<SkillData> SkillData => skillData;
 
+    [Serializable]
+    private struct BuildSkill
+    {
+        public SkillData definition;
+        // Skills without a SkillData asset still need permanent IDs in saved builds.
+        public int id;
+        public WeaponType weaponType;
+        public int ID => definition != null ? definition.SkillID : id;
+        public WeaponType Type => definition != null ? definition.WeaponType : weaponType;
+        public GameObject prefab;
+    }
+    [SerializeField] private List<BuildSkill> buildSkills = new();
+
+    public GameObject GetBuildSkill(int skillID, WeaponType weaponType)
+    {
+        foreach (var skill in buildSkills)
+            if (skill.ID == skillID && skill.Type == weaponType)
+                return skill.prefab;
+        return null;
+    }
+
+    public int GetBuildSkillID(GameObject prefab, WeaponType type)
+    {
+        foreach (var skill in buildSkills)
+            if (skill.prefab == prefab && skill.Type == type) return skill.ID;
+        throw new InvalidOperationException($"Skill prefab '{prefab?.name}' has no build ID for {type}.");
+    }
+
     public IReadOnlyList<GameObject> GetForWeaponType(WeaponType type)
     {
         switch (type)

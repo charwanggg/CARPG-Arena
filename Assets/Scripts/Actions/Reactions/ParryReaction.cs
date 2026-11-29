@@ -45,9 +45,24 @@ public class ParryReaction : Reaction
             
             //Reactor.FaceTransform(AffectedHitBits[0].ActionUser.ObjectTransform);
             DuelManager.Instance.TimePulse(0.05f, 0.15f, 0.15f);
-            Reactor.ChangeActionCount(1);
             DuelManager.Instance.CharacterSpecialStatus(Reactor, "Parry");
+
+            bool case1 = DuelManager.Instance.IsNextUp(Reactor);
+            if (case1)
+            {
+                Reactor.ChangeActionCount(1);
+            }
+            else
+            {
+                DuelManager.Instance.Rally(Reactor);
+            }
+            
             yield return new WaitForSeconds(0.2f); 
+
+            if (!case1)
+            {
+                DuelManager.Instance.CharacterSpecialStatus(Reactor, "Rally");
+            }
         }
     }
     public bool isInputComplete => true;

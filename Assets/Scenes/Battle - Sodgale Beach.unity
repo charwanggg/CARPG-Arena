@@ -30399,27 +30399,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71f0e17f1f428714a9806695e0e91fee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::BattleSession
-  _currBattleRequest:
-    MapName: 
-    SpawnSetName: 
-    BattleType: 0
-    TeamInfo: []
-  startUpBattleRequest:
-    MapName: Sodgale Beach
-    SpawnSetName: Scene 2
-    BattleType: 1
-    TeamInfo:
-    - isPlayer: 1
-      TeamActorDatas:
-      - {fileID: 11400000, guid: 96e697ff665d9a249abc6c6c9229f705, type: 2}
-      - {fileID: 11400000, guid: 23f71f7915e408a4c9ade0f181b94342, type: 2}
-      TeamID: 0
-    - isPlayer: 0
-      TeamActorDatas:
-      - {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}
-      - {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
-      - {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
-      TeamID: 1
+  UseStartUp: 1
+  SceneSpawnName: Scene 2
+  SkipBattleIntro: 1
+  Team0:
+  - Data: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
+    BuildJson: {fileID: 4900000, guid: 90cbbe6fa3094669a91213458be57fef, type: 3}
+  - Data: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
+    BuildJson: {fileID: 4900000, guid: dfeb46f6011a42f4b159e1af3e77acdf, type: 3}
+  Team1:
+  - Data: {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}
+    BuildJson: {fileID: 0}
+  - Data: {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
+    BuildJson: {fileID: 0}
+  - Data: {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
+    BuildJson: {fileID: 0}
 --- !u!1 &866723610
 GameObject:
   m_ObjectHideFlags: 0

@@ -157,11 +157,6 @@ public class SlimeEnemy : Actor
         declaredTurn = new List<SimpleAction>();
     }
 
-    public override void AssignActorData(ActorData actorData)
-    {
-        this.actorData = actorData;
-    }
-
 
     public override event System.Action<List<SimpleAction>> OnDeclareTurn;
     public override event System.Action<List<Reaction>> OnCommitsReaction;

@@ -5,6 +5,10 @@ using UnityEngine;
 [System.Serializable]
 public class ActorStats
 {
+    public const int StartingStatPoints = 40;
+    public int TotalStatPoints => VIT + END + STR + DEX + MAG + SPD + DFS + RES;
+    public int Level => Mathf.Max(0, TotalStatPoints - StartingStatPoints);
+    public int HeroBagSize => (Level >= 20 ? 1 : 0) + (END >= 15 ? 1 : 0);
     [SerializeField] private int _VIT;
     [SerializeField] private int _END;
     [SerializeField] private int _STR;

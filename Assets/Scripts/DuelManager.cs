@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 
 public class DuelManager : MonoBehaviour
 {
-    private const float NetworkReactionTimeoutSeconds = 30f;
+    private const float NetworkReactionTimeoutSeconds = 120f;
     private const float EndTurnFocusSeconds = 0.9f;
     private const float ReactionIntroFocusSeconds = 0.5f;
     private static DuelManager instance;
@@ -45,16 +45,13 @@ public class DuelManager : MonoBehaviour
     [SerializeField] protected List<SpawnPoint> spawnPoints;
     [Header("Weapon Assignment")]
     [SerializeField] private WeaponRegistry weaponRegistry;
-    [SerializeField] private List<GameObject> ForceWeaponList = new List<GameObject>();
-    [Tooltip("Assign ForceWeaponList in order, starting with the first player-controlled HuskHero. Remaining slots use random weapons.")]
-    [SerializeField] private bool AssignForcedWeaponsInOrder;
     [SerializeField] protected int teamCount;
 
     
     private BattleRequest battleRequest;    
     private int offlinePlayerTeam;
     [SerializeField] private SkillManager skillManager;
-    protected virtual int AdditionalRandomWeaponSlots => 0;
+    private WeaponRegistry Weapons => weaponRegistry != null ? weaponRegistry : GeneralInfoManager.Instance.WeaponRegistry;
     public LayerMask Targetable;
     public LayerMask Ground;
 
@@ -135,75 +132,117 @@ public class DuelManager : MonoBehaviour
             Debug.LogError("Cannot start battle: BattleSession is missing.", this);
             return;
         }
-        battleRequest = BattleSession.Instance.GetBattleRequest();
-        if (battleRequest.TeamInfo == null || battleRequest.TeamInfo.Count == 0)
+        var session = NetworkSession.Instance;
+        if (session != null && session.IsConnected && !session.IsHost)
         {
-            Debug.LogError("Cannot start battle: call BattleSession.PrepareBattle with team rosters before loading the battle scene.", this);
+            if (session.TryConsumePendingSkillLoadout(out var cached))
+                OnSkillLoadoutReceived(cached);
+            else
+                NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
             return;
         }
-        var teamIDs = new HashSet<int>();
-        foreach (TeamInfo team in battleRequest.TeamInfo)
+
+        var request = BattleSession.Instance.GetBattleRequest();
+        ValidateRoster(request);
+        request = FinalizeBuilds(request);
+        ValidateBuilds(request);
+        if (session != null && session.IsConnected && session.IsHost)
+            Server.Instance.Broadcast(new NetSkillLoadout(request));
+        StartPreparedBattle(request);
+    }
+
+    private static void ValidateRoster(BattleRequest request)
+    {
+        if (request.TeamInfo == null || request.TeamInfo.Count == 0)
+            throw new System.InvalidOperationException("A battle request needs at least one team.");
+
+        var ids = new HashSet<int>();
+        foreach (var team in request.TeamInfo)
+            if (team.TeamID < 0 || !ids.Add(team.TeamID) || team.Members == null || team.Members.Count == 0 ||
+                team.Members.Any(m => m.Data == null || (!team.isPlayer && m.Data.Prefab == null)))
+                throw new System.InvalidOperationException($"Invalid battle roster for team {team.TeamID}.");
+    }
+
+    private Hero GetHeroPrefab(TeamInfo team, ActorData data)
+    {
+        return team.isPlayer ? heroPrefab : data.Prefab.GetComponentInChildren<Hero>();
+    }
+
+    private BattleRequest FinalizeBuilds(BattleRequest request)
+    {
+        var teams = new List<TeamInfo>(request.TeamInfo.Count);
+        foreach (var source in request.TeamInfo)
         {
-            if (team.TeamID < 0 || !teamIDs.Add(team.TeamID) ||
-                team.TeamActorDatas == null || team.TeamActorDatas.Count == 0 ||
-                team.TeamActorDatas.Any(data => data == null || (!team.isPlayer && data.Prefab == null)))
+            var team = source;
+            team.Members = new List<ActorDataAndBuild>(source.Members.Count);
+            foreach (var original in source.Members)
             {
-                Debug.LogError($"Cannot start battle: invalid roster or duplicate/negative ID for team {team.TeamID}.", this);
-                return;
+                var member = original;
+                var prefab = GetHeroPrefab(team, member.Data);
+                if (prefab != null)
+                {
+                    if (member.Build?.weapons == null || member.Build.weapons.Count == 0)
+                    {
+                        int bagSlots = (member.Build?.baseStats ?? prefab.BaseStats).HeroBagSize;
+                        member.Build = GenerateRandomHuskBuild(prefab.HandSize, bagSlots, member.Build);
+                    }
+                    else
+                    {
+                        member.Build = member.Build.Copy();
+                    }
+                    member.Build.baseStats ??= prefab.BaseStats;
+                    member.Build.huskDefinitionID = member.Data.DefinitionID;
+                }
+                team.Members.Add(member);
             }
+            teams.Add(team);
         }
-        offlinePlayerTeam = battleRequest.TeamInfo.FirstOrDefault(team => team.isPlayer).TeamID;
-        if (!battleRequest.TeamInfo.Any(team => team.isPlayer))
-            offlinePlayerTeam = battleRequest.TeamInfo[0].TeamID;
-        teamCount = Mathf.Max(teamCount, teamIDs.Max() + 1);
+        request.TeamInfo = teams;
+        return request;
+    }
 
+    private void OnSkillLoadoutReceived(NetMessage message)
+    {
+        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
+        NetworkSession.Instance?.TryConsumePendingSkillLoadout(out _);
+        var request = ((NetSkillLoadout)message).ToRequest(GeneralInfoManager.Instance);
+        ValidateRoster(request);
+        ValidateBuilds(request);
+        StartPreparedBattle(request);
+    }
+
+    private void ValidateBuilds(BattleRequest request)
+    {
+        foreach (var team in request.TeamInfo)
+            foreach (var member in team.Members)
+                if (GetHeroPrefab(team, member.Data) is Hero prefab)
+                    HuskBuildApplier.Validate(prefab, member.Build, Weapons, skillManager.Registry);
+    }
+
+    private void OnDestroy()
+    {
+        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
+    }
+
+    private void StartPreparedBattle(BattleRequest request)
+    {
+        battleRequest = request;
+        BattleSession.Instance.PrepareBattle(request);
+        offlinePlayerTeam = request.TeamInfo.FirstOrDefault(t => t.isPlayer).TeamID;
+        if (!request.TeamInfo.Any(t => t.isPlayer)) offlinePlayerTeam = request.TeamInfo[0].TeamID;
+        teamCount = Mathf.Max(teamCount, request.TeamInfo.Max(t => t.TeamID) + 1);
         controllers = new List<Controller>();
-
-        bool isNetworkedGuest = NetworkSession.Instance != null
-                                 && NetworkSession.Instance.IsConnected
-                                 && !NetworkSession.Instance.IsHost;
-        Actors = CreateActors();
-        NetSkillLoadout loadout = null;
-        if (!isNetworkedGuest)
-        {
-            int weaponCount = Actors.OfType<Hero>().Sum(hero => hero.HandSize + hero.BagSize);
-            if (!TryChooseWeaponPrefabs(weaponCount, out int[] weaponOrder)) return;
-
-            int weaponIndex = 0;
-            var entries = new List<ActorLoadout>();
-            foreach (Hero hero in Actors.OfType<Hero>())
-                entries.Add(GiveWeaponsAndSkills(hero, weaponOrder, ref weaponIndex));
-            loadout = new NetSkillLoadout { actors = entries.ToArray() };
-        }
-
-        Actors = MakeTurnOrder(Actors);
-
+        Actors = MakeTurnOrder(CreateActors());
         activeActors = new List<Actor>(Actors);
         round = new Round(Actors.ToArray());
-
-        // Branch on networking. Guest defers RNG-dependent init until it receives NetSkillLoadout.
-        if (isNetworkedGuest)
-        {
-            if (NetworkSession.Instance.TryConsumePendingSkillLoadout(out NetSkillLoadout cachedLoadout))
-            {
-                ApplyBroadcastLoadout(cachedLoadout);
-                CompleteMatchInit();
-                return;
-            }
-            NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
-            return;
-        }
-
-        // Host broadcasts the resulting loadout so guest can apply it.
-        if (NetworkSession.Instance != null && NetworkSession.Instance.IsHost && Server.Instance != null)
-        {
-            Server.Instance.Broadcast(loadout);
-        }
-
         CompleteMatchInit();
     }
 
     public void GoToNextScene(bool isVictory) {
+        if (BattleSession.Instance.GetBattleRequest().BattleType == BattleType.Duel)
+        {
+            SceneTransitionManager.Instance.TransitionToScene("Online");
+        }
         if (isVictory)
         {
             SceneTransitionManager.Instance.TransitionToScene("Reward");
@@ -258,11 +297,11 @@ public class DuelManager : MonoBehaviour
         if (pf.isPlayer)
         {
             List<Hero> thisPCsHeroes = new List<Hero>();
-            foreach (ActorData hd in pf.TeamActorDatas) {
+            foreach (ActorDataAndBuild member in pf.Members) {
                 Hero hero = Instantiate(heroPrefab);
                 RegisterBoardEntity(hero);
                 hero.AssignTeamID(pf.TeamID);
-                hero.AssignActorData(hd);
+                HuskBuildApplier.Apply(hero, member.Build, Weapons, skillManager.Registry, member.Data);
                 thisPCsHeroes.Add(hero);
                 actors.Add(hero);
             }
@@ -284,15 +323,18 @@ public class DuelManager : MonoBehaviour
         }
         else
         {
-            foreach (ActorData hd in pf.TeamActorDatas) {
-                GameObject enemy = Instantiate(hd.Prefab);
+            foreach (ActorDataAndBuild member in pf.Members) {
+                GameObject enemy = Instantiate(member.Data.Prefab);
                 Actor actor = enemy.GetComponentInChildren<Actor>();
                 Controller controller = enemy.GetComponentInChildren<Controller>();
                 controllers.Add(controller);
 
                 RegisterBoardEntity(actor);
                 actor.AssignTeamID(pf.TeamID);
-                actor.AssignActorData(hd);
+                if (actor is Hero enemyHero)
+                    HuskBuildApplier.Apply(enemyHero, member.Build, Weapons, skillManager.Registry, member.Data);
+                else
+                    actor.AssignActorData(member.Data, member.Build);
 
                 actors.Add(actor);
             }
@@ -302,7 +344,6 @@ public class DuelManager : MonoBehaviour
 
     private int currDuelID = -1;
     private readonly Dictionary<int, IBoardEntity> boardEntitiesByDuelID = new Dictionary<int, IBoardEntity>();
-
     public int RegisterBoardEntity(IBoardEntity entity)
     {
         if (entity == null)
@@ -348,136 +389,53 @@ public class DuelManager : MonoBehaviour
         currDuelID++;
         return currDuelID;
     }
-    protected virtual bool TryChooseWeaponPrefabs(int weaponCount, out int[] prefabIDs)
+    /// <summary>Roll weapons and compatible skills for one hero.</summary>
+    public HuskBuild GenerateRandomHuskBuild(int handSlots, int bagSlots, HuskBuild template = null)
     {
-        prefabIDs = null;
-        WeaponRegistry registry = weaponRegistry != null
-            ? weaponRegistry
-            : GeneralInfoManager.Instance?.WeaponRegistry;
-        if (registry == null || registry.Prefabs == null || registry.Prefabs.Count == 0)
-        {
-            Debug.LogError("DuelManager requires a WeaponRegistry with at least one weapon prefab.", this);
-            return false;
-        }
-        if (registry.Prefabs.Any(prefab => prefab == null))
-        {
-            Debug.LogError("WeaponRegistry contains a null weapon prefab.", this);
-            return false;
-        }
+        if (handSlots != 2 || bagSlots < 0) throw new System.ArgumentException("Invalid starting husk capacity.");
+        var registry = weaponRegistry != null ? weaponRegistry : GeneralInfoManager.Instance?.WeaponRegistry;
+        var skills = skillManager != null ? skillManager.Registry : null;
+        if (registry == null || registry.Prefabs.Count == 0 || skills == null)
+            throw new System.InvalidOperationException("Random husk builds require weapon and skill registries.");
 
-        List<GameObject> weaponCatalog = BuildWeaponCatalog();
-        List<int> selectedPrefabIDs = new List<int>(weaponCount);
-        foreach (GameObject forcedPrefab in ForceWeaponList)
+        int capacity = handSlots + bagSlots;
+
+        var build = new HuskBuild
         {
-            if (forcedPrefab == null)
+            huskDefinitionID = template?.huskDefinitionID,
+            displayName = template?.displayName,
+            skinID = template?.skinID ?? 0,
+            iconID = template?.iconID ?? 0,
+            baseStats = template?.baseStats
+        };
+
+        for (int i = 0; i < capacity; i++)
+        {
+            var weapon = registry.Prefabs[Random.Range(0, registry.Prefabs.Count)];
+            if (weapon == null || weapon.WeaponInfo == null || registry.GetPrefabByID(weapon.WeaponInfo.id) != weapon)
+                throw new System.InvalidOperationException($"Weapon at inventory index {i} has no matching build definition.");
+
+            var entry = new HuskWeaponBuild { weaponID = weapon.WeaponInfo.id };
+            var type = weapon.WeaponInfo.weaponType;
+
+            if (type == WeaponType.Magic)
             {
-                Debug.LogError("ForceWeaponList contains a null entry.", this);
-                return false;
+                entry.socketSkillIDs.AddRange(skills.MagicSpells.OrderBy(_ => Random.value)
+                    .Take(weapon.SpellSlots).Select(p => skills.GetBuildSkillID(p, type)));
             }
-            selectedPrefabIDs.Add(weaponCatalog.IndexOf(forcedPrefab));
-        }
+               
+            entry.socketSkillIDs.AddRange(skills.GetForWeaponType(type).OrderBy(_ => Random.value)
+                .Take(weapon.MaxSkillsKnown).Select(p => skills.GetBuildSkillID(p, type)));
+            build.weapons.Add(entry);
 
-        if (selectedPrefabIDs.Count > weaponCount)
-        {
-            Debug.LogError($"ForceWeaponList has {selectedPrefabIDs.Count} entries, but the heroes only have {weaponCount} inventory slots.", this);
-            return false;
-        }
-
-        while (selectedPrefabIDs.Count < weaponCount)
-        {
-            selectedPrefabIDs.Add(Random.Range(0, registry.Prefabs.Count));
-        }
-
-        if (!AssignForcedWeaponsInOrder)
-        {
-            for (int i = selectedPrefabIDs.Count - 1; i > 0; i--)
+            if (i == 0) entry.startingHandsOn = weapon.RequiredHands;
+            else if (i == 1 && build.weapons[0].startingHandsOn == 1)
             {
-                int j = Random.Range(0, i + 1);
-                (selectedPrefabIDs[i], selectedPrefabIDs[j]) = (selectedPrefabIDs[j], selectedPrefabIDs[i]);
+                entry.startingHandsOn = weapon.RequiredHands;
+                build.weapons[0].startingHandsOn = handSlots - entry.startingHandsOn;
             }
         }
-
-        prefabIDs = selectedPrefabIDs.ToArray();
-        return true;
-    }
-
-    protected virtual List<GameObject> BuildWeaponCatalog()
-    {
-        WeaponRegistry registry = weaponRegistry != null
-            ? weaponRegistry
-            : GeneralInfoManager.Instance?.WeaponRegistry;
-        List<GameObject> catalog = registry.Prefabs.Select(prefab => prefab.gameObject).ToList();
-        foreach (GameObject forcedPrefab in ForceWeaponList)
-        {
-            if (forcedPrefab != null && !catalog.Contains(forcedPrefab)) catalog.Add(forcedPrefab);
-        }
-        return catalog;
-    }
-
-    private ActorLoadout GiveWeaponsAndSkills(Hero hero, int[] prefabIDs, ref int weaponIndex)
-    {
-        List<GameObject> weaponCatalog = BuildWeaponCatalog();
-        var weapons = new List<IWeapon>();
-        var slots = new WeaponLoadout[hero.HandSize + hero.BagSize];
-        for (int i = 0; i < slots.Length; i++)
-        {
-            int prefabIndex = prefabIDs[weaponIndex++];
-            GameObject obj = Instantiate(weaponCatalog[prefabIndex]);
-            IWeapon weapon = obj.GetComponent<IWeapon>();
-            weapon.AssignPlayer(hero);
-            obj.SetActive(false);
-            slots[i] = new WeaponLoadout
-            {
-                prefabIndex = prefabIndex,
-                skillIDs = skillManager.GiveWeaponSkillsAndCaptureIDs(obj).ToArray()
-            };
-            weapons.Add(weapon);
-        }
-        hero.InitializeInventory(weapons);
-        return new ActorLoadout { duelID = hero.DuelID.Value, weapons = slots };
-    }
-
-    protected void OnSkillLoadoutReceived(NetMessage nm)
-    {
-        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutReceived);
-        NetworkSession.Instance?.TryConsumePendingSkillLoadout(out _);
-        NetSkillLoadout loadout = (NetSkillLoadout)nm;
-        ApplyBroadcastLoadout(loadout);
-        CompleteMatchInit();
-    }
-
-    protected void ApplyBroadcastLoadout(NetSkillLoadout loadout)
-    {
-        List<GameObject> weaponCatalog = BuildWeaponCatalog();
-        var owners = new HashSet<int>();
-        foreach (ActorLoadout entry in loadout.actors)
-        {
-            Hero hero = GetBoardEntityByDuelID(entry.duelID) as Hero;
-            if (hero == null || !Actors.Contains(hero) || !owners.Add(entry.duelID) ||
-                entry.weapons.Length != hero.HandSize + hero.BagSize)
-                throw new System.IO.InvalidDataException($"Invalid loadout for actor {entry.duelID}");
-            foreach (WeaponLoadout slot in entry.weapons)
-                if (slot.prefabIndex < 0 || slot.prefabIndex >= weaponCatalog.Count)
-                    throw new System.IO.InvalidDataException($"Invalid weapon prefab index {slot.prefabIndex}");
-        }
-        if (owners.Count != Actors.OfType<Hero>().Count())
-            throw new System.IO.InvalidDataException("Loadout does not include every hero");
-
-        foreach (ActorLoadout entry in loadout.actors)
-        {
-            Hero hero = (Hero)GetBoardEntityByDuelID(entry.duelID);
-            var weapons = new List<IWeapon>();
-            foreach (WeaponLoadout slot in entry.weapons)
-            {
-                GameObject obj = Instantiate(weaponCatalog[slot.prefabIndex]);
-                IWeapon weapon = obj.GetComponent<IWeapon>();
-                weapon.AssignPlayer(hero);
-                obj.SetActive(false);
-                skillManager.ApplySkillIDs(weapon, slot.skillIDs);
-                weapons.Add(weapon);
-            }
-            hero.InitializeInventory(weapons);
-        }
+        return build;
     }
 
     protected virtual void CompleteMatchInit()
@@ -518,7 +476,7 @@ public class DuelManager : MonoBehaviour
     private IEnumerator BeginBattle(List<SpawnEvent.Entry> spawns)
     {
         PlayerController startingPlayer = GetStartingPlayerController();
-        if (!skipBattleIntro && battleIntro != null)
+        if (!BattleSession.Instance.GetBattleRequest().SkipBattleIntro && battleIntro != null)
         {
             yield return battleIntro.PlayBattleIntro();
         }
@@ -528,6 +486,7 @@ public class DuelManager : MonoBehaviour
         {
             startingPlayer.PlayerCamera.gameObject.SetActive(true);
         }
+
         if (battleIntro != null && battleIntro.cam != null)
         {
             battleIntro.cam.gameObject.SetActive(false);
@@ -1175,10 +1134,6 @@ public class DuelManager : MonoBehaviour
         r.Clear();
     }
 
-
-    //==================================================
-    // Turn Events (May be Deprecated Soon)
-    //==================================================
     public void DispatchCoroutine(IEnumerator coroutine)
     {
         StartCoroutine(coroutine);
@@ -1206,6 +1161,16 @@ public class DuelManager : MonoBehaviour
     {
         round.Delay(player, positions);
         OnActionOrderChanged?.Invoke(null);
+    }
+
+    public bool IsNextUp(Actor player)
+    {
+        TurnEvent next = round.Peek();
+        if (next is CharacterTurn ct && ReferenceEquals(ct.character, player))
+        {
+            return true;
+        }
+        return false;
     }
 
     //==================================================

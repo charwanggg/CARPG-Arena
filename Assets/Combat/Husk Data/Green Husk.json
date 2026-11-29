@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "huskDefinitionID": "husk-knight",
+  "displayName": "Green Husk",
+  "skinID": 1,
+  "iconID": 1,
+  "baseStats": {
+    "_VIT": 15,
+    "_END": 15,
+    "_STR": 20,
+    "_DEX": 5,
+    "_MAG": 5,
+    "_SPD": 5,
+    "_DFS": 10,
+    "_RES": 5
+  },
+  "weapons": [
+    { "weaponID": 1, "startingHandsOn": 1, "socketSkillIDs": [1, 8] },
+    { "weaponID": 6, "startingHandsOn": 1, "socketSkillIDs": [9, 1000] },
+    { "weaponID": 3, "startingHandsOn": 0, "socketSkillIDs": [12, 4] },
+    { "weaponID": 0, "startingHandsOn": 0, "socketSkillIDs": [5, 3, 13] }
+  ]
+}

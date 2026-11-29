@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9433fc72b697ee24893014009ee58ad2, type: 3}
+  m_Name: Husk Knight
+  m_EditorClassIdentifier: CARPG.Runtime::ActorData
+  definitionID: husk-knight
+  ModelPrefab: {fileID: 2419255714747771304, guid: c0688df97a078ad4288ffc5503b110b3, type: 3}
+  Prefab: {fileID: 304480807096413779, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+  Name: Player Husk
+  Icon:
+  - {fileID: 21300000, guid: 57ad7d162e95aa0469cfa7a7c0dd5508, type: 3}
+  - {fileID: 21300000, guid: dc0eaa71793bdf644a6caceb1375b1bb, type: 3}
+  - {fileID: 21300000, guid: 6b7988cf2535f5a40aa96f6c77ba827e, type: 3}
+  - {fileID: 21300000, guid: 4d608dfbd1c99104cb51d6955a8c1e1a, type: 3}
+  ColorVariations:
+  - {fileID: 2100000, guid: fdce70bcf24fb79469ba41e8cf2e11f4, type: 2}
+  - {fileID: 2100000, guid: 3f224abe235c0504caa0d58818238817, type: 2}
+  - {fileID: 2100000, guid: 8e5c0829ce5ec554ea8cf24c61c4142d, type: 2}
+  - {fileID: 2100000, guid: fd362e37fdad02949ab30b5075e075c4, type: 2}

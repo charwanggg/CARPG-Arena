@@ -10,9 +10,6 @@ public class Hero : Actor
     //==================================================
     // Serialized
     //==================================================
-    [Header("Information")]
-    [SerializeField] private string _name;
-    private ICharacterSkill CharacterSkill;
 
     [Header("Model & Animations")]
     [SerializeField] private CharacterAnimator charAnimator;
@@ -74,7 +71,22 @@ public class Hero : Actor
     public override Dictionary<IWeapon, int> Hands => _hands;
     public Dictionary<IWeapon, int> _hands;
     public override int HandSize => 2;
-    public override int BagSize => END / 10;
+    public override int BagSize => BaseStats.HeroBagSize;
+
+    internal void ApplyStartingStats(ActorStats stats)
+    {
+        SetBaseStats(stats);
+        HpField.SetMaxAndRefill(StartingHP);
+        StmField.SetMaxAndRefill(StartingSTM);
+        PoiseField.SetMaxAndRefill(StartingPoise);
+        DodgeFocusField.Set(SPD / 5);
+        BlockFocusField.Set(2 * (DFS / 5));
+        ParryFocusField.Set(RES / 5);
+    }
+
+    private int StartingHP => 80 + 8 * VIT;
+    private int StartingSTM => 75 + 5 * END;
+    private int StartingPoise => 50 + 2 * RES;
 
     protected override void Awake()
     {
@@ -96,9 +108,9 @@ public class Hero : Actor
 
     protected override void InitialStatSetUp()
     {
-        int maxHP = 80 + 8 * VIT;
-        int maxSTM = 75 + 5 * END;
-        int maxPoise = 50 + 2 * RES;
+        int maxHP = StartingHP;
+        int maxSTM = StartingSTM;
+        int maxPoise = StartingPoise;
 
         HpField = new ResourceField(maxHP, 0, maxHP);
         StmField = new ResourceField(maxSTM, 0, maxSTM);
@@ -162,13 +174,14 @@ public class Hero : Actor
 
         declaredTurn = new List<SimpleAction>();        
     }
-    public override void AssignActorData(ActorData actorData)
+    public override void AssignActorData(ActorData actorData, HuskBuild build = null)
     {
-        this.actorData = actorData;
-        if (actorData is HuskData huskData)
+        base.AssignActorData(actorData, build);
+        Material skin = actorData == null ? null : SelectCosmetic(actorData.ColorVariations, build?.skinID ?? 0);
+        if (skin != null)
         {
-            ModelRenderer.material = huskData.material;
-            riggedMiniAnimator.SetMaterial(huskData.material);
+            if (ModelRenderer != null) ModelRenderer.sharedMaterial = skin;
+            if (riggedMiniAnimator != null) riggedMiniAnimator.SetMaterial(skin);
         }
         UpdateWeaponStance();
     }
@@ -399,11 +412,6 @@ public class Hero : Actor
         }
         return null;
     }
-    public SimpleAction GetCharacterSkillAction(int ID)
-    {
-        return CharacterSkill.GetSkillAction(ID, this);
-    }
-
     public Reaction GetReactionByID(int ID)
     {
         int skillID = ID % 10;
@@ -558,7 +566,9 @@ public class Hero : Actor
     //==================================================
     // Bag/Inventory
     //==================================================
-    public void InitializeInventory(List<IWeapon> weapons)
+    public void InitializeInventory(List<IWeapon> weapons) => InitializeInventory(weapons, null);
+
+    internal void InitializeInventory(List<IWeapon> weapons, IReadOnlyList<int> startingHands)
     {
         Inventory = new IWeapon[BagSize + HandSize];
         for (int i = 0; i < Mathf.Min(HandSize + BagSize, weapons.Count); i++)
@@ -566,21 +576,13 @@ public class Hero : Actor
             Inventory[i] = weapons[i];
         }
         _hands = new Dictionary<IWeapon, int>();
-        foreach (IWeapon weapon in Inventory)
-        {
-            if (weapon != null)
-            {
-                _hands[weapon] = 0;
-            }
-        }
-
-        for (int i = 0; i < HandSize; i++)
+        for (int i = 0; i < Inventory.Length; i++)
         {
             IWeapon weapon = Inventory[i];
-            if (weapon != null)
-            {
-                _hands[weapon] = _hands.TryGetValue(weapon, out int hands) ? hands + 1 : 1;
-            }
+            if (weapon == null) continue;
+            int hands = startingHands?[i] ?? (i < HandSize ? 1 : 0);
+            _hands.TryGetValue(weapon, out int previousHands);
+            _hands[weapon] = previousHands + hands;
         }
 
         foreach (KeyValuePair<IWeapon, int> weaponHands in _hands)

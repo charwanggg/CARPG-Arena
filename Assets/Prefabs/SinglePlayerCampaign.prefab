@@ -50,9 +50,8 @@ MonoBehaviour:
   startingInventory:
     items: []
   persistAcrossScenes: 1
-  huskTeamTemp:
-    isPlayer: 1
-    TeamActorDatas:
-    - {fileID: 11400000, guid: 96e697ff665d9a249abc6c6c9229f705, type: 2}
-    - {fileID: 11400000, guid: 23f71f7915e408a4c9ade0f181b94342, type: 2}
-    TeamID: 0
+  playerRoster:
+  - Data: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
+    BuildJson: {fileID: 4900000, guid: 90cbbe6fa3094669a91213458be57fef, type: 3}
+  - Data: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
+    BuildJson: {fileID: 4900000, guid: dfeb46f6011a42f4b159e1af3e77acdf, type: 3}

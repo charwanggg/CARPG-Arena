@@ -6,9 +6,7 @@ public sealed class PlayerInventory
     private readonly PlayerInventoryData data;
     private readonly ItemRegistry registry;
     private readonly Dictionary<string, InventoryEntry> entriesByID = new();
-
     public event Action<string, int> OnQuantityChanged;
-
     public IReadOnlyList<InventoryEntry> Entries => data.Items;
 
     public PlayerInventory(PlayerInventoryData data, ItemRegistry registry)

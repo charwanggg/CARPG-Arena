@@ -11,6 +11,11 @@ public class GeneralInfoManager : MonoBehaviour
     [SerializeField] private WeaponRegistry weaponRegistry;
     public SkillRegistry SkillRegistry => skillRegistry;
     public WeaponRegistry WeaponRegistry => weaponRegistry;
+    [SerializeField] private List<ActorData> actorDefinitions = new();
+    public ActorData GetActorDefinition(string id)
+    {
+        return actorDefinitions.Find(actor => actor != null && actor.DefinitionID == id);
+    }
     private static GeneralInfoManager instance;
     public static GeneralInfoManager Instance => instance;
 

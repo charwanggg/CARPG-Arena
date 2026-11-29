@@ -150,6 +150,7 @@ public class NetworkSession : MonoBehaviour
 
     public void Leave()
     {
+        pendingSkillLoadout = null;
         if (client != null) client.Shutdown();
         if (IsHost && server != null) server.Shutdown();
         IsHost = false;
@@ -163,6 +164,7 @@ public class NetworkSession : MonoBehaviour
 
     private void HandleTransportDropped()
     {
+        pendingSkillLoadout = null;
         IsHost = false;
         LocalTeam = -1;
         IsConnected = false;
@@ -180,14 +182,13 @@ public class NetworkSession : MonoBehaviour
 
     public bool IsLocalCharacter(int duelID)
     {
-        if (LocalTeam == 0) return duelID == 0 || duelID == 1;
-        if (LocalTeam == 1) return duelID == 2 || duelID == 3;
-        return false;
+        return LocalTeam >= 0 && TeamForDuelID(duelID) == LocalTeam;
     }
 
     public bool IsLocalTeam(int team) => team == LocalTeam && LocalTeam >= 0;
 
-    public static int TeamForDuelID(int duelID) => duelID < 2 ? 0 : 1;
+    public static int TeamForDuelID(int duelID) =>
+        DuelManager.Instance?.GetBoardEntityByDuelID(duelID) is Actor actor ? actor.TeamID : -1;
 
     private void OnWelcomeOnClient(NetMessage nm)
     {

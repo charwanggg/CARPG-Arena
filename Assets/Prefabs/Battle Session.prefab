@@ -44,7 +44,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71f0e17f1f428714a9806695e0e91fee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::BattleSession
-  startUpBattleRequest:
-    MapName: 
-    BattleType: 0
-    TeamInfo: []
+  UseStartUp: 0
+  SceneSpawnName:
+  SkipBattleIntro: 0
+  Team0: []
+  Team1: []

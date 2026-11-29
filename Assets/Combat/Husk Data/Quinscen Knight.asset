@@ -9,11 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ce932896110908844b6c61ea126a7874, type: 3}
+  m_Script: {fileID: 11500000, guid: 9433fc72b697ee24893014009ee58ad2, type: 3}
   m_Name: Quinscen Knight
-  m_EditorClassIdentifier: CARPG.Runtime::HuskData
+  m_EditorClassIdentifier: CARPG.Runtime::ActorData
+  definitionID: quinscen-knight
   Name: Quinscen Knight
-  Icon: {fileID: 21300000, guid: 90c18c7f123202346a5d6e27475f04af, type: 3}
+  Icon:
+  - {fileID: 21300000, guid: 90c18c7f123202346a5d6e27475f04af, type: 3}
   ModelPrefab: {fileID: 2419255714747771304, guid: c0688df97a078ad4288ffc5503b110b3, type: 3}
   Prefab: {fileID: 6159492935506346274, guid: 028770d0c0c6c5d46adb468bb427c313, type: 3}
-  material: {fileID: 2100000, guid: 5d7583132a81bfa40ad3606d46eb6288, type: 2}
+  ColorVariations:
+  - {fileID: 2100000, guid: 5d7583132a81bfa40ad3606d46eb6288, type: 2}

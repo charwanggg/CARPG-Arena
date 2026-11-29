@@ -162,6 +162,8 @@ public abstract class Actor : MonoBehaviour, ITargetable
 {
     [Header("Stats")]
     [SerializeField] private ActorStats stats;
+    public ActorStats BaseStats => stats;
+    protected void SetBaseStats(ActorStats value) => stats = value;
 
     public int VIT => stats.VIT;
     public int STR => stats.STR;
@@ -935,8 +937,10 @@ public abstract class Actor : MonoBehaviour, ITargetable
     // Presentation
     //==================================================
 
-    public string Name => ActorData.Name;
-    public Sprite Icon => ActorData.Icon;
+    private string buildName;
+    public string Name => string.IsNullOrWhiteSpace(buildName) ? ActorData.Name : buildName;
+    private int selectedIconID;
+    public Sprite Icon => actorData == null ? null : SelectCosmetic(actorData.Icon, selectedIconID);
     public abstract CharacterAnimator CharAnimator { get; }
     public abstract RiggedMiniAnimator RiggedMiniAnimator { get; }
     public abstract HeroVFX VFXController { get; }
@@ -949,7 +953,21 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public ActorData ActorData => actorData;
     [SerializeField] protected ActorData actorData;
-    public abstract void AssignActorData(ActorData actorData);
+    public virtual void AssignActorData(ActorData actorData, HuskBuild build = null)
+    {
+        this.actorData = actorData;
+        buildName = build?.displayName;
+        selectedIconID = build?.iconID ?? 0;
+    }
+
+    protected static T SelectCosmetic<T>(T[] options, int selectedID)
+        where T : UnityEngine.Object
+    {
+        if (options == null || options.Length == 0) return null;
+        if (selectedID >= 0 && selectedID < options.Length && options[selectedID] != null)
+            return options[selectedID];
+        return options[0];
+    }
 
     public virtual void FaceTransform(Transform target)
     {

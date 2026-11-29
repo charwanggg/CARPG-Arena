@@ -297,8 +297,6 @@ MonoBehaviour:
   - space: {fileID: 0}
     teamID: 1
   weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
-  ForceWeaponList: []
-  AssignForcedWeaponsInOrder: 0
   teamCount: 2
   skillManager: {fileID: 4848980072181709570}
   Targetable:

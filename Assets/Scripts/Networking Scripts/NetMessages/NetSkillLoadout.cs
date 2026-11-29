@@ -1,75 +1,94 @@
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using Unity.Collections;
-using Unity.Networking.Transport;
+using UnityEngine;
 
-public struct WeaponLoadout
-{
-    public int prefabIndex;
-    public int[] skillIDs;
-}
-
-public struct ActorLoadout
-{
-    public int duelID;
-    public WeaponLoadout[] weapons;
-}
-
-// Host-selected inventories, addressed by stable actor IDs rather than turn order.
+// The host sends roster order and stable definition IDs before either side creates actors.
 public class NetSkillLoadout : NetMessage
 {
-    public ActorLoadout[] actors;
-
-    public NetSkillLoadout()
+    public const int PacketCapacity = 48 * 1024;
+    [Serializable] private class Roster
     {
-        Code = OpCode.SKILL_LOADOUT;
+        public string map, spawns;
+        public bool skipIntro;
+        public BattleType battleType;
+        public List<Team> teams = new();
     }
 
-    public NetSkillLoadout(DataStreamReader reader) : this()
+    [Serializable] private class Team
     {
-        Deserialize(reader);
+        public int id;
+        public bool player;
+        public List<Member> members = new();
+    }
+
+    [Serializable] private class Member
+    {
+        public string definitionID;
+        public bool hasBuild;
+        public HuskBuild build;
+    }
+
+    private readonly byte[] payload;
+
+    public NetSkillLoadout(BattleRequest request)
+    {
+        Code = OpCode.SKILL_LOADOUT;
+        var roster = new Roster {
+            map = request.MapName, spawns = request.SpawnSetName,
+            skipIntro = request.SkipBattleIntro, battleType = request.BattleType
+        };
+        foreach (var source in request.TeamInfo)
+        {
+            var team = new Team { id = source.TeamID, player = source.isPlayer };
+            foreach (var member in source.Members)
+            {
+                var id = member.Data.DefinitionID;
+                if (string.IsNullOrEmpty(id) || GeneralInfoManager.Instance.GetActorDefinition(id) != member.Data)
+                    throw new InvalidDataException($"Actor '{member.Data.name}' has no unique registered definition ID.");
+                team.members.Add(new Member { definitionID = id, hasBuild = member.Build != null, build = member.Build });
+            }
+            roster.teams.Add(team);
+        }
+        payload = Encoding.UTF8.GetBytes(JsonUtility.ToJson(roster));
+        if (payload.Length + 1 > PacketCapacity)
+            throw new InvalidDataException("Battle roster exceeds the network packet capacity.");
+    }
+
+    public NetSkillLoadout(DataStreamReader reader)
+    {
+        Code = OpCode.SKILL_LOADOUT;
+        int length = reader.Length - reader.GetBytesRead();
+        if (length <= 0 || length >= PacketCapacity) throw new InvalidDataException("Invalid battle roster length.");
+        payload = new byte[length];
+        for (int i = 0; i < length; i++) payload[i] = reader.ReadByte();
     }
 
     public override void Serialize(ref DataStreamWriter writer)
     {
         writer.WriteByte((byte)Code);
-        writer.WriteInt(actors.Length);
-        foreach (ActorLoadout actor in actors)
-        {
-            writer.WriteInt(actor.duelID);
-            writer.WriteInt(actor.weapons.Length);
-            foreach (WeaponLoadout weapon in actor.weapons)
-            {
-                writer.WriteInt(weapon.prefabIndex);
-                writer.WriteInt(weapon.skillIDs.Length);
-                foreach (int skillID in weapon.skillIDs) writer.WriteInt(skillID);
-            }
-        }
+        foreach (byte b in payload) writer.WriteByte(b);
     }
 
-    public override void Deserialize(DataStreamReader reader)
+    public BattleRequest ToRequest(GeneralInfoManager catalog)
     {
-        actors = new ActorLoadout[ReadCount(ref reader)];
-        for (int i = 0; i < actors.Length; i++)
+        var roster = JsonUtility.FromJson<Roster>(Encoding.UTF8.GetString(payload));
+        if (roster?.teams == null) throw new InvalidDataException("Missing network roster.");
+        var teams = new List<TeamInfo>();
+        foreach (var team in roster.teams)
         {
-            int duelID = reader.ReadInt();
-            var weapons = new WeaponLoadout[ReadCount(ref reader)];
-            for (int j = 0; j < weapons.Length; j++)
+            var members = new List<ActorDataAndBuild>();
+            foreach (var member in team.members)
             {
-                int prefabIndex = reader.ReadInt();
-                var skills = new int[ReadCount(ref reader)];
-                for (int k = 0; k < skills.Length; k++) skills[k] = reader.ReadInt();
-                weapons[j] = new WeaponLoadout { prefabIndex = prefabIndex, skillIDs = skills };
+                var data = catalog.GetActorDefinition(member.definitionID);
+                if (data == null) throw new InvalidDataException($"Unknown actor definition '{member.definitionID}'.");
+                members.Add(new ActorDataAndBuild { Data = data, Build = member.hasBuild ? member.build : null });
             }
-            actors[i] = new ActorLoadout { duelID = duelID, weapons = weapons };
+            teams.Add(new TeamInfo { TeamID = team.id, isPlayer = team.player, Members = members });
         }
-        if (reader.HasFailedReads) throw new InvalidDataException("Truncated actor loadout");
-    }
-
-    private static int ReadCount(ref DataStreamReader reader)
-    {
-        int count = reader.ReadInt();
-        if (reader.HasFailedReads || count < 0 || count > (reader.Length - reader.GetBytesRead()) / sizeof(int))
-            throw new InvalidDataException("Invalid actor loadout count");
-        return count;
+        return new BattleRequest { MapName = roster.map, SpawnSetName = roster.spawns, SkipBattleIntro = roster.skipIntro,
+            BattleType = roster.battleType, TeamInfo = teams };
     }
 }
