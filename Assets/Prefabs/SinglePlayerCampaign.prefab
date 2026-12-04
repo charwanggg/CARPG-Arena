@@ -45,13 +45,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::SinglePlayerCampaignManager
   levels:
-  - {fileID: 11400000, guid: e0696a0ef21fcb14c8b76a638d8cfca2, type: 2}
+  - {fileID: 11400000, guid: 551549d3f00b94b4fa7f5979daf875cb, type: 2}
+  - {fileID: 11400000, guid: 05f5b9cd0981f934bbda8a0450668f62, type: 2}
   itemRegistry: {fileID: 11400000, guid: 4fa58bf6bdb453147bffa5db45fbcf28, type: 2}
   startingInventory:
     items: []
+    looseOrbs: []
+    ownedWeapons: []
   persistAcrossScenes: 1
-  playerRoster:
-  - Data: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
-    BuildJson: {fileID: 4900000, guid: 90cbbe6fa3094669a91213458be57fef, type: 3}
-  - Data: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
-    BuildJson: {fileID: 4900000, guid: dfeb46f6011a42f4b159e1af3e77acdf, type: 3}
+  playerHuskBuilds:
+  - {fileID: 4900000, guid: 90cbbe6fa3094669a91213458be57fef, type: 3}
+  - {fileID: 4900000, guid: dfeb46f6011a42f4b159e1af3e77acdf, type: 3}

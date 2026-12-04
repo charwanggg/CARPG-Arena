@@ -52,7 +52,7 @@ public class DumbEnemyController : MonoBehaviour, Controller
                 (sa as SingleTarget).TargetTargetable(closestEnemy);
                 AddAction(sa);
 
-                if (AssignedCharacter.ghost.ActionCount < sa.Cost.ActionCount)
+                if (!AssignedCharacter.ghost.CanConsume(sa))
                 {
                     break;
                 }

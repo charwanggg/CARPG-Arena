@@ -14,7 +14,7 @@ public static class HuskBuildApplier
         if (skillRegistry == null) throw new ArgumentNullException(nameof(skillRegistry));
         definition = definition != null ? definition : hero.ActorData;
         if (definition == null) throw new InvalidOperationException("A build needs an actor definition.");
-        var resolved = ResolveEquipment(hero, build, weaponRegistry, skillRegistry, out var startingHands);
+        var resolved = ResolveEquipment(hero, build, weaponRegistry, skillRegistry, out var startingHands, out var stats);
 
         // Keep clones inactive until their authored skills are installed, including bagged weapons.
         var staging = new GameObject("Husk build equipment");
@@ -33,7 +33,7 @@ public static class HuskBuildApplier
                 inventory.Add(weapon);
             }
 
-            if (build.baseStats != null) hero.ApplyStartingStats(build.baseStats);
+            hero.ApplyStartingStats(stats);
             hero.AssignActorData(definition, build);
             foreach (var oldWeapon in hero.Hands.Keys)
             {
@@ -52,18 +52,21 @@ public static class HuskBuildApplier
 
     internal static void Validate(Hero prefab, HuskBuild build, WeaponRegistry weapons, SkillRegistry skills)
     {
-        if (build?.baseStats == null || build.weapons == null)
-            throw new ArgumentException("A finalized hero roster entry needs stats and a weapon list.");
-        ResolveEquipment(prefab, build, weapons, skills, out _);
+        if (build?.weapons == null)
+            throw new ArgumentException("A finalized hero roster entry needs a weapon list.");
+        ResolveEquipment(prefab, build, weapons, skills, out _, out _);
     }
 
     private static List<(BasicWeapon prefab, List<GameObject> skills)> ResolveEquipment(Hero hero,
-        HuskBuild build, WeaponRegistry weaponRegistry, SkillRegistry skillRegistry, out List<int> startingHands)
+        HuskBuild build, WeaponRegistry weaponRegistry, SkillRegistry skillRegistry, out List<int> startingHands,
+        out ActorStats stats)
     {
-        if (build.schemaVersion != 1) throw new ArgumentException($"Unsupported build version {build.schemaVersion}.");
+        if (build.schemaVersion != HuskBuild.CurrentSchemaVersion)
+            throw new ArgumentException($"Unsupported build version {build.schemaVersion}.");
 
-        if (build.baseStats != null) ValidateStartingStats(build.baseStats);
-        int capacity = hero.HandSize + (build.baseStats?.HeroBagSize ?? hero.BagSize);
+        stats = build.stats?.Copy() ?? new ActorStats();
+        ValidateStartingStats(stats);
+        int capacity = hero.HandSize + stats.HeroBagSize;
         if (build.weapons != null && build.weapons.Count > capacity)
             throw new ArgumentException($"Build has more weapons than the hero's {capacity} inventory slots.");
         startingHands = new List<int>();
@@ -90,12 +93,9 @@ public static class HuskBuildApplier
     {
         foreach (Stat stat in Enum.GetValues(typeof(Stat)))
             if (stats.Get(stat) < 0) throw new ArgumentException($"{stat} cannot be negative.");
-        if (80L + 8L * stats.VIT > int.MaxValue || 75L + 5L * stats.END > int.MaxValue ||
-            50L + 2L * stats.RES > int.MaxValue)
-            throw new ArgumentException("Starting stats exceed the supported resource range.");
     }
 
-    private static List<GameObject> ResolveSkills(HuskWeaponBuild entry, BasicWeapon weapon, SkillRegistry registry)
+    internal static List<GameObject> ResolveSkills(HuskWeaponBuild entry, BasicWeapon weapon, SkillRegistry registry)
     {
         var skills = new List<GameObject>();
         int spells = 0, regular = 0;

@@ -60,7 +60,7 @@ public class Hero : Actor
     }
     public override int MaxPoise => PoiseField.Max;
 
-    public override float DMGnegation
+    public override float BaseDamageNegation
     {
         get => DFS * 0.01f;
     }
@@ -70,23 +70,27 @@ public class Hero : Actor
     //==================================================
     public override Dictionary<IWeapon, int> Hands => _hands;
     public Dictionary<IWeapon, int> _hands;
-    public override int HandSize => 2;
+    internal const int HandCount = 2;
+    public override int HandSize => HandCount;
     public override int BagSize => BaseStats.HeroBagSize;
 
     internal void ApplyStartingStats(ActorStats stats)
     {
         SetBaseStats(stats);
-        HpField.SetMaxAndRefill(StartingHP);
-        StmField.SetMaxAndRefill(StartingSTM);
-        PoiseField.SetMaxAndRefill(StartingPoise);
-        DodgeFocusField.Set(SPD / 5);
-        BlockFocusField.Set(2 * (DFS / 5));
-        ParryFocusField.Set(RES / 5);
+        HpField.SetMaxAndRefill(GetStartingHP(VIT));
+        StmField.SetMaxAndRefill(GetStartingSTM(END));
+        PoiseField.SetMaxAndRefill(GetStartingPoise(RES));
+        DodgeFocusField.Set(GetStartingDodgeFocus(SPD));
+        BlockFocusField.Set(GetStartingBlockFocus(DFS));
+        ParryFocusField.Set(GetStartingParryFocus(RES));
     }
 
-    private int StartingHP => 80 + 8 * VIT;
-    private int StartingSTM => 75 + 5 * END;
-    private int StartingPoise => 50 + 2 * RES;
+    public static int GetStartingHP(int VIT) => 80 + 8 * VIT;
+    public static int GetStartingSTM(int END) => 75 + 5 * END;
+    public static int GetStartingPoise(int RES) => 50 + 2 * RES;
+    public static int GetStartingBlockFocus(int DFS) => 2 * (DFS / 5);
+    public static int GetStartingDodgeFocus(int SPD) => SPD / 5;
+    public static int GetStartingParryFocus(int RES) => RES / 5;
 
     protected override void Awake()
     {
@@ -108,9 +112,9 @@ public class Hero : Actor
 
     protected override void InitialStatSetUp()
     {
-        int maxHP = StartingHP;
-        int maxSTM = StartingSTM;
-        int maxPoise = StartingPoise;
+        int maxHP = GetStartingHP(VIT);
+        int maxSTM = GetStartingSTM(END);
+        int maxPoise = GetStartingPoise(RES);
 
         HpField = new ResourceField(maxHP, 0, maxHP);
         StmField = new ResourceField(maxSTM, 0, maxSTM);
@@ -177,7 +181,7 @@ public class Hero : Actor
     public override void AssignActorData(ActorData actorData, HuskBuild build = null)
     {
         base.AssignActorData(actorData, build);
-        Material skin = actorData == null ? null : SelectCosmetic(actorData.ColorVariations, build?.skinID ?? 0);
+        Material skin = actorData == null ? null : actorData.GetSkin(build?.skinID ?? 0);
         if (skin != null)
         {
             if (ModelRenderer != null) ModelRenderer.sharedMaterial = skin;

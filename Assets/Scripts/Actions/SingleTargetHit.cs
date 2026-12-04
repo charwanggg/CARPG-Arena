@@ -145,7 +145,7 @@ public interface IHitBit : IActionBit
 
     public static int GetHitDamageOnActor(HitInfo hit, Actor target)
     {
-        return HitDamageCalculator.Calculate(hit, target.DMGnegation).HealthDamage;
+        return HitDamageCalculator.Calculate(hit, target.BaseDamageNegation).HealthDamage;
     }
 
 }
@@ -185,7 +185,7 @@ public static class HitDamageCalculator
         //         (int)(afterDamageMult * (1 - finalNegation * 0.5f)),
         //         0);
 
-        int poiseDamage = Mathf.Max((int)(afterDamageMult * (1 - finalNegation * 0.5f)), 0);
+        int poiseDamage = Mathf.Max((int)(afterDamageMult * (1 - finalNegation * 0.7f)), 0);
         poiseDamage += (int) trueDamage;
 
         return new HitDamageResult(healthDamage, poiseDamage);

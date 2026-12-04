@@ -5164,15 +5164,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::SlimeEnemy
   stats:
-    _VIT: 5
+    _MaxLevel: 100
+    _VIT: 15
     _END: 0
     _STR: 20
     _DEX: 0
     _MAG: 0
     _SPD: 10
     _DFS: 0
-    _RES: 0
-  actorData: {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
+    _RES: 25
   actorGhost: {fileID: 4557812257914359447}
   charAnimator: {fileID: 2620067037155674684}
   weapons:
@@ -5858,7 +5858,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82a7129e74e46b94ab7834a7d01fe179, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::Ghost
-  GhostAnimator: {fileID: 0}
   ghostObj: {fileID: 0}
 --- !u!1 &4698990943619417426
 GameObject:
@@ -17031,6 +17030,7 @@ MonoBehaviour:
   SpideySense: {fileID: 5856651749382769518}
   WeaponDisintegrate: {fileID: 7409673068813805402, guid: dc67dd2fda171534aa747657571fecf5, type: 3}
   deathParticles: {fileID: 3083927475446333451}
+  WeaponStanceVFX: {fileID: 0}
   dashParticles: {fileID: 0}
   StunnedParticles: {fileID: 2434523942642032253}
   shatter: {fileID: 6047540128959913671}
@@ -17686,6 +17686,7 @@ MonoBehaviour:
   - {fileID: 6379833772353364378}
   - {fileID: 3482281452539913542}
   particles: []
+  previewableVFX: []
 --- !u!1001 &3490707136690695555
 PrefabInstance:
   m_ObjectHideFlags: 0

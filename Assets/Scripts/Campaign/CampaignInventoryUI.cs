@@ -1,24 +1,27 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class CampaignInventoryUI : MonoBehaviour
 {
-    [SerializeField] private List<InventorySlot> inventorySlots = new();
+    [SerializeField] private Transform content;
+    [SerializeField] private GameObject inventorySlotPrefab;
+    [SerializeField] private GameObject inventoryGridPrefab;
+    [SerializeField] private GameObject divider;
 
+    private readonly List<GameObject> generatedSections = new();
     private readonly Dictionary<ItemDefinition, InventorySlot> slotsByItem = new();
     private PlayerInventory inventory;
 
     private void OnEnable()
     {
-        BindInventory();
-        UpdateAllSlots();
+        InitializeInventory();
     }
 
     private void Start()
     {
-        BindInventory();
-        UpdateAllSlots();
+        InitializeInventory();
     }
 
     private void OnDisable()
@@ -29,44 +32,51 @@ public class CampaignInventoryUI : MonoBehaviour
         inventory = null;
     }
 
-    public void UpdateAllSlots()
+    public void InitializeInventory()
     {
+        BindInventory();
+        foreach (GameObject section in generatedSections)
+        {
+            section.SetActive(false);
+            Destroy(section);
+        }
+        generatedSections.Clear();
         slotsByItem.Clear();
-        if (inventorySlots == null)
+        if (inventory == null)
             return;
-
-        foreach (InventorySlot slot in inventorySlots)
-            if (slot != null)
-                slot.SetEmpty();
 
         var campaign = SinglePlayerCampaignManager.Instance;
-        if (campaign == null || campaign.Inventory == null)
-            return;
+        List<InventoryEntry> entries = new(inventory.Entries);
+        entries.Sort((a, b) => string.CompareOrdinal(a.ItemID, b.ItemID));
 
-        List<InventoryEntry> entries = new(campaign.Inventory.Entries);
-        entries.Sort((a, b) => string.Compare(a.ItemID, b.ItemID, StringComparison.Ordinal));
-
-        int slotIndex = 0;
-        foreach (InventoryEntry entry in entries)
+        foreach (ItemCategory category in Enum.GetValues(typeof(ItemCategory)))
         {
-            if (entry.Quantity <= 0)
-                continue;
+            GameObject grid = null;
+            foreach (InventoryEntry entry in entries)
+            {
+                ItemDefinition item = campaign.GetItemDefinition(entry.ItemID);
+                if (item == null || item.Category != category || entry.Quantity <= 0)
+                    continue;
 
-            ItemDefinition definition = campaign.GetItemDefinition(entry.ItemID);
-            if (definition == null)
-                continue;
+                if (grid == null)
+                {
+                    GameObject heading = Instantiate(divider, content);
+                    heading.GetComponent<TextMeshProUGUI>().text = PlayerInventory.GetTypeString(category);
+                    heading.SetActive(true);
+                    generatedSections.Add(heading);
+                    grid = Instantiate(inventoryGridPrefab, content);
+                    grid.SetActive(true);
+                    generatedSections.Add(grid);
+                }
 
-            while (slotIndex < inventorySlots.Count && inventorySlots[slotIndex] == null)
-                slotIndex++;
-
-            if (slotIndex >= inventorySlots.Count)
-                break;
-
-            InventorySlot slot = inventorySlots[slotIndex++];
-            slot.SetItem(definition, entry.Quantity);
-            slotsByItem[definition] = slot;
+                InventorySlot slot = Instantiate(inventorySlotPrefab, grid.transform).GetComponent<InventorySlot>();
+                slot.SetItem(item, entry.Quantity);
+                slotsByItem[item] = slot;
+            }
         }
     }
+
+    public void UpdateAllSlots() => InitializeInventory();
 
     public void UpdateSlotFor(ItemDefinition definition, int newQuantity)
     {

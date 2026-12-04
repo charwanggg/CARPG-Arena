@@ -230,6 +230,8 @@ MonoBehaviour:
     gameObject: {fileID: 2349180085590696382, guid: ea8425c8b62146940b63e6b1f5bca8c2, type: 3}
   - name: Buff
     gameObject: {fileID: 1408320296807265540, guid: ba69dbfe1a71123488b87e44873debe7, type: 3}
+  - name: Reload
+    gameObject: {fileID: 4571490883923495331, guid: 854feb9cfad680049a2e08da7e1d0a22, type: 3}
 --- !u!1 &7993464540549660095
 GameObject:
   m_ObjectHideFlags: 0
@@ -614,6 +616,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7439424180336368146, guid: df3dfbf1ba9c67e42a49760764061c83, type: 3}
+      propertyPath: generalTokens.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7439424180336368146, guid: df3dfbf1ba9c67e42a49760764061c83, type: 3}
+      propertyPath: generalTokens.Array.data[9].TokenName
+      value: Reload
+      objectReference: {fileID: 0}
+    - target: {fileID: 7439424180336368146, guid: df3dfbf1ba9c67e42a49760764061c83, type: 3}
+      propertyPath: generalTokens.Array.data[9].TokenPrefab
+      value: 
+      objectReference: {fileID: 6247683529309258771, guid: 791ac7cf17eac8246b6e024a670101ac, type: 3}
     - target: {fileID: 8241790567367020490, guid: df3dfbf1ba9c67e42a49760764061c83, type: 3}
       propertyPath: m_Name
       value: General Info Manager

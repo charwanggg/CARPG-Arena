@@ -24,7 +24,7 @@ public class SkillButton : MonoBehaviour
         ID = id;
         skillAction = w.GetAction(id);
         skillName.text = skillAction.ActionName.ToUpper();
-        actionCountAndStamina.text = $"{skillAction.Cost.ActionCount}A \n{skillAction.Cost.Stamina} STM ";
+        actionCountAndStamina.text = $"<sprite name=\"actionenergy\"> {skillAction.Cost.ActionCount}\n<sprite name=\"stamina\"> {skillAction.Cost.Stamina}";
 
         hero.OnTurnPrompt += () => button.SetInteractable(true);
         hero.OnDeclareTurn += (a) => button.SetInteractable(false);
@@ -42,7 +42,7 @@ public class SkillButton : MonoBehaviour
         ID = id;
         skillReaction = weapon.GetReaction(id);
         skillName.text = skillReaction.Name;
-        actionCountAndStamina.text = skillReaction.ActionCost + "A ";
+        actionCountAndStamina.text = skillReaction.ActionCost + "<sprite name=\"actionenergy\">";
 
         button.enabled = false;
         reactButton.enabled = true;

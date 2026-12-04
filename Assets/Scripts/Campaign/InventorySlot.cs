@@ -27,7 +27,8 @@ public class InventorySlot : MonoBehaviour,
     [SerializeField] private Button button;
     [SerializeField] private int infoBoxSortingOrder = 100;
 
-    private bool hasItem;
+    private ItemDefinition currentItem;
+    private bool hasItem => currentItem != null;
     private bool slotHovered;
     private bool infoBoxHovered;
     private float hoverHandoffTimeRemaining;
@@ -39,9 +40,15 @@ public class InventorySlot : MonoBehaviour,
 
     private void Awake()
     {
+        button.onClick.AddListener(UseCurrentItem);
         outline.fillAmount = 0f;
         ConfigureInfoBoxCanvas();
         SetInfoBoxVisible(false);
+    }
+
+    private void UseCurrentItem()
+    {
+        SinglePlayerCampaignManager.Instance?.TryUseItem(currentItem);
     }
 
     private void Update()
@@ -66,7 +73,7 @@ public class InventorySlot : MonoBehaviour,
 
     public void SetItem(ItemDefinition itemDefinition, int quantity)
     {
-        hasItem = itemDefinition != null;
+        currentItem = itemDefinition;
         if (!hasItem)
         {
             SetEmpty();
@@ -81,12 +88,12 @@ public class InventorySlot : MonoBehaviour,
         itemType.text = itemDefinition.TypeString;
         itemDescription.text = itemDefinition.description;
 
-        button.gameObject.SetActive(itemDefinition.Category == ItemCategory.Consumable);
+        button.gameObject.SetActive(PlayerInventory.IsConsumable(itemDefinition.Category));
     }
 
     public void SetEmpty()
     {
-        hasItem = false;
+        currentItem = null;
         ResetHoverState();
         outline.fillAmount = 0f;
         icon.sprite = null;

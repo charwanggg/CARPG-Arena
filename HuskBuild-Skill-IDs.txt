@@ -1,0 +1,71 @@
+HuskBuild Skill IDs
+
+Put these numeric IDs in each weapon's "socketSkillIDs" array.
+Match the weapon type and the weapon's skill and spell slot limits.
+Use -1 for an empty socket. Spells use spell slots.
+
+Example for a magic weapon with room for two skills and one spell:
+"socketSkillIDs": [1038, 1022, 1037]
+
+Melee
+    1  Dashing Pierce
+    2  Spinning Slash
+    3  Gashing Steel
+    4  Leap Strike
+    5  Upward Swing
+    6  Low Sweep
+    7  Deceptive Boomerang
+    8  Impale
+    9  Kick
+   10  Slash of Grace
+   11  Blade Beam
+   12  Cleave
+   13  Hydrabane
+   14  Katana Wave
+ 1000  Almighty Shove
+ 1001  Anger Issues
+ 1002  Blunt End Strike
+ 1003  Massive Clonker
+ 1004  Rogue Step
+ 1005  War Cry
+
+Ranged
+ 1006  Bullet Lance
+ 1007  Crosscourt
+ 1008  Doll's Pin
+ 1009  Grand Arc
+ 1010  Heavy Ballistics
+ 1011  Jacks
+ 1012  Kinetic Salvo
+ 1013  Obsidian Rain
+ 1014  Shot Volley
+ 1015  Sparking Firework
+ 1016  TheMissile
+ 1017  Wake of Bullets
+ 1018  Wild Barrage
+ 1019  Killrange
+ 1020  Hunting Scent
+
+Magic Skills
+ 1021  Coldball
+ 1022  Galestep
+ 1023  Holy Ritual
+ 1024  Ignition
+ 1025  Monsoon
+ 1026  Nature's Light
+ 1027  Wild Blaze
+ 1028  Wyrmwind
+ 1029  Inner Flame
+ 1030  Accelerate
+ 1031  The Storm
+ 1032  Reflecting Refractor
+ 1033  Omega Blast
+ 1034  Bouncing Jolt
+ 1038  Iron Bastion
+
+Magic Spells
+ 1035  Concuss
+ 1036  Inferno
+ 1037  Plasma
+
+Source: buildSkills in Assets/Combat/SkillRegistry.asset.

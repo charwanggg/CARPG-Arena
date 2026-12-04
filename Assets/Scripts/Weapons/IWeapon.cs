@@ -38,4 +38,10 @@ public interface IWeapon
     SimpleAction GetAction(int i);
     List<SimpleAction> GetAllActions();
     Reaction GetReaction(int i);
+
+    int CurrentAmmo { get; }
+    public void ConsumeAmmo(int amt);
+    public void Reload();
+
+    event System.Action OnAmmoChanged;
 }

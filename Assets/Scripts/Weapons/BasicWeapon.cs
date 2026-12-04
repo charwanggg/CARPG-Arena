@@ -11,6 +11,27 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     public Actor Owner { get; private set; }
     [SerializeField] private WeaponData weaponData;
     public WeaponData WeaponInfo => weaponData;
+    private int? currentAmmo;
+    public int CurrentAmmo => currentAmmo ?? weaponData.magazineSize;
+    public event Action OnAmmoChanged;
+
+    public void ConsumeAmmo(int amt)
+    {
+        if (amt < 0) throw new ArgumentOutOfRangeException(nameof(amt));
+        if (weaponData.magazineSize == 0) return;
+        if (amt > CurrentAmmo) throw new InvalidOperationException("Insufficient ammo.");
+        SetAmmo(CurrentAmmo - amt);
+    }
+
+    public void Reload() => SetAmmo(weaponData.magazineSize);
+
+    private void SetAmmo(int rounds)
+    {
+        if (CurrentAmmo == rounds) return;
+        currentAmmo = rounds;
+        OnAmmoChanged?.Invoke();
+    }
+
     [SerializeField] private GameObject HitVFXPrefab;
     [SerializeField] private WeaponAttack basicAttack;
     [SerializeField] private MeshRenderer primaryRenderer;
@@ -91,7 +112,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     public float ScalingFactor => weaponData.scalingFactor;
     public Stat ScalingStat => weaponData.scalingStat;
-    public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.DMGnegation;
+    public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.BaseDamageNegation;
     public int ParryReduction => weaponData.parryRed; 
     public int MaxSkillsKnown
     {

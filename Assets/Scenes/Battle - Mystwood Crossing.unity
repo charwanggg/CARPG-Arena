@@ -19780,29 +19780,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
-      propertyPath: UseStartUp
-      value: 1
+      propertyPath: SkipBattleIntro
+      value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
-      propertyPath: SceneSpawnName
-      value: Scene 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
-      propertyPath: Team0.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
-      propertyPath: Team1.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
-      propertyPath: 'Team0.Array.data[0].Data'
-      value: 
-      objectReference: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
-    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
-      propertyPath: 'Team1.Array.data[0].Data'
-      value: 
-      objectReference: {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}
     - target: {fileID: 9097392534532128732, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: m_Name
       value: Battle Session

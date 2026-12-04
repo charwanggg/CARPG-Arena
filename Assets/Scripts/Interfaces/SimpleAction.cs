@@ -28,12 +28,9 @@ public abstract class SimpleAction : IHandlesInput, ICharacterResolvable
 
     public void ModifyActionCount(int amt)
     {
-        modifiedCost = new ResourceCost(
-            ac: Mathf.Max(0, Cost.ActionCount - amt),
-            stm: Cost.Stamina,
-            bf: Cost.BlockFocus,
-            df: Cost.DodgeFocus,
-            pf: Cost.ParryFocus);
+        ResourceCost cost = Cost;
+        cost.ActionCount = Mathf.Max(0, cost.ActionCount - amt);
+        modifiedCost = cost;
     }
 }
 

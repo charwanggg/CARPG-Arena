@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   DisplayName: Rapier
   sprite: {fileID: 21300000, guid: 014a90a02dc345d44b31886a3ad0ef35, type: 3}
+  spriteColor: {r: 1, g: 0.6485095, b: 0.22506726, a: 1}
   id: 4
   BD: 4
   weaponType: 0

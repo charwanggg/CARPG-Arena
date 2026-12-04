@@ -72,7 +72,7 @@ public readonly struct ActionPlanningContext
         if (!IsSimulated)
             throw new InvalidOperationException("Create a search root before advancing a planning context.");
         if (candidate == null || !ReferenceEquals(candidate.ActionUser, Actor) ||
-            !candidate.isInputComplete || !CanConsume(candidate.Cost))
+            !candidate.isInputComplete || !CanConsume(candidate))
             throw new ArgumentException("The candidate cannot be applied to this context.", nameof(candidate));
         if (DeclaredActions.Count > 0 && DeclaredActions[DeclaredActions.Count - 1] is EndsTurn)
             throw new InvalidOperationException("The turn has already ended.");
@@ -104,10 +104,10 @@ public readonly struct ActionPlanningContext
             ?? throw new ArgumentException("Actor is missing from the game state.", nameof(actor));
     }
 
-    public bool CanConsume(ResourceCost cost)
+    public bool CanConsume(SimpleAction action)
     {
-        if (IsSimulated) return PlanningActor.CanConsume(cost);
-        return Actor.ghost != null && Actor.ghost.CanConsume(cost);
+        if (IsSimulated) return PlanningActor.CanConsume(action);
+        return Actor.ghost != null && Actor.ghost.CanConsume(action);
     }
 
     public bool IsOccupied(Vector2Int position)
@@ -147,13 +147,52 @@ public struct ResourceCost
     public int BlockFocus;
     public int DodgeFocus;
     public int ParryFocus;
-    public ResourceCost(int ac = 1, int stm = 0, int bf = 0, int df = 0, int pf = 0)
+    public int Ammo;
+    public ResourceCost(int ac = 1, int stm = 0, int bf = 0, int df = 0, int pf = 0, int ammo = 0)
     {
         ActionCount = ac;
         Stamina = stm;
         BlockFocus = bf;
         DodgeFocus = df;
         ParryFocus = pf;
+        Ammo = ammo;
+    }
+}
+
+public sealed class WeaponAmmo
+{
+    private readonly Dictionary<IWeapon, int> remaining;
+
+    public WeaponAmmo(IEnumerable<IWeapon> inventory)
+    {
+        remaining = new Dictionary<IWeapon, int>();
+        foreach (IWeapon weapon in inventory)
+            if (weapon != null) remaining[weapon] = weapon.CurrentAmmo;
+    }
+
+    public WeaponAmmo(WeaponAmmo source) => remaining = new Dictionary<IWeapon, int>(source.remaining);
+
+    public int GetRemaining(IWeapon weapon) => remaining[weapon];
+
+    public void Reload(IWeapon weapon) => remaining[weapon] = weapon.WeaponInfo.magazineSize;
+
+    public bool TryGetRemaining(IWeapon weapon, out int rounds)
+    {
+        rounds = 0;
+        return weapon != null && remaining.TryGetValue(weapon, out rounds);
+    }
+
+    public bool CanSpend(IWeapon weapon, int amount) =>
+        amount == 0 || (amount > 0 && TryGetRemaining(weapon, out int rounds) &&
+            (weapon.WeaponInfo.magazineSize == 0 || rounds >= amount));
+
+    public void Spend(IWeapon weapon, int amount)
+    {
+        if (amount == 0) return;
+        if (!CanSpend(weapon, amount))
+            throw new InvalidOperationException("Cannot pay the action's ammo cost.");
+        if (weapon.WeaponInfo.magazineSize > 0)
+            remaining[weapon] -= amount;
     }
 }
 
@@ -250,7 +289,28 @@ public abstract class Actor : MonoBehaviour, ITargetable
             return Mathf.Max(1, moveSpeed);
         }
     }
-    public abstract float DMGnegation { get; } 
+    public abstract float BaseDamageNegation { get; } 
+
+    public float GetDamageNegation(HitInfo? hitInfo)
+    {
+        float finalDamageNegation = BaseDamageNegation;
+
+        foreach (Buff buff in Buffs)
+        {
+            if (hitInfo != null && buff is DamageNegationBuff dnb)
+            {
+                finalDamageNegation += dnb.GetNegationBuff((HitInfo) hitInfo);
+            }
+            if (buff.isType(BuffType.DamageNegation))
+            {
+                finalDamageNegation += buff.getModifierOfType(BuffType.DamageNegation);
+            }
+        }
+        
+        return finalDamageNegation;
+    }
+
+
 
     //==================================================
     // Decision/Action
@@ -429,7 +489,14 @@ public abstract class Actor : MonoBehaviour, ITargetable
     {
         foreach (SimpleAction sa in PerformedActions)
         {
-            Consume(sa.Cost);
+            ResourceCost cost = sa.Cost;
+            if (cost.Ammo != 0)
+            {
+                if (sa is not WeaponAction attack || attack.Weapon == null)
+                    throw new InvalidOperationException("Ammo spending requires a weapon.");
+                attack.Weapon.ConsumeAmmo(cost.Ammo);
+            }
+            Consume(cost);
         }
     }
 
@@ -569,7 +636,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public virtual int TakeDamageMitigated(float damage)
     {
-        return TakeFinalDamage(damage * (1 - DMGnegation));
+        return TakeFinalDamage(damage * (1 - BaseDamageNegation));
     }
 
     public virtual int TakePoiseDamage(float poiseDamage)
@@ -675,7 +742,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
 
     public virtual int GetHitDamage(HitInfo hit, out int PoiseDamage)
     {
-        HitDamageResult damage = HitDamageCalculator.Calculate(hit, DMGnegation);
+        HitDamageResult damage = HitDamageCalculator.Calculate(hit, BaseDamageNegation);
         OnGetsHit?.Invoke(hit);
         PoiseDamage = damage.PoiseDamage;
         return damage.HealthDamage;
@@ -940,7 +1007,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     private string buildName;
     public string Name => string.IsNullOrWhiteSpace(buildName) ? ActorData.Name : buildName;
     private int selectedIconID;
-    public Sprite Icon => actorData == null ? null : SelectCosmetic(actorData.Icon, selectedIconID);
+    public Sprite Icon => actorData == null ? null : actorData.GetIcon(selectedIconID);
     public abstract CharacterAnimator CharAnimator { get; }
     public abstract RiggedMiniAnimator RiggedMiniAnimator { get; }
     public abstract HeroVFX VFXController { get; }
@@ -952,21 +1019,12 @@ public abstract class Actor : MonoBehaviour, ITargetable
     protected virtual float ProjectileSpawnForwardOffset => 1.5f;
 
     public ActorData ActorData => actorData;
-    [SerializeField] protected ActorData actorData;
+    protected ActorData actorData;
     public virtual void AssignActorData(ActorData actorData, HuskBuild build = null)
     {
         this.actorData = actorData;
         buildName = build?.displayName;
         selectedIconID = build?.iconID ?? 0;
-    }
-
-    protected static T SelectCosmetic<T>(T[] options, int selectedID)
-        where T : UnityEngine.Object
-    {
-        if (options == null || options.Length == 0) return null;
-        if (selectedID >= 0 && selectedID < options.Length && options[selectedID] != null)
-            return options[selectedID];
-        return options[0];
     }
 
     public virtual void FaceTransform(Transform target)

@@ -8,22 +8,16 @@ public class CanvasToggler : MonoBehaviour
     [SerializeField] private List<BasicCanvas> canvases;
     public int NumCanvases => canvases.Count;
     [SerializeField] private int opened;
-    public int CurrOpenedIndex => opened;
+    public int CurrOpenedIndex => temporaryCanvas ?? opened;
     public System.Action<int> onToggle;
 
-    private bool locked;
+    private int? temporaryCanvas;
+    private bool hasSelection;
     
     void Start()
     {
-        locked = false;
-        if (mainMenu != null)
-        {
-            ToggleTo(-1);
-        } 
-        else
-        {
-            ToggleTo(0);
-        }
+        if (!hasSelection)
+            ToggleTo(mainMenu != null ? -1 : 0);
         
     }
 
@@ -33,9 +27,18 @@ public class CanvasToggler : MonoBehaviour
         
     }
 
-    public void SetLocked(bool l)
+    public void ShowTemporaryCanvas(int index)
     {
-        locked = l;   
+        if (temporaryCanvas == index) return;
+        temporaryCanvas = index;
+        ShowCanvas(index);
+    }
+
+    public void RestoreSelectedCanvas()
+    {
+        if (!temporaryCanvas.HasValue) return;
+        temporaryCanvas = null;
+        Reopen();
     }
 
     public void Add(BasicCanvas canvas)
@@ -46,8 +49,14 @@ public class CanvasToggler : MonoBehaviour
 
     public void ToggleTo(int ind)
     {
-        if (locked) return;
+        hasSelection = true;
         opened = ind;
+        if (!temporaryCanvas.HasValue)
+            ShowCanvas(ind);
+    }
+
+    private void ShowCanvas(int ind)
+    {
         if (ind == -1)
         {
             for (int i = 0; i < canvases.Count; i++)

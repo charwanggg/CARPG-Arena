@@ -756,7 +756,7 @@ public class SmartEnemyController : MonoBehaviour, Controller
         ActionPlanningContext context)
     {
         if (candidate == null || !candidate.isInputComplete ||
-            !context.CanConsume(candidate.Cost))
+            !context.CanConsume(candidate))
         {
             return false;
         }
@@ -1130,12 +1130,12 @@ public sealed class GameState
         if (simpleAction == null) return copy;
 
         ActorSnapshot actionUser = FindSnapshot(copy, simpleAction.ActionUser);
-        if (actionUser == null || !actionUser.CanConsume(simpleAction.Cost))
+        if (actionUser == null || !actionUser.CanConsume(simpleAction))
         {
             return copy;
         }
 
-        actionUser.Consume(simpleAction.Cost);
+        actionUser.Consume(simpleAction.Cost, (simpleAction as WeaponAction)?.Weapon);
         if (simpleAction is BagAction bagAction)
         {
             actionUser.RearrangeBag(bagAction.WeaponHands);
@@ -1206,7 +1206,7 @@ public sealed class GameState
             hit,
             hit.GetReactionFor(targetActor));
         targetSnapshot.ApplyHit(
-            HitDamageCalculator.Calculate(hitInfo, targetActor.DMGnegation));
+            HitDamageCalculator.Calculate(hitInfo, targetActor.BaseDamageNegation));
     }
 
     private static void ApplyAreaHit(GameState gameState, AOEHit hit)
@@ -1231,7 +1231,7 @@ public sealed class GameState
                 hit,
                 hit.GetReactionFor(targetActor));
             targetSnapshot.ApplyHit(
-                HitDamageCalculator.Calculate(hitInfo, targetActor.DMGnegation));
+                HitDamageCalculator.Calculate(hitInfo, targetActor.BaseDamageNegation));
         }
     }
 
@@ -1349,6 +1349,7 @@ public sealed class GameState
 
 public sealed class ActorSnapshot
 {
+    private readonly WeaponAmmo ammo;
     public int DuelId { get; }
     public int TeamId { get; }
     public Vector2Int Position { get; private set;}
@@ -1391,12 +1392,16 @@ public sealed class ActorSnapshot
         IsStanceBroken = actor.IsStanceBroken;
 
         Inventory = actor.Inventory.ToArray();
+        ammo = planningGhost?.CurrentState.Ammo is WeaponAmmo plannedAmmo
+            ? new WeaponAmmo(plannedAmmo)
+            : new WeaponAmmo(Inventory);
         Hands = new Dictionary<IWeapon, int>(
             planningGhost?.CurrentState.Hands ?? actor.Hands);
     }
 
     private ActorSnapshot(ActorSnapshot source)
     {
+        ammo = new WeaponAmmo(source.ammo);
         DuelId = source.DuelId;
         TeamId = source.TeamId;
         Position = source.Position;
@@ -1432,17 +1437,20 @@ public sealed class ActorSnapshot
         Position = destination;
     }
 
-    public bool CanConsume(ResourceCost cost)
+    public bool CanConsume(SimpleAction action)
     {
+        ResourceCost cost = action.Cost;
         return ActionCount >= cost.ActionCount
             && Stamina >= cost.Stamina
             && BlockFocus >= cost.BlockFocus
             && DodgeFocus >= cost.DodgeFocus
-            && ParryFocus >= cost.ParryFocus;
+            && ParryFocus >= cost.ParryFocus
+            && ammo.CanSpend((action as WeaponAction)?.Weapon, cost.Ammo);
     }
 
-    public void Consume(ResourceCost cost)
+    public void Consume(ResourceCost cost, IWeapon weapon = null)
     {
+        ammo.Spend(weapon, cost.Ammo);
         ActionCount -= cost.ActionCount;
         Stamina -= cost.Stamina;
         BlockFocus -= cost.BlockFocus;

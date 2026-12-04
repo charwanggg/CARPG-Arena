@@ -181,17 +181,16 @@ public class DuelManager : MonoBehaviour
                 var prefab = GetHeroPrefab(team, member.Data);
                 if (prefab != null)
                 {
-                    if (member.Build?.weapons == null || member.Build.weapons.Count == 0)
+                    if (member.Build == null || (!member.Build.useExplicitEquipment &&
+                        (member.Build.weapons == null || member.Build.weapons.Count == 0)))
                     {
-                        int bagSlots = (member.Build?.baseStats ?? prefab.BaseStats).HeroBagSize;
+                        int bagSlots = (member.Build?.stats ?? new ActorStats()).HeroBagSize;
                         member.Build = GenerateRandomHuskBuild(prefab.HandSize, bagSlots, member.Build);
                     }
                     else
                     {
                         member.Build = member.Build.Copy();
                     }
-                    member.Build.baseStats ??= prefab.BaseStats;
-                    member.Build.huskDefinitionID = member.Data.DefinitionID;
                 }
                 team.Members.Add(member);
             }
@@ -245,6 +244,7 @@ public class DuelManager : MonoBehaviour
         }
         if (isVictory)
         {
+            SinglePlayerCampaignManager.Instance.MarkCurrentLevelComplete();
             SceneTransitionManager.Instance.TransitionToScene("Reward");
         }
         else
@@ -402,11 +402,10 @@ public class DuelManager : MonoBehaviour
 
         var build = new HuskBuild
         {
-            huskDefinitionID = template?.huskDefinitionID,
             displayName = template?.displayName,
             skinID = template?.skinID ?? 0,
             iconID = template?.iconID ?? 0,
-            baseStats = template?.baseStats
+            stats = template?.stats?.Copy() ?? new ActorStats()
         };
 
         for (int i = 0; i < capacity; i++)

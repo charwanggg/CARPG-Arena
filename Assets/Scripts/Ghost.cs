@@ -21,6 +21,34 @@ public class Ghost : MonoBehaviour
     //Current State [i] should represent the Husk's State after this action ends. 
     public GhostState CurrentState;
     public Vector2Int BoardPosition => CurrentState.BoardPosition;
+    public int GetAmmo(IWeapon weapon) => CurrentState.Ammo.GetRemaining(weapon);
+
+    public bool TryGetAmmo(IWeapon weapon, out int rounds)
+    {
+        rounds = 0;
+        return CurrentState.Ammo != null && CurrentState.Ammo.TryGetRemaining(weapon, out rounds);
+    }
+
+    public bool IsPlanning => ghostActive;
+
+    public void Reload(IWeapon weapon)
+    {
+        CurrentState.Ammo.Reload(weapon);
+        NotifyAmmo(weapon);
+    }
+
+    private void NotifyAmmo(IWeapon weapon)
+    {
+        OnWeaponAmmoChanged?.Invoke(weapon);
+    }
+
+    private void RefreshAmmoTrackers()
+    {
+        if (OnWeaponAmmoChanged == null || CurrentState.Hands == null) return;
+        foreach (IWeapon weapon in CurrentState.Hands.Keys)
+            NotifyAmmo(weapon);
+    }
+
     public int ActionCount
     {
         get => CurrentState.ActionCount;
@@ -45,6 +73,7 @@ public class Ghost : MonoBehaviour
     public event System.Action<int> OnSTMChanged;
     public event System.Action<int, int> OnActionCountChanged;
     public event System.Action OnWeaponsInHandChanged;
+    public event System.Action<IWeapon> OnWeaponAmmoChanged;
     private Actor character;
     private bool ghostActive;
     void Start()
@@ -60,6 +89,7 @@ public class Ghost : MonoBehaviour
     {
         ghostActive = b;
         UpdateGhostObjectVisibility();
+        RefreshAmmoTrackers();
     }
 
     public void UpdateGhost(Actor c)
@@ -73,6 +103,7 @@ public class Ghost : MonoBehaviour
             BoardPosition = c.BoardPosition,
             Buffs = c.Buffs.ToList<Buff>(),
             Hands = new Dictionary<IWeapon, int>(c.Hands),
+            Ammo = new WeaponAmmo(c.Inventory ?? System.Array.Empty<IWeapon>()),
             BlockFocus = c.BlockFocus,
             ParryFocus = c.ParryFocus,
             DodgeFocus = c.DodgeFocus,
@@ -81,6 +112,7 @@ public class Ghost : MonoBehaviour
         
 
         CurrentState = iniState;
+        RefreshAmmoTrackers();
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
         UpdateGhostObjectVisibility();
     }
@@ -104,6 +136,7 @@ public class Ghost : MonoBehaviour
             stateStack.Push(Copy(states[i]));
         CurrentState = Copy(states[states.Count - 1]);
         character = CurrentState.Actor;
+        RefreshAmmoTrackers();
         transform.position = BattleField.Instance.BoardToWorldSpace(BoardPosition);
         UpdateGhostObjectVisibility();
     }
@@ -150,7 +183,7 @@ public class Ghost : MonoBehaviour
         }   
 
         //Debug.Log
-        if (CanConsume(hovered.Cost)) {
+        if (CanConsume(hovered)) {
             stateStack.Push(CurrentState);
             CurrentState = statePostAction; 
 
@@ -159,7 +192,7 @@ public class Ghost : MonoBehaviour
                 acrb.OnTrigger();
             }
             
-            Consume(hovered.Cost);
+            Consume(hovered);
             if (hovered is InstantResolution ir)
             {
                 ir.InstantResolve();
@@ -199,14 +232,23 @@ public class Ghost : MonoBehaviour
                 {
                     h.HandleOnMessage("Insufficient Stamina");
                 }
+                else if (!CurrentState.Ammo.CanSpend((hovered as WeaponAction)?.Weapon, hovered.Cost.Ammo))
+                {
+                    h.HandleOnMessage("Insufficient Ammo");
+                }
             }
             
         }
         return false;
     }
 
-    public void Consume(ResourceCost resourceCost)
+    private void Consume(SimpleAction action)
     {
+        ResourceCost resourceCost = action.Cost;
+        IWeapon weapon = (action as WeaponAction)?.Weapon;
+        CurrentState.Ammo.Spend(weapon, resourceCost.Ammo);
+        if (resourceCost.Ammo > 0 && weapon.WeaponInfo.magazineSize > 0)
+            NotifyAmmo(weapon);
         ActionCount -= resourceCost.ActionCount;
         STM -= resourceCost.Stamina;
         CurrentState.BlockFocus -= resourceCost.BlockFocus;
@@ -214,13 +256,15 @@ public class Ghost : MonoBehaviour
         CurrentState.ParryFocus -= resourceCost.ParryFocus;
     }
 
-    public bool CanConsume(ResourceCost resourceCost)
+    public bool CanConsume(SimpleAction action)
     {
+        ResourceCost resourceCost = action.Cost;
         return CurrentState.ActionCount >= resourceCost.ActionCount
             && CurrentState.STM >= resourceCost.Stamina
             && CurrentState.BlockFocus >= resourceCost.BlockFocus
             && CurrentState.DodgeFocus >= resourceCost.DodgeFocus
-            && CurrentState.ParryFocus >= resourceCost.ParryFocus;
+            && CurrentState.ParryFocus >= resourceCost.ParryFocus
+            && CurrentState.Ammo.CanSpend((action as WeaponAction)?.Weapon, resourceCost.Ammo);
     }
 
     public Reaction TryPerformReaction(Reaction r, IHitBit currReacting, List<IHitBit> bits, List<SimpleAction> actions)
@@ -326,6 +370,7 @@ public class Ghost : MonoBehaviour
         //Debug.Log("Current State " + CurrentState.BoardPosition + " | AC: "  + CurrentState.ActionCount + " | STM: " + CurrentState.STM);
         GhostState prev = stateStack.Pop();
         CurrentState = prev;
+        RefreshAmmoTrackers();
         //Debug.Log("AC before|after: " + prev.ActionCount + " | " +  CurrentState.ActionCount);
         STM = CurrentState.STM;
         ActionCount = CurrentState.ActionCount;
@@ -374,6 +419,7 @@ public class Ghost : MonoBehaviour
             BoardPosition = original.BoardPosition,
             Buffs = original.Buffs.ToList<Buff>(),
             Hands = new Dictionary<IWeapon, int>(original.Hands),
+            Ammo = new WeaponAmmo(original.Ammo),
             BlockFocus = original.BlockFocus,
             DodgeFocus = original.DodgeFocus,
             ParryFocus = original.ParryFocus,
@@ -384,6 +430,7 @@ public class Ghost : MonoBehaviour
 
 public struct GhostState
 {
+    public WeaponAmmo Ammo;
     public Actor Actor;
     public int ActionCount;
     public int STM;

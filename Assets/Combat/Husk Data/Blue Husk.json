@@ -1,10 +1,9 @@
 {
-  "schemaVersion": 1,
-  "huskDefinitionID": "husk-knight",
+  "schemaVersion": 3,
   "displayName": "Blue Husk",
   "skinID": 0,
   "iconID": 0,
-  "baseStats": {
+  "stats": {
     "_VIT": 10,
     "_END": 15,
     "_STR": 5,
@@ -17,6 +16,7 @@
   "weapons": [
     { "weaponID": 15, "startingHandsOn": 1, "socketSkillIDs": [1037, 1021, 1022] },
     { "weaponID": 14, "startingHandsOn": 1, "socketSkillIDs": [1035, 1030, 1032] },
-    { "weaponID": 18, "startingHandsOn": 0, "socketSkillIDs": [1036, 1037, 1031, 1034] }
+    { "weaponID": 18, "startingHandsOn": 0, "socketSkillIDs": [1036, 1037, 1031, 1034] },
+    { "weaponID": 12, "startingHandsOn": 0, "socketSkillIDs": [1006, 1010, 1014] }
   ]
 }

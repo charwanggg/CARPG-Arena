@@ -143,3 +143,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::FlyingCamera
   moveSpeed: 10
   mouseSensitivity: 2
+  orbitCenter: {x: 0, y: 0, z: 0}
+  orbitSpeed: 20

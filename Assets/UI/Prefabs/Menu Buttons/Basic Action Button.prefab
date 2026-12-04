@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Basic Action Button
       objectReference: {fileID: 0}
+    - target: {fileID: 5765906589306190164, guid: aa7400ac4c9e9e64dac798ead8a3ab3b, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7927033855989979315, guid: aa7400ac4c9e9e64dac798ead8a3ab3b, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

@@ -1,10 +1,9 @@
 {
-  "schemaVersion": 1,
-  "huskDefinitionID": "husk-knight",
+  "schemaVersion": 3,
   "displayName": "Green Husk",
   "skinID": 1,
   "iconID": 1,
-  "baseStats": {
+  "stats": {
     "_VIT": 15,
     "_END": 15,
     "_STR": 20,

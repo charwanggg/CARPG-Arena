@@ -61,7 +61,7 @@ Material:
     - _Metallic: 0
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _Smoothness: 0.59
+    - _Smoothness: 0.79
     m_Colors:
     - _Color: {r: 0, g: 0, b: 0, a: 1}
     - _DissolveColor: {r: 3.0452201, g: 0.2835734, b: 0, a: 0}

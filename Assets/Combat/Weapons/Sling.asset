@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301a2c1f6a0a2d143b0e43edeba115cb, type: 3}
   m_Name: Sling
   m_EditorClassIdentifier: 
-  WeaponName: Sling
+  DisplayName: 
+  sprite: {fileID: 0}
+  spriteColor: {r: 1, g: 1, b: 1, a: 1}
   id: 10
   BD: 5
   weaponType: 1
@@ -20,7 +22,8 @@ MonoBehaviour:
   baActionCount: 2
   scalingFactor: 0.5
   blockNeg: 0.2
-  parryNeg: 0.1
-  Range: 7
+  parryRed: 0
+  magazineSize: 0
+  description: 
   basicAttackToken: {fileID: 3351877331766445065, guid: 4e03b36631d69fc46bbb5a15ace37826, type: 3}
   WeaponAttributes: 

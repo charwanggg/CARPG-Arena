@@ -46,6 +46,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::GeneralInfoManager
   skillRegistry: {fileID: 11400000, guid: c3811768b95da5e4b9430daf369b0dea, type: 2}
   weaponRegistry: {fileID: 11400000, guid: 307589fca9f04944ba359ca86341a179, type: 2}
+  defaultHuskActorData: {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
   actorDefinitions:
   - {fileID: 11400000, guid: 507d8bd955be6dd41a922ff9a4d31d5e, type: 2}
   - {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}

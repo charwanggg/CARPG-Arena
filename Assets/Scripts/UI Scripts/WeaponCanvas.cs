@@ -49,7 +49,8 @@ public class WeaponCanvas : MonoBehaviour, IBagService
             lerpAmount);
     }
 
-    private int lastCanvas;
+    private const int NarrativeCanvasIndex = 1;
+    private Coroutine pendingNarrativeClose;
     private bool nextResolvableStartAddRepeatNumber;
     public void InitializeWeaponSelector(Hero character, PlayerController p, CanvasToggler canvasToggle)
     {
@@ -71,9 +72,8 @@ public class WeaponCanvas : MonoBehaviour, IBagService
 
         DuelManager.Instance.OnBeginResolve += () =>
         {
-            lastCanvas = canvasToggler.CurrOpenedIndex;
-            canvasToggler.ToggleTo(1);
-            canvasToggler.SetLocked(true);
+            CancelPendingNarrativeClose();
+            canvasToggler.ShowTemporaryCanvas(NarrativeCanvasIndex);
         };
 
         
@@ -105,24 +105,31 @@ public class WeaponCanvas : MonoBehaviour, IBagService
 
         DuelManager.Instance.OnTurnPrompted += (a) =>
         {
+            CancelPendingNarrativeClose();
+            canvasToggler.ShowTemporaryCanvas(NarrativeCanvasIndex);
             string descrip = $"{a.Name}'s Turn!";
             narrativeCanvas.Play(descrip);
             // Hero-specific UI objects are disabled when another controlled hero is selected.
             // Run the restore delay on the persistent controller so it still completes for
             // inactive heroes and their action canvases are ready when selected again.
-            pc.StartCoroutine(WaitThenCloseNarrative());
+            pendingNarrativeClose = pc.StartCoroutine(WaitThenCloseNarrative());
         };
     }
 
 
+    private void CancelPendingNarrativeClose()
+    {
+        if (pendingNarrativeClose == null) return;
+        pc.StopCoroutine(pendingNarrativeClose);
+        pendingNarrativeClose = null;
+    }
+
     private IEnumerator WaitThenCloseNarrative()
     {
-        int openedAtPrompt = canvasToggler.CurrOpenedIndex;
         yield return new WaitForSeconds(1.5f);
-        canvasToggler.SetLocked(false);
-        if (canvasToggler.CurrOpenedIndex == openedAtPrompt)
-            canvasToggler.ToggleTo(lastCanvas);
+        pendingNarrativeClose = null;
         narrativeCanvas.Clear();
+        canvasToggler.RestoreSelectedCanvas();
     }
     private void OnDestroy()
     {

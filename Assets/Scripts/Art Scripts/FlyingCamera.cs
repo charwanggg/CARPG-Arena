@@ -4,7 +4,10 @@ public class FlyingCamera : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float moveSpeed = 10f;
     [SerializeField, Min(0f)] private float mouseSensitivity = 2f;
+    [SerializeField, Tooltip("World-space center of the orbit.")] private Vector3 orbitCenter;
+    [SerializeField, Tooltip("Orbit speed in degrees per second around the world Y axis.")] private float orbitSpeed = 30f;
 
+    private bool isOrbiting;
     private float yaw;
     private float pitch;
 
@@ -37,7 +40,12 @@ public class FlyingCamera : MonoBehaviour
             LockCursor();
         }
 
-        if (Cursor.lockState == CursorLockMode.Locked)
+        if (Input.GetKeyDown(KeyCode.O))
+        {
+            isOrbiting = !isOrbiting;
+        }
+
+        if (!isOrbiting && Cursor.lockState == CursorLockMode.Locked)
         {
             yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
             pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * mouseSensitivity, -89f, 89f);
@@ -53,6 +61,20 @@ public class FlyingCamera : MonoBehaviour
         if (Input.GetKey(KeyCode.Q)) movement -= Vector3.up;
 
         transform.position += movement.normalized * moveSpeed * Time.deltaTime;
+
+        if (isOrbiting)
+        {
+            Vector3 offset = transform.position - orbitCenter;
+            Quaternion step = Quaternion.AngleAxis(orbitSpeed * Time.deltaTime, Vector3.up);
+            Vector3 rotatedOffset = step * offset;
+            transform.position = orbitCenter + rotatedOffset;
+
+            if (rotatedOffset.x != 0f || rotatedOffset.z != 0f)
+            {
+                yaw = Mathf.Atan2(-rotatedOffset.x, -rotatedOffset.z) * Mathf.Rad2Deg;
+                transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            }
+        }
     }
 
     private static void LockCursor()

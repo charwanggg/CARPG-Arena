@@ -19,6 +19,9 @@ public class SlimeEnemy : Actor
     public override HeroVFX VFXController => heroVFX;
     [SerializeField] private SlimeVFX slimeVFX;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
+    [SerializeField] private int BlockFocus;
+    [SerializeField] private int DodgeFocus;
+    [SerializeField] private int ParryFocus;
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
     //==================================================
     // Core Resources
@@ -44,7 +47,7 @@ public class SlimeEnemy : Actor
         protected set => PoiseField.Set(value);
     }
     public override int MaxPoise => PoiseField.Max;
-    public override float DMGnegation
+    public override float BaseDamageNegation
     {
         get => DFS * 0.01f;
     }
@@ -80,9 +83,9 @@ public class SlimeEnemy : Actor
 
     protected override void InitialStatSetUp()
     {
-        int maxHP = 100 + 10 * VIT;
+        int maxHP = 10 * VIT;
         int maxSTM = 50;
-        int maxPoise = 60 + 3 * RES;    
+        int maxPoise = 15 + 2 * RES;    
 
         HpField = new ResourceField(maxHP, 0, maxHP);
         StmField = new ResourceField(maxSTM, 0, maxSTM);
@@ -103,9 +106,9 @@ public class SlimeEnemy : Actor
 
     protected override void SetInitialFocus()
     {
-        DodgeFocusField = new ResourceField(1);
-        BlockFocusField = new ResourceField(2);
-        ParryFocusField = new ResourceField(1);
+        DodgeFocusField = new ResourceField(DodgeFocus);
+        BlockFocusField = new ResourceField(BlockFocus);
+        ParryFocusField = new ResourceField(ParryFocus);
     }
     public override void StartTurn()
     {

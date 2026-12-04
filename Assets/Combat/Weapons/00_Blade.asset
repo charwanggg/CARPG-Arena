@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   DisplayName: Blade
   sprite: {fileID: 21300000, guid: f9e528baaa5e4324997356da7025ff0a, type: 3}
+  spriteColor: {r: 1, g: 0.6485095, b: 0.22506726, a: 1}
   id: 0
   BD: 7
   weaponType: 0

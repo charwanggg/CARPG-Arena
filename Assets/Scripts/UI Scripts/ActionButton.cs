@@ -25,11 +25,11 @@ public class ActionButton : MonoBehaviour
     {
         button.OnSelectEvent.AddListener(() => pc.OnAbilityPressed(ActionID));
         ActionNameText.text = hero.GetBasicAction(ActionID).ActionName;
-        string acstm = $"{hero.GetBasicAction(ActionID).Cost.ActionCount}A";
+        string acstm = $"<sprite name=\"actionenergy\"> {hero.GetBasicAction(ActionID).Cost.ActionCount}";
 
         if (hero.GetBasicAction(ActionID).Cost.Stamina > 0)
         {
-            acstm += $"\n{hero.GetBasicAction(ActionID).Cost.Stamina} STM";
+            acstm += $"\n  <sprite name=\"stamina\">{hero.GetBasicAction(ActionID).Cost.Stamina}";
         }
         ACSTMText.text = acstm;
         

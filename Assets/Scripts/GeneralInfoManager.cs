@@ -9,8 +9,10 @@ public class GeneralInfoManager : MonoBehaviour
 
     [SerializeField] private SkillRegistry skillRegistry;
     [SerializeField] private WeaponRegistry weaponRegistry;
+    [SerializeField] private ActorData defaultHuskActorData;
     public SkillRegistry SkillRegistry => skillRegistry;
     public WeaponRegistry WeaponRegistry => weaponRegistry;
+    public ActorData DefaultHuskActorData => defaultHuskActorData;
     [SerializeField] private List<ActorData> actorDefinitions = new();
     public ActorData GetActorDefinition(string id)
     {

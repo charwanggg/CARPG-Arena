@@ -20,6 +20,7 @@ public class BasicAttackButton : MonoBehaviour
 
         //int abilityID = 10 * weaponID;
         SimpleAction a = w.GetAction(0);
+        
         button.OnSelectEvent.AddListener(() => {
             playerController.OnAbilityPressed(a);
         });

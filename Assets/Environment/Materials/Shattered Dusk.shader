@@ -13,13 +13,22 @@ Shader "Custom/URP/SimpleGradientSkybox"
         _SplitRotation ("Day/Night Divide Rotation", Range(0, 360)) = 0
         _Exposure ("Exposure", Range(0,5)) = 1
 
+        [Header(Clouds)]
+        [ToggleUI] _CloudsEnabled ("Enable Clouds", Float) = 1
+
         [Header(Sun)]
+        [ToggleUI] _SunEnabled ("Enable Sun", Float) = 1
         _SunDir ("Sun Direction", Vector) = (0,1,0,0)
         _SunColor ("Sun Color", Color) = (5,4,3,1)
         _MoonColor("Moon Color", Color) = (1,1,1,1)
         _SunSize ("Sun Size", Range(0.00001,0.1)) = 0.02
         _SunSoftness ("Sun Softness", Range(0.00001,0.1)) = 0.01
         _SunGlow("Sun Glow", Range(0, 0.1)) = 1
+        [Header(Stars)]
+        [ToggleUI] _StarsEnabled ("Enable Stars", Float) = 1
+
+        [Header(Stardust)]
+        [ToggleUI] _StardustEnabled ("Enable Stardust", Float) = 1
         _Stardust ("Stardust Color", Color) = (1,1,1,1)
         _Stardust2 ("Stardust Color2", Color) = (1,1,1,1)
     
@@ -63,6 +72,10 @@ Shader "Custom/URP/SimpleGradientSkybox"
                 float _Exponent;
                 float _SplitRotation;
                 float _Exposure;
+                float _CloudsEnabled;
+                float _SunEnabled;
+                float _StarsEnabled;
+                float _StardustEnabled;
 
                 float4 _SunDir; float4 _SunColor; float _SunSize; float _SunSoftness; float _SunGlow;
                 float4 _MoonColor; float4 _Stardust; float4 _Stardust2;
@@ -309,7 +322,7 @@ Shader "Custom/URP/SimpleGradientSkybox"
                 float sun = smoothstep(_SunSize + _SunSoftness, _SunSize, d);
                 float glow = 1.0 / max(d * d, 1e-6);
                 glow *= _SunGlow;
-                col += _SunColor.rgb * glow;
+                col += _SunColor.rgb * glow * _SunEnabled;
 
                 //
                 // Stars
@@ -379,15 +392,15 @@ Shader "Custom/URP/SimpleGradientSkybox"
                         float t = splitCoordinate / 1.0;
                         cloudColor *= smoothstep(0, 1.0, t);
                     }
-                    col += cloudColor;
+                    col += cloudColor * _CloudsEnabled;
                 } else {
                     if (splitCoordinate > -1.0) {
                         float t = -splitCoordinate / 1.0;
                         stardustColor *= smoothstep(0, 1.0, t);
                         stars *= smoothstep(0, 1.0, t);
                     }
-                    col += stardustColor;
-                    col += stars * float3(1,1,1) * (stardust + 0.06) * 3.0;;
+                    col += stardustColor * _StardustEnabled;
+                    col += stars * float3(1,1,1) * (stardust + 0.06) * 3.0 * _StarsEnabled;
                 }    
                 
                 return half4(col, 1);

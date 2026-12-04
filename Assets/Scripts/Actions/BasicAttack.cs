@@ -36,7 +36,7 @@ public class BasicAttack : WeaponAction, SingleTarget
 
     public override string ActionName => $"{weaponData.DisplayName} Basic";
     public override GameObject Token { get; }
-    public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount, stm: 0);
+    public override ResourceCost BaseCost => new ResourceCost(ac: weaponData.baActionCount, ammo: 1);
     public override int TargetRange => Weapon.Range;
     public WeaponData weaponData { get; private set; }
     public override bool IsAttack => true;
@@ -172,6 +172,7 @@ public class MeleeBasicInput : SingleTargetInput
 
 public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextProvider
 {
+    private readonly IWeapon weapon;
     protected ConcentratedAttack currConcentratedAttack;
     private int mode; //Mode 0 = Attack/Start Concentrate. Mode 1 = Confirm/Add Concentration
 
@@ -179,6 +180,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
     
     public RangedBasicInput(BasicAttack ba, ConcentratedAttack ca) : base(ba)
     {
+        weapon = ba.Weapon;
         currConcentratedAttack = ca;
     }
 
@@ -239,10 +241,15 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
     {   
         if (mode == 0)
         {
-            // SimpleAction added = action.Copy();
-            // ((SingleTarget)added).TargetTargetable(currentTarget);
-            // TargetIndicator.Up();
-            // if (added.isInputComplete) pc.AddAction(added);
+            if (currentTarget != null &&
+                weapon.WeaponInfo.magazineSize > 0 &&
+                action.ActionUser.ghost.TryGetAmmo(weapon, out int ammo) && ammo == 0)
+            {
+                pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
+                pc.AddAction(new ReloadAction(weapon));
+                return;
+            }
+
             base.OnMouseUp(pos);
         } 
         else
@@ -287,7 +294,3 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
     }
 }
 
-public class SpellBasicInput
-{
-    
-}

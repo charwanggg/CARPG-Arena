@@ -9,11 +9,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ed801c1e5244ff5929db53de18e0b35, type: 3}
+  m_Script: {fileID: 11500000, guid: 7ad87b6506a645079114f3eec075b78c, type: 3}
   m_Name: 11_SPD+
-  m_EditorClassIdentifier: CARPG.Runtime::ItemDefinition
+  m_EditorClassIdentifier: CARPG.Runtime::StatUpItemDefinition
   id: 11
   displayName: Speed+
   icon: {fileID: 21300000, guid: b6ee4a625fc31ec4b9ad15c2ca49670c, type: 3}
   category: 1
   description: Consume to increase a Husk's SPD level <color=#FFFF00>+1</color>.
+  statUpStat: 6
+  statUpAmount: 1

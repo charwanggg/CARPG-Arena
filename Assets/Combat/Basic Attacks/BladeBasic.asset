@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7dfe843b3b27a7644ad43b76303a2f88, type: 3}
   m_Name: BladeBasic
   m_EditorClassIdentifier: 
-  AttackAnimation: {fileID: 7400000, guid: 19f109b8c085ab1488eac379f613ea3e, type: 2}
-  slashVFX: {fileID: 3310930110382708750, guid: 0d805946643442d429b9871affdb41da, type: 3}
-  windup: 0.5
+  AttackAnimation: {fileID: 7400000, guid: e9cf0d883d60e8b42aca3cfd48f96459, type: 2}
+  slashVFX: {fileID: 6136192636658836680, guid: e8e22962f795b7a4d9d2bad51a14070f, type: 3}
+  windup: 0.4

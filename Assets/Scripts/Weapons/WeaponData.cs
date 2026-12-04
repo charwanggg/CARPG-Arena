@@ -5,6 +5,7 @@ public class WeaponData : ScriptableObject
 {
     public string DisplayName;
     public Sprite sprite;
+    public Color spriteColor;
     public int id;
     public int BD;
     public WeaponType weaponType;

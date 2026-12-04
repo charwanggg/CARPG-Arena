@@ -7,9 +7,9 @@ public class WeaponButtonsMenu : MonoBehaviour
     [SerializeField] private Transform actionsContainer;
     [SerializeField] private Transform reactionsContainer;
     [SerializeField] private WeaponInfoCard weaponInfo;
+    [SerializeField] private AmmoTracker ammoTracker;
 
     [Header("Prefabs")]
-    [SerializeField] private GameObject weaponInfoPrefab;
     [SerializeField] private GameObject basicAttackPrefab;
     [SerializeField] private GameObject skillCardPrefab;
     [SerializeField] private GameObject reactionCardPrefab;
@@ -22,6 +22,7 @@ public class WeaponButtonsMenu : MonoBehaviour
     {
         pc = p;
         weapon = w;
+        ammoTracker.Initialize(weapon, hero.ghost);
         InitializeActions(hero);
         InitializeReactions(hero);
         initialized = true;

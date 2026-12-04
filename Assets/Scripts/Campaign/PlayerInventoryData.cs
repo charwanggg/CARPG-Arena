@@ -27,11 +27,24 @@ public class InventoryEntry
 }
 
 [System.Serializable]
+public sealed class SkillOrbStack
+{
+    public int skillID;
+    public int quantity;
+}
+
+[System.Serializable]
 public class PlayerInventoryData
 {
     [SerializeField] private List<InventoryEntry> items = new();
+    [SerializeField] private List<SkillOrbStack> looseOrbs = new();
+    [SerializeField] private List<OwnedWeapon> ownedWeapons = new();
 
     public IReadOnlyList<InventoryEntry> Items => items;
+    public IReadOnlyList<SkillOrbStack> LooseOrbs => looseOrbs;
+    internal List<SkillOrbStack> MutableLooseOrbs => looseOrbs ??= new();
+    public IReadOnlyList<OwnedWeapon> OwnedWeapons => ownedWeapons;
+    internal List<OwnedWeapon> MutableOwnedWeapons => ownedWeapons ??= new();
     internal List<InventoryEntry> MutableItems
     {
         get => items;

@@ -45,6 +45,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::SmartEnemyController
   AssignedCharacter: {fileID: 3394834281442031506}
+  maxTraversalDepth: 6
+  initialSearchTimeFraction: 0.6
+  topPlanCount: 4
+  randomContextCount: 100
+  searchMillisecondsPerFrame: 8
 --- !u!1 &6159492935506346274
 GameObject:
   m_ObjectHideFlags: 0
@@ -93,7 +98,7 @@ PrefabInstance:
     - target: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
       propertyPath: actorData
       value: 
-      objectReference: {fileID: 11400000, guid: 672fb2015d96eb24a8515cd9746e8469, type: 2}
+      objectReference: {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}
     - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.033609867

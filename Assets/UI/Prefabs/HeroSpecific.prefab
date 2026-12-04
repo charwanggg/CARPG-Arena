@@ -1022,8 +1022,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 50}
-  m_SizeDelta: {x: 560.3, y: 50}
+  m_AnchoredPosition: {x: 0, y: 60}
+  m_SizeDelta: {x: 660, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8085724044517727209
 CanvasRenderer:
@@ -6104,8 +6104,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 32
+  m_fontSizeBase: 32
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -7840,9 +7840,37 @@ PrefabInstance:
     m_TransformParent: {fileID: 748058098477587852}
     m_Modifications:
     - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1158757059938229832}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 3880037816385647608}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: Close
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: SlidingCanvas, CARPG.Runtime
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030935083356301023, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 5889254564524786329, guid: 090964c7300e5724bb70a79d0e9e7d3b, type: 3}
       propertyPath: m_text
       value: Cancel
