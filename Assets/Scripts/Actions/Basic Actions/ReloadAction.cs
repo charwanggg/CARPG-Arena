@@ -4,6 +4,18 @@ using UnityEngine;
 
 public class ReloadAction : WeaponAction, InstantResolution
 {
+    public const int ActionCountCost = 2;
+
+    public static bool IsMagazineEmpty(IWeapon weapon, Ghost ghost)
+    {
+        if (weapon.WeaponInfo.magazineSize <= 0) return false;
+
+        int ammo = ghost.IsPlanning && ghost.TryGetAmmo(weapon, out int plannedAmmo)
+            ? plannedAmmo
+            : weapon.CurrentAmmo;
+        return ammo == 0;
+    }
+
     public ReloadAction(IWeapon weapon)
     {
         Weapon = weapon;
@@ -12,10 +24,10 @@ public class ReloadAction : WeaponAction, InstantResolution
 
     public override string ActionName => "Reload";
     public override string Description => "Refill the weapon's magazine.";
-    public override ResourceCost BaseCost => new ResourceCost(ac: 2);
+    public override ResourceCost BaseCost => new ResourceCost(ac: ActionCountCost);
     public override bool IsAttack => false;
     public override int TargetRange => 0;
-    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Move");
+    public override GameObject Token => GeneralInfoManager.Instance.GetToken("Reload");
     public override List<IActionBit> Bits { get; } = new List<IActionBit>();
     public override bool isInputComplete => true;
     public override Actor ActionUser => Owner;

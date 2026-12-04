@@ -41,14 +41,14 @@ ParticleSystem:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2171407715998367905}
   serializedVersion: 8
-  lengthInSec: 5
+  lengthInSec: 3
   simulationSpeed: 1
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
   ringBufferLoopRange: {x: 0, y: 1}
   emitterVelocityMode: 1
-  looping: 1
+  looping: 0
   prewarm: 0
   playOnAwake: 1
   useUnscaledTime: 0
@@ -4861,7 +4861,7 @@ ParticleSystemRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 287
   m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
@@ -4904,6 +4904,7 @@ GameObject:
   m_Component:
   - component: {fileID: 998529228534962043}
   - component: {fileID: 5402629054503508269}
+  - component: {fileID: 3804391715393353958}
   m_Layer: 0
   m_Name: Reload VFX
   m_TagString: Untagged
@@ -4945,6 +4946,19 @@ MonoBehaviour:
   - {fileID: 2448204136230793983}
   - {fileID: 2813602547007768020}
   previewableVFX: []
+--- !u!114 &3804391715393353958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571490883923495331}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c2e533fb7422ea4cb58112f6913efca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CARPG.Runtime::SelfDestruct
+  DestroyAfter: 3
 --- !u!1 &8649095835288978082
 GameObject:
   m_ObjectHideFlags: 0
@@ -4986,14 +5000,14 @@ ParticleSystem:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8649095835288978082}
   serializedVersion: 8
-  lengthInSec: 5
+  lengthInSec: 3
   simulationSpeed: 1
   stopAction: 0
   cullingMode: 0
   ringBufferMode: 0
   ringBufferLoopRange: {x: 0, y: 1}
   emitterVelocityMode: 1
-  looping: 1
+  looping: 0
   prewarm: 0
   playOnAwake: 1
   useUnscaledTime: 0
@@ -9806,7 +9820,7 @@ ParticleSystemRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 287
   m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0

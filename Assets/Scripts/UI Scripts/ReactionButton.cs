@@ -19,7 +19,7 @@ public class ReactionButton : MonoBehaviour
         weapon = w;
         Reaction reaction = w.GetReaction(reactionID);
         ReactionType.text = reaction.Name.ToUpper();
-        ActionCount.text = reaction.ActionCost + "A";
+        ActionCount.text = $"<sprite name=\"actionenergy\"> {reaction.ActionCost}";
 
         hero.OnReactionPrompt += (a) => button.SetInteractable(IsWeaponEquipped(hero));
         hero.OnCommitsReaction += (a) => button.SetInteractable(false);

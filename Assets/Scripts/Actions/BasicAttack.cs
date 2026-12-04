@@ -186,8 +186,13 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
 
     public override void FirstInitialize()
     {
-        pc.InputPrompts.Show("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
+        pc.InputPrompts.Show(AttackModePrompt);
     }
+
+    private bool ShouldReload => ReloadAction.IsMagazineEmpty(weapon, action.ActionUser.ghost);
+
+    private string AttackModePrompt =>
+        $"<sprite name=\"LeftClick\"> {(ShouldReload ? "Reload" : "Attack")}   <sprite name=\"RightClick\"> Concentrate";
 
     private void ChangeModeTo(int i)
     {
@@ -196,7 +201,7 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
 
         if (mode == 0) 
         {
-            pc.InputPrompts.UpdateText("<sprite name=\"LeftClick\"> Attack   <sprite name=\"RightClick\"> Concentrate");
+            pc.InputPrompts.UpdateText(AttackModePrompt);
             pc.DefaultInitializeInput(action);
             currConcentratedAttack.SetStack(0);
         } 
@@ -241,16 +246,19 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
     {   
         if (mode == 0)
         {
-            if (currentTarget != null &&
-                weapon.WeaponInfo.magazineSize > 0 &&
-                action.ActionUser.ghost.TryGetAmmo(weapon, out int ammo) && ammo == 0)
+            if (ShouldReload)
             {
                 pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
                 pc.AddAction(new ReloadAction(weapon));
-                return;
             }
-
+            else if (currentTarget != null)
+            {
+                ((SingleTarget) action).TargetTargetable(currentTarget);
+                pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
+                pc.AddAction(action);
+            }
             base.OnMouseUp(pos);
+            pc.InputPrompts.UpdateText(AttackModePrompt);
         } 
         else
         {
