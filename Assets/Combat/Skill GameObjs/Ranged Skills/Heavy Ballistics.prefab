@@ -47,5 +47,5 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: f705f0d290590c742928c1fcf0a1469f, type: 2}
   Bullet: {fileID: 3288283746011514489, guid: 7ee60d019d8f89649b5e6580a6ba4006, type: 3}
   Explosion: {fileID: 1052134198812537010, guid: 48709f7467e229f4abc2ee5263277370, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: e7af44434e3849eb9b713ead9aab1f5d, type: 2}
   chargeUp: {fileID: 140194871480840039, guid: b299855af72d58045b1320654bd5079b, type: 3}

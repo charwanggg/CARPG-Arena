@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 5
   weaponType: 0
+  skillSlotType: 0
   displayName: Upward Swing
-  description: Launch the target *Airborne* on-hit.
+  description: Swing upward for {Damage} {Hit}. On-hit, apply *Unsteady*.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 1
-  stmCost: 25
+  stmCost: 10
   hitCount: 1
   importantNumbers:
-  - 0.7
+  - 0.5

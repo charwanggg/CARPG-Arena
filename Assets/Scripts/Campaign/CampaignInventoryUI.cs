@@ -9,6 +9,7 @@ public class CampaignInventoryUI : MonoBehaviour
     [SerializeField] private GameObject inventorySlotPrefab;
     [SerializeField] private GameObject inventoryGridPrefab;
     [SerializeField] private GameObject divider;
+    [SerializeField] private GameObject inventoryWeaponEntryPrefab;
 
     private readonly List<GameObject> generatedSections = new();
     private readonly Dictionary<ItemDefinition, InventorySlot> slotsByItem = new();
@@ -73,6 +74,19 @@ public class CampaignInventoryUI : MonoBehaviour
                 slot.SetItem(item, entry.Quantity);
                 slotsByItem[item] = slot;
             }
+        }
+
+        GameObject wheading = Instantiate(divider, content);
+        wheading.GetComponent<TextMeshProUGUI>().text = "Unequipped Weapons";
+        wheading.SetActive(true);
+        GameObject wgrid = Instantiate(inventoryGridPrefab, content);
+        generatedSections.Add(wgrid);
+        generatedSections.Add(wheading);
+
+        foreach (OwnedWeapon weapon in inventory.GetLooseWeapons())
+        {   
+            GameObject g = Instantiate(inventoryWeaponEntryPrefab, wgrid.transform); 
+            g.GetComponent<WeaponInfoCard>().InitializeCard(GeneralInfoManager.Instance.WeaponRegistry.GetByID(weapon.weaponID));
         }
     }
 

@@ -9,7 +9,7 @@ public sealed class PlayerInventory
     public event Action<string, int> OnQuantityChanged;
     public IReadOnlyList<InventoryEntry> Entries => data.Items;
     public IReadOnlyList<OwnedWeapon> OwnedWeapons => data.OwnedWeapons;
-
+    public IReadOnlyList<SkillOrbStack> LooseOrbs => data.MutableLooseOrbs;
     public IReadOnlyList<CampaignHusk> OwnedHusks => _ownedHusks;
     private readonly List<CampaignHusk> _ownedHusks = new();
 
@@ -72,6 +72,80 @@ public sealed class PlayerInventory
         return item != null && Has(item.ID, quantity);
     }
 
+    public bool TryCraft(CraftingRecipe recipe)
+    {
+        if (recipe == null || recipe.Recipe == null)
+            return false;
+
+        var quantities = new Dictionary<string, int>();
+        foreach (CraftingIngredient ingredient in recipe.Recipe)
+        {
+            if (ingredient.ingredient == null || ingredient.count <= 0)
+                return false;
+
+            string itemID = ingredient.ingredient.ID;
+            if (string.IsNullOrWhiteSpace(itemID))
+                return false;
+
+            int available = quantities.TryGetValue(itemID, out int remaining) ? remaining : GetQuantity(itemID);
+            if (available < ingredient.count)
+                return false;
+
+            quantities[itemID] = available - ingredient.count;
+        }
+
+        Action grantReward = null;
+        switch (recipe.RecipeType)
+        {
+            case RewardType.Item when recipe.Item != null:
+            {
+                string itemID = recipe.Item.ID;
+                int amount = recipe.CraftedAmount;
+                if (!IsKnownItem(itemID) || amount <= 0)
+                    return false;
+
+                int available = quantities.TryGetValue(itemID, out int remaining) ? remaining : GetQuantity(itemID);
+                if (available > int.MaxValue - amount)
+                    return false;
+
+                quantities[itemID] = available + amount;
+                break;
+            }
+            case RewardType.Weapon when recipe.Weapon != null && recipe.Weapon.id >= 0:
+            {
+                int weaponID = recipe.Weapon.id;
+                grantReward = () => GiveWeapon(weaponID);
+                break;
+            }
+            case RewardType.SkillOrb:
+            {
+                var skillRegistry = GeneralInfoManager.Instance?.SkillRegistry;
+                if (skillRegistry == null || !skillRegistry.TryGetBuildSkillID(recipe.SkillOrb, out int skillID))
+                    return false;
+
+                SkillOrbStack stack = FindLooseOrbStack(skillID);
+                if (stack != null && stack.quantity == int.MaxValue)
+                    return false;
+
+                grantReward = () => StoreSkillOrbs(skillID, 1, stack);
+                break;
+            }
+            default:
+                return false;
+        }
+
+        foreach (var change in quantities)
+            SetItemQuantity(change.Key, change.Value);
+
+        grantReward?.Invoke();
+
+        // Publish the inventory changes after the costs and reward are committed.
+        foreach (string itemID in quantities.Keys)
+            OnQuantityChanged?.Invoke(itemID, GetQuantity(itemID));
+
+        return true;
+    }
+
     public bool Add(string itemID, int quantity)
     {
         if (!IsKnownItem(itemID) || quantity <= 0)
@@ -79,29 +153,49 @@ public sealed class PlayerInventory
             return false;
         }
 
-        if (entriesByID.TryGetValue(itemID, out InventoryEntry entry))
-        {
-            if (entry.Quantity > int.MaxValue - quantity)
-            {
-                return false;
-            }
+        int currentQuantity = entriesByID.TryGetValue(itemID, out InventoryEntry entry) ? entry.Quantity : 0;
+        if (currentQuantity > int.MaxValue - quantity)
+            return false;
 
-            entry.SetQuantity(entry.Quantity + quantity);
-        }
-        else
-        {
-            entry = new InventoryEntry(itemID, quantity);
-            entriesByID.Add(itemID, entry);
-            data.MutableItems.Add(entry);
-        }
-
-        OnQuantityChanged?.Invoke(itemID, entry.Quantity);
+        int newQuantity = currentQuantity + quantity;
+        SetItemQuantity(itemID, newQuantity);
+        OnQuantityChanged?.Invoke(itemID, newQuantity);
         return true;
     }
 
     public bool Add(ItemDefinition item, int quantity)
     {
         return item != null && Add(item.ID, quantity);
+    }
+
+    public bool AddSkillOrb(int skillID, int quantity = 1)
+    {
+        if (skillID < 0 || quantity <= 0)
+            return false;
+
+        var skillRegistry = GeneralInfoManager.Instance?.SkillRegistry;
+        if (skillRegistry != null)
+            skillID = skillRegistry.ResolveSkillOrbBuildID(skillID);
+
+        SkillOrbStack stack = FindLooseOrbStack(skillID);
+        if (stack != null && stack.quantity > int.MaxValue - quantity)
+            return false;
+
+        StoreSkillOrbs(skillID, quantity, stack);
+        return true;
+    }
+
+    private SkillOrbStack FindLooseOrbStack(int skillID)
+    {
+        return data.MutableLooseOrbs.Find(stack => stack != null && stack.skillID == skillID && stack.quantity > 0);
+    }
+
+    private void StoreSkillOrbs(int skillID, int quantity, SkillOrbStack stack)
+    {
+        if (stack == null)
+            data.MutableLooseOrbs.Add(new SkillOrbStack { skillID = skillID, quantity = quantity });
+        else
+            stack.quantity += quantity;
     }
 
     public bool TryRemove(string itemID, int quantity)
@@ -114,14 +208,7 @@ public sealed class PlayerInventory
         }
 
         int newQuantity = entry.Quantity - quantity;
-        entry.SetQuantity(newQuantity);
-
-        if (newQuantity == 0)
-        {
-            entriesByID.Remove(itemID);
-            data.MutableItems.Remove(entry);
-        }
-
+        SetItemQuantity(itemID, newQuantity);
         OnQuantityChanged?.Invoke(itemID, newQuantity);
         return true;
     }
@@ -131,26 +218,45 @@ public sealed class PlayerInventory
         return item != null && TryRemove(item.ID, quantity);
     }
 
+    private void SetItemQuantity(string itemID, int quantity)
+    {
+        if (entriesByID.TryGetValue(itemID, out InventoryEntry entry))
+        {
+            entry.SetQuantity(quantity);
+            if (quantity == 0)
+            {
+                entriesByID.Remove(itemID);
+                data.MutableItems.Remove(entry);
+            }
+        }
+        else if (quantity > 0)
+        {
+            entry = new InventoryEntry(itemID, quantity);
+            entriesByID.Add(itemID, entry);
+            data.MutableItems.Add(entry);
+        }
+    }
+
     private bool IsKnownItem(string itemID)
     {
         return !string.IsNullOrWhiteSpace(itemID) && registry.Contains(itemID);
     }
 
-    public OwnedWeapon GrantWeapon(int weaponID)
+    public OwnedWeapon GiveWeapon(int weaponID)
     {
         var weapon = new OwnedWeapon { instanceID = Guid.NewGuid().ToString("N"), weaponID = weaponID };
         data.MutableOwnedWeapons.Add(weapon);
         return weapon;
     }
 
-    public CampaignHusk GrantHusk(int colorVariation = 0)
+    public CampaignHusk GrantHusk(int colorVariation = 0, string name = "")
     {
-        var husk = new CampaignHusk { instanceID = Guid.NewGuid().ToString("N"), skinID = colorVariation, iconID = colorVariation };
+        var husk = new CampaignHusk { instanceID = Guid.NewGuid().ToString("N"), skinID = colorVariation, iconID = colorVariation, displayName = name};
         _ownedHusks.Add(husk);
         return husk;
     }
 
-    private CampaignHusk FindCarrier(string weaponInstanceID)
+    public CampaignHusk FindCarrier(string weaponInstanceID)
     {
         foreach (var husk in OwnedHusks)
         {
@@ -184,13 +290,18 @@ public sealed class PlayerInventory
         return true;
     }
 
+    public void RemoveWeaponFromHuskOwner(string weaponInstanceID)
+    {
+        CampaignHusk husk = FindCarrier(weaponInstanceID);
+        husk.RemoveCarriedWeapon(weaponInstanceID);
+    }
+
     public bool AttachSkillOrb(string weaponInstanceID, int skillID)
     {
         if (string.IsNullOrWhiteSpace(weaponInstanceID) || skillID < 0) return false;
 
         var weapon = data.MutableOwnedWeapons.Find(w => w.instanceID == weaponInstanceID);
-        var looseOrbs = data.MutableLooseOrbs;
-        var stack = looseOrbs.Find(s => s != null && s.skillID == skillID && s.quantity > 0);
+        var stack = FindLooseOrbStack(skillID);
 
         if (weapon == null || stack == null)
             return false;
@@ -201,9 +312,38 @@ public sealed class PlayerInventory
             !catalog.WeaponRegistry.TryGetPrefab(weapon.weaponID, out var prefab))
             return false;
 
-        var candidate = weapon.ToBuildEntry(0);
+        int buildID = catalog.SkillRegistry.ResolveSkillOrbBuildID(stack.skillID);
+        if (!TryBuildWithSkillOrb(weapon, buildID, prefab, catalog.SkillRegistry, out var candidate))
+            return false;
+
+        weapon.socketSkillIDs = candidate.socketSkillIDs;
+        stack.quantity--;
+        if (stack.quantity == 0)
+            data.MutableLooseOrbs.Remove(stack);
+        return true;
+    }
+
+    public bool DetachSkillOrb(string weaponInstanceID, int socketIndex, int expectedSkillID)
+    {
+        if (string.IsNullOrWhiteSpace(weaponInstanceID) || socketIndex < 0 || expectedSkillID < 0)
+            return false;
+
+        var weapon = data.MutableOwnedWeapons.Find(entry => entry.instanceID == weaponInstanceID);
+        var sockets = weapon?.socketSkillIDs;
+        if (sockets == null || socketIndex >= sockets.Count || sockets[socketIndex] != expectedSkillID ||
+            !AddSkillOrb(expectedSkillID))
+            return false;
+
+        sockets[socketIndex] = -1;
+        return true;
+    }
+
+    internal static bool TryBuildWithSkillOrb(OwnedWeapon weapon, int skillID, BasicWeapon prefab, SkillRegistry registry,
+        out HuskWeaponBuild candidate)
+    {
+        candidate = weapon.ToBuildEntry(0);
         int emptySocket = candidate.socketSkillIDs.IndexOf(-1);
-        
+
         if (emptySocket >= 0)
             candidate.socketSkillIDs[emptySocket] = skillID;
         else
@@ -211,18 +351,14 @@ public sealed class PlayerInventory
 
         try
         {
-            HuskBuildApplier.ResolveSkills(candidate, prefab, catalog.SkillRegistry);
+            HuskBuildApplier.ResolveSkills(candidate, prefab, registry);
+            return true;
         }
         catch (ArgumentException)
         {
+            candidate = null;
             return false;
         }
-
-        weapon.socketSkillIDs = candidate.socketSkillIDs;
-        stack.quantity--;
-        if (stack.quantity == 0)
-            looseOrbs.Remove(stack);
-        return true;
     }
 
     public bool GrantBonusStats(string huskInstanceID, Stat stat, int bonus)
@@ -234,7 +370,10 @@ public sealed class PlayerInventory
         return success;
     }
 
-    
+    public List<OwnedWeapon> GetLooseWeapons()
+    {
+        return data.MutableOwnedWeapons.FindAll(weapon => FindCarrier(weapon.instanceID) == null);
+    }
 
     
     private void NormalizeData()

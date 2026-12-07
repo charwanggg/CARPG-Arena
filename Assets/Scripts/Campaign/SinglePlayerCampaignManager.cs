@@ -13,6 +13,7 @@ public class SinglePlayerCampaignManager : MonoBehaviour
     [SerializeField] private bool persistAcrossScenes = true;
     
     [SerializeField] private List<TextAsset> playerHuskBuilds;
+    public int CurrentLevel => currLevel;
     private int currLevel;
     public CampaignHusk CurrSelectedHusk { get; set; }
     public PlayerInventory Inventory { get; private set; }
@@ -76,21 +77,46 @@ public class SinglePlayerCampaignManager : MonoBehaviour
 
         CreateStartingInventory();
         if (seedTestInventory)
-        {
-            CurrSelectedHusk = Inventory.GrantHusk(1);
-            CurrSelectedHusk = Inventory.GrantHusk(2);
-            CurrSelectedHusk = Inventory.GrantHusk(3);
-        }
-            
+            SeedTestHuskLoadouts();
 
+        var husks = Inventory.OwnedHusks;
+        CurrSelectedHusk = husks.Count > 0 ? husks[0] : null;
+    }
+
+    private void SeedTestHuskLoadouts()
+    {
+        var meleeHusk = Inventory.GrantHusk(1);
+        GrantTestWeapon(meleeHusk, 3, 2, 12, 4); // Claymore
+
+        var bagHusk = Inventory.GrantHusk(2);
+        bagHusk.GrantBonusStats(Stat.END, 10); // Unlock one bag slot.
+        GrantTestWeapon(bagHusk, 1, 1, 1, 8); // Pike
+        GrantTestWeapon(bagHusk, 6, 1, 9); // Shield
+        GrantTestWeapon(bagHusk, 0, 0); // Blade, bagged and unsocketed
+
+        var magicHusk = Inventory.GrantHusk(3);
+        GrantTestWeapon(magicHusk, 18, 1, 1031, 1036); // Staff with a skill, a spell, and room for one more of each.
+        GrantTestWeapon(magicHusk, 0, 1, 5, 3, 13); // Blade with full skill sockets
+    }
+
+    private void GrantTestWeapon(CampaignHusk husk, int weaponID, int handsOn, params int[] socketSkillIDs)
+    {
+        var weapon = Inventory.GiveWeapon(weaponID);
+        weapon.socketSkillIDs.AddRange(socketSkillIDs);
+        if (!Inventory.GiveHuskWeapon(husk.instanceID, weapon.instanceID))
+            throw new System.InvalidOperationException($"Could not give test weapon {weaponID} to a seeded husk.");
+
+        husk.CarriedWeapons[^1].startingHandsOn = handsOn;
     }
 
     private void CreateStartingInventory()
     {
-        Inventory = new PlayerInventory(CloneInventoryData(startingInventory), itemRegistry);
+        var inventoryData = CloneInventoryData(startingInventory);
+        Inventory = new PlayerInventory(inventoryData, itemRegistry);
         if (!seedTestInventory)
             return;
 
+        GiveItem("0", 1000);
         GiveItem("17", 12); // Wood
         GiveItem("18", 4);  // Metal
         GiveItem("1", 80);   
@@ -110,7 +136,16 @@ public class SinglePlayerCampaignManager : MonoBehaviour
         GiveItem("15", 80);
         GiveItem("16", 80);
 
+        inventoryData.MutableLooseOrbs.AddRange(new[]
+        {
+            new SkillOrbStack { skillID = 2, quantity = 2 }, // Spinning Slash
+            new SkillOrbStack { skillID = 6, quantity = 1 }, // Low Sweep
+            new SkillOrbStack { skillID = 11, quantity = 1 }, // Blade Beam
+        });
 
+        Inventory.GiveWeapon(0);  // Blade
+        Inventory.GiveWeapon(9);  // Handgun
+        Inventory.GiveWeapon(15); // Wand
     }
 
     private void OnDestroy()
@@ -158,6 +193,12 @@ public class SinglePlayerCampaignManager : MonoBehaviour
 
     public void MarkCurrentLevelComplete()
     {
+        if (currLevel == 0)
+        {
+            CampaignHusk husk = Inventory.GrantHusk(1, "Deckard");
+            OwnedWeapon wand = Inventory.GiveWeapon(15);
+                if (!Inventory.GiveHuskWeapon(husk.instanceID, wand.instanceID));
+        }
         currLevel++;
     }
 
@@ -165,9 +206,9 @@ public class SinglePlayerCampaignManager : MonoBehaviour
     {
         CreateStartingInventory();
         currLevel = 0;
-        CampaignHusk husk = Inventory.GrantHusk();
+        CampaignHusk husk = Inventory.GrantHusk(0, "Leonard");
         CurrSelectedHusk = husk;
-        OwnedWeapon blade = Inventory.GrantWeapon(0);
+        OwnedWeapon blade = Inventory.GiveWeapon(0);
         if (!Inventory.GiveHuskWeapon(husk.instanceID, blade.instanceID))
             throw new System.InvalidOperationException("Could not give the starting Blade to the campaign husk.");
         GoToLevel(currLevel);   

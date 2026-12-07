@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
@@ -15,11 +14,11 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] public VisualEffect ExplosionVFX;
     [SerializeField] public VisualEffect BurnVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Inferno";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Inferno(Weapon, SkillToken, this);
+        return new Inferno(Weapon, this);
     }
 
     private class Inferno : SpellAction, SingleTarget
@@ -27,7 +26,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private InfernoSpell skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -35,15 +34,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("On-hit, burn the enemy for 6% Max HP every round for 2 rounds.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -68,7 +59,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
             };
             _bits.Add(hb);
         }
-        internal Inferno(IWeapon wObj, GameObject t, InfernoSpell skObj)
+        internal Inferno(IWeapon wObj, InfernoSpell skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -156,7 +147,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
 
         public override SimpleAction Copy()
         {
-            Inferno ret = new Inferno(Weapon, Token, skillObj);
+            Inferno ret = new Inferno(Weapon, skillObj);
             return ret;
         }
 

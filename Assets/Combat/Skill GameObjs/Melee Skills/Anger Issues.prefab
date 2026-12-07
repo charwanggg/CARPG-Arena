@@ -49,7 +49,7 @@ MonoBehaviour:
   GetBuffVFX: {fileID: 6775424239945088002}
   persistentVFX: {fileID: 8000000000000000001, guid: e3eccccec3f6cb945bfa6022d170cc7e, type: 3}
   OnHitVFX: {fileID: 6282757890383377395, guid: a4d512300bef0344d969d6efedbeaf1e, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 6e4a3e53c3088cf48a46cd0ac0c60267, type: 2}
 --- !u!1 &2648683248916860194
 GameObject:
   m_ObjectHideFlags: 0

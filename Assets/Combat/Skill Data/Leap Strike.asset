@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 4
   weaponType: 0
+  skillSlotType: 0
   displayName: Leap Strike
-  description: Leap up to {Range} (1 per 5 STR). Launch a *1x3 area* shockwave in
-    a direction upon landing, dealing {Damage} {Hit}. Targets on the nearest space
-    take an additional {Damage} {Hit}.
+  description: Leap up to {Range} (1 space per 5 STR). If you can target an adjacent
+    enemy when you land, strike them for {Damage} {Hit}, then send a *1x3 shockwave*
+    starting from their space. The shockwave deals {Damage} {Hit} to enemies in its
+    path.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 3
   stmCost: 25

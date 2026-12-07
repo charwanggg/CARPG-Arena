@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -11,11 +10,11 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ColdballPrefab;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Coldball";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Coldball(Weapon, SkillToken, this);
+        return new Coldball(Weapon, this);
     }
 
     private class Coldball : SkillAction, SingleTarget, IDamaging
@@ -23,7 +22,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private ColdballSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -31,15 +30,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("You throw a cold ball at an enemy. On-hit, delay the target by 2.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -64,7 +55,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(hb);
         }
-        internal Coldball(IWeapon wObj, GameObject t, ColdballSkill skObj)
+        internal Coldball(IWeapon wObj, ColdballSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -170,7 +161,7 @@ public class ColdballSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Coldball ret = new Coldball(Weapon, Token, skillObj);
+            Coldball ret = new Coldball(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

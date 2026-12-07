@@ -11,7 +11,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
 
     [SerializeField] private AnimationClip stormSummonAnim;
     [SerializeField] private AnimationClip thunderboltAnim;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] private GameObject ThunderBolt;
 
     private Vector2Int stormCenter;
@@ -19,7 +19,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
     private DuelManager subscribedManager;
     private IWeapon inputWeapon;
 
-    public string SkillName => "The Storm";
+    public string SkillName => skillData.DisplayName;
     private bool IsActive;
     public System.Action<bool> OnStormActiveChangeDuringDeclaration;
 
@@ -99,9 +99,8 @@ public class StormSkill : MonoBehaviour, ISkillObj
         private bool hasCenter;
 
         public override string ActionName => skillObj.SkillName;
-        public override string Description =>
-            "Create a Radius 3 storm centered on a space in Attack Range. For 3 rounds, cast Thunderbolt inside it.";
-        public override GameObject Token => skillObj.skillToken;
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
@@ -181,7 +180,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
         public override string ActionName => "Thunderbolt";
         public override string Description =>
             "Select a space inside the storm, regardless of range. Strike an enemy there for 135% AD damage.";
-        public override GameObject Token => skillObj.skillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10);
         public override bool IsAttack => true;
         public override int TargetRange => StormRadius;

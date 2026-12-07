@@ -7,6 +7,7 @@ using UnityEngine;
 public abstract class Reaction
 {
     public string Name { get; protected set;}
+    public virtual string Description => null;
     public string ResolutionInfo { get; protected set; }
     public Actor Reactor { get; protected set;}
     public int ActionCost { get; protected set; }

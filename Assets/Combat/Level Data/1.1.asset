@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::LevelData
   LevelName: Sodgale Beach
   SpawnSetName: Scene 1
-  skipIntro: 1
+  skipIntro: 0
   Enemies:
   - {fileID: 11400000, guid: 3d6ee13e1bfa2014183d3c1c67f1e52e, type: 2}

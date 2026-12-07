@@ -14,12 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 6
   weaponType: 0
+  skillSlotType: 0
   displayName: Low Sweep
-  description: Sweep for the target's legs. On-hit, they are Delayed 1 and slowed
-    by 50% for 1 round.
+  description: Sweep an enemy's legs for {Damage} {Hit}. On-hit, *Slow* them by {Num
+    2 as Percent} for 1 round and *Delay* them by {Num 3 as int}.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 2
   stmCost: 20
   hitCount: 1
   importantNumbers:
   - 1.3
+  - 0.5
+  - 1

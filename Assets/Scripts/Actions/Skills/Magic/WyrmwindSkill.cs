@@ -1,15 +1,14 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class WyrmwindSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] private ParticleSystem wyrmwindParticles;
 
-    public string SkillName => "Wyrmwind";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -31,7 +30,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
         private Vector2Int? originOverride;
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.skillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: StaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range * 2;
@@ -41,17 +40,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
 
         public float Damage(int ind = 0) => ind == 0 ? Weapon.AD : 0f;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine(
-                    "Fire a concentrated blast of wind in a 2x Attack Range Line, dealing 100% AD.");
-                description.AppendLine("All targets hit are pushed 2 spaces.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {

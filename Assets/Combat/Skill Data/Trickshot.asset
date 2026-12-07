@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b497ff5ff2cb2844864089fdc021fd0, type: 3}
+  m_Name: Trickshot
+  m_EditorClassIdentifier: CARPG.Runtime::SkillData
+  skillID: 37
+  weaponType: 1
+  skillSlotType: 0
+  displayName: Trickshot
+  description: "Fire a trick shot and flip a coin.\n- <b>Heads</b> \u2014 Land a
+    *Critical Headshot* for <color=yellow>{Num 1 as Percent} AD + 1.5x DEX</color>
+    damage.\n- <b>Tails</b> \u2014 Hit the target's tailbone for <color=yellow>{Num
+    3 as Percent} AD</color> damage and *Slow* them by {Num 4 as Percent} for 1 round.\nAlways
+    flip Heads against a *Slowed*, *Crippled*, or *Immobilized* enemy."
+  icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
+  actionCost: -1
+  stmCost: 20
+  hitCount: 1
+  importantNumbers:
+  - 0.75
+  - 1.5
+  - 0.2
+  - 0.5

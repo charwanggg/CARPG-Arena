@@ -33464,7 +33464,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 0}
   ColdballPrefab: {fileID: 0}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 253f9f6d3a321e94ca07853c709c0e6e, type: 2}
 --- !u!1 &1482506638
 GameObject:
   m_ObjectHideFlags: 0
@@ -45596,7 +45596,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 0}
   ColdballPrefab: {fileID: 0}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 253f9f6d3a321e94ca07853c709c0e6e, type: 2}
 --- !u!4 &1973437733
 Transform:
   m_ObjectHideFlags: 0

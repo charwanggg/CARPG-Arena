@@ -89,6 +89,6 @@ public sealed class HuskWeaponBuild
     // 0 = bagged, 1 = one hand, 2 = both hands. List order is inventory order.
     public int startingHandsOn;
 
-    // Indexed by socket. Each entry is a SkillData.SkillID, or -1 for an empty socket.
+    // Indexed by socket. Each entry is a registry build skill ID, or -1 for an empty socket.
     public List<int> socketSkillIDs = new List<int>();
 }

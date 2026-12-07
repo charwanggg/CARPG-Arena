@@ -47,4 +47,4 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: af1ff8df3d34ccc4ab2cd7bc296f4616, type: 2}
   Bullet: {fileID: 1108861642640656392, guid: 0e7a12581af6fc641b75ac866f3f0a7f, type: 3}
   immobilizeVFX: {fileID: 8000000000000000006, guid: 4b82c6ea47298d547acfaf47b6d46cde, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: cb26a402137c357419b0da32a5acbe33, type: 2}

@@ -48,7 +48,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::WyrmwindSkill
   animClip: {fileID: 7400000, guid: d763ed8f01280cb48abf45964eadeb83, type: 2}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 66fea4ceab5f6f744ae27c7ff246c1d4, type: 2}
   wyrmwindParticles: {fileID: 2498181158637826198}
 --- !u!1 &4711376351333788386
 GameObject:

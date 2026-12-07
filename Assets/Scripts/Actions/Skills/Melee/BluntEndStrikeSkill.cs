@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -10,8 +9,8 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     // [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Blunt End Strike";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public float stacks { get; private set; }    
     public Reaction GetSkillReaction(IWeapon weaponObj)
     {
@@ -22,16 +21,8 @@ public class BluntEndStrikeSkill : MonoBehaviour, IReactionSkillObj
     {
         public override ReactionPayload? ToPayload() => BuildPayload(System.Array.Empty<byte>());
         private BluntEndStrikeSkill skillObj;
-        public override GameObject Token => GeneralInfoManager.Instance.GetToken("Parry");
-        public string description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
+        public override string Description => SkillData.ParseDescriptionReaction(skillObj.skillData, weaponObj.Range);
         private IWeapon weaponObj;
         public WeaponData WeaponData => weaponObj.WeaponInfo;
         private Actor enemyTarget;

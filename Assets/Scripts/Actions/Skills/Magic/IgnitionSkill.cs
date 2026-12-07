@@ -1,16 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class IgnitionSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField, Min(0f)] private float TimeBetweenHits = 0.15f;
 
-    public string SkillName => "Ignition";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -31,7 +30,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> bits;
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: IgnitionActionCost, stm: IgnitionStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -40,16 +39,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
         public ITargetable Target { get; private set; }
         public override bool isInputComplete => Target != null;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine("Hit a target 4 times for 50% ATK per hit.");
-                description.AppendLine("Each hit applies a stacking Burn that deals 3% Max HP damage every round for 3 rounds.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {

@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: CARPG.Runtime::InnerFlameSkill
   animClip: {fileID: 0}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 7a6285f76dd09e74baab243d5d0779c8, type: 2}

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -16,11 +15,11 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     [SerializeField, Min(0f)] private float BulletAcceleration = 28f;
     [SerializeField, Min(0f)] private float SpiralRadius = 0.75f;
     [SerializeField, Min(0f)] private float SpiralTurns = 2.5f;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Sparking Firework";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new SparklingFirework(Weapon, SkillToken, this);
+        return new SparklingFirework(Weapon, this);
     }
 
     private class SparklingFirework : SkillAction, SingleTarget, IDamaging
@@ -28,7 +27,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private SparklingFireworkSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -36,15 +35,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK : 0f;
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         private List<IActionBit> _bits;
         public override List<IActionBit> Bits
         {
@@ -70,7 +61,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(hb);
         }
-        internal SparklingFirework(IWeapon wObj, GameObject t, SparklingFireworkSkill skObj)
+        internal SparklingFirework(IWeapon wObj, SparklingFireworkSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -176,7 +167,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            SparklingFirework ret = new SparklingFirework(Weapon, Token, skillObj);
+            SparklingFirework ret = new SparklingFirework(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

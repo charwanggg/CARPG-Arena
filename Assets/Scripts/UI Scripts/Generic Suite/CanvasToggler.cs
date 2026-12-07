@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class CanvasToggler : MonoBehaviour
 {
@@ -10,14 +11,32 @@ public class CanvasToggler : MonoBehaviour
     [SerializeField] private int opened;
     public int CurrOpenedIndex => temporaryCanvas ?? opened;
     public System.Action<int> onToggle;
+    [SerializeField] private bool startHidden;
 
     private int? temporaryCanvas;
     private bool hasSelection;
     
     void Start()
     {
-        if (!hasSelection)
+        if (startHidden)
+        {
+            foreach (BasicCanvas bc in canvases)
+            {
+                if (bc is SlidingCanvas sc)
+                {
+                    sc.SnapClosed();
+                }
+                else
+                {
+                    bc.Close();
+                }
+            }
+        } 
+        else if (!hasSelection)
+        {
             ToggleTo(mainMenu != null ? -1 : 0);
+        }
+            
         
     }
 

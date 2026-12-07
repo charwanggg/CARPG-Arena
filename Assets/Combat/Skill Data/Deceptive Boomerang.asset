@@ -14,20 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 7
   weaponType: 0
+  skillSlotType: 0
   displayName: Deceptive Boomerang
-  description: 'Throw your weapon like a Boomerang in {Range}. There are 2 hits to
-    this attack. A Strong Hit that refunds 1 Focus to the target if Blocked or Parry.
-    A Precise Hit with 100% True Strike. You may choose:
-
-    - Forward: Perform
-    the Strong Hit then the Precise Hit
-
-    - Reverse: Perform the Precise Hit then
-    the Strong Hit'
+  description: "Throw your weapon like a boomerang at an enemy in Range <b>5</b>.
+    The *Strong Hit* deals <color=yellow>{Num 1 as Percent} AD</color> {Hit} and
+    refunds 1 Focus to the target if they react. The *Precise Hit* deals <color=yellow>{Num
+    2 as Percent} AD</color> {Hit} with {Num 3 as Percent} *True Strike*. Choose
+    the hit order.\n- <b>Forward</b> \u2014 Strong Hit, then Precise Hit.\n- <b>Reverse</b>
+    \u2014 Precise Hit, then Strong Hit."
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
-  actionCost: 2
+  actionCost: -1
   stmCost: 25
   hitCount: 2
   importantNumbers:
   - 1.25
   - 0.5
+  - 1

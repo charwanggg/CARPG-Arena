@@ -11653,7 +11653,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   VFX: {fileID: 0}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 02ac8be7fc3e4dd1aba5e99ca907683c, type: 2}
   FieldConditionPrefab: {fileID: 218104713905229909, guid: 110eb0ed03796244aa7e5c86add3e6db, type: 3}
 --- !u!1 &474889452
 GameObject:
@@ -34448,7 +34448,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   SlashVFX: {fileID: 83965816}
   HitVFX: {fileID: 539648173}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 253f9f6d3a321e94ca07853c709c0e6e, type: 2}
 --- !u!1 &1482506638
 GameObject:
   m_ObjectHideFlags: 0

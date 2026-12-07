@@ -14,7 +14,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     private int? currentAmmo;
     public int CurrentAmmo => currentAmmo ?? weaponData.magazineSize;
     public event Action OnAmmoChanged;
-
     public void ConsumeAmmo(int amt)
     {
         if (amt < 0) throw new ArgumentOutOfRangeException(nameof(amt));
@@ -64,32 +63,14 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         get
         {
             if (Owner == null) return BD;
-            else {
-                float ad = BD + ScalingFactor * Owner.GetStat(ScalingStat);
-                if (this.ContainsAttribute(Attribute.Versatile) && Owner.GetHandsOnWeapon(this) == 2)
-                {
-                    ad += 0.5f * Owner.GetStat(ScalingStat);
-                }
-                return (int) ad;
-            }
+
+            int handsOn = Owner.Hands == null ? 0 : Owner.GetHandsOnWeapon(this);
+            return CalculateAD(Owner.GetStat(ScalingStat), handsOn);
         }
     }
-    
+
     public int xA => weaponData.baActionCount;
-    public int ATK
-    {
-        get
-        {
-            if (Owner == null) return BD;
-            else {
-                if (ContainsAttribute(Attribute.Dynamic))
-                {
-                    return (int) (BD + Owner.GetStat(ScalingStat) * 1.5f);
-                }
-                return (int) (BD + Owner.GetStat(ScalingStat));
-            }
-        }
-    }
+    public int ATK => Owner == null ? BD : CalculateATK(Owner.GetStat(ScalingStat));
     public string WeaponName => weaponData.name;
     public int Range
     {
@@ -112,8 +93,39 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     public float ScalingFactor => weaponData.scalingFactor;
     public Stat ScalingStat => weaponData.scalingStat;
-    public float BlockNegation => weaponData.blockNeg + 0.01f * Owner.BaseDamageNegation;
-    public int ParryReduction => weaponData.parryRed; 
+    public float BlockNegation => CalculateBlockNegation(Owner.BaseDamageNegation);
+    public int ParryReduction => weaponData.parryRed;
+
+    public (int AD, int ATK, float BlockNegation) GetHuskPreviewStats(ActorStats stats, int handsOn)
+    {
+        if (stats == null)
+            return (BD, BD, weaponData.blockNeg);
+
+        int scalingStatValue = stats.Get(ScalingStat);
+        float huskBaseDamageNegation = stats.DFS;
+        return (CalculateAD(scalingStatValue, handsOn), CalculateATK(scalingStatValue),
+            CalculateBlockNegation(huskBaseDamageNegation));
+    }
+
+    private int CalculateAD(int scalingStatValue, int handsOn)
+    {
+        float attackDamage = BD + ScalingFactor * scalingStatValue;
+        if (handsOn == 2 && ContainsAttribute(Attribute.Versatile))
+            attackDamage += 0.5f * scalingStatValue;
+
+        return (int)attackDamage;
+    }
+
+    private int CalculateATK(int scalingStatValue)
+    {
+        if (ContainsAttribute(Attribute.Dynamic))
+            return (int)(BD + scalingStatValue * 1.5f);
+
+        return BD + scalingStatValue;
+    }
+
+    private float CalculateBlockNegation(float baseDamageNegation) => weaponData.blockNeg + 0.01f * baseDamageNegation;
+
     public int MaxSkillsKnown
     {
         get

@@ -1,16 +1,127 @@
-Dashing Pierce,Melee,3,25,"Dash up to {Range} (2x Movespeed) in a straight line, dealing {Damage} {Hit} to enemies in the path.",1,1,1
-Spinning Slash,Melee,1,10,"Swiftly strikes for {Damage} {Hit}. If a *Spinning Slash* was used previously this round or the last, damage increases by {Num 2 as Percent}, stackable. ",1,0.5,0.25
-Gashing Steel,Melee,3,20,"Target is afflicted with *Bleed* on-hit for 2 rounds. On the start of their turn, they take 5% max HP true damage.",1,1.5,8
-Leap Strike,Melee,3,25,"Leap up to {Range} (1 per 5 STR). Launch a *1x3 area* shockwave in a direction upon landing, dealing {Damage} {Hit}. Targets on the nearest space take an additional {Damage} {Hit}.",2,0.75,
-Upward Swing,Melee,1,25,Launch the target *Airborne* on-hit.,1,0.7,
-Low Sweep,Melee,2,20,"Sweep for the target's legs. On-hit, they are Delayed 1 and slowed by 50% for 1 round.",1,1.3,
-Deceptive Boomerang,Melee,2,25,"Throw your weapon like a Boomerang in {Range}. There are 2 hits to this attack. A Strong Hit that refunds 1 Focus to the target if Blocked or Parry. A Precise Hit with 100% True Strike. You may choose:
-- Forward: Perform the Strong Hit then the Precise Hit
-- Reverse: Perform the Precise Hit then the Strong Hit",2,1.25,0.5
-Impale,Melee,x,25,Perform a powerful impaling strike against a Stance Broken target for {Num 1 as Percent} Target Max HP. You Exhaust immediately after.,1,0.3,
-Kick,Melee,1,10,"Kick a target, dealing {Damage} {Hit}. On-hit, deal an additional 15 Poise damage. ",1,1,15
-Slash of Grace,Melee,x,25,"Slash gracefully for {Damage} {Hit}, with {Num 2 as Percent} *True Strike*. ",1,1,0.5
-Blade Beam,Melee,5,25,"Fire a devastating beam at a target in {Range}, dealing {Damage} {Hit} 4 times.",4,0.7,
-Cleave,Melee,x,20,Cleave all enemies in an area for {Damage} {Hit},1,1.15,
-Hydrabane,Melee,2,20,Slash for {Damage} {Hit} twice. The first hit applies Healing Prevention for 1 round. The second hit deals an additional {Num 2 as Percent} Target max HP damage.,2,0.5,0.1
-Katana Wave,Melee,1,10,"Target an enemy in {Range}, dealing {Damage}. Every third cast, deals {Damage 2} instead and *Cripple* enemies on-hit.",1,0.5,0.8
+Display Name,Weapon Type,skillSlotType,Action Count,STM Cost,Description,Hits,Num 1,Num 2,,,
+Dashing Pierce,Melee,Skill,3,25,"Dash up to {Range} (2x Move Speed) in a straight line, ignoring units. Deal <color=yellow>{Num 1 as Percent} ATK + 1.5x SPD</color> {Hit} to every enemy you pass through and to enemies 1 space directly ahead of where you stop.",1,1,1.5,,,
+Spinning Slash,Melee,Skill,1,10,"Slash an enemy for {Damage} {Hit}. If you used *Spinning Slash* earlier this round or last round, gain {Num 2 as Percent} damage, stacking with each use.",1,0.5,0.25,,,
+Gashing Steel,Melee,Skill,3,20,"Slash an enemy in {Range} for <color=yellow>{Num 2 as int} + {Num 1 as Percent} ATK</color> {Hit}. On-hit, apply *Bleed* for 2 rounds. At the start of each of their turns, the target takes <b>{Num 3 as Percent} of their max HP</b> as true damage.",1,1.5,8,0.05,,
+Leap Strike,Melee,Skill,3,25,"Leap up to {Range} (1 space per 5 STR). If you can target an adjacent enemy when you land, strike them for {Damage} {Hit}, then send a *1x3 shockwave* starting from their space. The shockwave deals {Damage} {Hit} to enemies in its path.",2,0.75,,,,
+Upward Swing,Melee,Skill,1,10,"Swing upward for {Damage} {Hit}. On-hit, apply *Unsteady*.",1,0.5,,,,
+Low Sweep,Melee,Skill,2,20,"Sweep an enemy's legs for {Damage} {Hit}. On-hit, *Slow* them by {Num 2 as Percent} for 1 round and *Delay* them by {Num 3 as int}.",1,1.3,0.5,1,,
+Deceptive Boomerang,Melee,Skill,x,25,"Throw your weapon like a boomerang at an enemy in Range <b>5</b>. The *Strong Hit* deals <color=yellow>{Num 1 as Percent} AD</color> {Hit} and refunds 1 Focus to the target if they react. The *Precise Hit* deals <color=yellow>{Num 2 as Percent} AD</color> {Hit} with {Num 3 as Percent} *True Strike*. Choose the hit order.
+- <b>Forward</b> — Strong Hit, then Precise Hit.
+- <b>Reverse</b> — Precise Hit, then Strong Hit.",2,1.25,0.5,1,,
+Impale,Melee,Skill,x,25,Impale a *Stance Broken* enemy for <b>{Num 1 as Percent} of their max HP</b> as damage. *Exhaust* immediately after.,1,0.3,,,,
+Kick,Melee,Skill,1,15,"Kick an enemy in Range <b>1</b> for {Damage} {Hit} equal to your STR. On-hit, deal <color=yellow>{Num 2 as int}</color> additional Poise damage.",1,1,20,,,
+Slash of Grace,Melee,Skill,x,25,Slash an enemy for {Damage} {Hit} with {Num 2 as Percent} *True Strike*.,1,1,0.5,,,
+Blade Beam,Melee,Skill,5,25,"Fire a beam at an enemy in Range <b>9</b>, dealing {Damage} {Hit} four times.",4,0.7,,,,
+Cleave,Melee,Skill,x,20,"Cleave all enemies in front of you within {Range}, dealing {Damage} {Hit} to each.",1,1.15,,,,
+Hydrabane,Melee,Skill,2,20,Slash twice for {Damage} {Hit} each. The first hit applies *Healing Prevention* for 1 round. The second hit deals an additional <b>{Num 2 as Percent} of the target's max HP</b> as damage.,2,0.5,0.1,,,
+Katana Wave,Melee,Skill,1,10,Strike an enemy in Range <b>3</b> for {Damage} {Hit}. Every third cast deals <color=yellow>{Num 2 as Percent} ATK</color> instead and *Stuns* the target for 1 {ActionEnergy} on-hit.,1,0.5,0.9,,,
+Rogue Strike,Melee,Skill,2,20,"As your first action, strike an enemy for {Damage} {Hit}. Your next movement action costs {Num 2 as int} less {ActionEnergy}.",1,1.3,1,,,
+Warcry,Melee,Skill,2,25,"Roar and bolster yourself. For 2 rounds, your first attack each turn costs {Num 1 as int} less {ActionEnergy}.",,1,,,,
+Anger Issues,Melee,Skill,1,25,"Rage and bolster yourself for 2 rounds. During this time, your attacks deal <color=yellow>{Num 1 as int}</color> additional damage on-hit.",,7,,,,
+Stunning Strike,Melee,Skill,1,20,Charge up and end your turn. Your next hit with this weapon on your next turn deals <color=yellow>{Num 1 as int}</color> additional damage and *Stuns* the target for {Num 2 as int} {ActionEnergy}.,,10,3,,,
+Massive Clonker,Melee,Skill,2,25,"Move <b>1 space</b>, then strike an adjacent enemy for <color=yellow>{Num 1 as Percent} BD + {Num 2 as Percent} DFS</color> {Hit}. If the enemy is in the direction you moved, deal <b>1.5x</b> damage and *Stun* them for {Num 4 as int} {ActionEnergy} on-hit.",1,0.8,0.6,1.5,3,
+Guard,Melee,Skill,1,15,"Gain <b>1</b> *Barrier* until the end of your next turn. If this Barrier breaks, *Rally*.",,,,,,
+Ragebait,Melee,Skill,1,25,"Taunt all enemies in Range <b>4</b>, dealing {Damage} {Hit} to each. On-hit, force them to path toward you and move a number of spaces equal to their Move Speed.",,0.6,,,,
+Almighty Shove,Melee,Skill,2,20,"Strike an enemy in Range <b>1</b> for <color=yellow>{Num 1 as int} + {Num 2 as Percent} of the target's max HP</color> {Hit}. On-hit, push them up to {Num 4 as int} spaces. If they move at least 1 space and collide with an obstacle, they take an additional <b>{Num 3 as Percent} of their max HP</b> as damage.",1,10,0.06,0.06,3,
+Swipe Aside,Melee,Skill,2,10,"Strike an enemy in {Range} for {Damage} {Hit}. After the attack, move them <b>1 space</b> in any direction.",1,0.9,,,,
+Crash Down,Melee,Skill,3,25,"Leap exactly <b>3 spaces</b>. On landing, deal <color=yellow>{Num 1 as Percent} of your max HP + {Num 2 as Percent} ATK</color> {Hit} to adjacent enemies and *Cripple* them on-hit. <b>(Shield)</b>",1,0.05,0.5,,,
+Zachkareyy's Shackles,Melee,Skill,2,15,*Immobilize* a target in {Range} for <b>1 round</b>. The Shackles break if the target declares a hit against you.,,,,,,
+Blazing Throw,Melee,Skill,3,15,"As your first action, throw a target to a space within Range <b>3</b> of their starting position. On landing, they explode, dealing <color=yellow>{Num 1 as int} + {Num 2 as Percent} of the thrown target's current HP</color> as damage to the target and everyone else in the *Radius 1 area*.",,5,0.2,,,
+Bulldoze,Melee,Skill,2,10,"<b>Special Block Reaction</b> — Spend 1 additional Block Focus and block 1 attack. After that action, you may dash up to <b>4 spaces</b> in a straight line, ignoring units. Deal {Damage} {Hit} to every enemy you pass through and *Cripple* them on-hit.",,1,,,,
+Blunt End Strike,Melee,Skill,0,10,"<b>Special Parry Reaction</b> — Parry <color=yellow>{Num 1 as int} + {Num 2 as Percent} AD</color> damage from 1 hit. After the action, if the attacker is within {Range}, *Stun* them for {Num 3 as int} {ActionEnergy} and deal {Num 4 as int} Poise damage.",,10,0.5,1,10,
+Vengeful Sparks,Melee,Skill,0,25,<b>Special Parry Reaction</b> — Parry <color=yellow>{Num 1 as int} + 1.5x RES</color> damage from 1 hit and ignite your weapon. Its next hit deals <color=yellow>{Num 3 as Percent} ATK + {Num 4 as Percent} of the parried hit's damage</color> as additional damage and gains {Num 5 as Percent} *Negation Penetration*.,,10,1.5,0.5,0.5,0.5
+Haunting Steps,Melee,Skill,2,20,"<b>Special Dodge Reaction</b> — Dodge all incoming hits. At the end of this turn, move exactly {Num 1 as int} spaces. If you start your next turn adjacent to an enemy, gain {Num 2 as Percent} *Damage Bonus* for 1 turn.",,4,0.3,,,
+Crosscourt,Ranged,Skill,2,25,Fire a *Deft* shot for {Damage} {Hit} at a target outside Range <b>3</b> that does not lie on a straight line from you.,1,1.3,,,,
+Shot Volley,Ranged,Skill,3,25,"Fire two volleys at an enemy in Range <b>3</b>, each dealing {Damage} {Hit}. At distances of 3, 2, and 1 space, each hit deals <b>1x, 2x, and 3x</b> damage, respectively.",2,0.3,1,2,3,
+Bullet Lance,Ranged,Skill,x,20,"Fire a piercing shot down a straight line with <b>unlimited range</b>, dealing {Damage} {Hit}. Each ally or enemy the shot passes through increases its damage by {Num 2 as Percent} for the next target.",1,1.2,0.4,,,
+Wake of Bullets,Ranged,Skill,1,25,"Dash in a straight line with a maximum distance of <b>1 + Move Speed</b>, then fire for {Damage} {Hit}. Deal an additional <b>1x</b> damage per space traveled. For each space of unused dash distance, your next attack gains {Num 2 as Percent} *Damage Bonus*.",1,0.2,0.1,,,
+Kinetic Salvo,Ranged,Skill,x,25,Draw a straight line <b>5 spaces</b> long with both ends in {Range}. Hit every space on the line for {Damage} {Hit}.,1,1.25,,,,
+Wild Barrage,Ranged,Skill,2,10,"Fire twice at an enemy for {Damage} {Hit} each. After {Num 2 as int} casts, *Wild Barrage* costs {Num 3 as int} {ActionEnergy} and {Num 4 as int} STM.",2,0.45,3,1,5,
+Trickshot,Ranged,Skill,x,20,"Fire a trick shot and flip a coin.
+- <b>Heads</b> — Land a *Critical Headshot* for <color=yellow>{Num 1 as Percent} AD + 1.5x DEX</color> damage.
+- <b>Tails</b> — Hit the target's tailbone for <color=yellow>{Num 3 as Percent} AD</color> damage and *Slow* them by {Num 4 as Percent} for 1 round.
+Always flip Heads against a *Slowed*, *Crippled*, or *Immobilized* enemy.",1,0.75,1.5,0.2,0.5,
+Obsidian Rain,Ranged,Skill,2,25,Rain arrows over a *Radius 1 area* for {Num 2 as int} rounds and end your turn. Enemies that start their turn in the area take {Damage} damage.,,0.8,3,,,
+The Missile,Ranged,Skill,5,20,"Fire a missile at a space. Hit the target space, then the *Radius 1 area*, then the *Radius 2 area* centered on the same space. Each hit deals {Damage} {Hit}. You and your allies can be hit. Consumes <b>0 ammo</b>.",3,0.9,,,,
+Doll’s Pin,Ranged,Skill,3,15,"Pin an enemy with a shot for {Damage} {Hit}. On-hit, *Immobilize* them for 1 round.",1,1,,,,
+Sparkling Firework,Ranged,Skill,2,10,"Fire a rocket for {Damage} {Hit}. On-hit, *Stun* enemies for 1 {ActionEnergy} and apply *Unsteady*.",1,1,,,,
+Pepper Shots,Ranged,Skill,2,20,"Fire three shots at the closest enemy in {Range}, each dealing {Damage} {Hit}. After the attack, reduce their *Damage Negation* by {Num 2 as Percent} per landed shot for 1 round.",3,0.35,0.05,,,
+Titanhunter,Ranged,Skill,1,15,"Empower your next hit with this weapon this round. If the target has already been attacked {Num 3 as int} times this round, that hit deals <color=yellow>{Num 1 as int} + {Num 2 as Percent} of their max HP</color> as additional damage.",,10,0.15,3,,
+Barbed Projectile,Ranged,Skill,1,10,"Empower your next *Basic Attack*. On-hit, *Slow* the target by {Num 1 as Percent} for {Num 2 as int} rounds.",,0.5,2,,,
+Quickloader,Ranged,Skill,1,15,"You may move <b>1 space</b>, then reload your weapon with *Reload Weapons*.",,,,,,
+Combatant Strike-Form,Ranged,Skill,1,25,"For <b>2 rounds</b>, your *Bag Action* costs 0 {ActionEnergy}.",,,,,,
+Hunting Scent,Ranged,Skill,1,25,"For <b>2 rounds</b>, your ranged weapon attacks gain {Num 1 as Percent} *Life Steal*. Each successful hit grants the next hit {Num 2 as Percent} *Damage Bonus*, stacking until the end of the turn.",,0.25,0.25,,,
+Critical Sense,Ranged,Skill,2,25,Bolster yourself for <b>3 rounds</b>. Your *Deft* attacks deal {Num 1 as Percent} more damage. Your attacks against *Dazed* enemies deal {Num 2 as Percent} more damage.,,0.2,0.2,,,
+Caliber Upgrade,Ranged,Skill,1,20,Your next <b>3 single-target attacks</b> with this weapon gain {Num 1 as Percent} *Damage Bonus* and {Num 2 as Percent} *Negation Penetration* against targets at least <b>5 spaces</b> away.,,0.4,0.5,,,
+Russian Roulette,Ranged,Skill,x,15,"Roll a <b>D6</b>. On a 1, attack yourself. Otherwise, gain {Num 1 as Percent} *Damage Bonus* for {Num 2 as int} rounds. Stacks up to {Num 3 as int} times.",,0.2,2,2,,
+Sniper's Focus,Ranged,Skill,1,15,Spend 1 *Dodge Focus* to immediately gain {Num 1 as int} *Concentration*. Your next attack this turn deals {Num 2 as Percent} more damage.,,2,0.2,,,
+Take Cover,Ranged,Skill,1,10,"If you are adjacent to <b>2 terrain spaces</b>, gain 1 *Barrier* for 1 round and end your turn.",,,,,,
+Hematic Armguard,Ranged,Skill,1,15,<b>Special Block Reaction</b> — Sacrifice {Num 1 as Percent} of your current HP to block 1 incoming hit with {Num 2 as Percent} bonus *Damage Negation*.,,0.15,1,,,
+Follow Mowmentum,Ranged,Skill,1,20,"<b>Special Block Reaction</b> — Block 1 attack with {Num 1 as Percent} bonus *Damage Negation*. If the attacker is on a straight line from you, you are pushed {Num 2 as int} spaces away from them at the end of the attack.",,0.5,2,,,
+Arrow Launcher,Ranged,Skill,2,25,"<b>Special Dodge Reaction</b> — Dodge all incoming attacks. Then launch yourself in a straight line to the farthest space you can reach, up to <b>2 + Move Speed</b> spaces.",,,,,,
+Matrix,Ranged,Skill,3,25,"<b>Special Dodge Reaction</b> — Dodge all incoming attacks, then *Cripple* all enemies in {Range} and *Rally*.",,,,,,
+Counter Command,Ranged,Skill,0,10,"<b>Special Parry Reaction</b> — Parry <color=yellow>{Num 1 as int} + 1x RES</color> damage from 1 hit. Target an ally in {Range}, *Rally* them, and grant them {Num 3 as int} {ActionEnergy}. *Exhausted* allies are ineligible.",,10,1,1,,
+Retaliating Fire,Ranged,Skill,0,15,"<b>Special Parry Reaction</b> — Parry <color=yellow>{Num 1 as int} + 1x RES + 1x DEX</color> damage from 1 hit. After the action, shoot the attacker for <color=yellow>{Num 4 as Percent} ATK</color> damage, increasing up to <color=yellow>{Num 5 as Percent} ATK</color> based on your missing HP.",,5,1,1,0.8,1.6
+Refuse To Die,Ranged,Skill,2,10,"<b>Special Brace Reaction</b> — Brace and gain the usual benefits. This round, whenever your HP would drop below 1, spend {Num 1 as int} STM to stay at 1 HP. You die if you cannot pay the STM cost.",,10,,,,
+Inferno,Magic,Spell,1,15,"Channel *Inferno*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Inferno Effect</b> — Your next hit applies *Burn*, dealing <b>{Num 1 as Percent} of the target's max HP</b> as damage each round for {Num 2 as int} rounds.",,0.08,2,,,
+Maelstrom,Magic,Spell,1,10,"Channel *Maelstrom*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Maelstrom Effect</b> — After your next attack, gain +{Num 1 as int} Move Speed for the rest of this round.",,2,,,,
+Plasma,Magic,Spell,1,20,"Channel *Plasma*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Plasma Effect</b> — Your next hit gains {Num 1 as Percent} *True Strike*.",,0.2,,,,
+Zephyr,Magic,Spell,1,10,"Channel *Zephyr*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Zephyr Effect</b> — Your next hit is *Deft*.",,,,,,
+Kahuna,Magic,Spell,1,10,"Channel *Kahuna*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Kahuna Effect</b> — After your next attack, if you hit a target on a straight line from you, push them {Num 1 as int} spaces away.",,2,,,,
+Sharpen,Magic,Spell,1,15,"Channel *Sharpen*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Sharpen Effect</b> — After your next attack, gain {Num 1 as Percent} *Damage Bonus*, up to {Num 2 as Percent}.",,0.1,0.4,,,
+Concuss,Magic,Spell,1,15,"Channel *Concuss*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Concuss Effect</b> — Your next hit *Stuns* the target for 1 {ActionEnergy}.",,,,,,
+Blunder,Magic,Spell,1,15,"Channel *Blunder*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Blunder Effect</b> — Your next hit deals <b>1.4x</b> damage. You then deal {Num 2 as Percent} less damage for 1 round.",,1.4,0.5,,,
+Wildroot,Magic,Spell,1,15,"Channel *Wildroot*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Wildroot Effect</b> — Before your next attack, gain {Num 1 as Percent} *Life Steal* for 1 round.",,0.25,,,,
+Rupture,Magic,Spell,1,15,"Channel *Rupture*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>Rupture Effect</b> — Your next hit applies *Unsteady*.",,,,,,
+slICE,Magic,Skill,1,15,"Channel *slICE*. Your next Basic Attack with a Magic Weapon costs 1 less {ActionEnergy}.
+<b>slICE Effect</b> — Your next hit *Slows* the target by {Num 1 as Percent} for {Num 2 as int} rounds.",,0.5,2,,,
+Wild Blaze,Magic,Skill,3,25,"Send a wave of fire through a *cone* extending to {Range}, dealing {Damage} {Hit}. Covered spaces are *On Fire (F)* for 3 rounds. Enemies entering those spaces take <b>{Num 2 as Percent} of their max HP</b> as damage.",1,1,0.05,,,
+Ignition,Magic,Skill,4,25,"Ignite a target, dealing {Damage} {Hit} four times. Each hit applies a stacking *Burn* that deals <b>{Num 2 as Percent} of the target's max HP</b> as damage each round for {Num 3 as int} rounds.",4,0.5,0.03,3,,
+Inner Flame,Magic,Skill,2,25,"Target yourself or an ally. For <b>3 rounds</b>, the target suffers *Burn* for {Num 1 as Percent} of their max HP each round and gains {Num 2 as Percent} *Damage Bonus*. The bonus increases by {Num 3 as Percent} at the end of each round.",,0.06,0.2,0.2,,
+Bouncing Jolt,Magic,Skill,1,10,Shock an enemy for {Damage} {Hit}. The jolt then arcs to the closest other enemy within Range <b>2</b> of the first target for {Damage 1} {Hit}. Dodging the first hit cancels the second.,1,0.5,0.7,,,
+The Storm,Magic,Skill,1,25,"Create a storm in a *Radius 3 area* centered on a space within {Range}. For <b>3 rounds</b>, this skill becomes *Thunderbolt*.
+<b>Thunderbolt</b> (x {ActionEnergy}, 10 STM) — Target a space inside the storm and deal <color=yellow>{Num 1 as Percent} AD</color> damage.",,1.35,,,,
+Accelerate,Magic,Skill,2,25,"Target an ally and *Rally* them, then end your turn. Their next attack deals {Num 1 as Percent} more damage.",,0.3,,,,
+Illuminate,Magic,Skill,x,15,Mark a target until the start of their next turn. The next hit against them deals <color=yellow>{Num 1 as Percent} AD + {Num 2 as Percent} of that hit's damage</color> as additional damage.,,0.5,0.5,,,
+Reflecting Refractor,Magic,Skill,3,25,"Fire a barrage of bouncing lasers into a *Radius 1 area*, dealing {Damage} {Hit} four times.",4,0.4,,,,
+Holy Ritual,Magic,Skill,4,30,Target yourself or an ally. Grant them {Num 1 as Percent} *Damage Bonus* and {Num 2 as Percent} *Damage Negation* for 2 rounds.,,0.6,0.35,,,
+Iron Bastion,Magic,Skill,1,10,"Choose a direction. For <b>3 rounds</b>, gain {Num 1 as Percent} *Damage Negation* against attacks from enemies on the straight line extending from you in that direction.",,0.5,,,,
+Cage of Blades,Magic,Skill,2,25,"Place *Sharp Blades (F)* along the edge of a *Radius 2 area* centered on a space in {Range}. The blades last <b>3 rounds</b>. When a unit enters or exits Sharp Blades, they take {Damage} damage and remove the field condition. After taking damage from Sharp Blades, that unit takes {Num 2 as Percent} less damage from Sharp Blades for the rest of the turn.",,0.8,0.75,,,
+Grand Execution,Magic,Skill,x,15,"Mark a space with *Guilloutine*. Next turn, this skill becomes *Execution*.
+<b>Execution</b> (1 {ActionEnergy}, 10 STM) — Deal <color=yellow>{Num 1 as Percent} AD</color> {Hit} to all spaces marked with *Guilloutine*. This attack is *Deft*.",1,1.8,,,,
+Grasping Vines,Magic,Skill,2,25,Target a terrain space in {Range}. Grow vines from that space along a path of your choice for up to <b>1 space per 5 MAG</b>. Deal {Damage} {Hit} to enemies in the path and *Immobilize* them on-hit until the end of their next turn.,1,0.8,,,,
+Vampiric Thorn,Magic,Skill,2,15,Fire a thorn at an enemy in {Range} for <color=yellow>{Num 1 as Percent} ATK + {Num 2 as Percent} of the target's max HP</color> {Hit} with {Num 3 as Percent} *Life Steal*.,1,0.5,0.08,0.5,,
+Nature's Light,Magic,Skill,3,25,"Heal yourself or an ally for <b>2x MAG</b>. If you already healed that target this round or last round, reduce the healing by {Num 2 as Percent}.",,2,0.25,,,
+Air Bullets,Magic,Skill,1,15,Fire an air bullet for <color=yellow>{Num 1 as Percent} AD + {Num 2 as Percent} ATK</color> {Hit}. You may spend <b>{Num 3 as int}–{Num 4 as int}</b> additional STM to fire 1 extra bullet per {Num 3 as int} additional STM spent.,,0.1,0.25,10,30,
+Wyrmwind,Magic,Skill,x,25,"Fire a blast of wind down a straight line in front of you up to <b>2x Attack Range</b>, dealing {Damage} {Hit}. On-hit, push each target {Num 2 as int} spaces.",1,1.1,2,,,
+Galestep,Magic,Skill,2,25,"Gain +{Num 1 as int} *Move Speed* for {Num 2 as int} rounds. While this lasts, you can move through units and ignore *Field Conditions*.",,2,2,,,
+Geo Crest Crush,Magic,Skill,x,20,"Strike for {Damage} {Hit}. If the enemy is within Range <b>2</b>, gain 1 *Barrier* after the attack. If they are farther away, strike a second time for <color=yellow>{Num 2 as Percent} AD + 1x STR</color> damage.",1,1,0.2,1,,
+Earthquake,Magic,Skill,2x-1,25,Create an earthquake that deals {Damage} {Hit} to everyone <b>outside Attack Range</b>.,1,1.5,,,,
+Stone Skin,Magic,Skill,2,20,Gain *Armor* equal to <b>{Num 1 as Percent} of MAG</b> for {Num 2 as int} rounds.,,0.4,2,,,
+Omega Blast,Magic,Skill,1,25,*Stance Break* yourself to perform an attack for {Damage} {Hit}.,1,1.3,,,,
+Cloak of Shadows,Magic,Skill,2,25,"For <b>3 rounds</b>, *Shadow Step* replaces your normal dodges while you hold this weapon.
+<b>Special Dodge Reaction — Shadow Step</b> (2 {ActionEnergy}) — Dodge all incoming attacks and vanish. At the end of this turn, reappear in a space in {Range}, deal <color=yellow>{Num 1 as Percent} ATK</color> damage to adjacent enemies, and *Rally*.",,0.8,,,,
+Justin's Touch,Magic,Skill,x,25,"Summon *Justin's Hand* and strike an enemy for {Damage} {Hit}. On-hit, you may move the target <b>Attack Range</b> spaces to a destination within {Range}.",1,0.7,,,,
+Monsoon,Magic,Skill,4,20,"Choose a direction and send a <b>3-space-wide</b> wave that hits everything in its path for {Damage} {Hit}. On-hit, *Slow* targets by {Num 2 as Percent} for {Num 3 as int} rounds.",1,1.8,0.5,2,,
+Stamina Pump,Magic,Skill,3,30,Grant yourself or an ally *Pumping Stamina* for {Num 2 as int} rounds. The target regenerates {Num 1 as int} STM at the end of each round.,,25,2,,,
+Cleansing Waters,Magic,Skill,1,10,"Cleanse <b>1 debuff</b> from a target. If that was their last debuff, heal them for {Num 1 as Percent} of their missing HP.",,0.1,,,,
+Icicle Spears,Magic,Skill,2,15,"Fire <b>2 icicles</b> plus 1 per *Icicle Stack*, each dealing {Damage} {Hit}. If the target moved 1 space or less on their last turn, gain 1 Icicle Stack at the end of this turn. If they moved farther, reset all Icicle Stacks.",2,0.3,,,,
+Coldball,Magic,Skill,x,20,"Hurl a cold ball at an enemy for {Damage} {Hit}. On-hit, *Delay* the target by {Num 2 as int}.",1,1.2,2,,,
+Glaze Shield,Magic,Skill,1,20,"Target yourself or an ally and choose one.
+- Grant <b>1</b> *Barrier* for 1 round.
+- Spend 1 Block Focus to grant <b>2</b> *Barrier* for 1 round.",,,,,,
+Rogue Step,Melee,Skill,2,20,"Special Dodge Reaction. Dodge the incoming hits and gain 1 extra space on your Dodge Move for each hit dodged.",0,1,,,,
+Grand Arc,Ranged,Skill,x,20,"Fire an arcing shot for 125% AD. If the target has three or fewer empty adjacent spaces, the hit deals 1.5× damage. End your turn.",1,1.25,3,1.5,,
+Heavy Ballistics,Ranged,Skill,2,25,"Fire a shot for 150% AD with 50% Negation Penetration.",1,1.5,0.5,,,
+Jacks,Ranged,Skill,1,15,"Move up to your Move Speed and leave jacks on each space you move out of. For 2 rounds, units entering those spaces take 5 damage.",0,5,2,,,
+Killrange,Ranged,Skill,2,25,"For 2 rounds, single-target hits with this weapon at maximum range gain 50% Damage Bonus and 20% True Strike.",0,2,0.5,0.2,,

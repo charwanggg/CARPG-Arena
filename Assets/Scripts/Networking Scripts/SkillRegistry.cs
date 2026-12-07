@@ -25,21 +25,27 @@ public class SkillRegistry : ScriptableObject
     private struct BuildSkill
     {
         public SkillData definition;
-        // Skills without a SkillData asset still need permanent IDs in saved builds.
+        // Explicit build IDs stay stable when a SkillData asset is assigned later.
         public int id;
         public WeaponType weaponType;
-        public int ID => definition != null ? definition.SkillID : id;
+        public int ID => id > 0 || definition == null ? id : definition.SkillID;
         public WeaponType Type => definition != null ? definition.WeaponType : weaponType;
         public GameObject prefab;
     }
     [SerializeField] private List<BuildSkill> buildSkills = new();
 
-    public GameObject GetBuildSkill(int skillID, WeaponType weaponType)
+    public GameObject GetBuildSkill(int skillID, WeaponType weaponType) =>
+        FindBuildSkill(skillID, weaponType).prefab;
+
+    public SkillData GetBuildSkillData(int skillID, WeaponType weaponType) =>
+        FindBuildSkill(skillID, weaponType).definition;
+
+    private BuildSkill FindBuildSkill(int skillID, WeaponType weaponType)
     {
         foreach (var skill in buildSkills)
             if (skill.ID == skillID && skill.Type == weaponType)
-                return skill.prefab;
-        return null;
+                return skill;
+        return default;
     }
 
     public int GetBuildSkillID(GameObject prefab, WeaponType type)
@@ -47,6 +53,40 @@ public class SkillRegistry : ScriptableObject
         foreach (var skill in buildSkills)
             if (skill.prefab == prefab && skill.Type == type) return skill.ID;
         throw new InvalidOperationException($"Skill prefab '{prefab?.name}' has no build ID for {type}.");
+    }
+
+    public bool TryGetBuildSkillID(SkillData definition, out int buildID)
+    {
+        if (definition != null)
+        {
+            foreach (BuildSkill skill in buildSkills)
+            {
+                if (skill.definition == definition && skill.prefab != null)
+                {
+                    buildID = skill.ID;
+                    return true;
+                }
+            }
+        }
+
+        buildID = -1;
+        return false;
+    }
+
+    public int ResolveSkillOrbBuildID(int storedID)
+    {
+        int buildID = storedID;
+        foreach (BuildSkill skill in buildSkills)
+        {
+            if (skill.ID == storedID)
+                return storedID;
+
+            // Older loose orbs can contain the ID from the SkillData asset.
+            if (skill.definition != null && skill.definition.SkillID == storedID)
+                buildID = skill.ID;
+        }
+
+        return buildID;
     }
 
     public IReadOnlyList<GameObject> GetForWeaponType(WeaponType type)

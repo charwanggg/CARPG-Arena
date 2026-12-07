@@ -51,4 +51,4 @@ MonoBehaviour:
   BulletAcceleration: 20
   SpiralRadius: 0.75
   SpiralTurns: 2.5
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 23f0636e2f797e74cb4c60aaa8d49f1c, type: 2}

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 10
   weaponType: 0
+  skillSlotType: 0
   displayName: Slash of Grace
-  description: Slash gracefully for {Damage} {Hit}, with {Num 2 as Percent} *True
-    Strike*.
+  description: Slash an enemy for {Damage} {Hit} with {Num 2 as Percent} *True Strike*.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: -1
   stmCost: 25

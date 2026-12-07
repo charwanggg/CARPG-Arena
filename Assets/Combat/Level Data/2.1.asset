@@ -16,6 +16,6 @@ MonoBehaviour:
   SpawnSetName: Scene 1
   skipIntro: 0
   Enemies:
-  - {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
+  - {fileID: 11400000, guid: 0fd667421d53d054e9c5f2025f9df0c1, type: 2}
   - {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}
-  - {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
+  - {fileID: 11400000, guid: 3d6ee13e1bfa2014183d3c1c67f1e52e, type: 2}

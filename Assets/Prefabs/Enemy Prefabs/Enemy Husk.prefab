@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6080447162424632965
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1121437296298034633}
+  - component: {fileID: 8515559465485770458}
+  m_Layer: 0
+  m_Name: EnemyController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1121437296298034633
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6080447162424632965}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.69216967, y: -2.5999298, z: -2.91556}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7227593406221602297}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8515559465485770458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6080447162424632965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e242d2dbe7f0a8a4b984b8dbdf7fe939, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CARPG.Runtime::SmartEnemyController
+  AssignedCharacter: {fileID: 3394834281442031506}
+  maxTraversalDepth: 6
+  initialSearchTimeFraction: 0.6
+  topPlanCount: 4
+  randomContextCount: 100
+  searchMillisecondsPerFrame: 8
+--- !u!1 &6159492935506346274
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7227593406221602297}
+  m_Layer: 0
+  m_Name: Enemy Husk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7227593406221602297
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6159492935506346274}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.88052, y: 2.97993, z: 6.217}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1121437296298034633}
+  - {fileID: 3011159413527896823}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &5155408078729717306
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7227593406221602297}
+    m_Modifications:
+    - target: {fileID: 304480807096413779, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_Name
+      value: Husk Hero
+      objectReference: {fileID: 0}
+    - target: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: actorData
+      value: 
+      objectReference: {fileID: 11400000, guid: dc78604521d578d4d8e946cc97b3f559, type: 2}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.033609867
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.5999298
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.52580976
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+--- !u!4 &3011159413527896823 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7945046683295565005, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+  m_PrefabInstance: {fileID: 5155408078729717306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3394834281442031506 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7536615232743313832, guid: 5d957ff002d93a848885051c444ac535, type: 3}
+  m_PrefabInstance: {fileID: 5155408078729717306}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b97f410c36f4314fb9e24b433e62354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

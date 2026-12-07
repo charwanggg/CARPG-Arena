@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -11,9 +10,9 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject pushVFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public AnimationCurve pushCurve;
-    public string SkillName => "Almighty Shove";
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new AlmightyShove(Weapon, this);
@@ -23,7 +22,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     {
         private AlmightyShoveSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 20);
         public override bool IsAttack => false;
         public override int TargetRange => 1;
@@ -41,15 +40,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public ITargetable Target { get; private set; }
         private Vector2Int targetStarting;
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

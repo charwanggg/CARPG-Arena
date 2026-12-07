@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,8 +14,8 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BuffVFX;
     [SerializeField] public BuffVFX persistentBuff;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "War Cry";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
 
@@ -31,21 +30,12 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private WarCrySkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public override Actor ActionUser { get; }
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("You roar and bolster yourself.");
-                desc.AppendLine("For the next 2 rounds, your first attack every turn costs 1 less Action.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

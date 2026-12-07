@@ -46,4 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::PlasmaSpell
   animClip: {fileID: 7400000, guid: f7e1bf8296d25ef44b0752a06a6a96e3, type: 2}
   ProjectilePrefab: {fileID: 4873344055285980458, guid: 0ccb2d93129275549857024b36c6f1a4, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 248d2ad0e83bb7f45af6fd0e5101905a, type: 2}

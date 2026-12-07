@@ -46,4 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::CrosscourtSkill
   animClip: {fileID: 7400000, guid: f7e1bf8296d25ef44b0752a06a6a96e3, type: 2}
   BulletPrefab: {fileID: 3307217307615055629, guid: c5fc8b50a327a1b4d8f832fd11b4e97e, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 1973b9ef9d870f243a111eff731843cb, type: 2}

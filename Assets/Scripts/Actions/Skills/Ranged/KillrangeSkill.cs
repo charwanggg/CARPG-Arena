@@ -1,16 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class KillrangeSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public BuffVFX buffVFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Killrange";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -23,21 +22,13 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
         private readonly KillrangeSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public override Actor ActionUser { get; }
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("For 2 rounds, your single target attacks with this weapon against targets at Max Range gain 40% Damage Bonus and 20% True Strike.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits => new List<IActionBit>();
 

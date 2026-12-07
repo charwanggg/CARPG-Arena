@@ -7,10 +7,10 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
     [SerializeField] private AnimationClip castAnimClip;
     [SerializeField] private AnimationClip hitAnimClip;
     [SerializeField] private AnimationCurve blendCurve;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] private RefractorVFX refractorVFX;
 
-    public string SkillName => "Reflecting Refractor";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -31,9 +31,8 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
         private bool hasTarget;
 
         public override string ActionName => skillObj.SkillName;
-        public override string Description =>
-            "Target a Radius 1 area and fire bouncing lasers. Hit enemies in the area 4 times for 40% ATK per hit.";
-        public override GameObject Token => skillObj.skillToken;
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;

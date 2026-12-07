@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: CARPG.Runtime::IronBastionSkill
   animClip: {fileID: 7400000, guid: 9d80f69c51511e844a7fd6999a537511, type: 2}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: b883e84a34db11842a400b6843ba4409, type: 2}

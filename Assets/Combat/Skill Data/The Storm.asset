@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b497ff5ff2cb2844864089fdc021fd0, type: 3}
+  m_Name: The Storm
+  m_EditorClassIdentifier: CARPG.Runtime::SkillData
+  skillID: 75
+  weaponType: 2
+  skillSlotType: 0
+  displayName: The Storm
+  description: "Create a storm in a *Radius 3 area* centered on a space within {Range}.
+    For <b>3 rounds</b>, this skill becomes *Thunderbolt*.\n<b>Thunderbolt</b> (x
+    {ActionEnergy}, 10 STM) \u2014 Target a space inside the storm and deal <color=yellow>{Num
+    1 as Percent} AD</color> damage."
+  icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
+  actionCost: 1
+  stmCost: 25
+  hitCount: 0
+  importantNumbers:
+  - 1.35

@@ -41943,7 +41943,7 @@ MonoBehaviour:
   EmpoweredAnim: {fileID: 7400000, guid: 0e4759a0fda11804f9fbf450f25c2ea3, type: 2}
   EmpoweredSlashEffect: {fileID: 5793999946152397688}
   Bullet: {fileID: 7711172478139728579, guid: 4531be2013454cd41837b20ec40c2dd0, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: ca104ab9c5c77a44aa770a84894b1264, type: 2}
 --- !u!1 &1144613541
 GameObject:
   m_ObjectHideFlags: 0
@@ -71534,7 +71534,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: 0762ba193e91cf04ca8a9c59f97c875c, type: 2}
   ContinuousShots: {fileID: 6025503369379869127, guid: f6dc5ab6ad9f58c4fbfc3657ef357cc5, type: 3}
   Bullet: {fileID: 7711172478139728579, guid: 19c30d1603f55d54e99a6c7fdf3434e7, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 0aba9cc91ece1ef48b0dfddc5faba61a, type: 2}
   dashParticles: {fileID: 852258484}
 --- !u!1 &1824454567
 GameObject:

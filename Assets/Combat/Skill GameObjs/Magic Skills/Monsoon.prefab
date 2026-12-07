@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: CARPG.Runtime::MonsoonSkill
   animClip: {fileID: 0}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 672abf51c30c3de46aa0d9f91221a0c6, type: 2}

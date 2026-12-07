@@ -92,7 +92,7 @@ MonoBehaviour:
   EmpoweredAnim: {fileID: 7400000, guid: 0e4759a0fda11804f9fbf450f25c2ea3, type: 2}
   EmpoweredSlashEffect: {fileID: 2175057918904071194}
   Bullet: {fileID: 7711172478139728579, guid: 4531be2013454cd41837b20ec40c2dd0, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: ca104ab9c5c77a44aa770a84894b1264, type: 2}
 --- !u!1 &1321617761412427494
 GameObject:
   m_ObjectHideFlags: 0

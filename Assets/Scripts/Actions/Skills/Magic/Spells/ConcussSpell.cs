@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
@@ -14,8 +13,8 @@ public class ConcussSpell : MonoBehaviour, ISpellObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] public GameObject StunEffect;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Concuss";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new Concuss(Weapon, this);
@@ -26,7 +25,7 @@ public class ConcussSpell : MonoBehaviour, ISpellObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private ConcussSpell skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 15);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -34,15 +33,7 @@ public class ConcussSpell : MonoBehaviour, ISpellObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("On-hit, burn the enemy for 6% Max HP every round for 2 rounds.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

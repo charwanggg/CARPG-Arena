@@ -22,6 +22,7 @@ public class GeneralInfoManager : MonoBehaviour
     public static GeneralInfoManager Instance => instance;
 
     [SerializeField] private List<GeneralToken> generalTokens = new();
+    private readonly Dictionary<Sprite, GameObject> skillTokens = new();
 
     [SerializeField] private GameObject ghost;
     public GameObject Ghost => ghost;
@@ -50,8 +51,15 @@ public class GeneralInfoManager : MonoBehaviour
 
     public GameObject MakeSkillToken(Sprite sprite)
     {
-        GameObject token = Instantiate(GetToken("Skill"), transform);
-        token.GetComponent<Token>().SetIcon(sprite);
+        if (sprite == null) return GetToken("Skill");
+
+        if (!skillTokens.TryGetValue(sprite, out GameObject token) || token == null)
+        {
+            // Token properties return templates that the UI clones.
+            token = Instantiate(GetToken("Skill"), transform);
+            token.GetComponent<Token>().SetIcon(sprite);
+            skillTokens[sprite] = token;
+        }
         return token;
     }
 

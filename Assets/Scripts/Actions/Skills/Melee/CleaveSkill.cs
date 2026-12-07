@@ -28,7 +28,6 @@ public class CleaveSkill : MonoBehaviour, ISkillObj
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
-        public Vector2Int Size => new Vector2Int(Weapon.Range * 2 + 1, Weapon.Range + 1);
         public float Damage(int ind = 0) => ind == 0 ? Weapon.AD * 1.15f : 0f;
         public override Actor ActionUser { get; }
         private Vector2Int targetDirection;

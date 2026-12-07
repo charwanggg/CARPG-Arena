@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -13,9 +12,9 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ArrowPrefab;
     [SerializeField] public GameObject EmpoweredArrowPrefab;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Grand Arc";
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
 
@@ -30,7 +29,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private GrandArcSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -39,14 +38,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

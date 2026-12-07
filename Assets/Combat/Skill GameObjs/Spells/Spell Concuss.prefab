@@ -47,4 +47,4 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: 58b4e260fd7213845b35c305c432408e, type: 2}
   ProjectilePrefab: {fileID: 2113731798627392669, guid: 26f963d8ccc639e459665403ee5e2e08, type: 3}
   StunEffect: {fileID: 5774921572686229840, guid: c8e838e6df991dc4091fa2dde36f0ce7, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 5888f5e2a8ce2954db56025c88e3fd00, type: 2}

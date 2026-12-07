@@ -132,9 +132,9 @@ public static class SkillDataCsvImporter
         record = null;
         error = null;
 
-        if (row.Count < 6)
+        if (row.Count < 7)
         {
-            error = $"expected at least 6 columns, found {row.Count}.";
+            error = $"expected at least 7 columns, found {row.Count}.";
             return false;
         }
 
@@ -152,30 +152,45 @@ public static class SkillDataCsvImporter
             return false;
         }
 
-        string actionText = row[2].Trim();
+        if (!Enum.TryParse(row[2].Trim(), true, out SkillSlotType skillSlotType) ||
+            !Enum.IsDefined(typeof(SkillSlotType), skillSlotType))
+        {
+            error = $"'{row[2]}' is not a valid skillSlotType.";
+            return false;
+        }
+
+        string actionText = row[3].Trim();
         int actionCost;
-        if (string.Equals(actionText, "x", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(actionText, "x", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(actionText, "2x-1", StringComparison.OrdinalIgnoreCase))
             actionCost = VariableActionCost;
         else if (!int.TryParse(actionText, NumberStyles.Integer, CultureInfo.InvariantCulture, out actionCost))
         {
-            error = $"'{row[2]}' is not a valid Action Count.";
+            error = $"'{row[3]}' is not a valid Action Count.";
             return false;
         }
 
-        if (!int.TryParse(row[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int staminaCost))
+        if (!int.TryParse(row[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int staminaCost))
         {
-            error = $"'{row[3]}' is not a valid STM value.";
+            error = $"'{row[4]}' is not a valid STM value.";
             return false;
         }
 
-        if (!int.TryParse(row[5].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int hitCount))
+        string hitCountText = row[6].Trim();
+        int hitCount = 0;
+        if (hitCountText.Length == 0)
         {
-            error = $"'{row[5]}' is not a valid HitCount.";
+            
+        } 
+        else if (hitCountText.Length > 0 &&
+            !int.TryParse(hitCountText, NumberStyles.Integer, CultureInfo.InvariantCulture, out hitCount))
+        {
+            error = $"'{row[6]}' is not a valid HitCount.";
             return false;
         }
 
         var importantNumbers = new List<float>();
-        for (int column = 6; column < row.Count; column++)
+        for (int column = 7; column < row.Count; column++)
         {
             string value = row[column].Trim();
             if (string.IsNullOrEmpty(value))
@@ -195,9 +210,10 @@ public static class SkillDataCsvImporter
             SkillId = skillId,
             DisplayName = displayName,
             WeaponType = weaponType,
+            SkillSlotType = skillSlotType,
             ActionCost = actionCost,
             StaminaCost = staminaCost,
-            Description = row[4].Trim(),
+            Description = row[5].Trim(),
             HitCount = hitCount,
             ImportantNumbers = importantNumbers
         };
@@ -209,6 +225,7 @@ public static class SkillDataCsvImporter
         var serialized = new SerializedObject(asset);
         serialized.FindProperty("skillID").intValue = record.SkillId;
         serialized.FindProperty("weaponType").enumValueIndex = (int)record.WeaponType;
+        serialized.FindProperty("skillSlotType").enumValueIndex = (int)record.SkillSlotType;
         serialized.FindProperty("displayName").stringValue = record.DisplayName;
         serialized.FindProperty("description").stringValue = record.Description;
         serialized.FindProperty("icon").objectReferenceValue = defaultIcon;
@@ -353,6 +370,7 @@ public static class SkillDataCsvImporter
         public int SkillId;
         public string DisplayName;
         public WeaponType WeaponType;
+        public SkillSlotType SkillSlotType;
         public int ActionCost;
         public int StaminaCost;
         public string Description;

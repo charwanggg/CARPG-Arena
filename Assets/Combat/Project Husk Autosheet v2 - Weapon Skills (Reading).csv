@@ -1,0 +1,145 @@
+ ,Action Count,STM Cost,Hits,Hit Damage,Description
+Dashing Pierce,3,25,1 Hit,100% ATK + 1.5x SPD,"Dash up to 2x Movespeed in a straight line, ignoring units. Hit all enemies you pass through and 1 Space infront of you."
+Spinning Slash,1,10,1 Hit,50% ATK,"Deals low single target damage. If a Spinning Slash was used previously this round or the last, damage increases by 25%, stackable. "
+Gashing Steel,3,20,1 Hit,8+150% ATK,"Target an enemy in range. On-hit, enemies are afflicted with Bleed for the next 2 rounds: On the start of their turn, bleeding enemies take 5% max HP true damage."
+Leap Strike,3,25,2 Hits,75% ATK per hit,"You leap up to 1 per 5 STR. If able, target an adjacent enemy upon landing. If you do you hit them and then create a shock wave, hitting enemies in a 1x3 area starting from the target. "
+Upward Swing,1,10,1 Hit,50% ATK,Your attack applies Unsteady on-hit.
+Low Sweep,2,20,1 Hit,130% ATK,"You sweep for an enemy's legs. On-hit, they are slowed by 50% for 1 round and delay them 1."
+Deceptive Boomerang,x,25,2 Hits,"125% AD, 50% AD","You throw your weapon like a Boomerang in Range 5. There are 2 hits to this attack. A Strong Hit that refunds 1 Focus to the target if reacted. A Precise Hit with 100% True Strike. You may choose:
+- Forward: Perform the Strong Hit then the Precise Hit
+- Reverse: Perform the Precise Hit then the Strong Hit"
+Impale,x,25,1 Hit,30% Enemy Max HP,"Against a Stance Broken target, you perform a powerful impaling strike that deals 30% Max HP damage. You Exhaust immediately after."
+Kick,1,15,1 Hit,1x STR,"You make an attack against a target in Range 1. On-hit, deal an additional 20 Poise damage. "
+Slash of Grace,x,25,1 Hit,100% AD,You attack gracefully and precisely. This attack gains 50% True Strike. 
+Blade Beam,5,25,4 Hits,70% ATK per hit.,You fire a beam at a target in Range 9 dealing multiple instances of damage.
+Cleave,x,20,1 Hit,115% AD,You cleave and hit all enemies in your Attack Range in front of you.
+Hydrabane,2,20,2 Hits,50% ATK per hit.,You slash and hit twice. The first hit applies Healing Prevention for 1 round. The second hit deals an additional 10% max HP damage.
+Katana Wave,1,10,1 Hit,50% ATK,"Target an enemy in Range 3. Every third cast, deals 90% ATK and stuns 1A on-hit."
+Rogue Strike,2,20,1 Hit,130% ATK,"As your first action, perform an attack. Your next movement action costs -1A."
+Warcry,2,25,,,"You roar and bolster yourself. For 2 rounds, your first attack every turn requires -1A."
+Anger Issues,1,25,,,"You rage and bolster yourself. For 2 rounds, your attacks deal 7 additional damage on-hit."
+Stunning Strike,1,20,,,You charge up and end your turn. Your next hit next turn with this weapon deals 10 additional damage and stuns 3A. 
+Massive Clonker,2,25,1 Hit,0.8x BD + 0.6x DFS,"You move 1 space then strike an adjacent enemy. If that enemy is in the direction of movement, this attack deals 1.5x damage and the target is stunned 3A on-hit."
+Guard,1,15,,,"You gain 1 Barrier lasting until the end of your next turn. If this Barrier is broken, you Rally."
+Ragebait,1,25,,60% ATK,"Let out a taunting shout and hit all enemies in Range 4. On-hit, they are forced to path and move their MoveSpeed towards you."
+Almighty Shove,2,20,1 Hit,10 + 6% Target Max HP,"Shove an enemy in range 1. On-hit, push them up to 3 spaces. If an enemy is pushed at least 1 and into an obstacle this way, they take (6% Target Max HP) extra damage."
+Swipe Aside,2,10,1 Hit,90% ATK,"You target an enemy in range. After the attack, you move the target 1 Space in any direction."
+Crash Down,3,25,1 Hit,5% Your Max HP + 50% ATK,"You leap exactly 3 spaces. Upon landing, you hit adjacent enemies and cripple them on-hit. (Shield)"
+Zachkareyy's Shackles,2,15,,,"Immobilize a target in Range for 1 round. If the target declares a hit on you, the Shackles are broken."
+Blazing Throw,3,15,,,"As your first action, you launch a target to a Space in Range 3 of them. Upon landing, the target causes an explosion that deals 5+20% Target current HP damage to them and everyone in a Radius 1 Area."
+Bulldoze,2,10,,1x DFS,"Special Block Reaction - Consumes +1 Block Focus and Block 1 Attack.  After the action you block, you may dash up to 4 spaces in a straight line, ignoring units, and hit all enemies you pass through and crippling them."
+Blunt End Strike,0,10,,,"Special Parry Reaction - Parry (10+0.5xAD) damage from 1 Hit. After the action, if the attacker is within Attack Range, you stun them 1A and deal 10 Poise damage."
+Vengeful Sparks,0,25,,,Special Parry Reaction - Parry (10+1.5x RES) damage from 1 Hit and ignite this weapon with vengeful sparks. It’s next hit deals (50% ATK + 50% Parried Hit Damage) additional damage and gains 50% Negation Penetration.
+Haunting Steps,2,20,,,"Special Dodge Reaction: Dodge all incoming hits. At the end of this turn, you move exactly 4 spaces. If you start your next turn adjacent to an enemy, gain 30% damage bonus for 1 turn."
+,,,,,
+Crosscourt,2,25,1 Hit ,130% ATK,You attack a target not in a straight line and not within range 3 of you. This attack is Deft.
+Shot Volley,3,25,2 Hits,30% ATK,"You fire two volleys at a Target in Range 3. If your target is within Range 3/2/1, deal 1/2/3x damage."
+Bullet Lance,x,20,1 Hit,120% AD,"You fire a piercing shot in a straight line with infinite range. For each ally and enemy target Bullet Lance passes through, its damage increases by 40% for the next target."
+Wake of Bullets,1,25,1 Hit,20% ATK ,You dash 1 plus Movespeed in a straight line and fire an Attack. Deal 1x additional damage per space traveled. Your next attack gains 10% Damage Bonus per space not traveled.
+Kinetic Salvo,x,25,1 Hit,125% AD,Draw a straight line 5 spaces long with both ends in Range and hit all spaces in the area.
+Wild Barrage,2,10,2 Hits,45% ATK per hit,"After 3 casts, Wild Barrage costs 1A and 5 STM."
+Trickshot,x,20,1 Hit,,"Fire a trick shot and flip a coin: On Heads, you land a Critical Headshot that deals (75% AD + 1.5x DEX) damage. 
+On tails, you hit their tail bone, dealing 20% AD damage but slow them by 50% Slow for 1 round.
+Against a Slowed, Crippled, or Immobilized enemy, always flip Heads."
+Obsidian Rain,2,25,,80% ATK,"You target a Radius 1 Area and create a rain of arrows lasting 3 rounds and end your turn. If an enemy starts their turn in the rain, they take 80% ATK as damage."
+The Missile,5,20,3 Hits,90% ATK,You fire a massive warhead missile. Hit the Target Space. Then hit the Radius 1 area centered on that space. Then hit the Radius 2 area centered on that space. This attack can hit yourself and allies. This attack also does not consume an ammo.
+Doll’s Pin,3,15,1 Hit,100% AD,"Your attack pins the target down. On-hit, your target is immobilized for 1 round."
+Sparkling Firework,2,10,1 Hit,100% ATK,"You fire a Firework Rocket. On-hit, enemies are stunned for 1A and Unsteady."
+Pepper Shots,2,20,3 Hits,35% ATK,"You pepper the closest enemy in Range. After the attack, reduce their Damage Negation by 5% for 1 round for each shot hit."
+Titanhunter,1,15,,,"If your target has been attacked 3 times already this round, your next hit from this weapon this round deals an additional 10+15% target max HP damage."
+Barbed Projectile,1,10,,,You empower your next basic attack to slow the target by 50% for 2 rounds on-hit.
+Quickloader,1,15,,,You may move 1 space and then quickly reload your weapon (Reload Weapons).
+Combatant Strike-Form,1,25,,,You empower yourself with fast switches for the next 2 rounds: Your Bag Action cost 0A.
+Hunting Scent,1,25,,,"For 2 rounds, your attacks from Ranged Weapons gain the following benefits: +25% Life Steal. Each successful hit grants the next hit 25% Damage Bonus, stacking until the end of the turn."
+Critical Sense,2,25,,,Your empower yourself for 3 rounds. Your deft attacks deal 20% more damage. Your attacks against Dazed enemies deal 20% more damage.
+Caliber Upgrade,1,20,,,Your next 3 Single Target attacks with this weapon if against targets 5 or more spaces away: gain 40% Damage Bonus and 50% Negation Pen.
+Russian Roulette,x,15,,,"Roll a D6. On a 1, Attack yourself. Otherwise, gain +20% Damage for 2 rounds. This effect can stack twice."
+Sniper's Focus,1,15,,,Consume 1 Dodge Focus. Immediately gain 2 Concentration and 20% more Damage for your next attack this turn.
+Take Cover,1,10,,,"If you are adjacent to 2 Spaces of Terrain, you gain 1 Barrier for 1 round and end your turn."
+Hematic Armguard,1,15,,,Special Block Reaction: You sacrifice 15% current HP and block 1 incoming hit with 100% bonus Damage Negation.
+Follow Mowmentum,1,20,,,"Special Block Reaction: Block (+50%) 1 attack. If the enemy is in a straight line from you, you are pushed 2 Spaces away at the end of this attack."
+Arrow Launcher,2,25,,,Special Dodge Reaction: Dodge all incoming attacks. Then you are launched to the space 2 plus Move Speed spaces in a straight line to the furthest space possible.
+Matrix,3,25,,,"Special Dodge Reaction: Dodge all incoming attacks. Then, Cripple all enemies in range and Rally."
+Counter Command,0,10,,,"Special Parry Reaction: Parry (10+1x RES) damage from 1 Hit. Target an ally in Range, rally them and grant them 1A. This cannot be used on Exhausted allies."
+Retaliating Fire,0,15,,,"Special Parry Reaction: Parry (5+1x RES+1x DEX) damage from 1 Hit. After the action, fire a shot at the attacker that deals 80% ATK as damage, increased to 160% ATK based on your missing health."
+Refuse To Die,2,10,,,"Special Brace Reaction: You brace and gain the usual benefits. This round, if your HP were to drop below 1, you consume 10 STM instead and your HP stays at 1. If your STM is insufficient, you die."
+,,,,,
+Basic - Inferno,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Inferno Effect: Your next hit applies a burn on-hit, dealing 8% Max HP every round for 2 rounds."
+Basic - Maelstrom,1,10,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Maelstrom Effect: After your next attack, gain +2 Move Speed this round."
+Basic - Plasma,1,20,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Plasma Effect: Your next hit gains 20% True Strike."
+Basic - Zephyr,1,10,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Zephyr Effect: Your next hit is Deft."
+Basic - Kahuna,1,10,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Kahuna Effect: After your next attack, if your target is in a straight line, on-hit you push them 2 spaces back."
+Basic - Sharpen,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Sharpen Effect: After your next attack, gain 10% Damage Bonus, up to 40%."
+Basic - Concuss,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Concuss Effect: Your next hit stuns the target 1A."
+Basic - Blunder,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Blunder Effect: Your next hit deals 1.4x damage. You deal 50% less damage for 1 round."
+Basic - Wildroot,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Wildroot Effect: Before your next attack, gain 25% Life Steal for 1 round."
+Basic - Rupture,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+Rupture Effect: Your next hit applies Unsteady on-hit."
+Basic - slICE,1,15,,,"Begin channeling magic and empowers your next attack with a special effect. Your next basic attack with a Magic Weapon costs -1A.
+
+slICE Effect: Your next hit applies a 50% Slow for 2 rounds on-hit."
+Wild Blaze,3,25,1 Hit,100% ATK,"You create a wave of fire in an Attack Range Cone. The spaces you cover are set On Fire (F) for 3 rounds. When an enemy enters a tile that is On Fire, take 5% Max HP damage. "
+Ignition,4,25,4 Hits,50% ATK per hit,"You set a target on fire. For each hit, apply a stacking Burn of 3% Max HP every round for 3 rounds. "
+Inner Flame,2,25,,,"Target yourself or an ally. For 3 rounds, they are burned for 6% max HP every round and they gain 20% Damage Bonus, increased by 20% at the end of each round. "
+Bouncing Jolt,1,10,1 Hit,50% ATK / 70% ATK,"You fire a shock of electricity at a target and the closest other enemy target within range 2 of the first target. If the first hit is dodged, the second hit does not resolve. "
+The Storm,1,25,,,"You create a storm over a Radius 3 Area centered on a space in Attack Range. For 3 rounds, this skill becomes Thunderbolt.
+Thunderbolt (xA 10 STM): Target a space inside the storm, deal 135% AD damage."
+Accelerate,2,25,,,"You target an Ally and Rally them, then end your turn. Their next attack deals 30% bonus damage."
+Illuminate,x,15,,,"You mark a target until the start of their next turn. The next time they are hit, the take (50% AD + 50% Hit damage) as additional damage. "
+Reflecting Refractor,3,25,4 Hits,40% ATK,Target an Radius 1 Area and fire a barrage of bouncing lasers.
+Holy Ritual,4,30,,,"Target yourself or an ally. Increase their damage by 60% and their damage negation by 35%, lasting 2 rounds."
+Iron Bastion,1,10,,,"You choose a direction. For 3 rounds, you gain 50% Damage Negation against attacks coming from enemies in that direction in a straight line from you."
+Cage of Blades,2,25,,80% ATK,"You deploy a Sharp Blades (F) over the edge of a Radius 2 Area centered on a space in range, lasting for 3 rounds. A unit entering and exiting Sharp Blades takes damage and removes the field condition. After taking damage from Sharp Blades, units take 75% less damage from Sharp Blades this turn."
+Grand Execution,x,15,1 Hit,180% AD,"You mark a space with Guilloutine. Next turn, this skill becomes Execution.
+Execution (1A 10 STM): Hits all spaces marked with Guilloutine. This attack is deft."
+Grasping Vines,2,25,1 Hit,80% ATK,"Target a Space of Terrain in Range. Vines grow out of that terrain in a path of your choosing, traveling (1 per 5 MAG) spaces. Hit enemies in the path of the vines. On-hit, enemies are Immobilized until the end of their next turn."
+Vampiric Thorn,2,15,1 Hit,50% ATK + 8% Target Max HP,You fire a thorn at an enemy in range. This attack has 50% Lifesteal.
+Nature's Light,3,25,,,"Target yourself or an ally. You heal them by 2x MAG. If you healed them already this round or the last, the healing is reduced by 25%."
+Air Bullets,1,15,,10% AD + 25% ATK,You fire an air bullet. You may consume an additional 10-30 STM. Fire an additional Bullet per 10 additional STM consumed. 
+Wyrmwind,x,25,1 Hit,110% AD,You fire a concentrated blast of wind in a (2x Attack Range) Line in front of you. All targets are pushed 2 on-hit.
+Galestep,2,25,,,You gain +2 Movespeed for 2 rounds. You can move through Units and ignore Field Conditions.
+Geo Crest Crush,x,20,1 Hit,100% AD,"If your target is within Range 2, gain 1 Barrier after the attack. If your target is further than Range 2 away, this attack hits a second time for 20% AD + 1x STR damage."
+Earthquake,2x-1,25,1 Hit,150% AD,You create an earthquake and hit everyone outside of Attack Range.
+Stone Skin,2,20,,,You gain Armor equivalent to 0.4x MAG for 2 rounds.
+Omega Blast,1,25,1 Hit,130% ATK,You stance break yourself to perform this attack.
+Cloak of Shadows,2,25,,,"Your normal dodges are replaced with Shadow Step for 3 rounds while holding this weapon.
+Special Dodge Reaction - Shadow Step (2A): Dodge all incoming attacks by disappearing into the shadows. At the end of this turn, reappear in a space in Range, dealing 80% ATK to adjacent enemies upon arrival and Rally."
+Justin's Touch,x,25,1 Hit,70% AD,"You summon Justin's Hand and target an enemy. On-hit, you may move them Attack Range Spaces to a Space in Attack Range."
+Monsoon,4,20,1 Hit,180% ATK,"You choose a direction and create a 3 space wide rolling wave that hits everything in that direction. On-hit, targets are slowed by 50% for 2 rounds."
+Stamina Pump,3,30,,,Target yourself or an ally. You grant them Pumping Stamina for 2 rounds. They regenerate 25 Stamina on Round end. 
+Cleansing Waters,1,10,,,"You cleanse 1 Debuff from a target. If you removed the last Debuff, heal that target by 10% Missing HP."
+Icicle Spears,2,15,2 Hits,30% ATK,"You fire 2 Icicle Spears plus 1 bonus Icicle per Stack. If your target moved 1 or less on their last turn, gain 1 Icicle Stack at the end of this turn. If your target moved more than 1 on their last turn, reset all Icicle Stacks."
+Coldball,x,20,1 Hit,120% AD,"You throw a cold ball at an enemy. On-hit, delay the target by 2."
+Glaze Shield,1,20,,,"Target yourself or an ally. You may choose:
+- Grant them 1 Barrier for 1 round.
+- Consume 1 Block Focus, Grant them 2 Barrier for 1 round."
+,,,,,
+Ult - Action Surge,0,,,,"As your first action, you gain 6A. "
+Ult - Assassination,1,,,,"For 2 rounds, you gain Assassination. After movement actions, your next hit deals 6 additional damage per space traveled and 25% True Strike."
+Ult (Melee) - Gigantificantion,1,,,,"Gain 10% Max HP permanently. For 1 round, your actions taking 1/2/3+ A against enemies deal 5/10/16% Your Max HP as damage. "
+Ult (Melee) - Smite,1,,1,,"Deal 5+100% ATK with 50% True Strike. If the target falls below 20% Max HP at the end of this action, they are executed."
+Ult (Ranged) - Headshot,1,,,,Immediately gain 3 Concentration. Concentration limit is increased to 6 this turn.
+Ult (Ranged) - Bountymark,1,,,,"Mark a target with a Bounty Mark for the rest of battle. They are permanently dazed. On-hit, they take 4% max HP additional damage. 
+When the marked target dies, you rally, regain 4A and 4 Ultimate Energy."
+Ult (Magic) - Immolation,1,,,,"Target an enemy in range and permanently set them on Holy Flame. After each of their action, they take 5+5% Max HP as true damage."
+Ult - Transference,1,,,,Target a character in range. They lose 25 STM and 25% current HP. You gain 25 STM. You heal HP equal to the damage they take.
+Ult (Magic) - Arcana,1,,,,Your first spell every turn costs 0A 0STM.

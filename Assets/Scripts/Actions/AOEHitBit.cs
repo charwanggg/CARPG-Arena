@@ -111,7 +111,7 @@ public class AOEHit : IHitBit
         space.DangerFlash();
         IBoardEntity be = space.onThisSpace;
         // Debug.Log(be);
-        if (be != null && (be is ITargetable target))
+        if (be is ITargetable target)
         {
             if (target is Actor c && c.TeamID == ActionUser.TeamID && !HitsAllies)
             {
@@ -133,7 +133,7 @@ public class AOEHit : IHitBit
             if (TrueStrike > 0f)
             {
                 info = "hit"; 
-                Weapon?.TriggerHitVFX(target.GetModelCenter());
+                Weapon.TriggerHitVFX(target.GetModelCenter());
                 
                 DuelManager.Instance.DispatchCoroutine(reaction.ReactionResolveCoroutine);
                 target.HandleGetsHit(MakeHitInfo(reaction));

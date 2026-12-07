@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 13
   weaponType: 0
+  skillSlotType: 0
   displayName: Hydrabane
-  description: Slash for {Damage} {Hit} twice. The first hit applies Healing Prevention
-    for 1 round. The second hit deals an additional {Num 2 as Percent} Target max
-    HP damage.
+  description: Slash twice for {Damage} {Hit} each. The first hit applies *Healing
+    Prevention* for 1 round. The second hit deals an additional <b>{Num 2 as Percent}
+    of the target's max HP</b> as damage.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 2
   stmCost: 20

@@ -1,15 +1,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class InnerFlameSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Inner Flame";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -30,7 +29,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         private readonly List<IActionBit> bits = new List<IActionBit>();
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.skillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: ActionCost, stm: StaminaCost);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
@@ -40,16 +39,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         public override bool isInputComplete => Target != null;
         public override List<IActionBit> Bits => bits;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine("Target yourself or an ally in range.");
-                description.AppendLine("For 3 rounds, they are burned for 6% Max HP at the end of each round and gain 20% Damage Bonus, increased by 20% at the end of each round.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         internal InnerFlame(IWeapon weapon, InnerFlameSkill skill)
         {

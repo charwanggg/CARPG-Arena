@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -11,8 +10,8 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect HealVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Nature's Light";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public bool isUsedThisRound;
     private bool isUsedLastRound;
     private bool subscribed;
@@ -28,7 +27,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
             Weapon.Owner.OnRoundEnd += (d) => ResetStacks(Weapon);
             subscribed = true;
         }
-        return new NaturesLight(Weapon, SkillToken, this);
+        return new NaturesLight(Weapon, this);
     }
 
     public void ResetStacks(IWeapon Weapon)
@@ -46,7 +45,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private NaturesLightSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
@@ -54,15 +53,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         public ITargetable Target { get; private set; }
         public TargetType TargetType => global::TargetType.AllyAndSelf;
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Target yourself or an ally. You heal them by 2x MAG. If you healed them already this round or the last, the healing is reduced by 25%.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -78,7 +69,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         {
             _bits = new List<IActionBit>();
         }
-        internal NaturesLight(IWeapon wObj, GameObject t, NaturesLightSkill skObj)
+        internal NaturesLight(IWeapon wObj, NaturesLightSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -127,7 +118,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
         
         public override SimpleAction Copy()
         {
-            NaturesLight ret = new NaturesLight(Weapon, Token, skillObj);
+            NaturesLight ret = new NaturesLight(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

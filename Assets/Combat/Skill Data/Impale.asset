@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 8
   weaponType: 0
+  skillSlotType: 0
   displayName: Impale
-  description: Perform a powerful impaling strike against a Stance Broken target
-    for {Num 1 as Percent} Target Max HP. You Exhaust immediately after.
+  description: Impale a *Stance Broken* enemy for <b>{Num 1 as Percent} of their
+    max HP</b> as damage. *Exhaust* immediately after.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: -1
   stmCost: 25

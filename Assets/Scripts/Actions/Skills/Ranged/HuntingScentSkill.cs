@@ -1,16 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class HuntingScentSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private BuffVFX buffVFX;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Hunting Scent";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -23,7 +22,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         private readonly HuntingScentSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.skillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => 0;
@@ -31,16 +30,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         public override List<IActionBit> Bits => new List<IActionBit>();
         public override bool isInputComplete => true;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine("For 2 rounds, your attacks from Ranged Weapons gain 25% Life Steal.");
-                description.AppendLine("Each successful hit grants the next hit 25% Damage Bonus, stacking until the end of the turn.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         internal HuntingScent(IWeapon weapon, HuntingScentSkill skillObj)
         {

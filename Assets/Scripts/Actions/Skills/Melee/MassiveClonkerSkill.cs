@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -10,8 +9,8 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect clonkVFX;
     [SerializeField] public CylinderAuraVFX clonkVFX2;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Massive Clonker";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
@@ -23,7 +22,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => MassiveClonkerCodec.Instance;
         private MassiveClonkerSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 1;
@@ -44,16 +43,7 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         private bool IsForwardHit => hasDestination && Target != null
             && Target.BoardPosition == destination + (destination - starting);
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Move 1 space, then strike an enemy in range 1. If the enemy is in the direction of movement, deal 1.5x damage and stun 3A on hit.");
-                desc.AppendLine("Base Damage: 0.8x BD + 0.6x DFS");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

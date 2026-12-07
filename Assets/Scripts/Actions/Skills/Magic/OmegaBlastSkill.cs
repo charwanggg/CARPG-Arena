@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -10,9 +9,9 @@ public class OmegaBlastSkill : MonoBehaviour, ISkillObj
     public VFXWrapper StanceBreakVFX;
     public VisualEffect BeamVFX;
     public VisualEffect BeamImpactVFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Omega Blast";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -25,7 +24,7 @@ public class OmegaBlastSkill : MonoBehaviour, ISkillObj
         private OmegaBlastSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);        
         public override bool IsAttack => true;
         public float Damage(int ind = 0)
@@ -38,14 +37,7 @@ public class OmegaBlastSkill : MonoBehaviour, ISkillObj
     
         private List<IActionBit> _bits;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {

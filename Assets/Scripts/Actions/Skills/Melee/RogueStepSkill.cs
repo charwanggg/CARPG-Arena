@@ -5,8 +5,8 @@ using UnityEngine;
 public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 {
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Rogue Step";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public float stacks { get; private set; }
 
     public Reaction GetSkillReaction(IWeapon weaponObj)
@@ -22,7 +22,8 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
         private bool moveQueued;
         private int bonusSpaces;
         private DodgeMove dodgeMove;
-        public override GameObject Token => GeneralInfoManager.Instance.GetToken("Dodge");
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
+        public override string Description => SkillData.ParseDescriptionReaction(skillObj.skillData);
         public int spacesLeft => dodgeMove?.spacesLeft ?? 0;
         public Vector2Int Destination => dodgeMove?.Destination ?? Vector2Int.zero;
         public List<Vector2Int> path => dodgeMove?.path ?? new List<Vector2Int>();

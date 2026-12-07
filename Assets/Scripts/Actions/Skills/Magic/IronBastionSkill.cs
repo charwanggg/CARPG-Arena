@@ -5,10 +5,10 @@ using UnityEngine;
 
 public class IronBastionSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] private AnimationClip animClip;
 
-    public string SkillName => "Iron Bastion";
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon weapon) => new IronBastion(weapon, this);
 
     private sealed class IronBastion : SkillAction, AxialAiming
@@ -17,8 +17,8 @@ public class IronBastionSkill : MonoBehaviour, ISkillObj
         public Vector2Int SelectedDirection { get; private set; }
         public override Actor ActionUser => Owner;
         public override string ActionName => skill.SkillName;
-        public override string Description => "Choose a direction. For 3 rounds, gain 50% Damage Negation against attacks from enemies in a straight line in that direction.";
-        public override GameObject Token => skill.skillToken;
+        public override string Description => SkillData.ParseDescriptionAction(this, skill.skillData);
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skill.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
         public override bool IsAttack => false;
         public override int TargetRange => 1;

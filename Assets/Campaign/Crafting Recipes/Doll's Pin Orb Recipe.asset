@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 271de102d0f795e4a8079f805bf2898d, type: 3}
+  m_Name: Doll's Pin Orb Recipe
+  m_EditorClassIdentifier: CARPG.Runtime::CraftingRecipe
+  RecipeType: 2
+  Item: {fileID: 0}
+  Weapon: {fileID: 0}
+  SkillOrb: {fileID: 11400000, guid: cb26a402137c357419b0da32a5acbe33, type: 2}
+  CraftedAmount: 1
+  Recipe:
+  - ingredient: {fileID: 11400000, guid: 9c96523692fe852408d6fdfee84549f6, type: 2}
+    count: 60

@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 3
   weaponType: 0
+  skillSlotType: 0
   displayName: Gashing Steel
-  description: Target is afflicted with *Bleed* on-hit for 2 rounds. On the start
-    of their turn, they take 5% max HP true damage.
+  description: Slash an enemy in {Range} for <color=yellow>{Num 2 as int} + {Num
+    1 as Percent} ATK</color> {Hit}. On-hit, apply *Bleed* for 2 rounds. At the start
+    of each of their turns, the target takes <b>{Num 3 as Percent} of their max HP</b>
+    as true damage.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 3
   stmCost: 20
@@ -24,3 +27,4 @@ MonoBehaviour:
   importantNumbers:
   - 1.5
   - 8
+  - 0.05

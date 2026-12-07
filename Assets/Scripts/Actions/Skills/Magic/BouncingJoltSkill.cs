@@ -6,9 +6,9 @@ public class BouncingJoltSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private GameObject lightningBallPrefab;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Bouncing Jolt";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -24,10 +24,8 @@ public class BouncingJoltSkill : MonoBehaviour, ISkillObj
         private List<IActionBit> bits;
 
         public override string ActionName => skillObj.SkillName;
-        public override string Description =>
-            "Shock a target, then the closest other enemy within 2 spaces of it. " +
-            "Ties go to the enemy with the lowest HP. A dodge stops the bounce.";
-        public override GameObject Token => skillObj.skillToken;
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 10);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;

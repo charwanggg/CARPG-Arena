@@ -1,15 +1,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class MonsoonSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Monsoon";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -34,7 +33,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
         private Vector2Int? originOverride;
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.skillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: MonsoonActionCost, stm: MonsoonStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => 20;
@@ -43,16 +42,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
 
         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * AttackMultiplier : 0f;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine("Create a 3-space-wide rolling wave in a straight direction, dealing 180% ATK.");
-                description.AppendLine("Targets hit are slowed by 50% for 2 rounds.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {

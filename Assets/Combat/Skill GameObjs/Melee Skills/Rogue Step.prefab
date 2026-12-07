@@ -45,4 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: cb481e83539fcfc4d8e6cd8625723190, type: 2}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 97618a6811964b4f9849fbf84e31b5b9, type: 2}

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -10,9 +9,9 @@ public class JacksSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public VisualEffect VFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public GameObject FieldConditionPrefab;
-    public string SkillName => "Jacks";
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
     }
@@ -26,7 +25,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => MoveActionCodec.Instance;
         private JacksSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 15);
         public override bool IsAttack => false;
         public override int TargetRange => ((Hero)ActionUser).MoveSpeed;
@@ -34,15 +33,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public Vector2Int Destination => mhelper.Destination;
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

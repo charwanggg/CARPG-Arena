@@ -265,7 +265,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: f1e65afb87fb4824193e6ad429ece09e, type: 2}
   pushVFX: {fileID: 1709438196003934715, guid: 63be6fadbc2ef5a43bf11e33fea31554, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: dee7a786456a6664499e07b077d47236, type: 2}
   pushCurve:
     serializedVersion: 2
     m_Curve:

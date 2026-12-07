@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 14
   weaponType: 0
+  skillSlotType: 0
   displayName: Katana Wave
-  description: Target an enemy in {Range}, dealing {Damage}. Every third cast, deals
-    {Damage 2} instead and *Cripple* enemies on-hit.
+  description: Strike an enemy in Range <b>3</b> for {Damage} {Hit}. Every third
+    cast deals <color=yellow>{Num 2 as Percent} ATK</color> instead and *Stuns* the
+    target for 1 {ActionEnergy} on-hit.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 1
   stmCost: 10
   hitCount: 1
   importantNumbers:
   - 0.5
-  - 0.8
+  - 0.9

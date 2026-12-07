@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
@@ -16,8 +15,8 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     [SerializeField] public BuffVFX persistentVFX;
     [SerializeField] public GameObject OnHitVFX;
 
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Anger Issues";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
 
@@ -32,21 +31,13 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private AngerIssuesSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => 0;
         public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Rage and bolster yourself: for 2 rounds your attacks deal +6 flat damage on hit.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

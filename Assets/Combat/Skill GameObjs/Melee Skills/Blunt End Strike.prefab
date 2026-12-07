@@ -265,4 +265,4 @@ MonoBehaviour:
   animClip: {fileID: -2024281849206365011, guid: 5b5d2197879483643b5f6b585b1906e6, type: 3}
   SlashVFX: {fileID: 2907142555833296445}
   HitVFX: {fileID: 0}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 291c5dcbd79a917439f2c42cefd8e9a2, type: 2}

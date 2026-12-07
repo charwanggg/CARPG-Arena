@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -13,8 +12,8 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject BulletExplosionVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Shot Volley";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new ShotVolley(Weapon, this);
@@ -25,7 +24,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private ShotVolleySkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => 3;
@@ -34,16 +33,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine(ActionUser.Name + " " + ActionName + " | " + Cost.ActionCount + "A | " + (Damage() * 100f).ToString("0") + "% ATK per hit");
-                desc.AppendLine("Hits: 2. Range: 3. If target is within Range 3/2/1 deal 1/2/3x damage.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

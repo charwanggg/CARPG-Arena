@@ -25,5 +25,7 @@ public class WeaponInfoCard : MonoBehaviour
         weaponIcon.sprite = w.sprite;
         weaponIcon.color = w.spriteColor;
         weaponName.text = w.DisplayName;
+        if (weaponAD != null) weaponAD.text = "";
+        if (weaponATK != null) weaponATK.text = "";
     }
 }

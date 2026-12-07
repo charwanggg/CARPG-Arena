@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -12,10 +11,10 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public ParticleSystem ContinuousShots;
     [SerializeField] public GameObject Bullet;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public DashParticles dashParticles;
 
-    public string SkillName => "Wake of Bullets";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -27,7 +26,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => WakeOfBulletsCodec.Instance;
         private WakeofBulletsSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
         public override bool IsAttack => true;
         public float Damage(int ind = 0) => ind == 0 ? 0.2f * Weapon.ATK : 0f;
@@ -55,15 +54,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         }
 
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Describe what the skill does.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         public override List<IActionBit> Bits
         {

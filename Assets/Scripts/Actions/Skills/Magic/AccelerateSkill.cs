@@ -7,9 +7,9 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private GameObject buffVFXprefab;
     [SerializeField] private BuffVFX buffVFX;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
 
-    public string SkillName => "Accelerate";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -22,9 +22,8 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
         private readonly AccelerateSkill skillObj;
 
         public override string ActionName => skillObj.SkillName;
-        public override string Description =>
-            "Target an ally and Rally them, then end your turn. Their next attack deals 30% bonus damage.";
-        public override GameObject Token => skillObj.skillToken;
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;

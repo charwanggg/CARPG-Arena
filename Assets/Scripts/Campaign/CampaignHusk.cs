@@ -16,6 +16,12 @@ public sealed class CampaignHusk
         carriedWeapons.Add(new CarriedWeapon(weapon));
     }
 
+    internal bool RemoveCarriedWeapon(string weaponIstaneID)
+    {
+        return carriedWeapons.RemoveAll(a => a.weapon.instanceID == weaponIstaneID) >= 1;
+
+    }
+
     public HuskBuild ToBuild()
     {
         var build = new HuskBuild
@@ -37,6 +43,8 @@ public sealed class CampaignHusk
     {
         return stats.Add(stat, bonus);
     }
+
+
 }
 
 [System.Serializable]

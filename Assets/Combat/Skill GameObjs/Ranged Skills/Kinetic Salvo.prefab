@@ -47,4 +47,4 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: 58b4e260fd7213845b35c305c432408e, type: 2}
   ArrowPrefab: {fileID: 346711055505273848, guid: 9fc8a9e945507b042ae08ab411939e15, type: 3}
   ExplosionVFX: {fileID: 9152823886767151784, guid: 3f4b068a049aaf3418140e02e26f910d, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: a668a744f291a904693da770603e9abe, type: 2}

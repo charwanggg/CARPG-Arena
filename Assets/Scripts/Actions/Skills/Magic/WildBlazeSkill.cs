@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -9,10 +8,10 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BlazeVFX;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public GameObject OnFirePrefab;
 
-    public string SkillName => "Wild Blaze";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -38,21 +37,12 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
         private bool hasTargetDirection;
 
         public override string ActionName => skillObj.SkillName;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine("Create a wave of fire in an Attack Range Cone, dealing 120% ATK as damage.");
-                description.AppendLine("Covered spaces are On Fire for 3 rounds. Enemies entering them take 3% Max HP damage.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override ResourceCost BaseCost => new ResourceCost(ac: BlazeActionCost, stm: BlazeStaminaCost);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * AttackMultiplier : 0f;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override Actor ActionUser { get; }
         public override bool isInputComplete => hasTargetDirection;
 

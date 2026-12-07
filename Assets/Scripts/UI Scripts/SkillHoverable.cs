@@ -4,8 +4,12 @@ public class SkillHoverable : Hoverable
 {
     public SkillButton skillCard;
 
+    private bool HasHoverInfo => skillCard.IsActionCard || !string.IsNullOrEmpty(skillCard.SkillReaction?.Description);
+
     public override void ReadyHoverInfo()
     {
+        if (!HasHoverInfo) return;
+
         HoverInfoBox hoverInfoBox = skillCard.playerCanvas.HoverInfoBox;
         hoverInfoBox.CancelPendingClose();
 
@@ -16,11 +20,16 @@ public class SkillHoverable : Hoverable
             string description = skillCard.SkillAction.Description;
             hoverInfoBox.SetUpInfo(name, actionSTM, description);
         }
+        else
+        {
+            Reaction reaction = skillCard.SkillReaction;
+            hoverInfoBox.SetUpInfo(reaction.Name, $"{reaction.ActionCost}A {reaction.STMCost} STM", reaction.Description);
+        }
     }
 
     public override void ShowHoverInfo(Vector2 mousePosition)
     {
-        if (!skillCard.IsActionCard) return;
+        if (!HasHoverInfo) return;
 
         HoverInfoBox hoverInfoBox = skillCard.playerCanvas.HoverInfoBox;
         RectTransform skillRect = skillCard.GetComponent<RectTransform>();

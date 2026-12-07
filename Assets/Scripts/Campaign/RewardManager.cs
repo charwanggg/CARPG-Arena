@@ -10,8 +10,10 @@ public class RewardManager : MonoBehaviour
 {
     //Essential
     private const int maxTier = 4;
+    private const string CrystalEssenceItemId = "0";
     private int currentTier = 1;
     private static readonly int[] NumRewardSetsByTier = { 3, 5, 7, 9 };
+    private static readonly decimal[] CrystalEssenceTierMultipliers = { 1m, 1.2m, 1.4m, 1.6m };
     [SerializeField] private int UpgradeChances;
     private int rewardSetsRemaining;
     private int minimumRewardOptions = 1;
@@ -269,8 +271,25 @@ public class RewardManager : MonoBehaviour
     {
         yield return new WaitForSeconds(rewardOpenDelay + 0.5f);
         rewardSetCo = null;
-        InstantiateNextItemSet();
         remainingRewardsContainer.SetActive(true);
+
+        var campaign = SinglePlayerCampaignManager.Instance;
+        ItemDefinition crystalEssence = campaign.GetItemDefinition(CrystalEssenceItemId);
+        if (crystalEssence == null)
+        {
+            Debug.LogError("Crystal Essence is missing from the campaign item registry.", this);
+            InstantiateNextItemSet();
+            yield break;
+        }
+
+        decimal baseAmount = (70 + 50m * campaign.CurrentLevel) * CrystalEssenceTierMultipliers[currentTier - 1];
+        int minimum = (int)decimal.Ceiling(baseAmount * 0.75m);
+        int maximum = (int)decimal.Floor(baseAmount * 1.25m);
+
+        RewardOption option = Instantiate(rewardOption, rewardLayout.transform);
+        option.InitializeItem(crystalEssence, Random.Range(minimum, maximum + 1));
+        RegisterRewardOption(option);
+        yield return RevealRewardOptions();
     }
 
     private IEnumerator LookUpCamera()
@@ -415,14 +434,22 @@ public class RewardManager : MonoBehaviour
                     option.InitializeSkillOrb(availableSkills[Random.Range(0, availableSkills.Count)]);
                     break;
             }
-            rewardLayout.Add(option.gameObject);     
-            option.gameObject.SetActive(false);       
-    
-            option.OnChosen += HandleRewardChosen;
-            activeRewardOptions.Add(option);
+            RegisterRewardOption(option);
         }
 
+        yield return RevealRewardOptions();
+    }
 
+    private void RegisterRewardOption(RewardOption option)
+    {
+        rewardLayout.Add(option.gameObject);
+        option.gameObject.SetActive(false);
+        option.OnChosen += HandleRewardChosen;
+        activeRewardOptions.Add(option);
+    }
+
+    private IEnumerator RevealRewardOptions()
+    {
         foreach (RewardOption opt in activeRewardOptions)
         {
             opt.SetOpenPositionFromCurrentLayout();
@@ -447,6 +474,14 @@ public class RewardManager : MonoBehaviour
         {
             case RewardType.Item: 
                 SinglePlayerCampaignManager.Instance.Inventory.Add(chosenOption.Item.ID, chosenOption.Quantity);
+                break;
+
+            case RewardType.Weapon:
+                SinglePlayerCampaignManager.Instance.Inventory.GiveWeapon(chosenOption.Weapon.id);
+                break;
+            
+            case RewardType.SkillOrb:
+                SinglePlayerCampaignManager.Instance.Inventory.AddSkillOrb(chosenOption.SkillOrb.SkillID);
                 break;
             
         }

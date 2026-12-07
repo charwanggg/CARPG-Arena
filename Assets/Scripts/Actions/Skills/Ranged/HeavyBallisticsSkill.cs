@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -9,9 +8,9 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject Explosion;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public GameObject chargeUp;
-    public string SkillName => "Heavy Ballistics";
+    public string SkillName => skillData.DisplayName;
 
     void Awake()
     {
@@ -28,7 +27,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private HeavyBallisticsSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -37,15 +36,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                //desc.AppendLine(ActionUser.Name + " " + Name + " | " + Cost.ActionCount + "A | " + (damage * 100f).ToString("0") + "% ATK per hit");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

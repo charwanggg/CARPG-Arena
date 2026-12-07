@@ -10,6 +10,7 @@ public class SkillData : ScriptableObject
 {
     [SerializeField] private int skillID;
     [SerializeField] private WeaponType weaponType;
+    [SerializeField] private SkillSlotType skillSlotType;
     [SerializeField] private string displayName;
     [TextArea]
     [SerializeField] private string description;
@@ -31,14 +32,19 @@ public class SkillData : ScriptableObject
     public int HitCount => hitCount;
     public IReadOnlyList<float> ImportantNumbers => importantNumbers;
 
-    public static string ParseDescriptionAction(SimpleAction sa, SkillData skillData)
+    public static string ParseDescriptionAction(SimpleAction sa, SkillData skillData) =>
+        ParseDescription(skillData, () => sa.TargetRange, sa as IDamaging);
+
+    public static string ParseDescriptionReaction(SkillData skillData, int targetRange = 0) =>
+        ParseDescription(skillData, () => targetRange, null);
+
+    private static string ParseDescription(SkillData skillData, Func<int> getTargetRange, IDamaging damagingAction)
     {
         if (skillData == null || skillData.Description == null)
         {
             return null;
         }
 
-        IDamaging damagingAction = sa as IDamaging;
         string parsedDescription = Regex.Replace(
             skillData.Description,
             @"\{Damage(?:\s+(-?\d+))?\}",
@@ -76,11 +82,12 @@ public class SkillData : ScriptableObject
             });
 
         parsedDescription = parsedDescription.Replace("{Hit}", "<sprite name=\"hit\"> ");
+        parsedDescription = parsedDescription.Replace("{ActionEnergy}", "<sprite name=\"actionenergy\">");
         if (parsedDescription.Contains("{Range}"))
         {
             parsedDescription = parsedDescription.Replace(
                 "{Range}",
-                $"{sa.TargetRange.ToString(CultureInfo.InvariantCulture)} <sprite name=\"range\"> ");
+                $"{getTargetRange().ToString(CultureInfo.InvariantCulture)} <sprite name=\"range\"> ");
         }
 
         return Regex.Replace(parsedDescription, @"\*([^*]+)\*", "<b>$1</b>");

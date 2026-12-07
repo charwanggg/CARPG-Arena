@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -11,22 +10,22 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect BeamVFX;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Bullet Lance";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
         
     }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new BulletLance(Weapon, SkillToken, this);
+        return new BulletLance(Weapon, this);
     }
     private class BulletLance : SkillAction, AxialAiming, IDamaging, SpecialCameraRule
     {
         public override IChoiceCodec ChoiceCodec => AxialDirectionCodec.Instance;
         private BulletLanceSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: WeaponData.baActionCount, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => 20;
@@ -38,15 +37,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         internal Vector2Int origin;
         private Vector2Int? originOverride;
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get 
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -103,7 +94,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
             }
 
         }
-        internal BulletLance(IWeapon wObj, GameObject t, BulletLanceSkill skObj)
+        internal BulletLance(IWeapon wObj, BulletLanceSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -166,7 +157,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            BulletLance ret = new BulletLance(Weapon, Token, skillObj);
+            BulletLance ret = new BulletLance(Weapon, skillObj);
             if (originOverride.HasValue) ret.SetOrigin(originOverride.Value);
             ret.TargetDirection(targetDirection);
             return ret;

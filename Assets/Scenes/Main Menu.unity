@@ -218,18 +218,6 @@ PrefabInstance:
       value: SinglePlayerCampaign
       objectReference: {fileID: 0}
     - target: {fileID: 8019601999100307805, guid: 3404eecd2096b1848a1b67eeb336b18a, type: 3}
-      propertyPath: levels.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8019601999100307805, guid: 3404eecd2096b1848a1b67eeb336b18a, type: 3}
-      propertyPath: 'levels.Array.data[1]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 551549d3f00b94b4fa7f5979daf875cb, type: 2}
-    - target: {fileID: 8019601999100307805, guid: 3404eecd2096b1848a1b67eeb336b18a, type: 3}
-      propertyPath: 'levels.Array.data[2]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 05f5b9cd0981f934bbda8a0450668f62, type: 2}
-    - target: {fileID: 8019601999100307805, guid: 3404eecd2096b1848a1b67eeb336b18a, type: 3}
       propertyPath: startingInventory.items.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -2693,6 +2681,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: UseStartUp
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: Team0.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: Team1.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: Team1.Array.data[0].Data
+      value: 
+      objectReference: {fileID: 11400000, guid: 2a03633aeddf4a24eb161e8d395f33ef, type: 2}
     - target: {fileID: 9097392534532128732, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: m_Name
       value: Battle Session

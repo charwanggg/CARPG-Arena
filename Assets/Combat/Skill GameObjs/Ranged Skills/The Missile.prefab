@@ -45,6 +45,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animClip: {fileID: 7400000, guid: 824e2ddd1bba67242b22282e96b1b925, type: 2}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 1765fd382eec9fb44a9c138e376ce625, type: 2}
   TheMissilePrefab: {fileID: 8087844264158948251, guid: 73d240e280c828f419d509be79dc6dbb, type: 3}
   Explosion: {fileID: 6281763932142365997, guid: e34adb6c9c38ab84fa7c2d16af836f2c, type: 3}

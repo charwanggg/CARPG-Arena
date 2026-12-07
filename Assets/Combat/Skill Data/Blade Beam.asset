@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 11
   weaponType: 0
+  skillSlotType: 0
   displayName: Blade Beam
-  description: Fire a devastating beam at a target in {Range}, dealing {Damage} {Hit}
-    4 times.
+  description: Fire a beam at an enemy in Range <b>9</b>, dealing {Damage} {Hit}
+    four times.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 5
   stmCost: 25

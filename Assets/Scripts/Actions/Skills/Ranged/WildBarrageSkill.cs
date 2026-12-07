@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -14,8 +13,8 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip EmpoweredAnim;
     [SerializeField] public VisualEffect EmpoweredSlashEffect;
     [SerializeField] public GameObject Bullet;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Wild Barrage";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
 
     private int Stacks => ActualStacks + GhostStacks;
     private int ActualStacks;
@@ -59,7 +58,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         private readonly WildBarrageSkill skillObj;
         public bool isEmpowered; 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: isEmpowered ? 1 : 2, stm: isEmpowered ? 5 : 10);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -69,15 +68,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         public float Damage(int ind = 0) => ind == 0 ? 0.3f * Weapon.ATK : 0f;
         public int DisplayedInt => skillObj.Stacks;
         public Color DisplayColor => new Color(0.15f, 2f, 0.35f, 1f);
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
@@ -12,16 +11,16 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper vfx;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public BuffVFX buffVFX;
-    public string SkillName => "Holy Ritual";
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
 
     }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new HolyRitual(Weapon, SkillToken, this);
+        return new HolyRitual(Weapon, this);
     }
 
     private class HolyRitual : SkillAction, SingleTarget
@@ -29,7 +28,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private HolyRitualSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 4, stm: 30);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
@@ -37,15 +36,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         public ITargetable Target { get; private set; }
         public TargetType TargetType => global::TargetType.AllyAndSelf;
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("Target yourself or an ally. Increase their damage by 50%, their Movement Speed by 50%, and their damage negation by 25%, lasting 2 rounds.");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -54,7 +45,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
                 return _bits;
             }
         }
-        internal HolyRitual(IWeapon wObj, GameObject t, HolyRitualSkill skObj)
+        internal HolyRitual(IWeapon wObj, HolyRitualSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -90,7 +81,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            HolyRitual ret = new HolyRitual(Weapon, Token, skillObj);
+            HolyRitual ret = new HolyRitual(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

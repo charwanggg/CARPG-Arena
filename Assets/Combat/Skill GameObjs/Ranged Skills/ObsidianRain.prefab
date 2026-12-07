@@ -45,5 +45,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::ObsidianRainSkill
   animClip: {fileID: 7400000, guid: 70c1a5d4c4e5bdd4a9a334cab0b80de2, type: 2}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: c227e841b2f598949bcd04462e4a1c50, type: 2}
   ActiveRainObject: {fileID: 7923546644343797997, guid: 0c1fd16ba6aac484999d012c28492db4, type: 3}

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -11,15 +10,15 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject BulletPrefab;
-    [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Crosscourt";
+    [SerializeField] private SkillData skillData;
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
 
     }
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
-        return new Crosscourt(Weapon, SkillToken, this);
+        return new Crosscourt(Weapon, this);
     }
 
     private class Crosscourt : SkillAction, SingleTarget, IDamaging
@@ -27,7 +26,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private CrosscourtSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -35,15 +34,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         public override Actor ActionUser { get; }
         public ITargetable Target { get; private set; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -69,7 +60,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
             };
             _bits.Add(hb);
         }
-        internal Crosscourt(IWeapon wObj, GameObject t, CrosscourtSkill skObj)
+        internal Crosscourt(IWeapon wObj, CrosscourtSkill skObj)
         {
             ActionUser = wObj.Owner;
             Weapon = wObj;
@@ -199,7 +190,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
 
         public override SimpleAction Copy()
         {
-            Crosscourt ret = new Crosscourt(Weapon, Token, skillObj);
+            Crosscourt ret = new Crosscourt(Weapon, skillObj);
             ret.TargetTargetable(Target);
             return ret;
         }

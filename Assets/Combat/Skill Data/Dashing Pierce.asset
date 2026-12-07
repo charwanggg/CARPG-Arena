@@ -14,13 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SkillData
   skillID: 1
   weaponType: 0
+  skillSlotType: 0
   displayName: Dashing Pierce
-  description: Dash up to {Range} (2x Movespeed) in a straight line, dealing {Damage}
-    {Hit} to enemies in the path.
+  description: Dash up to {Range} (2x Move Speed) in a straight line, ignoring units.
+    Deal <color=yellow>{Num 1 as Percent} ATK + 1.5x SPD</color> {Hit} to every enemy
+    you pass through and to enemies 1 space directly ahead of where you stop.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 3
   stmCost: 25
   hitCount: 1
   importantNumbers:
   - 1
-  - 1
+  - 1.5

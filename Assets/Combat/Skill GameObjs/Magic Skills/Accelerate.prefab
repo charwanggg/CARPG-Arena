@@ -47,4 +47,4 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: b5b639f2773373949960f9457ad31e68, type: 2}
   buffVFXprefab: {fileID: 2332818921825983780, guid: e726f03c35b90d64d934b7b657c964eb, type: 3}
   buffVFX: {fileID: 3241628605172041239, guid: ad16ce00f574e064ea93e871d938f7a2, type: 3}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 030233f22f49f2e4d9cedf73b8fbe9a7, type: 2}

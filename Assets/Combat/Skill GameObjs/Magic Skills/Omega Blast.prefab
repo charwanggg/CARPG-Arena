@@ -47,4 +47,4 @@ MonoBehaviour:
   StanceBreakVFX: {fileID: 6445512268333225859, guid: 788b52f3c21e88c4e91e580c2ba606c9, type: 3}
   BeamVFX: {fileID: 9140981123427277405, guid: 4c42c143563269445b35a0db837fb36c, type: 3}
   BeamImpactVFX: {fileID: 2083444569251313282, guid: 3cdc897a8d1cfee4db13a36baafd68d1, type: 3}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: d8ae54483cec78244b033205c8eff754, type: 2}

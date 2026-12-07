@@ -184,8 +184,12 @@ public class DuelManager : MonoBehaviour
                     if (member.Build == null || (!member.Build.useExplicitEquipment &&
                         (member.Build.weapons == null || member.Build.weapons.Count == 0)))
                     {
-                        int bagSlots = (member.Build?.stats ?? new ActorStats()).HeroBagSize;
-                        member.Build = GenerateRandomHuskBuild(prefab.HandSize, bagSlots, member.Build);
+                        var template = member.Build;
+                        if (template == null && !team.isPlayer)
+                            template = new HuskBuild { stats = prefab.BaseStats };
+
+                        int bagSlots = (template?.stats ?? new ActorStats()).HeroBagSize;
+                        member.Build = GenerateRandomHuskBuild(prefab.HandSize, bagSlots, template);
                     }
                     else
                     {

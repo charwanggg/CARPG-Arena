@@ -46,12 +46,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::SinglePlayerCampaignManager
   levels:
   - {fileID: 11400000, guid: 551549d3f00b94b4fa7f5979daf875cb, type: 2}
+  - {fileID: 11400000, guid: ba163220680b70441a37e3628990d3f8, type: 2}
+  - {fileID: 11400000, guid: 7cd35ada130afe241a969cbb1c8fa9d9, type: 2}
   - {fileID: 11400000, guid: 05f5b9cd0981f934bbda8a0450668f62, type: 2}
+  - {fileID: 11400000, guid: f90f32c7e0bd8324395cc7cd875b0497, type: 2}
+  - {fileID: 11400000, guid: 7fe2cfef7abf9a84d80d7b81abaa23b0, type: 2}
   itemRegistry: {fileID: 11400000, guid: 4fa58bf6bdb453147bffa5db45fbcf28, type: 2}
   startingInventory:
     items: []
     looseOrbs: []
     ownedWeapons: []
+  seedTestInventory: 0
   persistAcrossScenes: 1
   playerHuskBuilds:
   - {fileID: 4900000, guid: 90cbbe6fa3094669a91213458be57fef, type: 3}

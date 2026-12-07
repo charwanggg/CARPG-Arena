@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Linq;
-using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -11,10 +10,10 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public GameObject TheMissilePrefab;
     [SerializeField] public GameObject Explosion;
-    public string SkillName => "TheMissile";
+    public string SkillName => skillData.DisplayName;
     void Awake()
     {
         
@@ -29,7 +28,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private TheMissileSkill skillObj;
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.SkillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 20);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
@@ -37,15 +36,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         public Vector2Int Size => new Vector2Int(3, 3);
         public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get

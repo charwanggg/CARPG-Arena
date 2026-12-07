@@ -43,6 +43,7 @@ public class SmartEnemyController : MonoBehaviour, Controller
         try
         {
             Debug.Log("THINKING TURN");
+            
 
             SearchPlan plan =
                 await FindBestActionSequenceAsync(cancellationToken);
@@ -279,9 +280,14 @@ public class SmartEnemyController : MonoBehaviour, Controller
         ActionPlanningContext root =
             ActionPlanningContext.CreateSearchRoot(AssignedCharacter);
 
+        int baseStatTotal = AssignedCharacter.BaseStats.TotalStatPoints;
+        float outgoingHpWeight = 3f * Mathf.Clamp(
+            (float)ActorStats.StartingStatPoints / Mathf.Max(1, baseStatTotal),
+            0.5f,
+            2f);
+
         int baselineScore = GameState.Evaluate(
-            root.State,
-            AssignedCharacter.TeamID);
+            root.State, AssignedCharacter.TeamID, outgoingHpWeight);
 
         ThinkingLogPass thinkingLog = ThinkingLog.BeginPass(
             AssignedCharacter,
@@ -1278,7 +1284,7 @@ public sealed class GameState
             actor != null && actor.DuelID.HasValue && actor.DuelID.Value == duelId);
     }
 
-    public static int Evaluate(GameState gameState, int allyTeamId)
+    public static int Evaluate(GameState gameState, int allyTeamId, float outgoingDamageWeight = 3f)
     {
         int evaluation = 0;
 
@@ -1294,7 +1300,9 @@ public sealed class GameState
             {
                 evaluation += 100;
             }
-
+            
+            float hpValue = snapshot.HP * (
+            snapshot.TeamId == allyTeamId ? 3f : outgoingDamageWeight);
             int actorValue = snapshot.HP * 3
                 + EvaluateActionCount(snapshot.ActionCount)
                 + snapshot.Stamina * 1

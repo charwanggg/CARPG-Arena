@@ -8,6 +8,9 @@ public class SlimeEnemy : Actor
     //==================================================
     // Serialized
     //==================================================
+    [SerializeField] private int BlockFocus;
+    [SerializeField] private int DodgeFocus;
+    [SerializeField] private int ParryFocus;
     [SerializeField] private Ghost actorGhost;
     [SerializeField] private CharacterAnimator charAnimator;
     [SerializeField] private List<BasicWeapon> weapons;
@@ -19,9 +22,7 @@ public class SlimeEnemy : Actor
     public override HeroVFX VFXController => heroVFX;
     [SerializeField] private SlimeVFX slimeVFX;
     [SerializeField] private SkinnedMeshRenderer modelRenderer;
-    [SerializeField] private int BlockFocus;
-    [SerializeField] private int DodgeFocus;
-    [SerializeField] private int ParryFocus;
+    
     public SkinnedMeshRenderer ModelRenderer { get => modelRenderer; }
     //==================================================
     // Core Resources

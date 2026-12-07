@@ -70,5 +70,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: fb29f93cf4a754c48a27f5406f58e9f5, type: 2}
   refractorVFX: {fileID: 937399385281371199, guid: f1228a2d3298b8346ac47ebc95bcba16, type: 3}

@@ -46,4 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: CARPG.Runtime::BouncingJoltSkill
   animClip: {fileID: 7400000, guid: f7a83cc03dfe9a94da8ea663cd867ebf, type: 2}
   lightningBallPrefab: {fileID: 1587923824472264875, guid: fab5726d58db0b9428094cf77c9e75db, type: 3}
-  skillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: d8acbdb1d16fff948bf29d6ad21debf5, type: 2}

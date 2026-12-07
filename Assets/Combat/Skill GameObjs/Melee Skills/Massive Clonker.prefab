@@ -439,7 +439,7 @@ MonoBehaviour:
   animClip: {fileID: 7400000, guid: f705f0d290590c742928c1fcf0a1469f, type: 2}
   clonkVFX: {fileID: 1535550735095365537}
   clonkVFX2: {fileID: 7702581250378715291}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: cdbdd0c40db592c4a923fb36c97e83dd, type: 2}
 --- !u!1001 &964057524160335227
 PrefabInstance:
   m_ObjectHideFlags: 0

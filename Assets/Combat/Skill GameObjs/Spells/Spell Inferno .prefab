@@ -50,7 +50,7 @@ MonoBehaviour:
   ProjectilePrefab: {fileID: 2817110588170215842, guid: 92554a72bbf0e234eb19b3f2b84990eb, type: 3}
   ExplosionVFX: {fileID: 2297620160688528001}
   BurnVFX: {fileID: 8570372163454665137}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
+  skillData: {fileID: 11400000, guid: 650f0e04f82075f4ebeef07b7a753e84, type: 2}
 --- !u!1 &3293091599715863110
 GameObject:
   m_ObjectHideFlags: 0

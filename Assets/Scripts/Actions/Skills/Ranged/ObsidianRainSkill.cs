@@ -1,14 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 public class ObsidianRainSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
-    [SerializeField] private GameObject skillToken;
+    [SerializeField] private SkillData skillData;
     [SerializeField] public ObsidianActiveRain ActiveRainObject;
-    public string SkillName => "Obsidian Rain";
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {
@@ -39,7 +38,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         }
 
         public override string ActionName => skillObj.SkillName;
-        public override GameObject Token => skillObj.skillToken;
+        public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
         public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
         public override bool IsAttack => false;
         public override int TargetRange => Weapon.Range;
@@ -48,16 +47,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         public override bool isInputComplete => hasTarget;
         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 0.8f : 0f;
 
-        public override string Description
-        {
-            get
-            {
-                StringBuilder description = new StringBuilder();
-                description.AppendLine("Target a Radius 1 area and create a rain of arrows lasting 3 rounds.");
-                description.AppendLine("Enemies that start their turn in the rain take 80% ATK as damage.");
-                return description.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
 
         internal ObsidianRain(IWeapon weapon, ObsidianRainSkill skillObj)
         {

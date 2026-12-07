@@ -29,6 +29,13 @@ public enum WeaponType
     Magic,
 }
 
+
+public enum SkillSlotType
+{
+    Skill, 
+    Spell,
+    Ultimate
+}
 public enum Attribute
 {
     Light,
