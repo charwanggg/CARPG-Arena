@@ -6,6 +6,7 @@ public class BattleIntro : MonoBehaviour
     public Transform cam;
     public CameraShot[] cameraShots;
     public float timeUntilCourseName;
+    public BattleIntroText battleIntroText;
 
     public IEnumerator PlayBattleIntro(bool keepCameraActive = false)
     {
@@ -35,6 +36,7 @@ public class BattleIntro : MonoBehaviour
     public IEnumerator ShowCourseName()
     {
         yield return new WaitForSeconds(timeUntilCourseName);
+        battleIntroText.Play();
     }
     
 }

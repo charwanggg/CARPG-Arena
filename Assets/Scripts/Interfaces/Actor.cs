@@ -372,6 +372,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
             return false;
         }
     }
+
     public virtual DecisionState DecisionState { get; protected set; }
     public virtual IWeapon[] Inventory { get; protected set; }
     public virtual int HandSize {get;}
@@ -441,6 +442,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
         ParryFocusField.OnChanged += (previous, current) => OnParryFocusChanged?.Invoke(current);
 
         OnRoundStart += roundNumber => ResetActionCount();
+        OnRoundStart += roundNumber => {ReceiveBuff(new BagActionDiscount());};
         InitialStatSetUp();
     }
 
@@ -1198,6 +1200,59 @@ public abstract class Actor : MonoBehaviour, ITargetable
                 actor.IsStanceBroken = false;
                 DuelManager.Instance.CharacterSpecialStatus(actor, "Recovered Stance");
                 yield return new WaitForSeconds(1f);
+            }
+        }
+    }
+
+    private class BagActionDiscount : ActionAffectingBuff
+    {
+        public override bool IsUnique => true;
+        public GameObject Icon { get; }
+        public override bool IsBuff => true;
+        public override bool isType(BuffType t)
+        {
+            return t == BuffType.Other;
+        }
+        public override float getModifierOfType(BuffType t)
+        {
+            if (t == BuffType.ActionCountReduction)
+            {
+                return 1f;
+            }
+            return 0f;
+        }
+
+        public override bool AffectsAction(SimpleAction a)
+        {
+            return a is BagAction;
+        }
+        public Ghost buffedCharacterGhost;
+        public BagActionDiscount()
+        {
+            Name = "";
+        }
+
+        public override void OnApply(Actor actor)
+        {
+            AfflictedCharacter = actor;
+            actor.OnDeclareTurn += ConsumeOnDeclaredTurn;
+        }
+
+        public override void OnRemove()
+        {
+            AfflictedCharacter.OnDeclareTurn -= ConsumeOnDeclaredTurn;
+        }
+
+        public override void OnTrigger()
+        {
+            AfflictedCharacter.ghost.RemoveBuff(this);
+        }
+
+        private void ConsumeOnDeclaredTurn(List<SimpleAction> actions)
+        {
+            if (actions.Any(AffectsAction))
+            {
+                AfflictedCharacter.RemoveBuff(this);
             }
         }
     }

@@ -728,6 +728,11 @@ public class Hero : Actor
     {
         GetEquippedWeaponSlots(out IWeapon weapon1, out IWeapon weapon2);
 
+        if (TrySetUpMagicStance(weapon1, weapon2))
+        {
+            return;
+        }
+
         if (IsNamedPair(weapon1, weapon2, "Shield", "Pike"))
         {
             SetUpShieldSpearStance(weapon1, weapon2);
@@ -753,15 +758,6 @@ public class Hero : Actor
                  BothHandsHold(weapon1, weapon2, "Sling"))
         {
             SetUpBowSlingStance(weapon1);
-        }
-        else if (IsTypeAndNamedPair(weapon1, weapon2, WeaponType.Magic, "Ring"))
-        {
-            SetUpRingMagicStance(weapon1, weapon2);
-        }
-        else if (IsTypeAndNamedPair(weapon1, weapon2, WeaponType.Magic, "Wand") ||
-                 IsTypeAndNamedPair(weapon1, weapon2, WeaponType.Magic, "Staff"))
-        {
-            SetUpWandMagicStance(weapon1, weapon2);
         }
         else if (IsWeaponNamed(weapon1, "Handgun") || IsWeaponNamed(weapon2, "Handgun"))
         {
@@ -812,20 +808,36 @@ public class Hero : Actor
         SetUpNamedWeaponRightStance("Gun Other", weapon1, weapon2, "Handgun");
     }
 
-    public void SetUpRingMagicStance(IWeapon weapon1, IWeapon weapon2)
+    private bool TrySetUpMagicStance(IWeapon weapon1, IWeapon weapon2)
     {
-        SetUpNamedWeaponRightStance("Ring Magic", weapon1, weapon2, "Ring");
-    }
-
-    public void SetUpWandMagicStance(IWeapon weapon1, IWeapon weapon2)
-    {
-        if (IsWeaponNamed(weapon1, "Wand") || IsWeaponNamed(weapon1, "Staff"))
+        if (weapon1 == null || weapon2 == null || ReferenceEquals(weapon1, weapon2))
         {
-            SetUpStance("Wand Magic", weapon2, weapon1);
-            return;
+            return false;
         }
 
-        SetUpStance("Wand Magic", weapon1, weapon2);
+        bool firstFloats = IsFloatingMagicWeapon(weapon1);
+        bool secondFloats = IsFloatingMagicWeapon(weapon2);
+        if (firstFloats && secondFloats)
+        {
+            SetUpStance("Magic Float Float", weapon1, weapon2);
+        }
+        else if (firstFloats || secondFloats)
+        {
+            IWeapon floatingWeapon = firstFloats ? weapon1 : weapon2;
+            IWeapon otherWeapon = firstFloats ? weapon2 : weapon1;
+            string stanceName = IsHeldMagicWeapon(otherWeapon) ? "Magic Held Float" : "Float Other";
+            SetUpStance(stanceName, floatingWeapon, otherWeapon);
+        }
+        else if (IsHeldMagicWeapon(weapon1) && IsHeldMagicWeapon(weapon2))
+        {
+            SetUpStance("Magic Held Held", weapon1, weapon2);
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
     }
 
     public void SetUpMeleeMeleeStance(IWeapon weapon1, IWeapon weapon2)
@@ -836,21 +848,6 @@ public class Hero : Actor
     public void SetUpDefaultStance(IWeapon weapon1, IWeapon weapon2)
     {
         SetUpStance("Default", weapon1, weapon2);
-    }
-
-    private void SetUpNamedWeaponLeftStance(
-        string stanceName,
-        IWeapon weapon1,
-        IWeapon weapon2,
-        string leftWeaponName)
-    {
-        if (IsWeaponNamed(weapon1, leftWeaponName))
-        {
-            SetUpStance(stanceName, weapon1, weapon2);
-            return;
-        }
-
-        SetUpStance(stanceName, weapon2, weapon1);
     }
 
     private void SetUpNamedWeaponRightStance(
@@ -925,15 +922,15 @@ public class Hero : Actor
                (IsWeaponNamed(firstWeapon, secondName) && IsWeaponNamed(secondWeapon, firstName));
     }
 
-    private static bool IsTypeAndNamedPair(
-        IWeapon firstWeapon,
-        IWeapon secondWeapon,
-        WeaponType otherType,
-        string namedWeapon)
+    private static bool IsFloatingMagicWeapon(IWeapon weapon)
     {
-        return !ReferenceEquals(firstWeapon, secondWeapon) &&
-               ((IsWeaponType(firstWeapon, otherType) && IsWeaponNamed(secondWeapon, namedWeapon)) ||
-                (IsWeaponType(secondWeapon, otherType) && IsWeaponNamed(firstWeapon, namedWeapon)));
+        return IsWeaponType(weapon, WeaponType.Magic) && IsWeaponNamed(weapon, "Orb");
+    }
+
+    private static bool IsHeldMagicWeapon(IWeapon weapon)
+    {
+        return IsWeaponType(weapon, WeaponType.Magic) &&
+               (IsWeaponNamed(weapon, "Staff") || IsWeaponNamed(weapon, "Wand"));
     }
 
     private static bool BothHandsHold(IWeapon firstWeapon, IWeapon secondWeapon, string weaponName)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using log4net.Core;
 using UnityEngine;
 
 public class SinglePlayerCampaignManager : MonoBehaviour

@@ -30,6 +30,8 @@ public class NetworkLobbyUI : MonoBehaviour
 
     [SerializeField] private RectTransform screenRoot;
     [SerializeField] private TMP_Text statusLabel;
+    [SerializeField] private HuskTeamBuilder huskTeamBuilder;
+    [SerializeField] private MapSelector mapSelector;
 
     public static NetworkLobbyUI Instance { get; private set; }
 
@@ -52,6 +54,9 @@ public class NetworkLobbyUI : MonoBehaviour
             addressInput.text = PlayerPrefs.GetString(AddressPrefKey, "127.0.0.1");
         if (lanIpLabel != null)
             lanIpLabel.text = "Your LAN IP: " + GetLocalLanIPs();
+
+        joinCodeDisplay.gameObject.SetActive(false);
+        joinCodeInput.gameObject.SetActive(true);
 
         RefreshModeUI();
         ResolveSession();
@@ -95,7 +100,7 @@ public class NetworkLobbyUI : MonoBehaviour
     {
         // This lobby presents LAN and Online as separate sections. Keep both
         // visible; their button handlers select the appropriate transport.
-        if (lanPanel != null) lanPanel.SetActive(true);
+        if (lanPanel != null) lanPanel.SetActive(false);
         if (onlinePanel != null) onlinePanel.SetActive(true);
         if (joinCodeDisplay != null) joinCodeDisplay.text = string.Empty;
         SetOnlineControlsInteractable(true);
@@ -133,7 +138,7 @@ public class NetworkLobbyUI : MonoBehaviour
         OnConnectButton();
     }
 
-    public async void OnHostButton()
+    public async void   OnHostButton()
     {
         ResolveSession();
         if (_isOnlineMode)
@@ -142,8 +147,11 @@ public class NetworkLobbyUI : MonoBehaviour
             SetOnlineControlsInteractable(false);
             try
             {
-                string code = await session.StartHostOnline();
-                if (joinCodeDisplay != null) joinCodeDisplay.text = "Join Code: " + code;
+                string code = await session.StartHostOnline(mapSelector.GetSelectedMap().MapName,
+                    huskTeamBuilder.GetSelectedBuilds());
+                joinCodeDisplay.text = "Join Code: " + code;
+                joinCodeDisplay.gameObject.SetActive(true);
+                joinCodeInput.gameObject.SetActive(false);
                 SetStatus("Hosting game — waiting for opponent...");
                 Debug.Log($"OnHostButton (online) join code: {code}");
             }

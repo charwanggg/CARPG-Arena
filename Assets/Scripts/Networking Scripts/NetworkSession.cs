@@ -21,6 +21,8 @@ public class NetworkSession : MonoBehaviour
 {
     private const string ArenaSceneName = "Battle - Sodgale Beach";
     private const string LobbySceneName = "Networking stuff";
+    private const string PvpSpawnSetName = "PvP";
+    private BattleRequest? pendingBattleRequest;
     private NetSkillLoadout pendingSkillLoadout;
     private bool relayHostWithoutLoopback;
     public static NetworkSession Instance { get; private set; }
@@ -117,25 +119,71 @@ public class NetworkSession : MonoBehaviour
             await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
-    public async Task<string> StartHostOnline()
+    public async Task<string> StartHostOnline(string mapName, IReadOnlyList<HuskBuild> builds)
     {
-        await InitServicesAsync();
-        IsHost = true;
-        Allocation allocation = await RelayService.Instance.CreateAllocationAsync(2);
-        string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-        if (server == null) server = Server.Instance;
-        if (client == null) client = Client.Instance;
+        if (IsConnected || pendingBattleRequest.HasValue)
+            throw new InvalidOperationException("A network session is already active or starting.");
 
-        var hostRelayData = new RelayServerData(allocation, "dtls");
-        server.Init(0, hostRelayData, hasLocalHost: true);
+        BattleRequest request = CreateHostBattleRequest(mapName, builds);
+        pendingBattleRequest = request;
+        try
+        {
+            await InitServicesAsync();
+            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(2);
+            string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+            if (pendingBattleRequest?.TeamInfo != request.TeamInfo)
+                throw new OperationCanceledException("Online room creation was canceled.");
 
-        // A Relay allocation's host is already a participant. Joining the same
-        // allocation again with the host identity is rejected by Relay.
-        relayHostWithoutLoopback = true;
-        LocalTeam = 0;
-        IsConnected = true;
-        Debug.Log("NetworkSession: Relay host ready as local team 0");
-        return joinCode;
+            if (server == null) server = Server.Instance;
+            if (client == null) client = Client.Instance;
+
+            var hostRelayData = new RelayServerData(allocation, "dtls");
+            server.Init(0, hostRelayData, hasLocalHost: true);
+
+            // A Relay host is already a participant in its own allocation.
+            IsHost = true;
+            relayHostWithoutLoopback = true;
+            LocalTeam = 0;
+            IsConnected = true;
+            Debug.Log("NetworkSession: Relay host ready as local team 0");
+            return joinCode;
+        }
+        catch
+        {
+            if (pendingBattleRequest?.TeamInfo == request.TeamInfo)
+                pendingBattleRequest = null;
+            throw;
+        }
+    }
+
+    private static BattleRequest CreateHostBattleRequest(string mapName, IReadOnlyList<HuskBuild> builds)
+    {
+        if (string.IsNullOrWhiteSpace(mapName))
+            throw new ArgumentException("Select a map before hosting.", nameof(mapName));
+
+        if (builds == null || builds.Count != HuskTeamBuilder.TeamSize)
+            throw new ArgumentException($"Select {HuskTeamBuilder.TeamSize} husks before hosting.", nameof(builds));
+
+        ActorData huskData = GeneralInfoManager.Instance.DefaultHuskActorData;
+        var members = new List<ActorDataAndBuild>(builds.Count);
+        foreach (HuskBuild build in builds)
+        {
+            if (build == null)
+                throw new ArgumentException("Each team slot needs a husk build.", nameof(builds));
+
+            members.Add(new ActorDataAndBuild { Data = huskData, Build = build });
+        }
+
+        return new BattleRequest
+        {
+            MapName = mapName,
+            SpawnSetName = PvpSpawnSetName,
+            BattleType = BattleType.Duel,
+            TeamInfo = new List<TeamInfo>
+            {
+                new TeamInfo { TeamID = 0, isPlayer = true, Members = members }
+            }
+        };
     }
 
     public async Task JoinHostOnline(string joinCode)
@@ -150,6 +198,7 @@ public class NetworkSession : MonoBehaviour
 
     public void Leave()
     {
+        pendingBattleRequest = null;
         pendingSkillLoadout = null;
         if (client != null) client.Shutdown();
         if (IsHost && server != null) server.Shutdown();
@@ -164,6 +213,7 @@ public class NetworkSession : MonoBehaviour
 
     private void HandleTransportDropped()
     {
+        pendingBattleRequest = null;
         pendingSkillLoadout = null;
         IsHost = false;
         LocalTeam = -1;
@@ -228,6 +278,7 @@ public class NetworkSession : MonoBehaviour
 
     private void FinishMatchStart()
     {
+        pendingBattleRequest = null;
         nextTurnSequence = 1;
         lastAppliedTurnSequence = 0;
         pendingSubmission = null;

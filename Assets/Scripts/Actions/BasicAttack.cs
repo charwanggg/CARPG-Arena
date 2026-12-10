@@ -253,11 +253,9 @@ public class RangedBasicInput : SingleTargetInput, IUndoableInput, IWorldTextPro
             }
             else if (currentTarget != null)
             {
-                ((SingleTarget) action).TargetTargetable(currentTarget);
-                pc.Indicators.SetTargetPressed(TargetIndicatorId, false);
-                pc.AddAction(action);
+                base.OnMouseUp(pos);
             }
-            base.OnMouseUp(pos);
+            
             pc.InputPrompts.UpdateText(AttackModePrompt);
         } 
         else

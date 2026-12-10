@@ -69,20 +69,19 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
             }
         }
 
-        private Buff InstantResolveBuff;
         public void InstantResolve()
         {
-            Debug.Log("Instant Resolve");
-            WarCryBuff buff = new WarCryBuff(skillObj.persistentBuff);
-            WarCryInstanceBuff wcib = new WarCryInstanceBuff();
-            InstantResolveBuff = buff;
-            ActionUser.ghost.ReceiveBuff(buff);
-            ActionUser.ghost.ReceiveBuff(wcib);
+            Ghost ghost = ActionUser.ghost;
+            // Recasting refreshes the status without granting a second discount this turn.
+            if (ghost.Buffs.Any(buff => buff is WarCryBuff)) return;
+
+            ghost.ReceiveBuff(new WarCryBuff(skillObj.persistentBuff));
+            ghost.ReceiveBuff(new WarCryAttackDiscount(ActionUser));
         }
+
         public void Undo()
         {
-            // ActionUser.ghost.RemoveBuff(InstantResolveBuff);
-            // InstantResolveBuff = null;
+            // Both preview buffs are restored with the ghost snapshot.
         }
 
         public override SimpleAction Copy()
@@ -105,84 +104,71 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         {
             return t == BuffType.Other;
         }
-        public override float getModifierOfType(BuffType t)
-        {
-            // if (isActive)
-            // {
-            //     return 1f;
-            // }
-            return 0f;
-        }
-        private Actor buffedCharacter;
-        private BuffVFX vfxPrefab;
+        private readonly BuffVFX vfxPrefab;
         public WarCryBuff(BuffVFX prefab)
         {
             Name = "War Cry";
             vfxPrefab = prefab;
             Duration = BattleDuration.Rounds(2);
         }
-        public override void OnApply(Actor c)
+        public override void OnApply(Actor actor)
         {
-            buffedCharacter = c;
-            c.OnTurnStart += activateBuff;
+            AfflictedCharacter = actor;
+            actor.OnTurnStart += GrantAttackDiscount;
 
-            BuffVFX instance = Instantiate(vfxPrefab, c.CharAnimator.Animator.transform);
+            BuffVFX instance = Instantiate(vfxPrefab, actor.CharAnimator.Animator.transform);
             instance.transform.localPosition = Vector3.zero;
             instance.SubscribeToBuff(this);
-
         }
+
         public override void OnRemove()
         {
-            buffedCharacter.OnTurnStart -= activateBuff;
+            AfflictedCharacter.OnTurnStart -= GrantAttackDiscount;
         }
 
-        private void activateBuff()
+        private void GrantAttackDiscount()
         {
-            WarCryInstanceBuff instance = new WarCryInstanceBuff();
-            buffedCharacter.ghost.ReceiveBuff(instance);
+            var discount = new WarCryAttackDiscount(AfflictedCharacter);
+            AfflictedCharacter.ReceiveBuff(discount);
+            // StartTurn has already initialized the ghost's buff list.
+            AfflictedCharacter.ghost.ReceiveBuff(discount);
         }
     }
 
-    private class WarCryInstanceBuff : ActionAffectingBuff
+    private class WarCryAttackDiscount : ActionAffectingBuff
     {
         public override bool IsUnique => true;
-        public GameObject Icon { get; }
-        public override bool IsBuff => true;
-        public override bool isType(BuffType t)
+        public override bool isType(BuffType type) => type == BuffType.Other;
+        public override float getModifierOfType(BuffType type) => type == BuffType.ActionCountReduction ? 1f : 0f;
+        public override bool AffectsAction(SimpleAction action) => action.IsAttack;
+
+        public WarCryAttackDiscount(Actor actor)
         {
-            return t == BuffType.Other;
-        }
-        public override float getModifierOfType(BuffType t)
-        {
-            if (t == BuffType.ActionCountReduction)
-            {
-                return 1f;
-            }
-            return 0f;
+            AfflictedCharacter = actor;
+            Duration = BattleDuration.Turns(1);
         }
 
-        public override bool AffectsAction(SimpleAction a)
+        public override void OnApply(Actor actor)
         {
-            return a.IsAttack;
+            actor.OnDeclareTurn += ConsumeOnDeclaredTurn;
         }
-        public Ghost buffedCharacterGhost;
-        public WarCryInstanceBuff()
-        {
-            Name = "War Cry Attack Discount";
-        }
-        public override void OnApplyGhost(Ghost g)
-        {
-            buffedCharacterGhost = g;
-        }
+
         public override void OnRemove()
         {
-            
+            AfflictedCharacter.OnDeclareTurn -= ConsumeOnDeclaredTurn;
         }
 
         public override void OnTrigger()
         {
-            buffedCharacterGhost.RemoveBuff(this);
-            Debug.Log("WOW");
+            AfflictedCharacter.ghost.RemoveBuff(this);
+        }
+
+        private void ConsumeOnDeclaredTurn(List<SimpleAction> actions)
+        {
+            if (actions.Any(AffectsAction))
+            {
+                AfflictedCharacter.RemoveBuff(this);
+            }
         }
     }
 }

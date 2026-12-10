@@ -62,7 +62,7 @@ Material:
     - _SplitRotation: 232
     - _StardustEnabled: 0
     - _StarsCutoff: 0.08
-    - _StarsEnabled: 1
+    - _StarsEnabled: 0
     - _StarsSpeed: 0.3
     - _SunEnabled: 0
     - _SunGlow: 0.00001

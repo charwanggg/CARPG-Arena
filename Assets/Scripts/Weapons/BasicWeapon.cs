@@ -10,6 +10,8 @@ public class BasicWeapon : MonoBehaviour, IWeapon
 {
     public Actor Owner { get; private set; }
     [SerializeField] private WeaponData weaponData;
+    // [SerializeField] private bool isFloatingWeapon;
+    // [SerializeField] private float heightAmp;
     public WeaponData WeaponInfo => weaponData;
     private int? currentAmmo;
     public int CurrentAmmo => currentAmmo ?? weaponData.magazineSize;
@@ -21,9 +23,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         if (amt > CurrentAmmo) throw new InvalidOperationException("Insufficient ammo.");
         SetAmmo(CurrentAmmo - amt);
     }
-
     public void Reload() => SetAmmo(weaponData.magazineSize);
-
     private void SetAmmo(int rounds)
     {
         if (CurrentAmmo == rounds) return;

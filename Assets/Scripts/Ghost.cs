@@ -296,6 +296,7 @@ public class Ghost : MonoBehaviour
 
     public void ReceiveBuff(Buff b)
     {
+        Debug.Log("BUFF GHOST " + b.Name);
         if (b.IsUnique)
         {
             System.Type buffType = b.GetType();

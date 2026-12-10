@@ -11,7 +11,6 @@ public class Afterimage : MonoBehaviour
     [SerializeField] private MeshRenderer baseRenderer;
     [SerializeField] private GameObject parent;
     [SerializeField] private Material sourceMaterial;
-    private Animator animator;
     public float lifetime;
     private Material runtimeMaterial;
     private Color startingColor;
@@ -38,11 +37,16 @@ public class Afterimage : MonoBehaviour
     }
     public void SetActor(Actor a)
     {
-        Instantiate(a.ActorData.ModelPrefab, parent.transform);
-        if (a is Hero h)
+        GameObject model = Instantiate(a.ActorData.ModelPrefab, parent.transform);
+        if (a is Hero hero && hero.CurrentPose != null)
         {
-            animator = parent.GetComponentInChildren<Animator>();
-            RiggedMiniAnimator.SetIdle(animator, h.CurrentPose);
+            Animator rigAnimator = model.GetComponentInChildren<RiggedMiniAnimator>().RigAnimator;
+            // SetIdle reads the current controller clip to find the override slot.
+            rigAnimator.Update(0f);
+            RiggedMiniAnimator.SetIdle(rigAnimator, hero.CurrentPose);
+            rigAnimator.Play("Base Layer.Idle", 0, 0f);
+            rigAnimator.Update(0f);
+            rigAnimator.speed = 0f;
         }
 
         SetUp();

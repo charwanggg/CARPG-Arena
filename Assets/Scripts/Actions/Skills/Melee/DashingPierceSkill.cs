@@ -1,11 +1,6 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
-using System.Text;
 using UnityEngine;
-using UnityEngine.VFX;
 
 public class DashingPierceSkill : MonoBehaviour, ISkillObj
 {
@@ -30,39 +25,21 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public override int TargetRange => ActionUser.MoveSpeed * 2;
         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK + ((Hero)ActionUser).SPD : 0f;
         public override Actor ActionUser { get; }
-        private int dashRange;
+        private readonly int dashRange;
         private Vector2Int targetDirection;
         public Vector2Int SelectedDirection => targetDirection;
         private Vector2Int targetSpace;
         public Vector2Int TargetedSpace => targetSpace;
         private Vector2Int? originOverride;
         private Vector2Int Origin => originOverride ?? ActionUser.ghost.BoardPosition;
-        private bool hasTargetSpace;
-        private List<Vector2Int> _path;
+        private List<Vector2Int> plannedPath;
         public int DashRange => dashRange;
-        public Vector2Int Destination => targetSpace;
-        public List<Vector2Int> path => _path ?? new List<Vector2Int> { Origin };
-        public int spacesLeft
-        {
-            get
-            {
-                int used = Mathf.Max(0, (path.Count) - 1);
-                return Mathf.Max(0, dashRange - used);
-            }
-        }
+        public Vector2Int Destination => plannedPath == null ? Origin : plannedPath[^1];
+        public List<Vector2Int> path => plannedPath ?? new List<Vector2Int> { Origin };
+        public int spacesLeft => Mathf.Max(0, dashRange - (path.Count - 1));
         private List<IActionBit> _bits;
         public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
-        public override List<IActionBit> Bits
-        {
-            get
-            {
-                if (_bits == null)
-                {
-                    CreateBits();
-                }
-                return _bits;
-            }
-        }
+        public override List<IActionBit> Bits => _bits ??= CreateBits();
         public DashingPierce(IWeapon wObj, DashingPierceSkill skObj)
         {
             ActionUser = wObj.Owner;
@@ -71,40 +48,38 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             skillObj = skObj;
             SourceSkill = skObj;
             dashRange = ((Hero)ActionUser).MoveSpeed * 2;
-            _path = new List<Vector2Int> { ActionUser.BoardPosition };
         }
 
-        private void CreateBits()
+        private List<IActionBit> CreateBits()
         {
-            _bits = new List<IActionBit>();
+            var bits = new List<IActionBit>();
+            if (!isInputComplete) return bits;
 
-            Vector2Int location = Origin;
             AOEHit hb = new AOEHit()
             {
                 ActionUser = ActionUser,
                 Weapon = Weapon,
                 Damage = Damage(),
             };
-            _bits.Add(hb);
+            bits.Add(hb);
 
-            do
+            for (int i = 1; i < plannedPath.Count - 1; i++)
             {
-                Vector2Int starting = location;
-                location += targetDirection;
-                MoveBit moveBit = new MoveBit(ActionUser, starting, location)
-                {
-                    IsFinalStep = location == targetSpace
-                };
-                _bits.Add(moveBit);
-                hb.AddSpace(location);
-            } while (location != targetSpace);
+                hb.AddSpace(plannedPath[i]);
+            }
+            Vector2Int spaceAhead = Destination + targetDirection;
+            if (BattleField.Instance.WithinBounds(spaceAhead)) hb.AddSpace(spaceAhead);
+
+            // The AI simulates the landing. Live movement resolves every step for tile effects.
+            if (plannedPath.Count > 1) bits.Add(new MoveBit(ActionUser, plannedPath[0], Destination));
+            return bits;
         }
 
         public void TargetDirection(Vector2Int dir)
         {
             targetDirection = dir;
+            plannedPath = null;
             _bits = null;
-            // CreateBits();
         }
 
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
@@ -127,59 +102,115 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
 
         public void TargetSpace(Vector2Int coords)
         {
-            if (!CanTargetSpace(coords, Origin)) return;
+            TargetSpace(coords, Origin, new ActionPlanningContext(ActionUser));
+        }
+
+        private void TargetSpace(Vector2Int coords, Vector2Int origin, ActionPlanningContext context)
+        {
+            if (!CanTargetSpace(coords, origin)) return;
 
             targetSpace = coords;
-            hasTargetSpace = true;
-            CreateBits();
+            Vector2Int landing = FindLandingSpace(origin, targetDirection, coords, context);
+            plannedPath = new List<Vector2Int> { origin };
+            for (Vector2Int position = origin; position != landing;)
+            {
+                position += targetDirection;
+                plannedPath.Add(position);
+            }
+            _bits = null;
         }
+
+        public Vector2Int PreviewDestination(Vector2Int origin, Vector2Int direction, Vector2Int limit)
+        {
+            return FindLandingSpace(origin, direction, limit, new ActionPlanningContext(ActionUser));
+        }
+
+        private Vector2Int FindLandingSpace(Vector2Int origin, Vector2Int direction, Vector2Int limit,
+            ActionPlanningContext context)
+        {
+            Vector2Int landing = origin;
+            while (FindNextLandingSpace(landing, direction, limit, context) is Vector2Int next)
+            {
+                landing = next;
+            }
+            return landing;
+        }
+
+        private Vector2Int? FindNextLandingSpace(Vector2Int start, Vector2Int direction, Vector2Int limit,
+            ActionPlanningContext? context = null)
+        {
+            for (Vector2Int position = start; position != limit;)
+            {
+                position += direction;
+                Space space = BattleField.Instance.SpaceAt(position);
+                if (space == null) break;
+
+                IBoardEntity occupant = space.onThisSpace;
+                if (occupant is Terrain || (occupant != null && occupant is not Actor && occupant.IsObstacleTo(ActionUser))) break;
+                bool occupied = context?.IsSimulated == true
+                    ? context.Value.IsOccupied(position)
+                    : occupant != null && (context == null || !ReferenceEquals(occupant, ActionUser));
+                if (!occupied) return position;
+            }
+            return null;
+        }
+
         public override IEnumerator ResolveCoroutine
         {
             get
             {
                 yield return new WaitForSeconds(0.8f);
+                Vector2Int location = plannedPath[0];
+                if (ActionUser.BoardPosition != location || !ActionUser.canMove) yield break;
+
                 Owner.FaceDirection(targetDirection);
-                IgnoreUnits buff = new IgnoreUnits();
-                ActionUser.ReceiveBuff(buff);
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
                 yield return new WaitForSeconds(0.45f);
-            
-                // move to destination
+                if (ActionUser.BoardPosition != location || !ActionUser.canMove) yield break;
+
+                AOEHit hb = (AOEHit)Bits[0];
+                IgnoreUnits buff = new IgnoreUnits();
+                ActionUser.ReceiveBuff(buff);
                 skillObj.dashParticles.StartPlaying(ActionUser.ObjectTransform);
-                AOEHit hb = (AOEHit) Bits[0];
-                Debug.Log("Movebits" + Bits.Count);
-                for (int i = 1; i < Bits.Count; i++)
+                try
                 {
-                    MoveBit moveBit = (MoveBit) Bits[i];
-                    string info;
-
-                    Vector2Int startLoc = ActionUser.BoardPosition;
-                    Vector3 start = ActionUser.ObjectTransform.position;
-                    Vector3 end = BattleField.Instance.BoardToWorldSpace(moveBit.destination);
-
-                    moveBit.Resolve(out info);
-                    if (info == "fail")
+                    while (FindNextLandingSpace(location, targetDirection, targetSpace) is Vector2Int landing)
                     {
-                        ActionUser.RemoveBuff(buff);
-                        skillObj.dashParticles.StopPlaying();
-                        yield break;
+                        while (location != landing)
+                        {
+                            Vector2Int next = location + targetDirection;
+                            MoveBit moveBit = new MoveBit(ActionUser, location, next)
+                            {
+                                IsFinalStep = next == landing
+                            };
+                            Vector3 start = ActionUser.ObjectTransform.position;
+                            Vector3 end = BattleField.Instance.BoardToWorldSpace(next);
+                            moveBit.Resolve(out string info);
+                            if (info == "fail") yield break;
+
+                            const float duration = 0.04f;
+                            for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
+                            {
+                                ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, elapsed / duration);
+                                yield return null;
+                            }
+                            if (location != plannedPath[0]) hb.HitOn(location, out _);
+                            ActionUser.ObjectTransform.position = end;
+                            location = next;
+                        }
                     }
 
-                    float duration = 0.04f;
-                    float elapsed = 0f;
-                    while (elapsed < duration)
+                    Vector2Int spaceAhead = location + targetDirection;
+                    if (BattleField.Instance.WithinBounds(spaceAhead))
                     {
-                        float t = elapsed / duration;
-                        ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, t);
-                        elapsed += Time.deltaTime;
-                        yield return null;
+                        hb.HitOn(spaceAhead, out _);
                     }
-                    hb.HitOn(startLoc, out info);
-                    Debug.Log(info + startLoc);
-                    ActionUser.ObjectTransform.position = end;
                 }
-                ActionUser.RemoveBuff(buff);
-                skillObj.dashParticles.StopPlaying();
+                finally
+                {
+                    ActionUser.RemoveBuff(buff);
+                    skillObj.dashParticles.StopPlaying();
+                }
                 yield return new WaitForSeconds(1f);
             }
         }
@@ -192,18 +223,17 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
             Vector2Int origin = context.GetPosition(actor);
             foreach (Vector2Int direction in BattleField.AxialDirections)
             {
+                Vector2Int? previousLanding = null;
                 for (int distance = 1; distance <= DashRange; distance++)
                 {
                     Vector2Int destination = origin + direction * distance;
                     DashingPierce candidate = (DashingPierce)ActionCandidateGenerator.CopyForContext(this, context);
                     candidate.TargetDirection(direction);
-                    if (!candidate.CanTargetSpace(destination, context)) continue;
+                    candidate.TargetSpace(destination, origin, context);
+                    if (!candidate.isInputComplete || candidate.Destination == previousLanding) continue;
 
-                    candidate.TargetSpace(destination);
-                    if (candidate.isInputComplete)
-                    {
-                        yield return candidate;
-                    }
+                    previousLanding = candidate.Destination;
+                    yield return candidate;
                 }
             }
         }
@@ -211,7 +241,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         public void SetOrigin(Vector2Int og)
         {
             originOverride = og;
-            _path = null;
+            plannedPath = null;
             _bits = null;
         }
 
@@ -219,20 +249,15 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
         {
             DashingPierce ret = new DashingPierce(Weapon, skillObj);
             if (originOverride.HasValue) ret.SetOrigin(originOverride.Value);
-            // ret.TargetDirection(targetDirection);
-            // if (hasTargetSpace)
-            // {
-            //     ret.TargetSpace(targetSpace);
-            // }
             return ret;
         }
 
-        public override bool isInputComplete => hasTargetSpace;
+        public override bool isInputComplete => plannedPath != null;
         public override IInputHandler GetInputHandler()
         {
             return new DashingPierceInput(this);
         }
-}
+    }
 
     private class DashingPierceInput : AxialDirectionInput
     {
@@ -300,15 +325,17 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
                 hasCurrentTarget = TryProjectDashTarget(origin, currentDirection, projectedDistance, out currentTargetSpace);
             }
 
-            int length = hasCurrentTarget ? BattleField.Distance(origin, currentTargetSpace) : 0;
-            DrawDashIndicator(length);
-
             if (hasCurrentTarget)
             {
-                pc.Indicators.ShowPoint(DestinationIndicatorId, currentTargetSpace);
+                Vector2Int landing = skillAction.PreviewDestination(origin, currentDirection, currentTargetSpace);
+                int length = BattleField.Distance(origin, landing);
+                if (BattleField.Instance.WithinBounds(landing + currentDirection)) length++;
+                DrawDashIndicator(length);
+                pc.Indicators.ShowPoint(DestinationIndicatorId, landing);
             }
             else
             {
+                DrawDashIndicator(0);
                 pc.Indicators.Hide(DestinationIndicatorId);
             }
         }

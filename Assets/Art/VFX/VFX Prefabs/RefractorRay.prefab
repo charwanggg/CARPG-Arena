@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5298151059187289079}
   - component: {fileID: 6301496251984038795}
   - component: {fileID: 3102308463465894905}
+  - component: {fileID: 3936373810566600030}
   m_Layer: 0
   m_Name: RefractorRay
   m_TagString: Untagged
@@ -227,3 +228,16 @@ VFXRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
+--- !u!114 &3936373810566600030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2076248852611454527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c2e533fb7422ea4cb58112f6913efca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CARPG.Runtime::SelfDestruct
+  DestroyAfter: 2

@@ -841,6 +841,8 @@ public class DuelManager : MonoBehaviour
             }
             OnResolvableEnd?.Invoke(curr);
 
+            if (pendingWinningTeam.HasValue) break;
+
             if (fillerTime != 0)
             {
                 yield return new WaitForSeconds(fillerTime);
@@ -849,8 +851,6 @@ public class DuelManager : MonoBehaviour
         }
 
         OnEndResolution?.Invoke(activeChar);
-
-
         EndCurrentTurn();
     }
 
@@ -867,7 +867,7 @@ public class DuelManager : MonoBehaviour
     }
     public void InsertActionAt(IResolvable a, int index)
     {
-        if (currState == State.Resolve)
+        if (currState == State.Resolve || currState == State.InBetweenTurns)
         {
             resolveQueue.Insert(index, a);
         }
@@ -888,37 +888,36 @@ public class DuelManager : MonoBehaviour
         }
     }
 
+    private int? pendingWinningTeam;
     public void RemoveCharacterFromPlay(Actor c)
     {
-        bool b = ExhaustQueue.Remove(c);
-        if (b) Debug.Log("Removed from EndRoundQueue" + c);
+        ExhaustQueue.Remove(c);
         activeActors.Remove(c);
         round.RemoveCharacterTurnFromRound(c);
+
+        if (ReferenceEquals(activeChar, c))
+        {
+            c.ghost.SetGhostActive(false);
+        }
+        
         c.ObjectTransform.gameObject.SetActive(false);
         c.Die();
 
-        int winningTeam;
-        bool endBattle = EvaluateWinCondition(out winningTeam);
-        if (endBattle)
+        if (!pendingWinningTeam.HasValue && EvaluateWinCondition(out int winningTeam))
         {
-            DeclareWin(winningTeam);
+            pendingWinningTeam = winningTeam;
         }
-        else
-        {
-            if (activeChar == c)
-            {
-                c.ghost.SetGhostActive(false);
-                StartNextTurn();
-            }
-        }
-
     }
 
-    private void DeclareWin(int winningTeam)
+    private bool TryDeclareWin()
     {
-        Debug.Log("Game Over");
+        if (currState == State.Over) return true;
+        if (!pendingWinningTeam.HasValue) return false;
+
         currState = State.Over;
-        OnDeclareWin?.Invoke(winningTeam);
+        Debug.Log("Game Over");
+        OnDeclareWin?.Invoke(pendingWinningTeam.Value);
+        return true;
     }
 
     //This is the queue that stores the list of characters that should exhaust this turn. The queue is dumped at the end of every turn.
@@ -1035,6 +1034,8 @@ public class DuelManager : MonoBehaviour
     private IEnumerator ResolveTurnEnd()
     {
         yield return StartCoroutine(ResolveQueue(turnEndEventQueue));
+        if (TryDeclareWin()) yield break;
+
         if (round.isOver())
         {
             Debug.Log("Round " + RoundNumber + " is over");
@@ -1068,6 +1069,8 @@ public class DuelManager : MonoBehaviour
     {
         OnTurnStarted?.Invoke(activeChar);
         yield return StartCoroutine(ResolveQueue(turnStartEventQueue, 0.5f));
+        if (TryDeclareWin()) yield break;
+
         currState = State.Turn;
         OnTurnPrompted?.Invoke(activeChar);
         //yield return new WaitForSeconds(0.5f);
@@ -1114,8 +1117,12 @@ public class DuelManager : MonoBehaviour
     IEnumerator ResolveRoundEnd()
     {
         yield return StartCoroutine(ResolveQueue(roundEndEventQueue));
+        if (TryDeclareWin()) yield break;
+
         StartNextRound();
         yield return StartCoroutine(ResolveQueue(roundStartEventQueue));
+        if (TryDeclareWin()) yield break;
+
         OnEndResolution?.Invoke(null);
         StartNextTurn();
     }

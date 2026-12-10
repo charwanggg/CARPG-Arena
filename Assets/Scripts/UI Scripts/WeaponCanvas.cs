@@ -126,7 +126,7 @@ public class WeaponCanvas : MonoBehaviour, IBagService
 
     private IEnumerator WaitThenCloseNarrative()
     {
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(0.7f);
         pendingNarrativeClose = null;
         narrativeCanvas.Clear();
         canvasToggler.RestoreSelectedCanvas();

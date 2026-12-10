@@ -36,11 +36,11 @@ Material:
     - _DensityMultiplier: 0.015
     - _DensityThreshold: 0.612
     - _ExtinctionStrength: 1.33
-    - _FogCeiling: 100
+    - _FogCeiling: 50
     - _InsideDensityMult: 1
     - _LightScattering: 0.2
-    - _MaxDistance: 100
-    - _NoiseOffset: 5
+    - _MaxDistance: 70
+    - _NoiseOffset: 1
     - _NoisePower: 0.97
     - _NoiseSpeed: 0
     - _NoiseTiling: 1.5
@@ -56,7 +56,7 @@ Material:
     - _SphereDensityThreshold: 0.612
     - _SphereLightScattering: 0.2
     - _SphereRadius: 35.33
-    - _StepSize: 3
+    - _StepSize: 1
     - _SunScatteringStrength: 1.63
     m_Colors:
     - _Color: {r: 0.68867916, g: 0.9052502, b: 1, a: 1}
