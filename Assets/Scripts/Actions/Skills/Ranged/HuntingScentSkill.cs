@@ -16,7 +16,7 @@ public class HuntingScentSkill : MonoBehaviour, ISkillObj
         return new HuntingScent(weapon, this);
     }
 
-    private class HuntingScent : SkillAction
+    private class HuntingScent : BuffSkillAction<HuntingScentBuff>
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private readonly HuntingScentSkill skillObj;

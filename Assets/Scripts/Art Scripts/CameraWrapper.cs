@@ -70,6 +70,17 @@ public class CameraWrapper : MonoBehaviour
         assignedUnit = p.AssignedCharacter;
         stateStack = new Stack<CameraState>();
 
+        DuelManager.Instance.OnBeginResolve += () =>
+        {
+            if (!gameObject.activeSelf) return;
+            if (active != null)
+            {
+                StopCoroutine(active);
+                active = null;
+            }
+            currentState = CameraState.Resolving;
+        };
+
         DuelManager.Instance.OnResolvablePrepared += (r) =>
         {
             if (!this.gameObject.activeSelf) return;   
@@ -130,18 +141,20 @@ public class CameraWrapper : MonoBehaviour
 
     public void UpdateCameraPosition()
     {
+        targetPos = ClampTargetToArena(targetPos);
+        transform.position = targetPos - targetDir * zoomDist;
+    }
+
+    private static Vector3 ClampTargetToArena(Vector3 target)
+    {
         float minX = BattleField.Instance.xBounds.x;
         float maxX = BattleField.Instance.xBounds.y;
         float minZ = BattleField.Instance.zBounds.x;
         float maxZ = BattleField.Instance.zBounds.y;
-        Vector3 correction = Vector3.zero;
-        targetPos = new Vector3(
-            Mathf.Clamp(targetPos.x, minX, maxX),
-            targetPos.y,
-            Mathf.Clamp(targetPos.z, minZ, maxZ)
-        );
-
-        this.transform.position = targetPos + targetDir * -zoomDist;
+        return new Vector3(
+            Mathf.Clamp(target.x, minX, maxX),
+            target.y,
+            Mathf.Clamp(target.z, minZ, maxZ));
     }
 
     public void HandleMouseDown(Vector2 pos)
@@ -150,9 +163,9 @@ public class CameraWrapper : MonoBehaviour
     }
     public void HandleMouseMove(Vector2 pos)
     {
-        if (currentState != CameraState.FreeControl) return;
         Vector2 delta = pos - lastMousePos;
         lastMousePos = pos;
+        if (currentState != CameraState.FreeControl) return;
 
         // Move opposite of mouse drag
         Vector3 movement = new Vector3(
@@ -162,8 +175,6 @@ public class CameraWrapper : MonoBehaviour
         );
 
         targetPos += movement;
-
-        lastMousePos = pos;
     }
 
     private Vector3 panVelocity;
@@ -189,7 +200,8 @@ public class CameraWrapper : MonoBehaviour
     private void HandleSpecialCameraEvent(SpecialCameraEvent sce)
     {
         currentState = CameraState.Resolving;
-        FocusCameraPanAndZoomOut(sce.LocationsToFocus, sce.timeBeforeZoomOut);
+        FocusCameraPanAndZoomOut(
+            sce.LocationsToFocus, sce.timeBeforeZoomOut, sce.ReleaseAtFocus);
     }
 
 
@@ -467,7 +479,10 @@ public class CameraWrapper : MonoBehaviour
             timeBeforeRelease));
     }
 
-    public void FocusCameraPanAndZoomOut(List<Vector3> locations, float timeBeforeRelease = 1f)
+    public void FocusCameraPanAndZoomOut(
+        List<Vector3> locations,
+        float timeBeforeRelease = 1f,
+        bool releaseAtFocus = false)
     {
         if (locations == null || locations.Count == 0) return;
 
@@ -479,10 +494,17 @@ public class CameraWrapper : MonoBehaviour
 
         zoomDist = pose.Distance;
 
-        // RestoreLastFreeControl uses targetPos with lastStateZoom, so build the
-        // target for that distance while retaining the same safe-area framing.
-        float restoreZoom = Mathf.Clamp(lastStateZoom, minZoomDistance, maxZoomDistance);
-        targetPos = CalculateFocusTargetPosition(pose, restoreZoom);
+        Vector3 focusPosition = pose.Position;
+        if (releaseAtFocus)
+        {
+            targetPos = ClampTargetToArena(CalculateFocusTargetPosition(pose, zoomDist));
+            focusPosition = targetPos - targetDir * zoomDist;
+        }
+        else
+        {
+            float restoreZoom = Mathf.Clamp(lastStateZoom, minZoomDistance, maxZoomDistance);
+            targetPos = CalculateFocusTargetPosition(pose, restoreZoom);
+        }
 
         if (active != null)
         {
@@ -490,23 +512,32 @@ public class CameraWrapper : MonoBehaviour
         }
 
         active = StartCoroutine(FocusCameraPanAndZoomOutCoroutine(
-            pose.Position,
+            focusPosition,
             pose.Rotation,
-            timeBeforeRelease));
+            timeBeforeRelease,
+            releaseAtFocus));
     }
 
     private IEnumerator FocusCameraPanAndZoomOutCoroutine(
         Vector3 focusPosition,
         Quaternion focusRotation,
-        float timeBeforeRelease)
+        float timeBeforeRelease,
+        bool releaseAtFocus)
     {
         yield return LerpTransform(
             transform,
             focusPosition,
             focusRotation,
-            transitionDur);
+            transitionDur,
+            addFillerTime: !releaseAtFocus);
 
-        if (timeBeforeRelease > 0f)
+        if (releaseAtFocus)
+        {
+            ResetTargetPosToCurrent();
+            panVelocity = Vector3.zero;
+            currentState = CameraState.FreeControl;
+        }
+        else if (timeBeforeRelease > 0f)
         {
             yield return new WaitForSeconds(timeBeforeRelease);
             yield return RestoreFreeControlCor();
@@ -790,20 +821,24 @@ public class CameraWrapper : MonoBehaviour
         targetPos = this.transform.position + targetDir * zoomDist;
     }
 
-    private IEnumerator LerpTransform(Transform moved, Vector3 targetPos, Quaternion targetRot, float duration)
+    private IEnumerator LerpTransform(
+        Transform moved,
+        Vector3 targetPos,
+        Quaternion targetRot,
+        float duration,
+        bool addFillerTime = true)
     {
         Vector3 startPos = moved.position;
         Quaternion startRot = moved.rotation;
 
-        float distance = Vector3.Distance(startPos, targetPos);
-        float angle = Quaternion.Angle(startRot, targetRot);
-
-        float requiredTimeMove = distance / maxMoveSpeed;
-        float requiredTimeRot = angle / maxRotateSpeed;
-
+        float requiredTimeMove = Vector3.Distance(startPos, targetPos) / maxMoveSpeed;
+        float requiredTimeRot = Quaternion.Angle(startRot, targetRot) / maxRotateSpeed;
         duration = Mathf.Max(duration, Mathf.Max(requiredTimeMove, requiredTimeRot));
 
-        DuelManager.Instance.AddFillerTime(duration * 0.5f);
+        if (addFillerTime)
+        {
+            DuelManager.Instance.AddFillerTime(duration * 0.5f);
+        }
 
         float t = 0f;
         float t1 = t;

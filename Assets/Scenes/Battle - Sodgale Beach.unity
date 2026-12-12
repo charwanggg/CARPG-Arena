@@ -27072,11 +27072,15 @@ PrefabInstance:
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team0.Array.data[0].BuildJson
       value: 
-      objectReference: {fileID: 4900000, guid: 90cbbe6fa3094669a91213458be57fef, type: 3}
+      objectReference: {fileID: 4900000, guid: d08aacbc8df704e4ab824fd993a18ede, type: 3}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team0.Array.data[1].BuildJson
       value: 
-      objectReference: {fileID: 4900000, guid: dfeb46f6011a42f4b159e1af3e77acdf, type: 3}
+      objectReference: {fileID: 4900000, guid: 7f559c216f5d501478f71c23f0eaaf5c, type: 3}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: Team1.Array.data[0].BuildJson
+      value: 
+      objectReference: {fileID: 4900000, guid: 951f453ffc0492d44aac3fd7c7dc7818, type: 3}
     - target: {fileID: 9097392534532128732, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: m_Name
       value: Battle Session

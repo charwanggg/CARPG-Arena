@@ -5,6 +5,11 @@ using UnityEngine;
 
 public class FollowUpAttack : WeaponAction, SingleTarget, InstantResolution
 {
+    internal const int NetworkActionIndex = -3;
+
+    public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
+    public override ActionPayload? ToPayload() => BuildWeaponPayload(NetworkActionIndex);
+
     public override string ActionName => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }

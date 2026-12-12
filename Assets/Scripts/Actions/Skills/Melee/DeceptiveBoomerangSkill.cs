@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using Unity.VisualScripting.Antlr3.Runtime;
@@ -23,6 +24,8 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
     
     private class DeceptiveBoomerang : SkillAction, SingleTarget, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => DeceptiveBoomerangCodec.Instance;
+
         private DeceptiveBoomerangSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -35,7 +38,7 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             return ind switch
             {
                 0 => Weapon.AD * 1.25f,
-                1 => Weapon.ATK * 0.5f,
+                1 => Weapon.ATK * 0.4f,
                 _ => 0f,
             };
         }
@@ -224,6 +227,35 @@ public class DeceptiveBoomerangSkill : MonoBehaviour, ISkillObj
             return new DeceptiveBoomerangInput(this);
         }
 }
+
+    private sealed class DeceptiveBoomerangCodec : IChoiceCodec
+    {
+        public static readonly DeceptiveBoomerangCodec Instance = new DeceptiveBoomerangCodec();
+
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (action is not DeceptiveBoomerang boomerang || !boomerang.isInputComplete ||
+                boomerang.Mode is < 0 or > 1)
+                throw new InvalidDataException("Invalid Deceptive Boomerang choice");
+
+            writer.Write((byte)boomerang.Mode);
+            SingleTargetCodec.Instance.Write(boomerang, writer);
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (action is not DeceptiveBoomerang boomerang)
+                throw new InvalidDataException("Deceptive Boomerang choice requires its skill action");
+
+            byte mode = reader.ReadByte();
+            if (mode > 1)
+                throw new InvalidDataException("Invalid Deceptive Boomerang mode");
+
+            // Setting the target builds the hits using the selected mode.
+            boomerang.Mode = mode;
+            SingleTargetCodec.Instance.ReadInto(boomerang, reader);
+        }
+    }
 
     private class DeceptiveBoomerangInput : SingleTargetInput
     {

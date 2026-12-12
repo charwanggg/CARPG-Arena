@@ -6,7 +6,6 @@ using UnityEngine;
 public class SavedHusks : MonoBehaviour
 {
     private const string FolderName = "SavedHusks";
-    private const string StarterHusksMarkerName = ".starter-husks-initialized";
 
     [SerializeField] private List<TextAsset> starterHusks = new();
     private readonly List<HuskBuild> builds = new();
@@ -46,20 +45,16 @@ public class SavedHusks : MonoBehaviour
 
     private void SeedStarterHusks(string folder)
     {
-        string markerPath = Path.Combine(folder, StarterHusksMarkerName);
-        if (starterHusks.Count == 0 || File.Exists(markerPath))
-            return;
-
-        try
+        foreach (TextAsset starterHusk in starterHusks)
         {
-            foreach (TextAsset starterHusk in starterHusks)
+            try
+            {
                 CopyStarterHusk(folder, starterHusk);
-
-            using FileStream marker = File.Open(markerPath, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite);
-        }
-        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-        {
-            Debug.LogWarning($"Could not copy starter husks into '{folder}'. {e.Message}", this);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Could not copy starter husk '{starterHusk.name}' into '{folder}'. {e.Message}", this);
+            }
         }
     }
 

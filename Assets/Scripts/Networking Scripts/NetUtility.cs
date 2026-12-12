@@ -36,6 +36,7 @@ public static class NetUtility
         Register(OpCode.REACTION_PROMPT_V1, r => new NetReactionPrompt(r));
         Register(OpCode.TURN_ADVANCED, r => new NetTurnAdvanced(r));
         Register(OpCode.REACTION_INTRO, r => new NetReactionIntro(r));
+        Register(OpCode.SUBMIT_HUSK_TEAM, r => new NetSubmitHuskTeam(r));
     }
 
     public static void Register(OpCode op, Func<DataStreamReader, NetMessage> factory)

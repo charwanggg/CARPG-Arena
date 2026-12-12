@@ -88,6 +88,10 @@ public class BasicWeapon : MonoBehaviour, IWeapon
             {
                 bonusRange += 1;
             }
+            if (ContainsAttribute(Attribute.Reach2))
+            {
+                bonusRange += 2;
+            }
             return baseRange + bonusRange;
         }
     }
@@ -331,7 +335,6 @@ public class BasicWeapon : MonoBehaviour, IWeapon
         {
             if (ContainsAttribute(Attribute.Counter))
             {
-                Debug.Log("Counter Parry Gotten");
                 reaction = new CounterParryReaction(Owner, this);
             } 
             else
@@ -362,7 +365,7 @@ public class BasicWeapon : MonoBehaviour, IWeapon
     }
     
 
-    private class LightBuff : Buff
+    internal class LightBuff : Buff
     {
         public IWeapon SourceWeapon { get; }
 

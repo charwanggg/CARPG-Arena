@@ -7,6 +7,7 @@ public abstract class Buff : IDuration
     GameObject Icon { get; }
     public string Name { get; protected set; } //If name is null, it will not display a popup.
     public BattleDuration Duration { get; protected set; } = BattleDuration.Permanent;
+    internal int ApplicationOrder { get; set; }
     public Actor AfflictedCharacter {get; protected set; }
     public bool isRemoveable {get; protected set;} = true;
     public virtual bool IsUnique => false;
@@ -15,6 +16,12 @@ public abstract class Buff : IDuration
     public void TickDuration(DurationType clock)
     {
         Duration = Duration.Tick(clock);
+    }
+
+    internal void RestoreSnapshotMetadata(BattleDuration duration, int applicationOrder)
+    {
+        Duration = duration;
+        ApplicationOrder = applicationOrder;
     }
     public virtual bool isType(BuffType t)
     {

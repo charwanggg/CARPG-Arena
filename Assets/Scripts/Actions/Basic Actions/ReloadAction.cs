@@ -4,13 +4,17 @@ using UnityEngine;
 
 public class ReloadAction : WeaponAction, InstantResolution
 {
+    internal const int NetworkActionIndex = -1;
     public const int ActionCountCost = 2;
 
-    public static bool IsMagazineEmpty(IWeapon weapon, Ghost ghost)
+    public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
+    public override ActionPayload? ToPayload() => BuildWeaponPayload(NetworkActionIndex);
+
+    public static bool IsMagazineEmpty(IWeapon weapon, Ghost ghost, bool usePlanningAmmo = false)
     {
         if (weapon.WeaponInfo.magazineSize <= 0) return false;
 
-        int ammo = ghost.IsPlanning && ghost.TryGetAmmo(weapon, out int plannedAmmo)
+        int ammo = (usePlanningAmmo || ghost.IsPlanning) && ghost.TryGetAmmo(weapon, out int plannedAmmo)
             ? plannedAmmo
             : weapon.CurrentAmmo;
         return ammo == 0;

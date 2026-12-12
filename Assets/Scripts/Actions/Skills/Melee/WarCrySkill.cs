@@ -25,7 +25,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
         return new WarCry(Weapon, this);
     }
 
-    private class WarCry : SkillAction, InstantResolution
+    private class WarCry : BuffSkillAction<WarCryBuff>, InstantResolution
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private WarCrySkill skillObj;

@@ -49,7 +49,7 @@ public class NetworkLobbyUI : MonoBehaviour
     void Start()
     {
         if (portInput != null)
-            portInput.text = PlayerPrefs.GetInt(PortPrefKey, DefaultPort).ToString();
+            portInput.text = "";
         if (addressInput != null)
             addressInput.text = PlayerPrefs.GetString(AddressPrefKey, "127.0.0.1");
         if (lanIpLabel != null)
@@ -84,6 +84,8 @@ public class NetworkLobbyUI : MonoBehaviour
     private void HandleDisconnected()
     {
         if (screenRoot != null) screenRoot.gameObject.SetActive(true);
+        joinCodeDisplay.gameObject.SetActive(false);
+        joinCodeInput.gameObject.SetActive(true);
         SetOnlineControlsInteractable(true);
         SetStatus(string.Empty);
     }
@@ -183,14 +185,16 @@ public class NetworkLobbyUI : MonoBehaviour
                 return;
             }
             SetStatus("Joining online game...");
+            SetOnlineControlsInteractable(false);
             try
             {
-                await session.JoinHostOnline(code);
-                SetStatus(string.Empty);
+                await session.JoinHostOnline(code, huskTeamBuilder.GetSelectedBuilds());
+                SetStatus("Waiting for the host to start the battle...");
                 Debug.Log($"OnConnectButton (online) code: {code}");
             }
             catch (System.Exception e)
             {
+                SetOnlineControlsInteractable(true);
                 SetStatus("Error: " + e.Message);
                 Debug.LogError("JoinHostOnline failed: " + e);
             }
@@ -256,4 +260,9 @@ public class NetworkLobbyUI : MonoBehaviour
         }
         return sb.Length == 0 ? "(none)" : sb.ToString();
     }
+
+    public void OnMainMenuClicked()
+    {
+        SceneTransitionManager.Instance.TransitionToScene("Main Menu");
+    } 
 }

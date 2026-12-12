@@ -17,7 +17,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
         return new ReflectingRefractor(weapon, this);
     }
 
-    private class ReflectingRefractor : SkillAction, SpaceTarget, IDamaging
+    private class ReflectingRefractor : SkillAction, SpaceTarget, Originate, IDamaging
     {
         public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private const int Radius = 1;
@@ -27,6 +27,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
         private readonly ReflectingRefractorSkill skillObj;
         private List<IActionBit> bits;
         private Vector2Int targetCenter;
+        private Vector2Int? originOverride;
         public Vector2Int TargetedSpace => targetCenter;
         private bool hasTarget;
 
@@ -63,7 +64,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
             Actor actor = context.Actor ?? ActionUser;
             return BattleField.Instance != null
                 && BattleField.Instance.WithinBounds(position)
-                && BattleField.InRange(TargetRange, context.GetPosition(actor), position);
+                && BattleField.InRange(TargetRange, originOverride ?? context.GetPosition(actor), position);
         }
 
         public void TargetSpace(Vector2Int position)
@@ -73,6 +74,8 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
             hasTarget = true;
             bits = null;
         }
+
+        public void SetOrigin(Vector2Int origin) => originOverride = origin;
 
         private void CreateBits()
         {
@@ -135,6 +138,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
         public override SimpleAction Copy()
         {
             ReflectingRefractor copy = new ReflectingRefractor(Weapon, skillObj);
+            if (originOverride.HasValue) copy.SetOrigin(originOverride.Value);
             if (hasTarget) copy.TargetSpace(targetCenter);
             return copy;
         }

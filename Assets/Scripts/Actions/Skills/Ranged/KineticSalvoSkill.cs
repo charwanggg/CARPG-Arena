@@ -220,6 +220,8 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
                          origin,
                          TargetRange))
             {
+                if (!ActionCandidateGenerator.HasLivingTargetAt(startSpace, actor.TeamID, context)) continue;
+
                 foreach (Vector2Int direction in BattleField.AxialDirections)
                 {
                     KineticSalvo candidate = (KineticSalvo)ActionCandidateGenerator.CopyForContext(this, context);

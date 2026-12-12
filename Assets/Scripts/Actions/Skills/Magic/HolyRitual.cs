@@ -23,7 +23,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
         return new HolyRitual(Weapon, this);
     }
 
-    private class HolyRitual : SkillAction, SingleTarget
+    private class HolyRitual : BuffSkillAction<BattleReadyBuff>, SingleTarget
     {
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private HolyRitualSkill skillObj;

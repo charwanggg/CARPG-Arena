@@ -22,7 +22,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
         return new Galestep(Weapon, this);
     }
 
-    private class Galestep : SkillAction, InstantResolution
+    private class Galestep : BuffSkillAction<GalestepBuff>, InstantResolution
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private GalestepSkill skillObj;

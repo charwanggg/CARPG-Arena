@@ -21,7 +21,7 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
         return new BattleScream(Weapon, SkillToken, this);
     }
 
-    private class BattleScream : SkillAction, InstantResolution
+    private class BattleScream : BuffSkillAction<BattleScreamBuff>, InstantResolution
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private BattleScreamSKill skillObj;

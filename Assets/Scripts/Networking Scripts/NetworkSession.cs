@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using Unity.Networking.Transport;
 using Unity.Networking.Transport.Relay;
@@ -20,17 +21,19 @@ using UnitySceneManager = UnityEngine.SceneManagement.SceneManager;
 public class NetworkSession : MonoBehaviour
 {
     private const string ArenaSceneName = "Battle - Sodgale Beach";
-    private const string LobbySceneName = "Networking stuff";
+    private const string LobbySceneName = "PVP";
     private const string PvpSpawnSetName = "PvP";
     private BattleRequest? pendingBattleRequest;
     private NetSkillLoadout pendingSkillLoadout;
-    private bool relayHostWithoutLoopback;
+    private NetSubmitHuskTeam pendingHuskTeamSubmission;
+    private string loadingArenaScene;
     public static NetworkSession Instance { get; private set; }
 
     public bool IsHost { get; private set; }
     public int LocalTeam { get; private set; } = -1;
     public bool IsConnected { get; private set; }
     public bool MatchStarted { get; private set; }
+    internal bool HasPreparedOnlineBattle { get; private set; }
 
     public event System.Action OnMatchReady;
     public event System.Action OnDisconnected;
@@ -65,7 +68,6 @@ public class NetworkSession : MonoBehaviour
     private void OnEnable()
     {
         if (server != null) server.connectionDropped += HandleTransportDropped;
-        if (server != null) server.allPlayersWelcomed += HandleAllPlayersWelcomed;
         if (client != null) client.connectionDropped += HandleTransportDropped;
         NetUtility.SubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
         NetUtility.SubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
@@ -74,13 +76,13 @@ public class NetworkSession : MonoBehaviour
         NetUtility.SubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
         NetUtility.SubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
         NetUtility.SubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
-        NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
+        NetUtility.SubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutOnClient);
+        NetUtility.SubscribeOnServer(OpCode.SUBMIT_HUSK_TEAM, OnHuskTeamSubmitted);
     }
 
     private void OnDisable()
     {
         if (server != null) server.connectionDropped -= HandleTransportDropped;
-        if (server != null) server.allPlayersWelcomed -= HandleAllPlayersWelcomed;
         if (client != null) client.connectionDropped -= HandleTransportDropped;
         NetUtility.UnsubscribeOnClient(OpCode.WELCOME, OnWelcomeOnClient);
         NetUtility.UnsubscribeOnClient(OpCode.START_GAME, OnStartGameOnClient);
@@ -89,8 +91,9 @@ public class NetworkSession : MonoBehaviour
         NetUtility.UnsubscribeOnClient(OpCode.REACTION_LOCK, OnReactionLockOnClient);
         NetUtility.UnsubscribeOnServer(OpCode.REACTION_LOCK, OnReactionLockOnServer);
         NetUtility.UnsubscribeOnClient(OpCode.REACTION_PROMPT_V1, OnReactionPromptOnClient);
-        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, CacheSkillLoadoutOnClient);
-
+        NetUtility.UnsubscribeOnClient(OpCode.SKILL_LOADOUT, OnSkillLoadoutOnClient);
+        NetUtility.UnsubscribeOnServer(OpCode.SUBMIT_HUSK_TEAM, OnHuskTeamSubmitted);
+        UnitySceneManager.sceneLoaded -= OnArenaSceneLoaded;
     }
 
     public void StartHost(ushort port)
@@ -121,7 +124,7 @@ public class NetworkSession : MonoBehaviour
 
     public async Task<string> StartHostOnline(string mapName, IReadOnlyList<HuskBuild> builds)
     {
-        if (IsConnected || pendingBattleRequest.HasValue)
+        if (IsConnected || pendingBattleRequest.HasValue || pendingHuskTeamSubmission != null)
             throw new InvalidOperationException("A network session is already active or starting.");
 
         BattleRequest request = CreateHostBattleRequest(mapName, builds);
@@ -129,7 +132,7 @@ public class NetworkSession : MonoBehaviour
         try
         {
             await InitServicesAsync();
-            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(2);
+            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(1);
             string joinCode = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
             if (pendingBattleRequest?.TeamInfo != request.TeamInfo)
                 throw new OperationCanceledException("Online room creation was canceled.");
@@ -138,11 +141,11 @@ public class NetworkSession : MonoBehaviour
             if (client == null) client = Client.Instance;
 
             var hostRelayData = new RelayServerData(allocation, "dtls");
-            server.Init(0, hostRelayData, hasLocalHost: true);
+            if (!server.Init(0, hostRelayData, hasLocalHost: true))
+                throw new InvalidOperationException("Could not start the Relay server.");
 
             // A Relay host is already a participant in its own allocation.
             IsHost = true;
-            relayHostWithoutLoopback = true;
             LocalTeam = 0;
             IsConnected = true;
             Debug.Log("NetworkSession: Relay host ready as local team 0");
@@ -156,72 +159,86 @@ public class NetworkSession : MonoBehaviour
         }
     }
 
-    private static BattleRequest CreateHostBattleRequest(string mapName, IReadOnlyList<HuskBuild> builds)
+    private BattleRequest CreateHostBattleRequest(string mapName, IReadOnlyList<HuskBuild> builds)
     {
-        if (string.IsNullOrWhiteSpace(mapName))
-            throw new ArgumentException("Select a map before hosting.", nameof(mapName));
-
-        if (builds == null || builds.Count != HuskTeamBuilder.TeamSize)
-            throw new ArgumentException($"Select {HuskTeamBuilder.TeamSize} husks before hosting.", nameof(builds));
-
-        ActorData huskData = GeneralInfoManager.Instance.DefaultHuskActorData;
-        var members = new List<ActorDataAndBuild>(builds.Count);
-        foreach (HuskBuild build in builds)
-        {
-            if (build == null)
-                throw new ArgumentException("Each team slot needs a husk build.", nameof(builds));
-
-            members.Add(new ActorDataAndBuild { Data = huskData, Build = build });
-        }
-
+        GetPvpArenaSceneName(mapName);
         return new BattleRequest
         {
             MapName = mapName,
             SpawnSetName = PvpSpawnSetName,
             BattleType = BattleType.Duel,
-            TeamInfo = new List<TeamInfo>
-            {
-                new TeamInfo { TeamID = 0, isPlayer = true, Members = members }
-            }
+            TeamInfo = new List<TeamInfo> { CreateHuskTeam(0, builds) }
         };
     }
 
-    public async Task JoinHostOnline(string joinCode)
+    private TeamInfo CreateHuskTeam(int teamID, IReadOnlyList<HuskBuild> builds)
     {
-        await InitServicesAsync();
-        IsHost = false;
-        JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
-        var relayData = new RelayServerData(joinAllocation, "dtls");
-        if (client == null) client = Client.Instance;
-        client.Init(string.Empty, 0, relayData);
+        if (builds == null || builds.Count != HuskTeamBuilder.TeamSize)
+            throw new ArgumentException($"Select {HuskTeamBuilder.TeamSize} husks.", nameof(builds));
+
+        GeneralInfoManager catalog = GeneralInfoManager.Instance;
+        ActorData huskData = catalog.DefaultHuskActorData;
+        Hero huskPrefab = huskData.Prefab.GetComponentInChildren<Hero>();
+        var members = new List<ActorDataAndBuild>(builds.Count);
+        foreach (HuskBuild build in builds)
+        {
+            HuskBuildApplier.Validate(huskPrefab, build, catalog.WeaponRegistry, catalog.SkillRegistry);
+            members.Add(new ActorDataAndBuild { Data = huskData, Build = build });
+        }
+
+        return new TeamInfo { TeamID = teamID, isPlayer = true, Members = members };
+    }
+
+    public async Task JoinHostOnline(string joinCode, IReadOnlyList<HuskBuild> huskBuilds)
+    {
+        if (IsConnected || pendingBattleRequest.HasValue || pendingHuskTeamSubmission != null)
+            throw new InvalidOperationException("A network session is already active or starting.");
+
+        var submission = new NetSubmitHuskTeam(CreateHuskTeam(1, huskBuilds).Members);
+        pendingHuskTeamSubmission = submission;
+        try
+        {
+            await InitServicesAsync();
+            JoinAllocation joinAllocation = await RelayService.Instance.JoinAllocationAsync(joinCode);
+            if (pendingHuskTeamSubmission != submission)
+                throw new OperationCanceledException("Joining the online room was canceled.");
+
+            IsHost = false;
+            var relayData = new RelayServerData(joinAllocation, "dtls");
+            if (client == null) client = Client.Instance;
+            client.Init(string.Empty, 0, relayData);
+        }
+        catch
+        {
+            if (pendingHuskTeamSubmission == submission)
+                pendingHuskTeamSubmission = null;
+            throw;
+        }
     }
 
     public void Leave()
     {
         pendingBattleRequest = null;
+        pendingHuskTeamSubmission = null;
         pendingSkillLoadout = null;
+        loadingArenaScene = null;
+        UnitySceneManager.sceneLoaded -= OnArenaSceneLoaded;
+        if (HasPreparedOnlineBattle)
+            BattleSession.Instance.PrepareBattle(default);
+        HasPreparedOnlineBattle = false;
         if (client != null) client.Shutdown();
         if (IsHost && server != null) server.Shutdown();
         IsHost = false;
         LocalTeam = -1;
         IsConnected = false;
         MatchStarted = false;
-        relayHostWithoutLoopback = false;
         OnDisconnected?.Invoke();
         ReturnToLobby();
     }
 
     private void HandleTransportDropped()
     {
-        pendingBattleRequest = null;
-        pendingSkillLoadout = null;
-        IsHost = false;
-        LocalTeam = -1;
-        IsConnected = false;
-        MatchStarted = false;
-        relayHostWithoutLoopback = false;
-        OnDisconnected?.Invoke();
-        ReturnToLobby();
+        Leave();
     }
 
     private static void ReturnToLobby()
@@ -246,33 +263,88 @@ public class NetworkSession : MonoBehaviour
         LocalTeam = nw.assignedTeam;
         IsConnected = true;
         Debug.Log($"NetworkSession: assigned to team {LocalTeam} (IsHost={IsHost})");
+        if (!IsHost && LocalTeam == 1 && pendingHuskTeamSubmission != null)
+            client.SendToServer(pendingHuskTeamSubmission);
     }
 
     private void OnStartGameOnClient(NetMessage nm)
     {
+        if (!MatchStarted && pendingHuskTeamSubmission == null)
+            LoadMatchScene(ArenaSceneName);
+    }
+
+    private void LoadMatchScene(string sceneName)
+    {
         MatchStarted = true;
         Debug.Log($"NetworkSession: match ready (LocalTeam={LocalTeam}, IsHost={IsHost})");
-        if (UnitySceneManager.GetActiveScene().name != ArenaSceneName)
+        if (UnitySceneManager.GetActiveScene().name != sceneName)
         {
+            loadingArenaScene = sceneName;
             UnitySceneManager.sceneLoaded += OnArenaSceneLoaded;
-            UnitySceneManager.LoadScene(ArenaSceneName);
+            UnitySceneManager.LoadScene(sceneName);
             return;
         }
+
         FinishMatchStart();
     }
 
-    private void HandleAllPlayersWelcomed()
+    private void OnHuskTeamSubmitted(NetMessage message, NetworkConnection sender)
     {
-        // The remote guest receives NetStartGame through Relay. A Relay host has
-        // no loopback Client, so start its local scene from the server event.
-        if (IsHost && relayHostWithoutLoopback)
-            OnStartGameOnClient(new NetStartGame());
+        if (!IsHost || MatchStarted || !pendingBattleRequest.HasValue ||
+            !server.TryGetAssignedTeam(sender, out int teamID) || teamID != 1)
+            return;
+
+        if (message is not NetSubmitHuskTeam submission || !submission.TryGetBuilds(out HuskBuild[] builds))
+        {
+            Debug.LogWarning("NetworkSession: rejected an invalid husk team submission.", this);
+            return;
+        }
+
+        BattleRequest request = pendingBattleRequest.Value;
+        NetSkillLoadout roster;
+        string sceneName;
+        try
+        {
+            sceneName = GetPvpArenaSceneName(request.MapName);
+            request.TeamInfo = new List<TeamInfo>(request.TeamInfo) { CreateHuskTeam(teamID, builds) };
+            roster = new NetSkillLoadout(request);
+        }
+        catch (Exception error) when (error is ArgumentException || error is InvalidDataException)
+        {
+            Debug.LogWarning($"NetworkSession: rejected the guest roster. {error.Message}", this);
+            return;
+        }
+
+        if (server.SendToClient(sender, roster))
+            StartOnlineBattle(request, sceneName);
+    }
+
+    private static string GetPvpArenaSceneName(string mapName)
+    {
+        if (string.IsNullOrWhiteSpace(mapName))
+            throw new ArgumentException("Select a map before hosting.", nameof(mapName));
+
+        string sceneName = $"Battle - {mapName}";
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+            throw new ArgumentException($"The battle scene for {mapName} is unavailable.", nameof(mapName));
+
+        return sceneName;
+    }
+
+    private void StartOnlineBattle(BattleRequest request, string sceneName)
+    {
+        BattleSession.Instance.PrepareBattle(request);
+        HasPreparedOnlineBattle = true;
+        pendingBattleRequest = null;
+        pendingHuskTeamSubmission = null;
+        LoadMatchScene(sceneName);
     }
 
     private void OnArenaSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name != ArenaSceneName) return;
+        if (scene.name != loadingArenaScene) return;
         UnitySceneManager.sceneLoaded -= OnArenaSceneLoaded;
+        loadingArenaScene = null;
         FinishMatchStart();
     }
 
@@ -302,9 +374,45 @@ public class NetworkSession : MonoBehaviour
         Debug.Log($"Reaction prompt for hero {prompt.reactorDuelID}: {prompt.timerMs}ms");
     }
 
-    private void CacheSkillLoadoutOnClient(NetMessage nm)
+    private void OnSkillLoadoutOnClient(NetMessage nm)
     {
-        if (!IsHost) pendingSkillLoadout = (NetSkillLoadout)nm;
+        if (IsHost || HasPreparedOnlineBattle)
+            return;
+
+        var loadout = (NetSkillLoadout)nm;
+        if (pendingHuskTeamSubmission == null)
+        {
+            pendingSkillLoadout = loadout;
+            return;
+        }
+
+        if (!IsConnected || LocalTeam != 1)
+            return;
+
+        BattleRequest request;
+        string sceneName;
+        try
+        {
+            request = loadout.ToRequest(GeneralInfoManager.Instance);
+            if (request.BattleType != BattleType.Duel || request.SpawnSetName != PvpSpawnSetName || request.TeamInfo.Count != 2)
+                throw new InvalidDataException("Invalid online battle request.");
+
+            for (int i = 0; i < request.TeamInfo.Count; i++)
+            {
+                TeamInfo team = request.TeamInfo[i];
+                if (team.TeamID != i || !team.isPlayer || team.Members.Count != HuskTeamBuilder.TeamSize)
+                    throw new InvalidDataException($"Invalid online roster for team {i}.");
+            }
+
+            sceneName = GetPvpArenaSceneName(request.MapName);
+        }
+        catch (Exception error) when (error is ArgumentException || error is InvalidDataException)
+        {
+            Debug.LogWarning($"NetworkSession: rejected the online battle request. {error.Message}", this);
+            return;
+        }
+
+        StartOnlineBattle(request, sceneName);
     }
 
     public bool TryConsumePendingSkillLoadout(out NetSkillLoadout loadout)

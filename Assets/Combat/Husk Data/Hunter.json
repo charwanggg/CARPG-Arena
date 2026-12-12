@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 3,
+  "displayName": "Hunter",
+  "skinID": 1,
+  "iconID": 1,
+  "stats": {
+    "_VIT": 10,
+    "_END": 10,
+    "_STR": 5,
+    "_DEX": 25,
+    "_MAG": 5,
+    "_SPD": 10,
+    "_DFS": 10,
+    "_RES": 5
+  },
+  "weapons": [
+    { "weaponID": 12, "startingHandsOn": 2, "socketSkillIDs": [1020, 1007, 1018] },
+    { "weaponID": 4, "startingHandsOn": 0, "socketSkillIDs": [8, 1005] },
+    { "weaponID": 12, "startingHandsOn": 0, "socketSkillIDs": [1019, 1012, 1014] }
+  ]
+}

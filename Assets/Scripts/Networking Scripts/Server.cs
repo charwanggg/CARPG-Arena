@@ -42,12 +42,12 @@ public class Server : MonoBehaviour
     private const float keepAliveIntervalSeconds = 1.0f;
     private float lastKeepAlive;
     private int welcomedCount = 0;
+    private bool startOnWelcome;
     private readonly Dictionary<NetworkConnection, int> assignedTeams = new Dictionary<NetworkConnection, int>();
 
     public System.Action connectionDropped;
-    public System.Action allPlayersWelcomed;
 
-    public void Init(ushort port, RelayServerData? relayData = null, bool hasLocalHost = false)
+    public bool Init(ushort port, RelayServerData? relayData = null, bool hasLocalHost = false)
     {
         var settings = new NetworkSettings();
         settings.WithFragmentationStageParameters(NetSkillLoadout.PacketCapacity);
@@ -58,38 +58,28 @@ public class Server : MonoBehaviour
         }
         driver = NetworkDriver.Create(settings);
         settings.Dispose();
-        if (relayData.HasValue)
-        {
-            gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
-            if (driver.Bind(NetworkEndpoint.AnyIpv4) != 0)
-            {
-                Debug.LogError("Server: failed to bind to Relay endpoint");
-                return;
-            }
-            driver.Listen();
-            Debug.Log("Server: listening via Unity Relay");
-        }
-        else
-        {
-            gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
-            NetworkEndpoint endpoint = NetworkEndpoint.AnyIpv4;
+        gameplayPipeline = driver.CreatePipeline(typeof(FragmentationPipelineStage), typeof(ReliableSequencedPipelineStage));
+        NetworkEndpoint endpoint = NetworkEndpoint.AnyIpv4;
+        if (!relayData.HasValue)
             endpoint.Port = port;
-            if (driver.Bind(endpoint) != 0)
-            {
-                Debug.Log("Unable to bind to port " + endpoint.Port);
-                return;
-            }
-            driver.Listen();
-            Debug.Log("Currently listening on port " + endpoint.Port);
+
+        if (driver.Bind(endpoint) != 0 || driver.Listen() != 0)
+        {
+            Debug.LogError(relayData.HasValue ? "Server: unable to listen via Unity Relay" : $"Server: unable to listen on port {port}");
+            driver.Dispose();
+            return false;
         }
+        Debug.Log(relayData.HasValue ? "Server: listening via Unity Relay" : $"Server: listening on port {port}");
 
         connections = new NativeList<NetworkConnection>(MaxConnections, Allocator.Persistent);
         // Relay hosts run in this process and do not join their own allocation.
         // Reserve team 0 so the first transport connection is the remote guest.
         welcomedCount = hasLocalHost ? 1 : 0;
+        startOnWelcome = !relayData.HasValue;
         isActive = true;
 
         NetUtility.SubscribeOnServer(OpCode.WELCOME, OnWelcomeOnServer);
+        return true;
     }
 
     public void Shutdown()
@@ -191,12 +181,12 @@ public class Server : MonoBehaviour
         }
     }
 
-    public void SendToClient(NetworkConnection connection, NetMessage msg)
+    public bool SendToClient(NetworkConnection connection, NetMessage msg)
     {
         if (!isActive || !driver.IsCreated || !connection.IsCreated)
         {
             Debug.LogError("Server: cannot send " + msg.Code + ": transport is not connected");
-            return;
+            return false;
         }
         // Heartbeats do not need to occupy the reliable gameplay window.
         var pipeline = msg.Code == OpCode.KEEP_ALIVE ? NetworkPipeline.Null : gameplayPipeline;
@@ -204,11 +194,12 @@ public class Server : MonoBehaviour
         if (status != 0)
         {
             Debug.LogError($"Server: BeginSend {msg.Code} failed ({status})");
-            return;
+            return false;
         }
         msg.Serialize(ref writer);
         status = driver.EndSend(writer);
         if (status < 0) Debug.LogError($"Server: EndSend {msg.Code} failed ({status})");
+        return status >= 0;
     }
 
     // Slot 0 = host's own loopback client (first to connect), slot 1 = guest.
@@ -225,11 +216,10 @@ public class Server : MonoBehaviour
 
         if (alreadyWelcomed) return;
         welcomedCount++;
-        if (welcomedCount == RequiredPlayersForStart)
+        if (startOnWelcome && welcomedCount == RequiredPlayersForStart)
         {
             Debug.Log($"All {RequiredPlayersForStart} players welcomed; broadcasting NetStartGame");
             Broadcast(new NetStartGame());
-            allPlayersWelcomed?.Invoke();
         }
     }
 

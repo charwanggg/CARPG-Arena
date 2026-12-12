@@ -14,7 +14,8 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         return new ObsidianRain(weapon, this);
     }
 
-    private class ObsidianRain : SkillAction, SpaceTarget, SpecialCameraRule, EndsTurn, IDamaging
+    private class ObsidianRain : SkillAction, SpaceTarget, Originate, SpecialCameraRule, EndsTurn,
+        IDamaging, IActionCandidateSource
     {
         public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private const int RainRadius = 1;
@@ -23,6 +24,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         private readonly ObsidianRainSkill skillObj;
         private readonly List<IActionBit> bits = new List<IActionBit>();
         private Vector2Int targetedSpace;
+        private Vector2Int? originOverride;
         public Vector2Int TargetedSpace => targetedSpace;
         private bool hasTarget;
 
@@ -62,7 +64,7 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
         {
             Actor actor = context.Actor ?? ActionUser;
             return BattleField.Instance.WithinBounds(coords)
-                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, coords);
+                && BattleField.InRange(TargetRange, originOverride ?? context.GetPosition(actor), coords);
         }
 
         public void TargetSpace(Vector2Int coords)
@@ -71,6 +73,35 @@ public class ObsidianRainSkill : MonoBehaviour, ISkillObj
 
             targetedSpace = coords;
             hasTarget = true;
+        }
+
+        public void SetOrigin(Vector2Int origin) => originOverride = origin;
+
+        public IEnumerable<SimpleAction> GenerateCandidates(ActionPlanningContext context)
+        {
+            Vector2Int origin = context.GetPosition(context.Actor ?? ActionUser);
+            foreach (Vector2Int center in ActionCandidateGenerator.EnumerateSpaces(origin, TargetRange))
+            {
+                if (!HasEnemyInRainArea(center, context)) continue;
+
+                ObsidianRain candidate = (ObsidianRain)ActionCandidateGenerator.CopyForContext(this, context);
+                candidate.TargetSpace(center);
+                if (candidate.isInputComplete) yield return candidate;
+            }
+        }
+
+        private bool HasEnemyInRainArea(Vector2Int center, ActionPlanningContext context)
+        {
+            foreach (Vector2Int offset in BattleField.Instance.GetAreaOfEffect(RainRadius))
+            {
+                if (ActionCandidateGenerator.HasLivingTargetAt(
+                    center + offset, ActionUser.TeamID, context, includeSummons: false))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public override IEnumerator ResolveCoroutine

@@ -11,7 +11,7 @@ public class IronBastionSkill : MonoBehaviour, ISkillObj
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon weapon) => new IronBastion(weapon, this);
 
-    private sealed class IronBastion : SkillAction, AxialAiming
+    private sealed class IronBastion : BuffSkillAction<IronBastionBuff>, AxialAiming
     {
         private readonly IronBastionSkill skill;
         public Vector2Int SelectedDirection { get; private set; }

@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 
 public class DuelManager : MonoBehaviour
 {
-    private const float NetworkReactionTimeoutSeconds = 120f;
+    private const float NetworkReactionTimeoutSeconds = 300f;
     private const float EndTurnFocusSeconds = 0.9f;
     private const float ReactionIntroFocusSeconds = 0.5f;
     private static DuelManager instance;
@@ -60,6 +60,10 @@ public class DuelManager : MonoBehaviour
     public Actor CurrentActiveCharacter => activeChar;
     private Actor activeChar;
     public Round CurrentRound => round;
+    internal int LastBuffApplicationOrder { get; private set; }
+    internal int? WinningTeam => currState == State.Over ? pendingWinningTeam : null;
+
+    internal int NextBuffApplicationOrder() => ++LastBuffApplicationOrder;
     protected Round round;
     private Dictionary<Actor, List<IHitBit>> actorsToReact;
     public int RoundNumber { get; private set; }
@@ -133,7 +137,8 @@ public class DuelManager : MonoBehaviour
             return;
         }
         var session = NetworkSession.Instance;
-        if (session != null && session.IsConnected && !session.IsHost)
+        bool hasPreparedOnlineBattle = session != null && session.HasPreparedOnlineBattle;
+        if (!hasPreparedOnlineBattle && session != null && session.IsConnected && !session.IsHost)
         {
             if (session.TryConsumePendingSkillLoadout(out var cached))
                 OnSkillLoadoutReceived(cached);
@@ -144,9 +149,10 @@ public class DuelManager : MonoBehaviour
 
         var request = BattleSession.Instance.GetBattleRequest();
         ValidateRoster(request);
-        request = FinalizeBuilds(request);
+        if (!hasPreparedOnlineBattle)
+            request = FinalizeBuilds(request);
         ValidateBuilds(request);
-        if (session != null && session.IsConnected && session.IsHost)
+        if (!hasPreparedOnlineBattle && session != null && session.IsConnected && session.IsHost)
             Server.Instance.Broadcast(new NetSkillLoadout(request));
         StartPreparedBattle(request);
     }
@@ -244,7 +250,8 @@ public class DuelManager : MonoBehaviour
     public void GoToNextScene(bool isVictory) {
         if (BattleSession.Instance.GetBattleRequest().BattleType == BattleType.Duel)
         {
-            SceneTransitionManager.Instance.TransitionToScene("Online");
+            NetworkSession.Instance.Leave();
+            return;
         }
         if (isVictory)
         {
@@ -744,7 +751,7 @@ public class DuelManager : MonoBehaviour
             OnSpecialCameraEvent?.Invoke(new SpecialCameraEvent
             {
                 LocationsToFocus = reactorLocations,
-                timeBeforeZoomOut = -1f,
+                ReleaseAtFocus = true,
             });
         }
 
@@ -1263,6 +1270,7 @@ public struct SpecialCameraEvent
 {
     public List<Vector3> LocationsToFocus;
     public float timeBeforeZoomOut;
+    public bool ReleaseAtFocus;
 }
 
 

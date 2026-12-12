@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine;
 // Encodes through SimpleAction.ToPayload and reconstructs from source and action indices.
 public static class ActionSerializer
 {
-    public static SimpleAction FromPayload(ActionPayload p)
+    public static SimpleAction FromPayload(ActionPayload p, SimpleAction previousAction = null)
     {
         Hero actor = HeroByDuelID(p.actorDuelID);
         if (actor == null)
@@ -19,7 +20,7 @@ public static class ActionSerializer
         {
             SimpleAction action = p.sourceIndex == -1
                 ? CreateSimpleAction(actor, p.actionIndex)
-                : CreateWeaponAction(actor, p.sourceIndex, p.actionIndex, p.data);
+                : CreateWeaponAction(actor, p.sourceIndex, p.actionIndex, p.data, previousAction);
             if (action?.ChoiceCodec == null) return null;
 
             using var stream = new MemoryStream(p.data, false);
@@ -29,7 +30,7 @@ public static class ActionSerializer
                 throw new InvalidDataException("Codec left unread choice bytes");
             return action;
         }
-        catch (IOException error)
+        catch (Exception error) when (error is IOException or InvalidDataException)
         {
             Debug.LogWarning($"Rejected action payload: {error.Message}");
             return null;
@@ -46,20 +47,31 @@ public static class ActionSerializer
         return actor.GetBasicAction(index);
     }
 
-    private static SimpleAction CreateWeaponAction(Actor actor, int weaponIndex, int actionIndex, byte[] data)
+    private static SimpleAction CreateWeaponAction(Hero actor, int weaponIndex, int actionIndex,
+        byte[] data, SimpleAction previousAction)
     {
-        if (actionIndex < 0 || weaponIndex < 0)
-        {
-            Debug.LogWarning($"ActionSerializer.CreateWeaponAction: invalid action index {actionIndex} or weapon index {weaponIndex}");
-            return null;
-        }
-        if (actor.Inventory == null || weaponIndex >= actor.Inventory.Length)
+        if (actor.Inventory == null || weaponIndex < 0 || weaponIndex >= actor.Inventory.Length ||
+            actor.Inventory[weaponIndex] is not IWeapon weapon)
         {
             Debug.LogWarning($"ActionSerializer.CreateWeaponAction: invalid weapon index {weaponIndex}");
             return null;
         }
-        IWeapon weapon = actor.Inventory[weaponIndex];
-        if (weapon == null || actionIndex > weapon.SkillObjs.Count)
+
+        // Negative weapon action indices are reserved for variants of the basic attack input.
+        switch (actionIndex)
+        {
+            case ReloadAction.NetworkActionIndex:
+                return weapon.WeaponInfo.weaponType == WeaponType.Ranged &&
+                    ReloadAction.IsMagazineEmpty(weapon, actor.ghost, usePlanningAmmo: true)
+                    ? new ReloadAction(weapon) : null;
+            case ConcentratedAttack.NetworkActionIndex:
+                return weapon.WeaponInfo.weaponType == WeaponType.Ranged
+                    ? new ConcentratedAttack(weapon, weapon.WeaponInfo.basicAttackToken) : null;
+            case FollowUpAttack.NetworkActionIndex:
+                return CreateFollowUpAttack(actor, weapon, previousAction);
+        }
+
+        if (actionIndex < 0 || actionIndex > weapon.SkillObjs.Count)
         {
             Debug.LogWarning($"ActionSerializer.CreateWeaponAction: invalid action index {actionIndex} for weapon slot {weaponIndex}");
             return null;
@@ -69,6 +81,16 @@ public static class ActionSerializer
         return weapon.GetAction(actionIndex);
     }
 
+    private static FollowUpAttack CreateFollowUpAttack(Hero actor, IWeapon weapon, SimpleAction previousAction)
+    {
+        if (weapon.WeaponInfo.weaponType != WeaponType.Melee ||
+            previousAction is not WeaponAction previous || previous.ActionUser != actor ||
+            previous.Weapon.WeaponInfo.weaponType != WeaponType.Melee ||
+            ReferenceEquals(weapon, previous.Weapon))
+            return null;
+
+        return new FollowUpAttack(actor, weapon, weapon.BasicAttack, previous.Weapon.WeaponInfo.basicAttackToken);
+    }
 
     public static bool TryListToPayloads(IReadOnlyList<SimpleAction> actions,
         out ActionPayload[] payloads, out string error)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.VFX;
@@ -20,6 +21,8 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
 
     public class AlmightyShove : SkillAction, SingleTarget, IDamaging, IActionCandidateSource
     {
+        public override IChoiceCodec ChoiceCodec => AlmightyShoveCodec.Instance;
+
         private AlmightyShoveSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
@@ -229,6 +232,31 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
         public override IInputHandler GetInputHandler()
         {
             return new AlmightyShoveInput(this);
+        }
+    }
+
+    private sealed class AlmightyShoveCodec : IChoiceCodec
+    {
+        public static readonly AlmightyShoveCodec Instance = new AlmightyShoveCodec();
+
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (action is not AlmightyShove shove || !shove.isInputComplete)
+                throw new InvalidDataException("Almighty Shove choice is incomplete");
+
+            SingleTargetCodec.Instance.Write(shove, writer);
+            writer.Write((byte)shove.pushDistance);
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (action is not AlmightyShove shove)
+                throw new InvalidDataException("Almighty Shove choice requires its skill action");
+
+            SingleTargetCodec.Instance.ReadInto(shove, reader);
+            shove.SetPushDistance(reader.ReadByte());
+            if (!shove.isInputComplete)
+                throw new InvalidDataException("Invalid Almighty Shove push distance");
         }
     }
 

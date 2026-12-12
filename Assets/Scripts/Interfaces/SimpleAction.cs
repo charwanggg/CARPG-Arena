@@ -38,6 +38,30 @@ public abstract class WeaponAction : SimpleAction
 {
     public IWeapon Weapon { get; protected set; }
     public Actor Owner {get; protected set; }
+
+    protected ActionPayload? BuildWeaponPayload(int actionIndex)
+    {
+        IChoiceCodec codec = ChoiceCodec;
+        if (ActionUser?.DuelID == null || ActionUser.Inventory == null || codec == null || !isInputComplete)
+            return null;
+
+        int sourceIndex = Array.FindIndex(ActionUser.Inventory,
+            weapon => ReferenceEquals(weapon, Weapon));
+        if (sourceIndex < 0) return null;
+
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        codec.Write(this, writer);
+        writer.Flush();
+
+        return new ActionPayload
+        {
+            actorDuelID = ActionUser.DuelID.Value,
+            sourceIndex = sourceIndex,
+            actionIndex = actionIndex,
+            data = stream.ToArray()
+        };
+    }
 }
 
 public abstract class SkillAction : WeaponAction

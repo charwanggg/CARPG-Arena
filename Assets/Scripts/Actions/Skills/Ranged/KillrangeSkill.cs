@@ -16,7 +16,7 @@ public class KillrangeSkill : MonoBehaviour, ISkillObj
         return new Killrange(weapon, this);
     }
 
-    private class Killrange : SkillAction
+    private class Killrange : BuffSkillAction<KillrangeBuff>
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private readonly KillrangeSkill skillObj;

@@ -312,7 +312,8 @@ public class Hero : Actor
                 if (payload.actorDuelID != DuelID)
                     return false;
 
-                SimpleAction action = ActionSerializer.FromPayload(payload);
+                SimpleAction previousAction = i > 0 ? rebuilt[i - 1] : null;
+                SimpleAction action = ActionSerializer.FromPayload(payload, previousAction);
                 if (action == null || action.ActionUser != this || !action.isInputComplete ||
                     (action is EndsTurn && i != payloads.Length - 1))
                     return false;

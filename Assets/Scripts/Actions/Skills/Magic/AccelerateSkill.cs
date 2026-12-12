@@ -16,7 +16,7 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
         return new Accelerate(weapon, this);
     }
 
-    private class Accelerate : SkillAction, SingleTarget, EndsTurn
+    private class Accelerate : BuffSkillAction<AccelerateBuff>, SingleTarget, EndsTurn
     {
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private readonly AccelerateSkill skillObj;

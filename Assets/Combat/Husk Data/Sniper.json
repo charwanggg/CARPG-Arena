@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 3,
+  "displayName": "Sniper",
+  "skinID": 1,
+  "iconID": 1,
+  "stats": {
+    "_VIT": 10,
+    "_END": 15,
+    "_STR": 5,
+    "_DEX": 20,
+    "_MAG": 5,
+    "_SPD": 15,
+    "_DFS": 5,
+    "_RES": 5
+  },
+  "weapons": [
+    { "weaponID": 11, "startingHandsOn": 2, "socketSkillIDs": [1007, 1019, 1008] },
+    { "weaponID": 9, "startingHandsOn": 0, "socketSkillIDs": [1014, 1017] },
+    { "weaponID": 6, "startingHandsOn": 0, "socketSkillIDs": [1000, 1002] }
+  ]
+}

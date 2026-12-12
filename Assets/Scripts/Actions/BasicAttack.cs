@@ -1,7 +1,5 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEngine;
@@ -11,28 +9,7 @@ public class BasicAttack : WeaponAction, SingleTarget
 {
     public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
 
-    public override ActionPayload? ToPayload()
-    {
-        if (ActionUser?.DuelID == null || ActionUser.Inventory == null || !isInputComplete)
-            return null;
-
-        int sourceIndex = Array.FindIndex(ActionUser.Inventory,
-            weapon => ReferenceEquals(weapon, Weapon));
-        if (sourceIndex < 0) return null;
-
-        using var stream = new MemoryStream();
-        using var writer = new BinaryWriter(stream);
-        ChoiceCodec.Write(this, writer);
-        writer.Flush();
-
-        return new ActionPayload
-        {
-            actorDuelID = ActionUser.DuelID.Value,
-            sourceIndex = sourceIndex,
-            actionIndex = 0, // The weapon's basic attack is GetAction(0).
-            data = stream.ToArray()
-        };
-    }
+    public override ActionPayload? ToPayload() => BuildWeaponPayload(0);
 
     public override string ActionName => $"{weaponData.DisplayName} Basic";
     public override GameObject Token { get; }

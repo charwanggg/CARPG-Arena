@@ -8,13 +8,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Array = System.Array;
 
 public class SmartEnemyController : MonoBehaviour, Controller
 {
     public Actor AssignedCharacter;
 
     [Header("Search")]
-    private const float MaxThinkingSeconds = 5f;
+    private const float MaxThinkingSeconds = 10f;
     private int maxSearchDepth = 2;
     [SerializeField, Min(2)] private int maxTraversalDepth = 6;
     [SerializeField, Range(0.1f, 0.9f)] private float initialSearchTimeFraction = 0.6f;
@@ -491,7 +492,7 @@ public class SmartEnemyController : MonoBehaviour, Controller
         int branchesSearched = 0;
         bool candidatesExhausted = false;
         using IEnumerator<SimpleAction> candidates =
-            GetEligibleCandidates(context).GetEnumerator();
+            GetEligibleCandidates(context, prioritizeSkills: depth == 0).GetEnumerator();
         while (!budget.IsExpired)
         {
             if (!candidates.MoveNext())
@@ -599,10 +600,14 @@ public class SmartEnemyController : MonoBehaviour, Controller
                     result.FindSnapshot(reactingActor.DuelID.Value).Consume(option.Cost);
                 }
 
+                int heuristicScore = 0;
                 foreach (SimpleAction action in actions)
-                    result = GameState.FindNextGameState(result, action);
+                {
+                    result = GameState.FindNextGameState(result, action, out int actionValue);
+                    heuristicScore += actionValue;
+                }
 
-                int score = GameState.Evaluate(result, AssignedCharacter.TeamID);
+                int score = GameState.Evaluate(result, AssignedCharacter.TeamID) + heuristicScore;
                 plansEvaluated++;
                 if (score < worstScore)
                 {
@@ -695,7 +700,8 @@ public class SmartEnemyController : MonoBehaviour, Controller
             context.DeclaredActions[context.DeclaredActions.Count - 1]
                 is EndsTurn;
     }
-    private IEnumerable<SimpleAction> GetAllCandidates(ActionPlanningContext context)
+    private IEnumerable<SimpleAction> GetAllCandidates(
+        ActionPlanningContext context, bool prioritizeSkills)
     {
         List<SimpleAction> actions = AssignedCharacter
             .GetAvailableActions(context)
@@ -712,7 +718,10 @@ public class SmartEnemyController : MonoBehaviour, Controller
             .ToArray();
         int movementIndex = 0;
 
-        foreach (SimpleAction action in actions)
+        IEnumerable<SimpleAction> orderedActions = prioritizeSkills
+            ? actions.OrderByDescending(action => action is SkillAction)
+            : actions;
+        foreach (SimpleAction action in orderedActions)
         {
             SimpleAction template = MovementPriority(action) < int.MaxValue
                 ? movementActions[movementIndex++]
@@ -726,11 +735,12 @@ public class SmartEnemyController : MonoBehaviour, Controller
         }
     }
 
-    private IEnumerable<SimpleAction> GetEligibleCandidates(ActionPlanningContext context)
+    private IEnumerable<SimpleAction> GetEligibleCandidates(
+        ActionPlanningContext context, bool prioritizeSkills = false)
     {
         HashSet<Vector2Int> visitedDestinations = new HashSet<Vector2Int>();
 
-        foreach (SimpleAction candidate in GetAllCandidates(context))
+        foreach (SimpleAction candidate in GetAllCandidates(context, prioritizeSkills))
         {
             if (!IsEligibleCandidate(candidate, context)) continue;
 
@@ -1083,6 +1093,14 @@ public class SmartEnemyController : MonoBehaviour, Controller
 public sealed class GameState
 {
     public List<ActorSnapshot> actorSnapshots;
+    public int? CheckpointId { get; internal set; }
+    public int LastResolvedTurn { get; internal set; }
+    public int RoundNumber { get; internal set; }
+    public int? WinningTeam { get; internal set; }
+    public int LastBuffApplicationOrder { get; internal set; }
+    public IReadOnlyList<int> RoundActorOrder { get; internal set; } = Array.Empty<int>();
+    public IReadOnlyList<int> RemainingTurnOrder { get; internal set; } = Array.Empty<int>();
+    public IReadOnlyList<int> NextRoundOrder { get; internal set; } = Array.Empty<int>();
 
     public GameState()
     {
@@ -1091,6 +1109,14 @@ public sealed class GameState
 
     private GameState(GameState source)
     {
+        CheckpointId = source.CheckpointId;
+        LastResolvedTurn = source.LastResolvedTurn;
+        RoundNumber = source.RoundNumber;
+        WinningTeam = source.WinningTeam;
+        LastBuffApplicationOrder = source.LastBuffApplicationOrder;
+        RoundActorOrder = source.RoundActorOrder;
+        RemainingTurnOrder = source.RemainingTurnOrder;
+        NextRoundOrder = source.NextRoundOrder;
         actorSnapshots = source.actorSnapshots
             .Select(snapshot => snapshot.Copy())
             .ToList();
@@ -1106,19 +1132,40 @@ public sealed class GameState
         return actorSnapshots.FirstOrDefault(snapshot => snapshot.DuelId == duelId);
     }
 
-    public static GameState GetCurrentGameState(Actor planningActor = null)
+    public static GameState GetCurrentGameState(Actor planningActor = null, int? checkpointId = null,
+        int lastResolvedTurn = 0)
     {
-        GameState gameState = new GameState();
-        IReadOnlyList<Actor> actors = DuelManager.Instance?.TurnActors;
+        GameState gameState = new GameState { CheckpointId = checkpointId };
+        DuelManager duel = DuelManager.Instance;
+        IReadOnlyList<Actor> actors = duel?.TurnActors;
         if (actors == null) return gameState;
 
+        if (checkpointId.HasValue)
+        {
+            Round round = duel.CurrentRound;
+            gameState.LastResolvedTurn = lastResolvedTurn;
+            gameState.RoundNumber = duel.RoundNumber;
+            gameState.WinningTeam = duel.WinningTeam;
+            gameState.LastBuffApplicationOrder = duel.LastBuffApplicationOrder;
+            gameState.RoundActorOrder = Array.AsReadOnly(
+                round.GetCharacters().Select(actor => actor.DuelID.Value).ToArray());
+            gameState.RemainingTurnOrder = Array.AsReadOnly(round.asList().Cast<CharacterTurn>()
+                .Select(turn => turn.character.DuelID.Value).ToArray());
+            gameState.NextRoundOrder = Array.AsReadOnly(
+                round.NextRoundInitalOrder().Select(actor => actor.DuelID.Value).ToArray());
+        }
+
+        // A checkpoint captures the live board even while a hero is planning.
+        Actor actorWithPlanningState = checkpointId.HasValue
+            ? null
+            : planningActor ?? duel.CurrentActiveCharacter;
         foreach (Actor actor in actors)
         {
             if (actor != null)
             {
-                gameState.actorSnapshots.Add(planningActor == null
-                    ? new ActorSnapshot(actor)
-                    : new ActorSnapshot(actor, ReferenceEquals(actor, planningActor)));
+                var snapshot = new ActorSnapshot(actor, ReferenceEquals(actor, actorWithPlanningState));
+                if (checkpointId.HasValue) snapshot.CaptureCheckpointState(actor);
+                gameState.actorSnapshots.Add(snapshot);
             }
         }
 
@@ -1127,6 +1174,13 @@ public sealed class GameState
 
     public static GameState FindNextGameState(GameState gms, SimpleAction simpleAction)
     {
+        return FindNextGameState(gms, simpleAction, out _);
+    }
+
+    internal static GameState FindNextGameState(GameState gms, SimpleAction simpleAction,
+        out int heuristicValue)
+    {
+        heuristicValue = 0;
         //create a gms copy and manipulate its actor snapshots based on the following
         //Iterate through all bits of the simple action
         //FindNextGameStateBit(copy)
@@ -1141,6 +1195,9 @@ public sealed class GameState
             return copy;
         }
 
+        if (simpleAction is IAIHeuristicValue heuristic)
+            heuristicValue = heuristic.GetEstimatedValue(copy, actionUser.DuelId);
+
         actionUser.Consume(simpleAction.Cost, (simpleAction as WeaponAction)?.Weapon);
         if (simpleAction is BagAction bagAction)
         {
@@ -1151,6 +1208,9 @@ public sealed class GameState
         {
             copy = FindNextGameStateBit(copy, bit);
         }
+
+        if (simpleAction is ISimulatedActionEffect effect)
+            effect.ApplyToSimulation(copy, actionUser);
 
         return copy;
     }
@@ -1358,19 +1418,26 @@ public sealed class GameState
 public sealed class ActorSnapshot
 {
     private readonly WeaponAmmo ammo;
+    private (System.Type Type, bool IsBeneficial)[] activeBuffs = Array.Empty<(System.Type, bool)>();
+    internal int ActiveBuffCount => activeBuffs.Count(buff => buff.IsBeneficial);
     public int DuelId { get; }
     public int TeamId { get; }
-    public Vector2Int Position { get; private set;}
+    public Vector2Int Position { get; internal set; }
 
-    public int HP { get; private set; }
-    public int Stamina { get; private set; }
-    public int Poise { get; private set; }
+    public int HP { get; internal set; }
+    public int Stamina { get; internal set; }
+    public int Poise { get; internal set; }
     public int MaxPoise { get; }
-    public bool IsStanceBroken { get; private set; }
-    public int ActionCount { get; private set; }
-    public int BlockFocus { get; private set; }
-    public int DodgeFocus { get; private set; }
-    public int ParryFocus { get; private set; }
+    public bool IsStanceBroken { get; internal set; }
+    public int ActionCount { get; internal set; }
+    public int SavedActionCount { get; internal set; }
+    public int BlockFocus { get; internal set; }
+    public int DodgeFocus { get; internal set; }
+    public int ParryFocus { get; internal set; }
+    public bool Exhausted { get; internal set; }
+    public bool RemovedFromPlay { get; internal set; }
+    public IReadOnlyList<WeaponSlotSnapshot> WeaponSlots { get; internal set; } = Array.Empty<WeaponSlotSnapshot>();
+    public IReadOnlyList<BuffSnapshot> Buffs { get; internal set; } = Array.Empty<BuffSnapshot>();
 
     public IReadOnlyList<IWeapon> Inventory { get; }
     public IReadOnlyDictionary<IWeapon, int> Hands { get; private set; }
@@ -1398,6 +1465,7 @@ public sealed class ActorSnapshot
         Poise = actor.Poise;
         MaxPoise = actor.MaxPoise;
         IsStanceBroken = actor.IsStanceBroken;
+        activeBuffs = actor.Buffs.Select(buff => (buff.GetType(), buff.IsBuff)).ToArray();
 
         Inventory = actor.Inventory.ToArray();
         ammo = planningGhost?.CurrentState.Ammo is WeaponAmmo plannedAmmo
@@ -1405,6 +1473,35 @@ public sealed class ActorSnapshot
             : new WeaponAmmo(Inventory);
         Hands = new Dictionary<IWeapon, int>(
             planningGhost?.CurrentState.Hands ?? actor.Hands);
+    }
+
+    internal ActorSnapshot(int duelId, int teamId, int maxPoise)
+    {
+        DuelId = duelId;
+        TeamId = teamId;
+        MaxPoise = maxPoise;
+        Inventory = Array.Empty<IWeapon>();
+        Hands = new Dictionary<IWeapon, int>();
+        ammo = new WeaponAmmo(Inventory);
+    }
+
+    internal void CaptureCheckpointState(Actor actor)
+    {
+        SavedActionCount = actor.SavedActionCount;
+        Exhausted = actor.Exhausted;
+        RemovedFromPlay = actor.IsActuallyDead;
+
+        var slots = new List<WeaponSlotSnapshot>();
+        for (int slot = 0; slot < Inventory.Count; slot++)
+        {
+            IWeapon weapon = Inventory[slot];
+            if (weapon == null) continue;
+            Hands.TryGetValue(weapon, out int hands);
+            slots.Add(new WeaponSlotSnapshot(slot, hands, ammo.GetRemaining(weapon)));
+        }
+
+        WeaponSlots = slots.AsReadOnly();
+        Buffs = Array.AsReadOnly(actor.Buffs.Select(buff => BuffRegistry.Capture(buff, Inventory)).ToArray());
     }
 
     private ActorSnapshot(ActorSnapshot source)
@@ -1420,12 +1517,29 @@ public sealed class ActorSnapshot
         MaxPoise = source.MaxPoise;
         IsStanceBroken = source.IsStanceBroken;
         ActionCount = source.ActionCount;
+        SavedActionCount = source.SavedActionCount;
         BlockFocus = source.BlockFocus;
         DodgeFocus = source.DodgeFocus;
         ParryFocus = source.ParryFocus;
+        Exhausted = source.Exhausted;
+        RemovedFromPlay = source.RemovedFromPlay;
+        WeaponSlots = source.WeaponSlots;
+        Buffs = source.Buffs;
+        activeBuffs = source.activeBuffs;
 
         Inventory = source.Inventory.ToArray();
         Hands = source.Hands.ToDictionary(entry => entry.Key, entry => entry.Value);
+    }
+
+    internal bool HasBuff<TBuff>() where TBuff : Buff
+    {
+        return activeBuffs.Any(buff => buff.Type == typeof(TBuff));
+    }
+
+    internal void AddSimulatedBuff<TBuff>() where TBuff : Buff
+    {
+        if (!HasBuff<TBuff>())
+            activeBuffs = activeBuffs.Append((typeof(TBuff), true)).ToArray();
     }
 
     internal void ApplyHit(HitDamageResult damage)

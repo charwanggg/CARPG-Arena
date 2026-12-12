@@ -1,10 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
 {
+    internal const int NetworkActionIndex = -2;
+    private const int MaxStacks = 4;
+
+    public override IChoiceCodec ChoiceCodec => ConcentrateCodec.Instance;
+    public override ActionPayload? ToPayload() => BuildWeaponPayload(NetworkActionIndex);
+
     public override string ActionName => "Follow-Up Attack";
     public override GameObject Token { get; }
     public WeaponData weaponData { get; private set; }
@@ -58,8 +65,7 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
 
     public void SetStack(int i)
     {
-        
-        _stacks = Mathf.Clamp(i, 0, 4);
+        _stacks = Mathf.Clamp(i, 0, MaxStacks);
     }
 
     private void CreateBits()
@@ -87,6 +93,31 @@ public class ConcentratedAttack : WeaponAction, EndsTurn, DisplayableText
     {
         return null;
     }    
+
+    private sealed class ConcentrateCodec : IChoiceCodec
+    {
+        public static readonly ConcentrateCodec Instance = new ConcentrateCodec();
+
+        public void Write(SimpleAction action, BinaryWriter writer)
+        {
+            if (action is not ConcentratedAttack concentrate)
+                throw new InvalidDataException("Concentrate choice requires its action");
+
+            writer.Write((byte)concentrate.Stacks);
+        }
+
+        public void ReadInto(SimpleAction action, BinaryReader reader)
+        {
+            if (action is not ConcentratedAttack concentrate)
+                throw new InvalidDataException("Concentrate choice requires its action");
+
+            byte stacks = reader.ReadByte();
+            if (stacks > MaxStacks)
+                throw new InvalidDataException("Invalid Concentrate stack count");
+
+            concentrate.SetStack(stacks);
+        }
+    }
 
     public class ConcentrationBuff : Buff
     {

@@ -26,7 +26,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
         return new AngerIssues(Weapon, this);
     }
 
-    private class AngerIssues : SkillAction
+    private class AngerIssues : BuffSkillAction<AngerIssuesBuff>
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private AngerIssuesSkill skillObj;

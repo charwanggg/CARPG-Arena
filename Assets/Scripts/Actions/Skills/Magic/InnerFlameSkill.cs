@@ -15,7 +15,7 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
         return new InnerFlame(weapon, this);
     }
 
-    private class InnerFlame : SkillAction, SingleTarget
+    private class InnerFlame : BuffSkillAction<InnerFlameBuff>, SingleTarget
     {
         public override IChoiceCodec ChoiceCodec => SingleTargetCodec.Instance;
         private const int ActionCost = 2;
@@ -103,6 +103,8 @@ public class InnerFlameBuff : Buff, EventOnActor
     private readonly float maxHealthDamage;
     private readonly float damageBonusIncrease;
     private float damageBonus;
+    internal float MaxHealthDamage => maxHealthDamage;
+    internal float DamageBonusIncrease => damageBonusIncrease;
     private Action triggerHandler;
     private Action bonusIncreaseHandler;
 

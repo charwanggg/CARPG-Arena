@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "displayName": "Skirmisher",
+  "skinID": 3,
+  "iconID": 3,
+  "stats": {
+    "_VIT": 10,
+    "_END": 20,
+    "_STR": 20,
+    "_DEX": 5,
+    "_MAG": 5,
+    "_SPD": 5,
+    "_DFS": 5,
+    "_RES": 10
+  },
+  "weapons": [
+    { "weaponID": 4, "startingHandsOn": 1, "socketSkillIDs": [2, 11] },
+    { "weaponID": 4, "startingHandsOn": 1, "socketSkillIDs": [1005, 1001] },
+    { "weaponID": 6, "startingHandsOn": 0, "socketSkillIDs": [9, 1002] },
+    { "weaponID": 15, "startingHandsOn": 0, "socketSkillIDs": [1022, 1023, 1035] }
+  ]
+}

@@ -17,7 +17,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         return new StunningStrike(Weapon, SkillToken, this);
     }
 
-    private class StunningStrike : SkillAction, EndsTurn
+    private class StunningStrike : BuffSkillAction<StunningStrikeBuff>, EndsTurn
     {
         public override IChoiceCodec ChoiceCodec => NoChoiceCodec.Instance;
         private StunningStrikeSkill skillObj;

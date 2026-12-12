@@ -7,6 +7,19 @@ public static class ActionCandidateGenerator
         SimpleAction templateAction,
         ActionPlanningContext context)
     {
+        foreach (SimpleAction candidate in GenerateUnfiltered(templateAction, context))
+        {
+            if (candidate != null && MeetsAreaHitRequirement(candidate, context))
+            {
+                yield return candidate;
+            }
+        }
+    }
+
+    private static IEnumerable<SimpleAction> GenerateUnfiltered(
+        SimpleAction templateAction,
+        ActionPlanningContext context)
+    {
         if (templateAction == null)
         {
             Debug.LogWarning("Cannot generate candidates from a null action template.");
@@ -27,10 +40,7 @@ public static class ActionCandidateGenerator
 
             foreach (SimpleAction candidate in customCandidates)
             {
-                if (candidate != null)
-                {
-                    yield return candidate;
-                }
+                yield return candidate;
             }
 
             yield break;
@@ -93,6 +103,60 @@ public static class ActionCandidateGenerator
 
         Debug.LogWarning(
             $"No candidate generation strategy exists for {templateAction.ActionName}.");
+    }
+
+    private static bool MeetsAreaHitRequirement(SimpleAction candidate, ActionPlanningContext context)
+    {
+        if (candidate is not SpaceTarget || !candidate.isInputComplete) return true;
+
+        bool hasAreaHit = false;
+        foreach (IActionBit bit in candidate.Bits)
+        {
+            if (bit is not AOEHit hit) continue;
+
+            hasAreaHit = true;
+            int teamId = hit.ActionUser.TeamID;
+            foreach (Vector2Int position in hit.TargetSpaces)
+            {
+                if (HasLivingTargetAt(position, teamId, context, hitsAllies: hit.HitsAllies))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return !hasAreaHit;
+    }
+
+    internal static bool HasLivingTargetAt(
+        Vector2Int position,
+        int teamId,
+        ActionPlanningContext context,
+        bool hitsAllies = false,
+        bool includeSummons = true)
+    {
+        Space space = BattleField.Instance.SpaceAt(position);
+        if (space == null) return false;
+
+        if (context.IsSimulated)
+        {
+            foreach (ActorSnapshot target in context.State.actorSnapshots)
+            {
+                if (target.Position == position && target.HP > 0 &&
+                    (hitsAllies || target.TeamId != teamId))
+                {
+                    return true;
+                }
+            }
+        }
+        else if (space.onThisSpace is Actor actor && actor.HP > 0 &&
+                 (hitsAllies || actor.TeamID != teamId))
+        {
+            return true;
+        }
+
+        return includeSummons && space.onThisSpace is Summon summon && summon.HP > 0 &&
+               (hitsAllies || summon.Owner.TeamID != teamId);
     }
 
     internal static SimpleAction CopyForContext(SimpleAction template, ActionPlanningContext context)

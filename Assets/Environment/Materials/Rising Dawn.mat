@@ -45,6 +45,7 @@ Material:
     - _BaseNoiseScale: 0.2
     - _Brightness: 2.5
     - _CloudCutoff: 0.3
+    - _CloudsEnabled: 1
     - _DistortScale: 0.06
     - _Distortion: 0.1
     - _Exponent: 1.27
@@ -58,8 +59,12 @@ Material:
     - _OffsetHorizon: 0
     - _SecNoiseScale: 0.05
     - _Speed: 1.4
+    - _SplitRotation: 0
+    - _StardustEnabled: 1
     - _StarsCutoff: 0.08
+    - _StarsEnabled: 1
     - _StarsSpeed: 0.3
+    - _SunEnabled: 1
     - _SunGlow: 0.00001
     - _SunRadius: 0.1
     - _SunSize: 0.0001

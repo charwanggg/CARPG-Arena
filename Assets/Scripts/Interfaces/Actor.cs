@@ -248,6 +248,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
         protected set => AcField.Set(value);
     }
     private int savedAC;
+    internal int SavedActionCount => savedAC;
 
     public ResourceField DodgeFocusField { get; protected set; }
     public int DodgeFocus
@@ -559,6 +560,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
             }
         }
 
+        b.ApplicationOrder = DuelManager.Instance.NextBuffApplicationOrder();
         _buffs.Add(b);
         b.OnApply(this);
         if (_buffs.Contains(b)) b.OnApplied?.Invoke(this);
@@ -775,6 +777,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public void ResetActionCount()
     {
         ActionCount = Mathf.Clamp(savedAC + 6, 0, 9);
+        savedAC = 0;
         ghost.UpdateGhost(this);
     }
 
@@ -1204,7 +1207,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
         }
     }
 
-    private class BagActionDiscount : ActionAffectingBuff
+    internal class BagActionDiscount : ActionAffectingBuff
     {
         public override bool IsUnique => true;
         public GameObject Icon { get; }

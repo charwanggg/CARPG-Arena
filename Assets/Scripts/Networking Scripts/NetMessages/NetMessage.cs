@@ -22,6 +22,7 @@ public enum OpCode : byte
     REACTION_PROMPT_V1 = 17,
     TURN_ADVANCED = 18,
     REACTION_INTRO = 19,
+    SUBMIT_HUSK_TEAM = 20,
 }
 
 public class NetMessage

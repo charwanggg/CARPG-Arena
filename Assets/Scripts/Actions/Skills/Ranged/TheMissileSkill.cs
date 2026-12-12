@@ -23,7 +23,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         return new TheMissileAction(Weapon, this);
     }
 
-    private class TheMissileAction : SkillAction, SpaceTarget, IDamaging
+    private class TheMissileAction : SkillAction, SpaceTarget, Originate, IDamaging
     {
         public override IChoiceCodec ChoiceCodec => SpaceTargetCodec.Instance;
         private TheMissileSkill skillObj;
@@ -75,7 +75,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             foreach (Vector2Int pos in aoe)
             {
                 Vector2Int target = pos + TargetedSpace;
-                if (!BattleField.Instance.WithinBounds(pos)) continue;
+                if (!BattleField.Instance.WithinBounds(target)) continue;
                 surroundingHit.AddSpace(target);
             }
 
@@ -93,7 +93,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             foreach (Vector2Int pos in aoe)
             {
                 Vector2Int target = pos + TargetedSpace;
-                if (!BattleField.Instance.WithinBounds(pos)) continue;
+                if (!BattleField.Instance.WithinBounds(target)) continue;
                 surroundingHit2.AddSpace(target);
             }
         }
@@ -175,11 +175,12 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
 
         public Vector2Int TargetedSpace { get; private set; }
         private bool hasTargetSpace;
+        private Vector2Int? originOverride;
         public bool CanTargetSpace(Vector2Int coords, ActionPlanningContext context)
         {
             Actor actor = context.Actor ?? ActionUser;
             return BattleField.Instance.WithinBounds(coords)
-                && BattleField.InRange(TargetRange, actor.ghost.BoardPosition, coords);
+                && BattleField.InRange(TargetRange, originOverride ?? context.GetPosition(actor), coords);
         }
 
         public void TargetSpace(Vector2Int coords)
@@ -190,6 +191,9 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
             hasTargetSpace = true;
             CreateBits();
         }
+
+        public void SetOrigin(Vector2Int origin) => originOverride = origin;
+
         public override bool isInputComplete => hasTargetSpace;
         public override IInputHandler GetInputHandler()
         {
