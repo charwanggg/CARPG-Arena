@@ -5,7 +5,7 @@ Match the weapon type and the weapon's skill and spell slot limits.
 Use -1 for an empty socket. Spells use spell slots.
 
 Example for a magic weapon with room for two skills and one spell:
-"socketSkillIDs": [1038, 1022, 1037]
+"socketSkillIDs": [80, 88, 62]
 
 Melee
     1  Dashing Pierce
@@ -22,50 +22,51 @@ Melee
    12  Cleave
    13  Hydrabane
    14  Katana Wave
- 1000  Almighty Shove
- 1001  Anger Issues
- 1002  Blunt End Strike
- 1003  Massive Clonker
- 1004  Rogue Step
- 1005  War Cry
+   16  War Cry
+   17  Anger Issues
+   18  Stunning Strike
+   19  Massive Clonker
+   22  Almighty Shove
+   28  Blunt End Strike
+  101  Rogue Step
 
 Ranged
- 1006  Bullet Lance
- 1007  Crosscourt
- 1008  Doll's Pin
- 1009  Grand Arc
- 1010  Heavy Ballistics
- 1011  Jacks
- 1012  Kinetic Salvo
- 1013  Obsidian Rain
- 1014  Shot Volley
- 1015  Sparking Firework
- 1016  TheMissile
- 1017  Wake of Bullets
- 1018  Wild Barrage
- 1019  Killrange
- 1020  Hunting Scent
+   31  Crosscourt
+   32  Shot Volley
+   33  Bullet Lance
+   34  Wake of Bullets
+   35  Kinetic Salvo
+   36  Wild Barrage
+   38  Obsidian Rain
+   39  The Missile
+   40  Doll's Pin
+   41  Sparkling Firework
+   47  Hunting Scent
+  102  Grand Arc
+  103  Heavy Ballistics
+  104  Jacks
+  105  Killrange
 
 Magic Skills
- 1021  Coldball
- 1022  Galestep
- 1023  Holy Ritual
- 1024  Ignition
- 1025  Monsoon
- 1026  Nature's Light
- 1027  Wild Blaze
- 1028  Wyrmwind
- 1029  Inner Flame
- 1030  Accelerate
- 1031  The Storm
- 1032  Reflecting Refractor
- 1033  Omega Blast
- 1034  Bouncing Jolt
- 1038  Iron Bastion
+   71  Wild Blaze
+   72  Ignition
+   73  Inner Flame
+   74  Bouncing Jolt
+   75  The Storm
+   76  Accelerate
+   78  Reflecting Refractor
+   79  Holy Ritual
+   80  Iron Bastion
+   85  Nature's Light
+   87  Wyrmwind
+   88  Galestep
+   92  Omega Blast
+   95  Monsoon
+   99  Coldball
 
 Magic Spells
- 1035  Concuss
- 1036  Inferno
- 1037  Plasma
+   60  Inferno
+   62  Plasma
+   66  Concuss
 
-Source: buildSkills in Assets/Combat/SkillRegistry.asset.
+IDs come from the SkillData assets referenced by the prefabs in Assets/Combat/SkillRegistry.asset.

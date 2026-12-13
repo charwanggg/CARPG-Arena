@@ -12,6 +12,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
     [SerializeField] public ParticleSystem ContinuousShots;
     [SerializeField] public GameObject Bullet;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public DashParticles dashParticles;
 
     public string SkillName => skillData.DisplayName;
@@ -27,7 +28,7 @@ public class WakeofBulletsSkill : MonoBehaviour, ISkillObj
         private WakeofBulletsSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25);
+        public override ResourceCost BaseCost => new ResourceCost(ac: 1, stm: 25, ammo: 1);
         public override bool IsAttack => true;
         public float Damage(int ind = 0) => ind == 0 ? 0.2f * Weapon.ATK : 0f;
         public override int TargetRange => Weapon.Range;

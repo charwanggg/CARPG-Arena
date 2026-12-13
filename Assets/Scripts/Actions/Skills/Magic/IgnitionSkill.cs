@@ -7,6 +7,7 @@ public class IgnitionSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField, Min(0f)] private float TimeBetweenHits = 0.15f;
 
     public string SkillName => skillData.DisplayName;

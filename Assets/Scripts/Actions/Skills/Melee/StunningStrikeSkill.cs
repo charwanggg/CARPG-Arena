@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.VFX;
 
@@ -9,9 +10,12 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect SlashVFX;
+    [SerializeField] public VisualEffect HitVFX;
+    [SerializeField] public BuffVFX buffVFX;
     [SerializeField] public GameObject SkillToken;
-    public string SkillName => "Stunning Strike";
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
+    public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
         return new StunningStrike(Weapon, SkillToken, this);
@@ -29,15 +33,7 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         public WeaponData WeaponData => Weapon.WeaponInfo;
         public override Actor ActionUser { get; }
         private List<IActionBit> _bits;
-        public override string Description
-        {
-            get
-            {
-                StringBuilder desc = new StringBuilder();
-                desc.AppendLine("");
-                return desc.ToString();
-            }
-        }
+        public override string Description => SkillData.ParseDescriptionAction(this, skillObj.skillData);
         public override List<IActionBit> Bits
         {
             get
@@ -69,9 +65,15 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
                 ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
 
                 yield return new WaitForSeconds(0.25f);
-                StunningStrikeBuff b = new StunningStrikeBuff(3);
-                ActionUser.ReceiveBuff(b);
 
+                BuffVFX buff = Instantiate(skillObj.buffVFX, ActionUser.CharAnimator.Animator.transform);
+                buff.transform.localPosition = new Vector3(0, 1.4f, 0);
+                StunningStrikeBuff b = new StunningStrikeBuff(3, 10);
+                b.SetHitVFX(skillObj.HitVFX);
+                ActionUser.ReceiveBuff(b);
+                buff.SubscribeToBuff(b);
+
+                yield return new WaitForSeconds(0.3f);
                 // yield return new WaitForSeconds(1f);
                 // skillObj.SlashVFX.Stop();
                 // skillObj.HitVFX.Stop();
@@ -106,36 +108,70 @@ public class StunningStrikeSkill : MonoBehaviour, ISkillObj
         private int stunAmount;
         private Actor buffedCharacter;
         private System.Action<IHitBit, ITargetable> OnTriggerEffect;
-        public StunningStrikeBuff(int stunA)
+        private System.Action<IHitBit> OnBeforeHitEffect;
+        private System.Action<IHitBit> OnHitFailedEffect;
+        private int bonusDamage;
+        public StunningStrikeBuff(int stunA, int bonusDmg)
         {
+            Duration = BattleDuration.Turns(2);
             Name = "Stunning Strike";
             stunAmount = stunA;
+            bonusDamage = bonusDmg;
         }
-
+        private VisualEffect stunhitVFX;
+        public void SetHitVFX(VisualEffect vfx)
+        {
+            stunhitVFX = vfx;
+        }
         public override void OnApply(Actor c)
         {
             buffedCharacter = c;
             OnTriggerEffect = (hit, t) => 
             {
-                if (t is Hero targetHero)
-                {
-                    targetHero.Stun(stunAmount);
-                }
-                OnRemove();
+                Debug.Log("HERE");
+                DuelManager.Instance.TimePulse(0.02f, 0.7f, 0.0f);
+                Instantiate(stunhitVFX, t.GetModelCenter(), Quaternion.identity);
+                DuelManager.Instance.DispatchCoroutine(DelayedStunAndDamage(t));
+                c.OnHit -= OnTriggerEffect;
+                c.OnHit -= OnTriggerEffect;
             };
-            c.OnHit += OnTriggerEffect;
+
+            OnHitFailedEffect = (hit) =>
+            {
+                c.OnHitFailed -= OnHitFailedEffect;
+                c.OnHit -= OnTriggerEffect;
+            };           
+
+            OnBeforeHitEffect = (hit) =>
+            {
+                Debug.Log("Before da hit");
+                hit.SetEnableHitVFX(false);
+                c.OnHit += OnTriggerEffect;
+                c.OnHitFailed += OnHitFailedEffect;
+                c.RemoveBuff(this);
+            };           
+
+            c.OnBeforeHit += OnBeforeHitEffect;
         }
 
-        public override void OnTrigger()
+        private IEnumerator DelayedStunAndDamage(ITargetable t)
         {
-            OnRemove();
+            yield return new WaitForSecondsRealtime(0.7f);
+            DuelManager.Instance.InvokeCameraShake(true);
+            if (t is Actor actor)
+            {
+                actor.Stun(stunAmount);
+                actor.TakeDamageMitigated(bonusDamage);
+            }
+            yield return new WaitForSecondsRealtime(0.2f);
+            DuelManager.Instance.InvokeCameraShake(false);
         }
 
         public override void OnRemove()
         {
             if (buffedCharacter != null)
             {
-                buffedCharacter.OnHit -= OnTriggerEffect;
+                buffedCharacter.OnBeforeHit -= OnBeforeHitEffect;
             }
         }
     }

@@ -16,6 +16,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
     [SerializeField, Min(0f)] private float SpiralRadius = 0.75f;
     [SerializeField, Min(0f)] private float SpiralTurns = 2.5f;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
@@ -28,7 +29,7 @@ public class SparklingFireworkSkill : MonoBehaviour, ISkillObj
         private SparklingFireworkSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 15);
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 15, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;

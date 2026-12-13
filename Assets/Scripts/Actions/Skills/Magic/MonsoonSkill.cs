@@ -7,6 +7,7 @@ public class MonsoonSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 

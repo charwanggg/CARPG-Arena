@@ -12,6 +12,8 @@ public class UnendingSlashSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public VisualEffect HitVFX;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => "Unending Slash";
     private bool subscribed;
     private int? nextStage = null;

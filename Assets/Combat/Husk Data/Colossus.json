@@ -14,8 +14,8 @@
     "_RES": 10
   },
   "weapons": [
-    { "weaponID": 6, "startingHandsOn": 1, "socketSkillIDs": [14, 1003] },
+    { "weaponID": 6, "startingHandsOn": 1, "socketSkillIDs": [14, 19] },
     { "weaponID": 4, "startingHandsOn": 1, "socketSkillIDs": [9, 8] },
-    { "weaponID": 0, "startingHandsOn": 0, "socketSkillIDs": [13, 1000, 3] }
+    { "weaponID": 0, "startingHandsOn": 0, "socketSkillIDs": [13, 22, 3] }
   ]
 }

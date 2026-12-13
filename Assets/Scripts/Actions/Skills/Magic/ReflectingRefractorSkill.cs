@@ -8,6 +8,7 @@ public class ReflectingRefractorSkill : MonoBehaviour, ISkillObj
     [SerializeField] private AnimationClip hitAnimClip;
     [SerializeField] private AnimationCurve blendCurve;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] private RefractorVFX refractorVFX;
 
     public string SkillName => skillData.DisplayName;

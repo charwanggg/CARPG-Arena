@@ -15,6 +15,7 @@ public class WarCrySkill : MonoBehaviour, ISkillObj
     [SerializeField] public VFXWrapper BuffVFX;
     [SerializeField] public BuffVFX persistentBuff;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     void Awake()
     {

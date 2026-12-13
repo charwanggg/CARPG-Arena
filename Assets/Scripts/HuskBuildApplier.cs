@@ -105,15 +105,14 @@ public static class HuskBuildApplier
         foreach (int id in entry.socketSkillIDs)
         {
             if (id == -1) continue;
-            var prefab = registry.GetBuildSkill(id, weapon.WeaponInfo.weaponType);
-            if (prefab == null)
+            SkillData data = registry.GetSkillData(id, weapon.WeaponInfo.weaponType);
+            if (data == null)
                 throw new ArgumentException($"Weapon {entry.weaponID} cannot resolve skill {id} for its weapon type.");
-            if (prefab.TryGetComponent<ISpellObj>(out _)) spells++;
-            else if (prefab.TryGetComponent<ISkillObj>(out _) || prefab.TryGetComponent<IReactionSkillObj>(out _)) regular++;
-            else throw new ArgumentException($"Prefab for skill {id} has no skill component.");
+            if (data.SkillSlotType == SkillSlotType.Spell) spells++;
+            else regular++;
             if (spells > weapon.SpellSlots || regular > weapon.MaxSkillsKnown)
                 throw new ArgumentException($"Skill {id} exceeds the capacity of weapon {entry.weaponID}.");
-            skills.Add(prefab);
+            skills.Add(registry.GetSkillPrefab(data));
         }
         return skills;
     }

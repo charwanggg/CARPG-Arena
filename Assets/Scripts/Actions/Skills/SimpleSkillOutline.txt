@@ -9,7 +9,9 @@ public class NewSkillNameSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject SkillToken;
 
-    public string SkillName => "New Skill Name";
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
+    public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon weapon)
     {

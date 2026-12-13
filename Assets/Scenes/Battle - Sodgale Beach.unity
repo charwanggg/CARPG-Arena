@@ -27054,12 +27054,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: SceneSpawnName
+      value: Scene 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: SkipBattleIntro
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team1.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team1.Array.data[0].Data
@@ -27070,9 +27074,13 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 0fd667421d53d054e9c5f2025f9df0c1, type: 2}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
+      propertyPath: Team1.Array.data[2].Data
+      value: 
+      objectReference: {fileID: 11400000, guid: 3d6ee13e1bfa2014183d3c1c67f1e52e, type: 2}
+    - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team0.Array.data[0].BuildJson
       value: 
-      objectReference: {fileID: 4900000, guid: d08aacbc8df704e4ab824fd993a18ede, type: 3}
+      objectReference: {fileID: 4900000, guid: 8178a971e6b8824448f6f452321ed0b6, type: 3}
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team0.Array.data[1].BuildJson
       value: 
@@ -27080,7 +27088,7 @@ PrefabInstance:
     - target: {fileID: 8025423834904651610, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: Team1.Array.data[0].BuildJson
       value: 
-      objectReference: {fileID: 4900000, guid: 951f453ffc0492d44aac3fd7c7dc7818, type: 3}
+      objectReference: {fileID: 0}
     - target: {fileID: 9097392534532128732, guid: 28a699ca4d462f1459af10afa3938cd1, type: 3}
       propertyPath: m_Name
       value: Battle Session

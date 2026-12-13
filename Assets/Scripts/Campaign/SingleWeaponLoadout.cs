@@ -137,18 +137,18 @@ public class SingleWeaponLoadout : MonoBehaviour, IPointerEnterHandler, IPointer
             if (skillID < 0)
                 continue;
 
-            var skillPrefab = registry != null ? registry.GetBuildSkill(skillID, weaponType) : null;
-            if (skillPrefab != null && skillPrefab.TryGetComponent<ISpellObj>(out _))
+            var data = registry?.GetSkillData(skillID, weaponType);
+            if (data != null && data.SkillSlotType == SkillSlotType.Spell)
             {
                 if (spellCount >= spellCapacity) continue;
                 spellCount++;
-                AddOccupiedSocket(spellSocketContainer, ownedWeapon, i, weaponType, registry);
+                AddOccupiedSocket(spellSocketContainer, ownedWeapon, i, data);
             }
             else
             {
                 if (skillCount >= skillCapacity) continue;
                 skillCount++;
-                AddOccupiedSocket(skillSocketContainer, ownedWeapon, i, weaponType, registry);
+                AddOccupiedSocket(skillSocketContainer, ownedWeapon, i, data);
             }
         }
         
@@ -169,11 +169,11 @@ public class SingleWeaponLoadout : MonoBehaviour, IPointerEnterHandler, IPointer
         skillSockets.Add(socket);
     }
 
-    private void AddOccupiedSocket(Transform container, OwnedWeapon weapon, int socketIndex, WeaponType weaponType, SkillRegistry registry)
+    private void AddOccupiedSocket(Transform container, OwnedWeapon weapon, int socketIndex, SkillData data)
     {
         int skillID = weapon.socketSkillIDs[socketIndex];
         GameObject socket = Instantiate(skillSocketPrefab, container);
-        socket.GetComponent<SkillEntry>().InitializeSkillEntry(skillID, weaponType, registry);
+        socket.GetComponent<SkillEntry>().InitializeSkillEntry(data);
 
         Button removalButton = socket.GetComponentInChildren<Button>(includeInactive: true);
         if (removalButton != null)

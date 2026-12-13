@@ -13,6 +13,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject ArrowPrefab;
     [SerializeField] public GameObject EmpoweredArrowPrefab;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
     void Awake()
@@ -30,7 +31,7 @@ public class GrandArcSkill : MonoBehaviour, ISkillObj
         private GrandArcSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 20);
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 20, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;

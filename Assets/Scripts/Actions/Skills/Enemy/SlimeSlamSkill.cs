@@ -12,6 +12,8 @@ public class SlimeSlamSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject SkillToken;
     [SerializeField] public VisualEffect slamParticles;
 
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => "Slime Slam";
 
     public SimpleAction GetSkillAction(IWeapon weapon)

@@ -1,15 +1,18 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.VFX;
 
 public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
 {
-    [SerializeField] public AnimationClip animClip;
-    [SerializeField] public VisualEffect clonkVFX;
-    [SerializeField] public CylinderAuraVFX clonkVFX2;
+    [SerializeField] public AnimationClip animClipBasic;
+    [SerializeField] public AnimationClip animClipEmpowered;
+    [SerializeField] public GameObject clonkBasic;
+    [SerializeField] public GameObject clonkEmpowered;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
 
     public SimpleAction GetSkillAction(IWeapon Weapon)
@@ -116,27 +119,31 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
         {
             get
             {
-                ActionUser.FaceTransform(Target.ObjectTransform);
-                ActionUser.CharAnimator.PlayAnim(skillObj.animClip);
-                yield return new WaitForSeconds(0.4f);
+                ActionUser.FacePosition(TargetedSpace);
 
+                if (IsForwardHit)
+                {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.animClipEmpowered);
+                    yield return new WaitForSeconds(0.8f);
+                    GameObject slash = Instantiate(skillObj.clonkEmpowered, ActionUser.CharAnimator.Animator.transform);
+                    slash.transform.localPosition = new Vector3(0, 1.4f, 0);
+                }
+                else
+                {
+                    ActionUser.CharAnimator.PlayAnim(skillObj.animClipBasic);
+                    yield return new WaitForSeconds(0.33f);
+                    GameObject slash = Instantiate(skillObj.clonkBasic, ActionUser.CharAnimator.Animator.transform);
+                    slash.transform.localPosition = new Vector3(0, 1.4f, 0);
+                }
+               
+                //Movement
                 Vector3 start = ActionUser.ObjectTransform.position;
                 Bits[0].Resolve(out string moveInfo);
                 if (moveInfo == "fail") yield break;
                 Vector3 end = BattleField.Instance.BoardToWorldSpace(destination);
                 float elapsed = 0f;
 
-                Transform effect = skillObj.clonkVFX2.transform;
-                skillObj.clonkVFX2.FaceWorldX = false;
-                effect.SetParent(ActionUser.ObjectTransform, true);
-                effect.position = ActionUser.GetModelCenter();
-                effect.localRotation = Quaternion.Euler(0, 90f, 0);
-                skillObj.clonkVFX2.gameObject.SetActive(true);
-                skillObj.clonkVFX2.Play();
-
-                yield return new WaitForSeconds(0.4f);
-
-                while (elapsed < 0.2f)
+                while (elapsed < 0.5f)
                 {
                     ActionUser.ObjectTransform.position = Vector3.Lerp(start, end, elapsed / 0.2f);
                     elapsed += Time.deltaTime;
@@ -146,23 +153,21 @@ public class MassiveClonkerSkill : MonoBehaviour, ISkillObj
                
                 string info = "";
                 IActionBit bit = Bits[1];
-                bool forwardHit = IsForwardHit;
-                ((SingleTargetHit)bit).Damage = Damage() * (forwardHit ? 1.5f : 1f);
+                ((SingleTargetHit)bit).Damage = Damage() * (IsForwardHit ? 1.5f : 1f);
                 bit.Resolve(out info);
 
                 if (info == "hit")
                 {
-                    if (forwardHit && Target is Actor a)
+                    if (IsForwardHit && Target is Actor a)
                     {
                         a.Stun(3);
+                        DuelManager.Instance.InvokeCameraShake(true);
+                        yield return new WaitForSecondsRealtime(0.2f);
+                        DuelManager.Instance.InvokeCameraShake(false);
                     }
                 }
-
-                skillObj.clonkVFX2.PlayReverse();
                 
                 yield return new WaitForSeconds(0.4f);
-                skillObj.clonkVFX2.gameObject.SetActive(false);
-                effect.SetParent(skillObj.transform, true);
             }
         }
         public void TargetTargetable(ITargetable target)

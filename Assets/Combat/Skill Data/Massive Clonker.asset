@@ -16,10 +16,9 @@ MonoBehaviour:
   weaponType: 0
   skillSlotType: 0
   displayName: Massive Clonker
-  description: Move <b>1 space</b>, then strike an adjacent enemy for <color=yellow>{Num
-    1 as Percent} BD + {Num 2 as Percent} DFS</color> {Hit}. If the enemy is in the
-    direction you moved, deal <b>1.5x</b> damage and *Stun* them for {Num 4 as int}
-    {ActionEnergy} on-hit.
+  description: Move <b>1 space</b>, then strike an adjacent enemy for {Damage} {Hit}.
+    If the enemy is in the direction you moved, deal <b>1.5x</b> damage and *Stun*
+    them for {Num 4 as int} {ActionEnergy} on-hit.
   icon: {fileID: 21300000, guid: 71ca9d75c52155f4ca1e4d449f009382, type: 3}
   actionCost: 2
   stmCost: 25

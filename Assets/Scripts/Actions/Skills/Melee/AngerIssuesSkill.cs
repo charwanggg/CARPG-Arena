@@ -16,6 +16,7 @@ public class AngerIssuesSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject OnHitVFX;
 
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     void Awake()
     {

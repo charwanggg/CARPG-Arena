@@ -80,6 +80,8 @@ public class DuelManager : MonoBehaviour
     public event System.Action<List<SimpleAction>> OnPlayerDeclareTurn;
     public event System.Action<List<SimpleAction>> OnPlayerDeclareReaction;
     public event System.Action<SpecialCameraEvent> OnSpecialCameraEvent;
+    public event System.Action OnCameraShake;
+    public event System.Action OnCameraShakeEnd;
     public event System.Action<IResolvable> OnResolvablePrepared;
     public event System.Action<IResolvable> OnResolvableStart;
     public event System.Action<IResolvable> OnResolvableEnd;
@@ -431,11 +433,11 @@ public class DuelManager : MonoBehaviour
             if (type == WeaponType.Magic)
             {
                 entry.socketSkillIDs.AddRange(skills.MagicSpells.OrderBy(_ => Random.value)
-                    .Take(weapon.SpellSlots).Select(p => skills.GetBuildSkillID(p, type)));
+                    .Take(weapon.SpellSlots).Select(skills.GetID));
             }
                
             entry.socketSkillIDs.AddRange(skills.GetForWeaponType(type).OrderBy(_ => Random.value)
-                .Take(weapon.MaxSkillsKnown).Select(p => skills.GetBuildSkillID(p, type)));
+                .Take(weapon.MaxSkillsKnown).Select(skills.GetID));
             build.weapons.Add(entry);
 
             if (i == 0) entry.startingHandsOn = weapon.RequiredHands;
@@ -1225,6 +1227,18 @@ public class DuelManager : MonoBehaviour
     {
         Debug.Log("Duel manager Recieve Status called");
         OnCharacterSpecialStatus?.Invoke(character, status);
+    }
+
+    public void InvokeCameraShake(bool on)
+    {
+        if (on)
+        {
+            OnCameraShake?.Invoke();
+        }
+        else
+        {
+            OnCameraShakeEnd?.Invoke();
+        }
     }
     // Note: welcome/team-assignment + start-game broadcast are owned by Server.cs and
     // NetworkSession.cs. DuelManager only consumes those events via NetworkSession.OnMatchReady.

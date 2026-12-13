@@ -14,6 +14,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect EmpoweredSlashEffect;
     [SerializeField] public GameObject Bullet;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
 
     private int Stacks => ActualStacks + GhostStacks;
@@ -59,7 +60,7 @@ public class WildBarrageSkill : MonoBehaviour, ISkillObj
         public bool isEmpowered; 
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: isEmpowered ? 1 : 2, stm: isEmpowered ? 5 : 10);
+        public override ResourceCost BaseCost => new ResourceCost(ac: isEmpowered ? 1 : 2, stm: isEmpowered ? 5 : 10, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public override Actor ActionUser { get; }

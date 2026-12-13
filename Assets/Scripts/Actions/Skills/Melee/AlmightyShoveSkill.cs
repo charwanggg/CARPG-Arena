@@ -12,6 +12,7 @@ public class AlmightyShoveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject pushVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public AnimationCurve pushCurve;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)

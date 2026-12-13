@@ -8,6 +8,7 @@ public class UpwardSwingSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] public AnimationClip animationClip;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public VisualEffect SlashVFX;
 
     public string SkillName => skillData.DisplayName;

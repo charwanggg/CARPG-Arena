@@ -15,8 +15,8 @@
   },
   "weapons": [
     { "weaponID": 4, "startingHandsOn": 1, "socketSkillIDs": [2, 11] },
-    { "weaponID": 4, "startingHandsOn": 1, "socketSkillIDs": [1005, 1001] },
-    { "weaponID": 6, "startingHandsOn": 0, "socketSkillIDs": [9, 1002] },
-    { "weaponID": 15, "startingHandsOn": 0, "socketSkillIDs": [1022, 1023, 1035] }
+    { "weaponID": 4, "startingHandsOn": 1, "socketSkillIDs": [16, 17] },
+    { "weaponID": 6, "startingHandsOn": 0, "socketSkillIDs": [9, 28] },
+    { "weaponID": 15, "startingHandsOn": 0, "socketSkillIDs": [88, 79, 66] }
   ]
 }

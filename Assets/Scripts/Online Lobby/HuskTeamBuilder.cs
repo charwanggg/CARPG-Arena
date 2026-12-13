@@ -38,6 +38,12 @@ public class HuskTeamBuilder : MonoBehaviour
             return;
 
         IsLocked = locked;
+        foreach (OnTeamHuskDisplay display in slotDisplays)
+        {
+            if (display != null)
+                display.SetInteractable(!locked);
+        }
+
         if (!locked && refreshPending)
         {
             UpdateTeamBuilder();
@@ -65,7 +71,7 @@ public class HuskTeamBuilder : MonoBehaviour
                 continue;
 
             if (builds.Contains(build))
-                slotDisplays[i].Initialize(build);
+                slotDisplays[i].Refresh(build);
             else
                 ClearTeamSlot(i);
         }
@@ -104,7 +110,7 @@ public class HuskTeamBuilder : MonoBehaviour
             return false;
 
         OnTeamHuskDisplay display = Instantiate(onTeamHuskDisplayPrefab, slots[teamIndex]);
-        display.Initialize(build);
+        display.Initialize(this, build);
         slotDisplays[teamIndex] = display;
         team[teamIndex] = build;
         return true;
@@ -120,6 +126,9 @@ public class HuskTeamBuilder : MonoBehaviour
             return false;
 
         ClearTeamSlot(teamIndex);
+        foreach (SelectableHuskBuild entry in entries)
+            entry.RefreshTeamIndex();
+
         return true;
     }
 

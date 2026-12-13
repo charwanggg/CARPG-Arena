@@ -140,14 +140,10 @@ public class WeaponLoadoutDisplay : MonoBehaviour
             if (stack == null || stack.quantity <= 0 || stack.skillID < 0)
                 continue;
 
-            int buildID = registry.ResolveSkillOrbBuildID(stack.skillID);
-            var data = registry.GetBuildSkillData(buildID, weaponType);
-            if (data == null)
-                continue;
-
-            var skillPrefab = registry.GetBuildSkill(buildID, weaponType);
-            if (skillPrefab == null || skillPrefab.TryGetComponent<ISpellObj>(out _) != spellSocket ||
-                !PlayerInventory.TryBuildWithSkillOrb(weapon, buildID, weaponPrefab, registry, out _))
+            var data = registry.GetSkillData(stack.skillID, weaponType);
+            if (data == null ||
+                (data.SkillSlotType == SkillSlotType.Spell) != spellSocket ||
+                !PlayerInventory.TryBuildWithSkillOrb(weapon, data.SkillID, weaponPrefab, registry, out _))
                 continue;
 
             for (int i = 0; i < stack.quantity; i++)

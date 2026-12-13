@@ -13,6 +13,7 @@ public class KickSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject kickVFX;
 
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {

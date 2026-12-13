@@ -19,17 +19,18 @@ public class MapSelector : MonoBehaviour
     private int currentIndex;
     private Coroutine transitionCor;
 
-    private void Start() => UpdateDisplay();
+    private void Start() => UpdateDisplay(false);
 
     public MapInfo GetSelectedMap() => maps.Count == 0 ? default : maps[currentIndex];
 
-    public void UpdateDisplay()
+    public void UpdateDisplay(bool transition = true)
     {
         MapInfo selectedMap = GetSelectedMap();
         sprite.sprite = selectedMap.MapSprite;
         sprite.enabled = selectedMap.MapSprite != null;
         mapName.text = selectedMap.MapName ?? string.Empty; 
 
+        if (!transition) return;
         if (transitionCor != null)
         {
             StopCoroutine(transitionCor);

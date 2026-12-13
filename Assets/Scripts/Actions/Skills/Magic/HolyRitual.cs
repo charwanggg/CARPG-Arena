@@ -12,6 +12,7 @@ public class HolyRitualSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper vfx;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public BuffVFX buffVFX;
     public string SkillName => skillData.DisplayName;
     void Awake()

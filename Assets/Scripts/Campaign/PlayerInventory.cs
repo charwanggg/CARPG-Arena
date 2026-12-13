@@ -36,12 +36,18 @@ public sealed class PlayerInventory
         this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
 
         NormalizeData();
+        foreach (var stack in data.MutableLooseOrbs)
+        {
+            if (stack != null)
+                stack.skillID = LegacySkillIDs.Resolve(stack.skillID);
+        }
         var instanceIDs = new HashSet<string>();
 
         //Cleans up inventory data given
         data.MutableOwnedWeapons.RemoveAll(weapon => weapon == null);
         foreach (var weapon in data.OwnedWeapons)
         {
+            LegacySkillIDs.UpgradeSockets(weapon.socketSkillIDs);
             if (string.IsNullOrWhiteSpace(weapon.instanceID) || !instanceIDs.Add(weapon.instanceID))
             {
                 weapon.instanceID = Guid.NewGuid().ToString("N");
@@ -120,9 +126,10 @@ public sealed class PlayerInventory
             case RewardType.SkillOrb:
             {
                 var skillRegistry = GeneralInfoManager.Instance?.SkillRegistry;
-                if (skillRegistry == null || !skillRegistry.TryGetBuildSkillID(recipe.SkillOrb, out int skillID))
+                if (skillRegistry == null || skillRegistry.GetSkillPrefab(recipe.SkillOrb) == null)
                     return false;
 
+                int skillID = recipe.SkillOrb.SkillID;
                 SkillOrbStack stack = FindLooseOrbStack(skillID);
                 if (stack != null && stack.quantity == int.MaxValue)
                     return false;
@@ -173,9 +180,7 @@ public sealed class PlayerInventory
         if (skillID < 0 || quantity <= 0)
             return false;
 
-        var skillRegistry = GeneralInfoManager.Instance?.SkillRegistry;
-        if (skillRegistry != null)
-            skillID = skillRegistry.ResolveSkillOrbBuildID(skillID);
+        skillID = LegacySkillIDs.Resolve(skillID);
 
         SkillOrbStack stack = FindLooseOrbStack(skillID);
         if (stack != null && stack.quantity > int.MaxValue - quantity)
@@ -301,7 +306,7 @@ public sealed class PlayerInventory
         if (string.IsNullOrWhiteSpace(weaponInstanceID) || skillID < 0) return false;
 
         var weapon = data.MutableOwnedWeapons.Find(w => w.instanceID == weaponInstanceID);
-        var stack = FindLooseOrbStack(skillID);
+        var stack = FindLooseOrbStack(LegacySkillIDs.Resolve(skillID));
 
         if (weapon == null || stack == null)
             return false;
@@ -312,8 +317,7 @@ public sealed class PlayerInventory
             !catalog.WeaponRegistry.TryGetPrefab(weapon.weaponID, out var prefab))
             return false;
 
-        int buildID = catalog.SkillRegistry.ResolveSkillOrbBuildID(stack.skillID);
-        if (!TryBuildWithSkillOrb(weapon, buildID, prefab, catalog.SkillRegistry, out var candidate))
+        if (!TryBuildWithSkillOrb(weapon, stack.skillID, prefab, catalog.SkillRegistry, out var candidate))
             return false;
 
         weapon.socketSkillIDs = candidate.socketSkillIDs;

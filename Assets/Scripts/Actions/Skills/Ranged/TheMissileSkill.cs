@@ -11,6 +11,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public AnimationClip animClip;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public GameObject TheMissilePrefab;
     [SerializeField] public GameObject Explosion;
     public string SkillName => skillData.DisplayName;
@@ -29,7 +30,7 @@ public class TheMissileSkill : MonoBehaviour, ISkillObj
         private TheMissileSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 20);
+        public override ResourceCost BaseCost => new ResourceCost(ac: 5, stm: 20, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
          public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 0.9f : 0f;

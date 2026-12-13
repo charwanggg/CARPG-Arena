@@ -11,6 +11,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject BulletPrefab;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     void Awake()
     {
@@ -27,7 +28,7 @@ public class CrosscourtSkill : MonoBehaviour, ISkillObj
         private CrosscourtSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public float Damage(int ind = 0) => ind == 0 ? Weapon.ATK * 1.3f : 0f;

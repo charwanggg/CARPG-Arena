@@ -34,11 +34,6 @@ public class SkillEntry : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             removalButton.SetActive(visible);
     }
 
-    public void InitializeSkillEntry(int skillID, WeaponType weaponType, SkillRegistry registry)
-    {
-        InitializeSkillEntry(registry?.GetBuildSkillData(skillID, weaponType));
-    }
-
     public void InitializeSkillEntry(SkillData skillData)
     {
         skillNameText.text = skillData?.DisplayName ?? string.Empty;

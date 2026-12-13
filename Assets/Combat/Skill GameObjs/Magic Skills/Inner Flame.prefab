@@ -42,7 +42,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6c55a5c6232540049320606dcaf4137c, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: CARPG.Runtime::InnerFlameSkill
-  animClip: {fileID: 0}
+  animClip: {fileID: 7400000, guid: 29905736235725c46aa8fe3f2a4120ab, type: 2}
   skillData: {fileID: 11400000, guid: 7a6285f76dd09e74baab243d5d0779c8, type: 2}
+  burnParticles: {fileID: 2762785065069595618, guid: a1528052c1ce429429ee6ebcf2e2056b, type: 3}
+  buffVFX: {fileID: 851115177957719758, guid: 5b3b2cb52b0e3bc41b4b3c433cc4b772, type: 3}

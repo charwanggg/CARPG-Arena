@@ -8,6 +8,7 @@ public class AccelerateSkill : MonoBehaviour, ISkillObj
     [SerializeField] private GameObject buffVFXprefab;
     [SerializeField] private BuffVFX buffVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 

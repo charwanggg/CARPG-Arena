@@ -10,6 +10,7 @@ public class JacksSkill : MonoBehaviour, ISkillObj
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [SerializeField] public VisualEffect VFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public GameObject FieldConditionPrefab;
     public string SkillName => skillData.DisplayName;
     void Awake()

@@ -12,6 +12,7 @@ public class StormSkill : MonoBehaviour, ISkillObj
     [SerializeField] private AnimationClip stormSummonAnim;
     [SerializeField] private AnimationClip thunderboltAnim;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] private GameObject ThunderBolt;
 
     private Vector2Int stormCenter;

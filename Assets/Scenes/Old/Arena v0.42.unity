@@ -21506,7 +21506,6 @@ Transform:
   - {fileID: 1862330617}
   - {fileID: 1456850808}
   - {fileID: 456328508}
-  - {fileID: 1531447299}
   - {fileID: 1023079339}
   - {fileID: 118823322}
   - {fileID: 338561644}
@@ -21531,7 +21530,6 @@ MonoBehaviour:
   basicAttackAnim: {fileID: 7400000, guid: 5a12ec2fe263d5a4caeb6968da37d79e, type: 2}
   skillObjects:
   - {fileID: 1456850807}
-  - {fileID: 1531447298}
   - {fileID: 1023079338}
   reactionSkillObjects: []
 --- !u!1 &798467559
@@ -34592,53 +34590,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 82136185}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1531447298
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1531447299}
-  - component: {fileID: 1531447300}
-  m_Layer: 0
-  m_Name: Beartrap
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1531447299
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1531447298}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 793023096}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1531447300
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1531447298}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cfcf8af37a880ed479e866b13e4fec5b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  VFX: {fileID: 0}
-  SkillToken: {fileID: 3351877331766445065, guid: 067fb8a92df210a4bb7d92e7e6623f86, type: 3}
-  BeartrapPrefab: {fileID: 4742695505610318686, guid: 49a0bb12aca6fd548a3125cccc6c17c3, type: 3}
 --- !u!1 &1532911085
 GameObject:
   m_ObjectHideFlags: 0

@@ -10,6 +10,8 @@ public class HeadbuttSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => "Headbutt";
 
     public SimpleAction GetSkillAction(IWeapon Weapon)

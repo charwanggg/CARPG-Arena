@@ -3,9 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 
-public interface ISkillObj
+public interface ISkill
 {
+    // Only skills outside the playable registry can omit their data.
+    SkillData Data { get; }
     string SkillName { get; }
+}
+
+public interface ISkillObj : ISkill
+{
     SimpleAction GetSkillAction(IWeapon weapon);
 }
 
@@ -13,9 +19,8 @@ public interface ISpellObj : ISkillObj
 {
 }
 
-public interface IReactionSkillObj
+public interface IReactionSkillObj : ISkill
 {
-    string SkillName { get; }
     Reaction GetSkillReaction(IWeapon weapon);
 }
 

@@ -12,6 +12,7 @@ public class SpinningSlashSkill : MonoBehaviour, ISkillObj
     public AnimationClip animationClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public bool isUsedThisRound;
     private bool isUsedLastRound;

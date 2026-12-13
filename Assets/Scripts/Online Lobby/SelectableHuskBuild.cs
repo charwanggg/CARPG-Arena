@@ -20,18 +20,19 @@ public class SelectableHuskBuild : MonoBehaviour
         this.build = build;
         nameText.text = build.displayName;
         pfp.sprite = GeneralInfoManager.Instance.DefaultHuskActorData.GetIcon(build.iconID);
-        SetTeamIndex(teamBuilder.GetTeamIndex(build));
+        RefreshTeamIndex();
         button.onClick.AddListener(OnClick);
     }
 
     internal void SetInteractable(bool interactable) => button.interactable = interactable;
 
+    internal void RefreshTeamIndex() => SetTeamIndex(teamBuilder.GetTeamIndex(build));
+
     private void OnClick()
     {
         if (teamIndex >= 0)
         {
-            if (teamBuilder.TryRemoveFromTeam(build))
-                SetTeamIndex(-1);
+            teamBuilder.TryRemoveFromTeam(build);
         }
         else if (teamBuilder.TryAddToTeam(build, out int openIndex))
         {

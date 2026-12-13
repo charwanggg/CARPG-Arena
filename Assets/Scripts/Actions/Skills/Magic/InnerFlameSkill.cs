@@ -7,6 +7,9 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private SkillData skillData;
+    [SerializeField] private ParticleSystem burnParticles;
+    [SerializeField] private BuffVFX buffVFX;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 
@@ -72,11 +75,17 @@ public class InnerFlameSkill : MonoBehaviour, ISkillObj
                     && target.TeamID == ActionUser.TeamID
                     && BattleField.InRange(TargetRange, ActionUser.BoardPosition, target.BoardPosition))
                 {
-                    target.ReceiveBuff(new InnerFlameBuff(
+                    BuffVFX bvfx = Instantiate(skillObj.buffVFX, target.CharAnimator.Animator.transform);
+                    bvfx.transform.localPosition = new Vector3(0, 1.2f, 0);
+                    ParticleSystem burnVFX = Instantiate(skillObj.burnParticles, target.CharAnimator.Animator.transform);
+                    bvfx.transform.localPosition = new Vector3(0, 1.2f, 0);
+                    Buff innerflame = new InnerFlameBuff(
                         BurnMaxHealthDamage,
                         InitialDamageBonus,
                         DamageBonusIncrease,
-                        Duration));
+                        Duration, burnVFX);
+                    bvfx.SubscribeToBuff(innerflame);
+                    target.ReceiveBuff(innerflame);
                 }
 
                 yield return new WaitForSeconds(0.3f);
@@ -110,18 +119,21 @@ public class InnerFlameBuff : Buff, EventOnActor
 
     public override bool IsBuff => true;
     public Actor ActionUser => AfflictedCharacter;
+    private ParticleSystem BurnVFX;
 
     public InnerFlameBuff(
         float maxHPDamage,
         float initialDamageBonus,
         float bonusIncrease,
-        int duration)
+        int duration,
+        ParticleSystem burn = null)
     {
         Name = "Inner Flame";
         maxHealthDamage = maxHPDamage;
         damageBonus = initialDamageBonus;
         damageBonusIncrease = bonusIncrease;
         Duration = BattleDuration.Rounds(duration);
+        BurnVFX = burn;
     }
 
     public override bool isType(BuffType type)
@@ -149,6 +161,7 @@ public class InnerFlameBuff : Buff, EventOnActor
     {
         DuelManager.Instance.OnRoundEnd -= triggerHandler;
         DuelManager.Instance.OnRoundEnd -= bonusIncreaseHandler;
+        GameObject.Destroy(BurnVFX.gameObject);
     }
 
     public IEnumerator ResolveCoroutine
@@ -156,6 +169,8 @@ public class InnerFlameBuff : Buff, EventOnActor
         get
         {
             yield return new WaitForSeconds(0.5f);
+            BurnVFX.transform.position = AfflictedCharacter.GetModelCenter();
+            BurnVFX.Play();
             AfflictedCharacter.TakeFinalDamage((int)(maxHealthDamage * AfflictedCharacter.MaxHP));
             yield return new WaitForSeconds(0.5f);
         }

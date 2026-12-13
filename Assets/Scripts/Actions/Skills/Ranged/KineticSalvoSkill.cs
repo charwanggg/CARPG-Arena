@@ -9,6 +9,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject ArrowPrefab;
     [SerializeField] public GameObject ExplosionVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 
@@ -24,7 +25,7 @@ public class KineticSalvoSkill : MonoBehaviour, ISkillObj
 
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10);
+        public override ResourceCost BaseCost => new ResourceCost(ac: Weapon.xA, stm: 10, ammo: 1);
         public override bool IsAttack => true;
         public float Damage(int ind = 0) => ind == 0 ? 1.25f * Weapon.AD : 0f;
 

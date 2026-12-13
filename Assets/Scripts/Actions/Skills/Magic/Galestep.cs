@@ -12,6 +12,7 @@ public class GalestepSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public BuffVFX galeStepBuffVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     void Awake()
     {

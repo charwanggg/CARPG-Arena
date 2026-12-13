@@ -6,6 +6,7 @@ using UnityEngine;
 public class IronBastionSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] private AnimationClip animClip;
 
     public string SkillName => skillData.DisplayName;

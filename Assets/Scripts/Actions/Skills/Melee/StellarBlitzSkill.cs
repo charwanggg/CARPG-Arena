@@ -11,6 +11,8 @@ public class StellarBlitzSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => "Stellar Blitz";
     private bool subscribed;
     private int? nextStage = null;

@@ -9,6 +9,7 @@ public class WildBlazeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VFXWrapper BlazeVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public GameObject OnFirePrefab;
 
     public string SkillName => skillData.DisplayName;

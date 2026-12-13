@@ -93,7 +93,7 @@ public class SingleTargetHit : IHitBit
                 ActionUser.HandleOnHit(this, Target);
             }
         }
-        if (info == "hit")
+        if (info == "hit" && HitVFXEnabled)
         {
             Weapon.TriggerHitVFX(Target.GetModelCenter());
         }
@@ -125,6 +125,13 @@ public class SingleTargetHit : IHitBit
             LifeSteal = this.LifeSteal
         };
     }
+    private bool HitVFXEnabled = true;
+
+    public void SetEnableHitVFX(bool b)
+    {
+        HitVFXEnabled = b;
+    }
+
 }
 
 public interface IHitBit : IActionBit
@@ -137,11 +144,14 @@ public interface IHitBit : IActionBit
     float DamageBonus {get; set; }
     float LifeSteal {get; set; }
     IWeapon Weapon {get; }
+
     public event System.Action<Reaction> OnReactionAdded; //Reaction given is new reaction
     public event System.Action<Reaction> OnReactionRemoved; //Reaction is the removed;
     void SetReaction(Reaction r);
     Reaction GetReactionFor(Actor actor); 
     void RemoveReaction(Actor actor);
+
+    void SetEnableHitVFX(bool b);
 
     public static int GetHitDamageOnActor(HitInfo hit, Actor target)
     {

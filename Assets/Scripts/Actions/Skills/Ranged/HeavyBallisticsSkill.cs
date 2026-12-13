@@ -9,6 +9,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject Explosion;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public GameObject chargeUp;
     public string SkillName => skillData.DisplayName;
 
@@ -28,7 +29,7 @@ public class HeavyBallisticsSkill : MonoBehaviour, ISkillObj
         private HeavyBallisticsSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25);
+        public override ResourceCost BaseCost => new ResourceCost(ac: 2, stm: 25, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => Weapon.Range;
         public WeaponData WeaponData => Weapon.WeaponInfo;

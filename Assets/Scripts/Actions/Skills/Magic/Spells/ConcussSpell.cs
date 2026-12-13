@@ -14,6 +14,7 @@ public class ConcussSpell : MonoBehaviour, ISpellObj
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] public GameObject StunEffect;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {

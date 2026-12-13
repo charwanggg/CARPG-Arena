@@ -16,10 +16,10 @@ MonoBehaviour:
   - title: Burst
     position:
       serializedVersion: 2
-      x: -365
-      y: 228
-      width: 551
-      height: 1775
+      x: -307
+      y: 221
+      width: 493
+      height: 1781
     contents:
     - model: {fileID: 8926484042661614707}
       id: 0
@@ -1419,7 +1419,7 @@ MonoBehaviour:
   m_Children:
   - {fileID: 8926484042661615371}
   - {fileID: 8926484042661615525}
-  m_UIPosition: {x: -339, y: 287}
+  m_UIPosition: {x: -281, y: 281}
   m_UICollapsed: 0
   m_UISuperCollapsed: 0
   m_InputSlots: []

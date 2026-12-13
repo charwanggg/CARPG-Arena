@@ -10,6 +10,7 @@ public class OmegaBlastSkill : MonoBehaviour, ISkillObj
     public VisualEffect BeamVFX;
     public VisualEffect BeamImpactVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 

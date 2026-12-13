@@ -94,7 +94,7 @@ public class SinglePlayerCampaignManager : MonoBehaviour
         GrantTestWeapon(bagHusk, 0, 0); // Blade, bagged and unsocketed
 
         var magicHusk = Inventory.GrantHusk(3);
-        GrantTestWeapon(magicHusk, 18, 1, 1031, 1036); // Staff with a skill, a spell, and room for one more of each.
+        GrantTestWeapon(magicHusk, 18, 1, 75, 60); // Staff with a skill, a spell, and room for one more of each.
         GrantTestWeapon(magicHusk, 0, 1, 5, 3, 13); // Blade with full skill sockets
     }
 

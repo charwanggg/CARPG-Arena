@@ -8,6 +8,7 @@ public class PlasmaSpell : MonoBehaviour, ISpellObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public GameObject ProjectilePrefab;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 

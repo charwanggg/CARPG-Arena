@@ -14,6 +14,7 @@ public class HydrabaneSkill : MonoBehaviour, ISkillObj
     [SerializeField] public VisualEffect AntiHealSlash;
     [SerializeField] public VisualEffect MaxHPSlashVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] public AnimationCurve blendCurve;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)

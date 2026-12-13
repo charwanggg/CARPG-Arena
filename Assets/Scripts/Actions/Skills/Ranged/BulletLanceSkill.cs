@@ -11,6 +11,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect BeamVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     void Awake()
     {
@@ -26,7 +27,7 @@ public class BulletLanceSkill : MonoBehaviour, ISkillObj
         private BulletLanceSkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: WeaponData.baActionCount, stm: 20);
+        public override ResourceCost BaseCost => new ResourceCost(ac: WeaponData.baActionCount, stm: 20, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => 20;
         public WeaponData WeaponData => Weapon.WeaponInfo;

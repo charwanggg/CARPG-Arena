@@ -20588,7 +20588,6 @@ MonoBehaviour:
   - {fileID: 4436771189949220017, guid: 76a9d687b81d55d41907268cc8640f47, type: 3}
   - {fileID: 3299708058111119624, guid: fd170ef0fc427044a908f079b8be5f3a, type: 3}
   Ranged_SkillGameObjects:
-  - {fileID: 7985332681337805309, guid: ebed04d1e6e520449afe740aabde77fb, type: 3}
   - {fileID: 6921571376768323569, guid: 8e8df6df7d39cee4b88f497abdf47b2d, type: 3}
   - {fileID: 2355568207117875474, guid: a23eeef9a93e4cb48975bf69948ddfd6, type: 3}
   - {fileID: 3578609945434131660, guid: 22c5f518ffaf8084eb23187d2bb88a41, type: 3}

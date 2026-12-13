@@ -481,7 +481,7 @@ public abstract class Actor : MonoBehaviour, ITargetable
     public void Consume(ResourceCost cost)
     {
         ActionCount -= cost.ActionCount;
-        Debug.Log(name + " spends " + cost.ActionCount + " Action Count | AC Remaining" + ActionCount);
+        //Debug.Log(name + " spends " + cost.ActionCount + " Action Count | AC Remaining" + ActionCount);
         STM -= cost.Stamina;
         BlockFocus -= cost.BlockFocus;
         DodgeFocus -= cost.DodgeFocus;

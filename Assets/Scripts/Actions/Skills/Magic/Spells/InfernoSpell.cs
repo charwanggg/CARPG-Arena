@@ -15,6 +15,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
     [SerializeField] public VisualEffect ExplosionVFX;
     [SerializeField] public VisualEffect BurnVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
@@ -131,7 +132,7 @@ public class InfernoSpell : MonoBehaviour, ISpellObj
             {
                 if (target is Actor a)
                 {
-                    a.ReceiveBuff(new InfernoBurn(1.0f * (1 + SpellEffectiveness), 2, skillObj.BurnVFX));
+                    a.ReceiveBuff(new InfernoBurn(0.08f * (1 + SpellEffectiveness), 2, skillObj.BurnVFX));
                     DuelManager.Instance.DispatchCoroutine(BurnApplication(a));
                 }
                 ActionUser.OnHit -= handler;

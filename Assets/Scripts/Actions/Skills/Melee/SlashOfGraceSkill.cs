@@ -11,6 +11,7 @@ public class SlashOfGraceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animationClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {

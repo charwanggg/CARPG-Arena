@@ -6,6 +6,7 @@ public class RogueStepSkill : MonoBehaviour, IReactionSkillObj
 {
     [SerializeField] public AnimationClip animClip;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public float stacks { get; private set; }
 

@@ -29,7 +29,7 @@ public class SkillManager : MonoBehaviour
 
         for (int i = 0; i < skillIDs.Count; i++)
         {
-            GameObject prefab = registry.GetByID(skillIDs[i]);
+            GameObject prefab = registry.GetSkillPrefab(skillIDs[i]);
             if (prefab == null) continue;
             GameObject g = Instantiate(prefab);
             w.AddSkill(g);

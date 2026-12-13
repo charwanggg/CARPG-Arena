@@ -13,6 +13,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject Bullet;
     [SerializeField] public GameObject BulletExplosionVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public SimpleAction GetSkillAction(IWeapon Weapon)
     {
@@ -25,7 +26,7 @@ public class ShotVolleySkill : MonoBehaviour, ISkillObj
         private ShotVolleySkill skillObj;
         public override string ActionName => skillObj.SkillName;
         public override GameObject Token => GeneralInfoManager.Instance.MakeSkillToken(skillObj.skillData.Icon);
-        public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25);
+        public override ResourceCost BaseCost => new ResourceCost(ac: 3, stm: 25, ammo: 1);
         public override bool IsAttack => true;
         public override int TargetRange => 3;
         public WeaponData WeaponData => Weapon.WeaponInfo;

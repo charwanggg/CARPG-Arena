@@ -7,6 +7,7 @@ public class DashingPierceSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public DashParticles dashParticles;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public float stacks { get; private set; }
     public SimpleAction GetSkillAction(IWeapon Weapon)

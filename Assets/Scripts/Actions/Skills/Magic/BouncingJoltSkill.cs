@@ -7,6 +7,7 @@ public class BouncingJoltSkill : MonoBehaviour, ISkillObj
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private GameObject lightningBallPrefab;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 

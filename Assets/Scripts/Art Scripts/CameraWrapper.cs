@@ -36,6 +36,14 @@ public class CameraWrapper : MonoBehaviour
     [Header("Drift Settings")]
     public float driftAmplitude = 0.1f;   // How far the camera drifts
     public float driftSpeed = 0.5f;        // How fast it drifts
+    [Header("Shake Settings")]
+    [SerializeField] private float baseShakeDuration = 0.25f;
+    [SerializeField] private float shakeStrength = 8f;
+    [SerializeField] private float shakeSpeed = 60f;
+    [Header("Stacking")]
+    [SerializeField] private float maxShakeDuration = 1.5f;
+    private float remainingShakeTime;
+    private Vector3 originalCameraLocalPosition;
     private Transform CameraTransform => mainCamera.transform;
     public Camera main => mainCamera;
     private IBoardEntity assignedUnit;
@@ -105,6 +113,12 @@ public class CameraWrapper : MonoBehaviour
             HandleSpecialCameraEvent(sce);
         };
 
+        DuelManager.Instance.OnCameraShake +=() => {
+            SetShake(true);
+        };
+        DuelManager.Instance.OnCameraShakeEnd +=() => {
+            SetShake(false);
+        };
         pc.OnHeroChange += PanTo;
             
         targetPos = BattleField.Instance.BoardToWorldSpace(assignedUnit.BoardPosition);
@@ -137,6 +151,56 @@ public class CameraWrapper : MonoBehaviour
             UpdateCameraPosition();
         }   
     }
+
+    public void SetShake(bool on)
+    {
+        if (on)
+        {
+            Shake();
+        }
+        else if (remainingShakeTime > 0f)
+        {
+            remainingShakeTime = 0f;
+            CameraTransform.localPosition = originalCameraLocalPosition;
+        }
+    }
+
+    public void Shake()
+    {
+        if (!isActiveAndEnabled) return;
+
+        if (remainingShakeTime <= 0f)
+            originalCameraLocalPosition = CameraTransform.localPosition;
+
+        remainingShakeTime = Mathf.Min(remainingShakeTime + baseShakeDuration, maxShakeDuration);
+    }
+
+    private void LateUpdate()
+    {
+        if (remainingShakeTime <= 0f) return;
+
+        if (remainingShakeTime <= Time.unscaledDeltaTime)
+        {
+            SetShake(false);
+            return;
+        }
+
+        remainingShakeTime -= Time.unscaledDeltaTime;
+        float intensity = Mathf.Clamp01(remainingShakeTime / baseShakeDuration);
+        float x = Mathf.Sin(Time.unscaledTime * shakeSpeed) * shakeStrength * intensity;
+        float y = Random.Range(-1f, 1f) * shakeStrength * 0.35f * intensity;
+
+        // Convert the tally's pixel offsets to camera-local units at the focus distance.
+        float unitsPerPixel = 2f * zoomDist * Mathf.Tan(mainCamera.fieldOfView * 0.5f * Mathf.Deg2Rad)
+            / Mathf.Max(1, mainCamera.pixelHeight);
+        CameraTransform.localPosition = originalCameraLocalPosition + new Vector3(x, y, 0f) * unitsPerPixel;
+    }
+
+    private void OnDisable()
+    {
+        SetShake(false);
+    }
+
     private Vector2 lastMousePos = new Vector2(-1, -1);
 
     public void UpdateCameraPosition()

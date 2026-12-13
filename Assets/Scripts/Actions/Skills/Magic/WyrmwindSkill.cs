@@ -6,6 +6,7 @@ public class WyrmwindSkill : MonoBehaviour, ISkillObj
 {
     [SerializeField] private AnimationClip animClip;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     [SerializeField] private ParticleSystem wyrmwindParticles;
 
     public string SkillName => skillData.DisplayName;

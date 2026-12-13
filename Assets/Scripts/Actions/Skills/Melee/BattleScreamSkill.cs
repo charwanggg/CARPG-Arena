@@ -14,6 +14,8 @@ public class BattleScreamSKill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect SlashVFX;
     [SerializeField] public GameObject SkillToken;
+    [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => "Battle Scream";
     void Awake() { }
     public SimpleAction GetSkillAction(IWeapon Weapon)

@@ -11,6 +11,7 @@ public class NaturesLightSkill : MonoBehaviour, ISkillObj
     [SerializeField] public AnimationClip animClip;
     [SerializeField] public VisualEffect HealVFX;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public bool isUsedThisRound;
     private bool isUsedLastRound;

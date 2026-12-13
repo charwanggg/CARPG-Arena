@@ -11,6 +11,7 @@ public class KatanaWaveSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject defaultWave;
     [SerializeField] public GameObject empoweredWave;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
     public string SkillName => skillData.DisplayName;
     public int Stacks => stacks;
     private int stacks;

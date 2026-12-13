@@ -24,6 +24,7 @@ public class SkillData : ScriptableObject
 
     public int SkillID => skillID;
     public WeaponType WeaponType => weaponType;
+    public SkillSlotType SkillSlotType => skillSlotType;
     public string DisplayName => displayName;
     public string Description => description;
     public Sprite Icon => icon;

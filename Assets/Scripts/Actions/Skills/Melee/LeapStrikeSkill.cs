@@ -10,6 +10,7 @@ public class LeapStrikeSkill : MonoBehaviour, ISkillObj
     [SerializeField] public GameObject slashBullet;
     [SerializeField] public Transform dashTrail;
     [SerializeField] private SkillData skillData;
+    public SkillData Data => skillData;
 
     public string SkillName => skillData.DisplayName;
 
